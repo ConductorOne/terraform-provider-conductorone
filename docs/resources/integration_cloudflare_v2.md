@@ -70,3 +70,27 @@ Optional:
 - `account_id_v2` (String) Account ID
 - `api_key_v2` (String, Sensitive) API key
 - `email` (String) Email ID
+
+## Import
+
+Import is supported using the following syntax:
+
+In Terraform v1.5.0 and later, the [`import` block](https://developer.hashicorp.com/terraform/language/import) can be used with the `id` attribute, for example:
+
+```terraform
+import {
+  to = conductorone_integration_cloudflare_v2.cloudflare_v2
+  id = jsonencode({
+    app_id = "..."
+    id     = "..."
+  })
+}
+```
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+terraform import conductorone_integration_cloudflare_v2.cloudflare_v2 '{"app_id": "...", "id": "..."}'
+```
+
+~> **Note:** Sensitive attributes are never returned by the ConductorOne API, so they are null in state after import. Leave them out of your configuration to keep managing credentials outside Terraform, or expect a one-time in-place update that re-sends them if you set them.

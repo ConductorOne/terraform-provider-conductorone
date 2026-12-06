@@ -372,5 +372,5 @@ func (r *IntegrationBroadcomSacResource) Delete(ctx context.Context, req resourc
 }
 
 func (r *IntegrationBroadcomSacResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }
