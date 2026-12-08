@@ -55,7 +55,7 @@ func installSpeakeasy(root, destination string) error {
 	if err != nil {
 		return err
 	}
-	defer binary.Close()
+	defer func() { _ = binary.Close() }()
 	data, err := io.ReadAll(binary)
 	if err != nil {
 		return err
