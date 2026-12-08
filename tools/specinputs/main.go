@@ -101,8 +101,7 @@ func run(args []string) error {
 		return nil
 	case "verify-deployed":
 		if current.C1Revision == "" {
-			fmt.Println("Historical snapshot locked. The first refresh will verify Insulator.")
-			return nil
+			return fmt.Errorf("the historical snapshot has no verified Insulator revision; refresh it first")
 		}
 		deployed, err := fetchDeployedSpec()
 		if err != nil {

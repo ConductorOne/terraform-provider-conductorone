@@ -1,0 +1,38 @@
+name: Verified provider input review
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  actions: write
+  pull-requests: read
+
+jobs:
+  request-generation:
+    if: >-
+      github.event.review.state == 'approved' &&
+      github.event.review.user.type == 'User' &&
+      github.event.pull_request.base.ref == 'main' &&
+      !startsWith(github.event.pull_request.head.ref, 'automation/terraform-gen-') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.review.commit_id == github.event.pull_request.head.sha
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request generation from the trusted main workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          INPUT_PR: ${{ github.event.pull_request.number }}
+          INPUT_SHA: ${{ github.event.review.commit_id }}
+          REVIEW_ID: ${{ github.event.review.id }}
+        run: |
+          if ! gh pr view "$INPUT_PR" --json files,headRefOid,reviewDecision | jq -e --arg sha "$INPUT_SHA" '
+            .headRefOid == $sha and .reviewDecision == "APPROVED" and
+            (.files | length > 0 and all(.path;
+              . == "openapi.yaml" or . == "openapi-source.lock.json" or . == "overlay.yaml" or startswith("c1-overlays/")
+            ))
+          '; then
+            exit 0
+          fi
+          gh workflow run regenerate-provider.yml --ref main -f input_pr="$INPUT_PR" -f input_sha="$INPUT_SHA" -f review_id="$REVIEW_ID"
