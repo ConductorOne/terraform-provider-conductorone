@@ -88,7 +88,7 @@ func runDocsCoverage() (int, error) {
 	pln(w)
 	pf(w, "WARNING [docs-coverage]: %d registered constructor(s) lack examples/ or docs/ pages.\n", totalMissing)
 	pln(w, "         For each constructor: confirm an example HCL file exists under")
-	pln(w, "         examples/<kind>/<provider>_<name>/, then rerun `make generate`")
+	pln(w, "         examples/<kind>/<provider>_<name>/, then rerun `make generate-docs`")
 	pln(w, "         to render docs/<kind>/<name>.md.")
 	for _, kind := range allKinds() {
 		entries, ok := missesByKind[kind]
