@@ -352,7 +352,7 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 			"owner_ids": schema.ListAttribute{
 				Optional:    true,
 				ElementType: types.StringType,
-				Description: `The IDs of the users who own this template. At least one owner is required.`,
+				Description: `The IDs of the users who own this template. At least one owner is required. Owners are only applied when the template is created: changing this list later, or changing owners in ConductorOne, is not applied or detected by Terraform.`,
 			},
 			"policy_id": schema.StringAttribute{
 				Computed:    true,

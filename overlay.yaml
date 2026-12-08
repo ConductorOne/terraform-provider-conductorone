@@ -747,7 +747,7 @@ actions:
   - target: $["components"]["schemas"]["c1.api.accessreview.v1.AccessReviewTemplate"]["properties"]
     update:
       ownerIds:
-        description: The IDs of the users who own this template. At least one owner is required.
+        description: The IDs of the users who own this template. At least one owner is required. Owners are only applied when the template is created: changing this list later, or changing owners in ConductorOne, is not applied or detected by Terraform.
         items:
           type: string
         nullable: true
