@@ -298,10 +298,10 @@ func refresh(root string, current lock, bundlePath, expectedRevision string, opt
 			fmt.Println("Waiting for Insulator to publish OpenAPI revision headers.")
 			return nil
 		}
-		return fmt.Errorf("Insulator did not report an attested revision and source checksum")
+		return fmt.Errorf("missing attested revision and source checksum from Insulator")
 	}
 	if expectedRevision != "" && deployed.revision != expectedRevision {
-		return fmt.Errorf("Insulator is serving %s, expected %s", deployed.revision, expectedRevision)
+		return fmt.Errorf("deployed revision from Insulator is %s, expected %s", deployed.revision, expectedRevision)
 	}
 	if current.C1Revision == deployed.revision && current.OpenAPISHA256 == checksum(deployed.body) && bundlePath == "" {
 		fmt.Println("The deployed spec is already pinned.")
