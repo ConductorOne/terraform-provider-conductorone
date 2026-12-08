@@ -1,8 +1,14 @@
 package main
 
 import (
+	"archive/zip"
+	"bytes"
+	"fmt"
+	"io/fs"
 	"os"
+	"os/exec"
 	"sort"
+	"strings"
 )
 
 // runUnregistered diffs constructors defined in internal/provider/*.go against
@@ -15,14 +21,14 @@ import (
 // Configure() auth chain plus the getIntegrationResources() append), so
 // Speakeasy never updates its registration slices. See IGA-1741 for the
 // redesign tracking issue.
-func runUnregistered() (int, error) {
-	defined, err := collectConstructors()
+func unregisteredConstructors(source fs.FS) (map[string][]string, error) {
+	defined, err := collectConstructorsFrom(source)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
-	referenced, err := collectReferences()
+	referenced, err := collectReferencesFrom(source)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 
 	// Bucket missing constructors by kind so output groups stay stable.
@@ -33,9 +39,19 @@ func runUnregistered() (int, error) {
 		}
 	}
 
-	total := 0
 	for _, names := range missing {
 		sort.Strings(names)
+	}
+	return missing, nil
+}
+
+func runUnregistered() (int, error) {
+	missing, err := unregisteredConstructors(os.DirFS("."))
+	if err != nil {
+		return 0, err
+	}
+	total := 0
+	for _, names := range missing {
 		total += len(names)
 	}
 
@@ -62,4 +78,64 @@ func runUnregistered() (int, error) {
 	}
 	pln(w)
 	return total, nil
+}
+
+func newUnregisteredNames(base, current fs.FS) ([]string, error) {
+	before, err := unregisteredConstructors(base)
+	if err != nil {
+		return nil, err
+	}
+	after, err := unregisteredConstructors(current)
+	if err != nil {
+		return nil, err
+	}
+	existing := map[string]bool{}
+	for _, names := range before {
+		for _, name := range names {
+			existing[name] = true
+		}
+	}
+	var newNames []string
+	for _, names := range after {
+		for _, name := range names {
+			if !existing[name] {
+				newNames = append(newNames, name)
+			}
+		}
+	}
+	sort.Strings(newNames)
+	return newNames, nil
+}
+
+func reportNewUnregistered(base string) (int, error) {
+	revision, err := exec.Command("git", "merge-base", "HEAD", base).Output()
+	if err != nil {
+		return 0, fmt.Errorf("resolve registration audit base: %w", err)
+	}
+	data, err := exec.Command("git", "archive", "--format=zip", strings.TrimSpace(string(revision)), "--", "internal/provider").Output()
+	if err != nil {
+		return 0, fmt.Errorf("read registration audit base: %w", err)
+	}
+	archive, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		return 0, err
+	}
+	names, err := newUnregisteredNames(archive, os.DirFS("."))
+	if err != nil {
+		return 0, err
+	}
+	if len(names) == 0 {
+		pln(os.Stdout, "No newly unregistered provider constructors.")
+		return 0, nil
+	}
+	pln(os.Stdout, "### Maintainer action: register generated constructors")
+	pln(os.Stdout)
+	pln(os.Stdout, "Add the constructors below to the registration methods in `internal/provider/provider.go`.")
+	pln(os.Stdout, "For integrations, add them to `getIntegrationResources()` in `internal/provider/integrations.go`.")
+	pln(os.Stdout, "Then run `make generate-docs` and commit the updated docs.")
+	pln(os.Stdout)
+	for _, name := range names {
+		pf(os.Stdout, "- `%s`\n", name)
+	}
+	return len(names), nil
 }

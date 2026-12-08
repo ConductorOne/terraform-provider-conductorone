@@ -12,11 +12,11 @@ The provider is Speakeasy-generated from `openapi.yaml`. Most of the release is 
 | Step | Command | Manual? | Notes |
 |------|---------|---------|-------|
 | 1 | edit `gen.yaml` → `version: X.Y.Z` | **yes** | Drives Speakeasy versioning. Commit alone. |
-| 2 | `make gen` | no | Pulls fresh OAS from insulator, applies overlays, regenerates SDK + provider. Commit alone. |
+| 2 | `make gen` | no | Uses the reviewed Insulator spec and companion overlays. To change the pin, run `make refresh-spec` or review the bot's input proposal first. Commit the generated provider separately. |
 | 3 | register new resources/data sources in `internal/provider/provider.go` | **yes** | See [Edge 1](#edge-1). Commit alone. |
 | 4 | audit any **new** `*_resource.go` files for entity-root nesting; extend `patches/02-*.patch` + tripwire if needed | **yes** | See [Edge 6](#edge-6). Skip if the regen added no new resource files. Commit alone. |
 | 5 | if release has breaking changes, prepend a `### X.Y.Z` block to `## Breaking changes` in `templates/index.md.tmpl` | **yes** | See [Edge 5](#edge-5). Commit alone. |
-| 6 | `make generate` (tfplugindocs) | no | Emits `docs/**/*.md` including the rendered `index.md` from the template above. Must run *after* steps 3, 4, and 5. Commit alone. |
+| 6 | `make generate-docs` (tfplugindocs) | no | Emits `docs/**/*.md` including the rendered `index.md` from the template above. Rerun after steps 3, 4, and 5 if they changed code or templates. Commit the docs separately. |
 | 7 | patch README install snippet to `X.Y.Z` | **yes** | See [Edge 3](#edge-3). Commit alone. |
 | 8 | `make pre-commit` | no | Final gate: build + lint + test + generate + pagination check. |
 | 9 | open PR → merge to `main` | manual | |
@@ -31,7 +31,7 @@ The provider is Speakeasy-generated from `openapi.yaml`. Most of the release is 
 
 ### Edge 1 — `internal/provider/provider.go` is outside Speakeasy
 
-Speakeasy will produce new `*_resource.go` / `*_data_source.go` files for any new resource family it discovers in the spec, but it will **not** add the `NewXResource` / `NewXDataSource` constructors to the registration slices in `provider.go`. The build still passes; only `terraform plan` reveals that the resource is unreachable.
+Speakeasy can emit new resource and data-source constructors. Maintainers add the intended constructors to `provider.go` or `getIntegrationResources()`, then rerun `make generate-docs`. The regenerated PR body and CI summary report new registration gaps, and `make check-new-unregistered` fails until they are fixed.
 
 **Detect missing registrations** after step 2:
 
@@ -64,7 +64,7 @@ Add the missing constructors to the right slice in `provider.go`. Group with sim
 
 ### Edge 2 — tfplugindocs only emits docs for *registered* resources
 
-`make generate` runs tfplugindocs, which walks the provider schema by instantiating the registered resources. Resources present in the package but missing from `provider.go` get **no docs**. This means the doc-regen has to run *after* the wire-up, not before.
+`make generate-docs` runs tfplugindocs, which walks the provider schema by instantiating the registered resources. Resources present in the package but missing from `provider.go` get **no docs**. This means the doc-regen has to run *after* the wire-up, not before.
 
 If you ran step 4 before step 3, just re-run step 4 — there is no harm. But it's a wasted commit cycle.
 
@@ -92,7 +92,7 @@ If either fails after a regen, see `KNOWN_ISSUES.md` and the `speakeasy-regen-au
 
 ### Edge 5 — Breaking-changes log lives in a template, not in `docs/`
 
-The canonical breaking-changes log is the `## Breaking changes` section of `templates/index.md.tmpl`. The rendered `docs/index.md` is generated from it by `make generate`, so **edit the template, never the rendered output** — and run `make generate` afterwards so the rendered file stays in sync.
+The canonical breaking-changes log is the `## Breaking changes` section of `templates/index.md.tmpl`. The rendered `docs/index.md` is generated from it by `make generate-docs`, so **edit the template, never the rendered output** — and run `make generate-docs` afterwards so the rendered file stays in sync.
 
 If the release contains any user-visible breaking change (renamed attribute, removed attribute, type change, behavioral semantic change), prepend a new section to that log. Follow the prior-release format exactly:
 
@@ -116,7 +116,7 @@ Skip this step entirely for additive-only releases. If unsure whether a change q
 
 This is sharp: when a regen produces a *new* resource file that ought to be patched (e.g., a new resource that nests the entity-root types `tfTypes.User`, `tfTypes.AppEntitlement`, or `tfTypes.Directory` — all three trigger the IGA-1774 `deleted_at` regression), the patch silently doesn't apply to it, *and* the tripwire silently doesn't notice. The build passes, `make pre-commit` passes, the PR looks clean — and the new resource crashes on the first `terraform apply` with `Mismatch between struct and object type: Struct defines fields not found in object: deleted_at`. v1.4.0's PR was queued up exactly this way: only a manual smoke test against a real tenant caught that the new `conductorone_connector_owner_{user,entitlement}` resources were broken. They were fixed before merge.
 
-**Pre-PR audit recipe** — run after step 3 (registration) and before step 6 (`make generate`):
+**Pre-PR audit recipe** — run after step 3 (registration) and before step 6 (`make generate-docs`):
 
 ```bash
 # 1. List new resource files emitted by this regen.
@@ -196,7 +196,7 @@ git log --format='%s' main..HEAD            # commits should be one-purpose each
 grep -E '^      version = "[0-9.]+"' README.md  # must match gen.yaml
 ```
 
-If `make generate` left untracked or modified files, commit them — that means you didn't run step 4 to completion.
+If `make generate-docs` left untracked or modified files, commit them — that means you didn't run step 4 to completion.
 
 ## PR description template
 

@@ -27,6 +27,8 @@ jobs:
     steps:
 
       - uses: actions/checkout@eef61447b9ff4aafe5dcd4e0bbf5d482be7e7871 # v4.2.1
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
         with:
@@ -44,13 +46,29 @@ jobs:
           version: v2.15.0
           args: --timeout=3m
 
-      - name: Generate
-        run: make generate
+      - name: Report new unregistered provider constructors
+        if: github.event_name == 'pull_request'
+        env:
+          REGISTRATION_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -o pipefail
+          make check-new-unregistered | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Install pinned Speakeasy
+        run: |
+          go run ./tools/specinputs install-speakeasy "$RUNNER_TEMP/speakeasy"
+          echo "$RUNNER_TEMP/speakeasy" >> "$GITHUB_PATH"
+
+      - name: Verify prepared OpenAPI
+        run: make check-spec
+
+      - name: Generate provider docs
+        run: make generate-docs
 
       - name: Confirm no diff
         run: |
           git diff --compact-summary --exit-code || \
-            (echo "*** Unexpected differences after code generation. Run 'make generate' and commit."; exit 1)
+            (echo "*** Unexpected differences after code generation. Run 'make generate-docs' and commit."; exit 1)
 
       - name: Build
         run: make build

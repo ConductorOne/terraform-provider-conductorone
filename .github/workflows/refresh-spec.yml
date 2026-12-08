@@ -1,0 +1,58 @@
+name: Propose deployed OpenAPI inputs
+
+on:
+  schedule:
+    - cron: '0 14 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: terraform-spec-refresh
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@eef61447b9ff4aafe5dcd4e0bbf5d482be7e7871 # v4.2.1
+      - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+        with:
+          go-version-file: go.mod
+      - name: Refresh from the matching Insulator deployment
+        env:
+          C1_BUILDKITE_READ_TOKEN: ${{ secrets.C1_BUILDKITE_READ_TOKEN }}
+        run: |
+          if [[ -z "$C1_BUILDKITE_READ_TOKEN" ]]; then
+            echo "::notice::Set the read-only C1_BUILDKITE_READ_TOKEN secret to enable refreshes."
+            exit 0
+          fi
+          go run ./tools/specinputs refresh --if-available
+      - name: Open the input review PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -- openapi.yaml openapi-source.lock.json
+          if [[ -d c1-overlays ]] || [[ -n "$(git ls-files -- c1-overlays)" ]]; then
+            git add -A -- c1-overlays
+          fi
+          if git diff --cached --quiet; then exit 0; fi
+          revision=$(jq -er .c1_revision openapi-source.lock.json)
+          digest=$(jq -er .openapi_sha256 openapi-source.lock.json)
+          branch="automation/terraform-spec-$revision-${digest:0:12}"
+          if [[ -n "$(gh pr list --state all --head "$branch" --json number --jq '.[].number')" ]]; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Pin Terraform inputs from C1 ${revision:0:12}"
+          git push origin "HEAD:refs/heads/$branch"
+          body=$(mktemp)
+          {
+            printf 'Insulator is serving C1 commit `%s`. This proposal pins its spec and companion overlays.\n\n' "$revision"
+            printf '%s\n' 'Approve the current input commit to start provider generation. The generated PR will contain these inputs and the provider and docs commits. Merge the generated PR.'
+          } > "$body"
+          gh pr create --base main --head "$branch" --title "Pin Terraform inputs from C1 ${revision:0:12}" --body-file "$body"
