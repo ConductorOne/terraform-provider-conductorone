@@ -19,8 +19,12 @@ import (
 )
 
 const insulatorHost = "insulator.conductor.one"
+const insulatorSpec = "https://" + insulatorHost + "/api/v1/openapi.yaml"
 const insulatorBundle = "https://" + insulatorHost + "/api/v1/openapi-terraform.json"
 const maxDownload = 16 * 1024 * 1024
+const maxPairAttempts = 3
+const revisionHeader = "X-ConductorOne-Revision"
+const sourceChecksumHeader = "X-ConductorOne-OpenAPI-Source-SHA256"
 
 var revisionPattern = regexp.MustCompile(`^[a-f0-9]{40}$`)
 var checksumPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
@@ -46,13 +50,11 @@ type bundleOverlay struct {
 }
 
 type overlayBundle struct {
-	Version       int             `json:"version"`
-	C1Revision    string          `json:"c1_revision"`
-	APIGWVersion  string          `json:"apigw_version"`
-	SourceSHA256  string          `json:"source_sha256"`
-	OpenAPI       string          `json:"openapi"`
-	OpenAPISHA256 string          `json:"openapi_sha256"`
-	Overlays      []bundleOverlay `json:"overlays"`
+	Version      int             `json:"version"`
+	C1Revision   string          `json:"c1_revision"`
+	APIGWVersion string          `json:"apigw_version"`
+	SourceSHA256 string          `json:"source_sha256"`
+	Overlays     []bundleOverlay `json:"overlays"`
 }
 
 func checksum(data []byte) string {
@@ -82,37 +84,51 @@ func (err *downloadStatusError) Error() string {
 	return fmt.Sprintf("%s returned HTTP %d", err.host, err.code)
 }
 
-func download(address string, limit int64) ([]byte, error) {
+func download(address string, limit int64) ([]byte, http.Header, error) {
 	req, err := http.NewRequest(http.MethodGet, address, nil)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	response, err := httpClient.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return nil, &downloadStatusError{host: req.URL.Host, code: response.StatusCode}
+		return nil, nil, &downloadStatusError{host: req.URL.Host, code: response.StatusCode}
 	}
 	data, err := io.ReadAll(io.LimitReader(response.Body, limit+1))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if int64(len(data)) > limit {
-		return nil, fmt.Errorf("download from %s exceeds the size limit", req.URL.Host)
+		return nil, nil, fmt.Errorf("download from %s exceeds the size limit", req.URL.Host)
 	}
-	return data, nil
+	return data, response.Header, nil
 }
 
-func fetchBundle(address string) (overlayBundle, error) {
-	data, err := download(address, maxDownload)
-	if err != nil {
-		return overlayBundle{}, err
+func fetchInputs(specAddress, overlayAddress string) ([]byte, overlayBundle, error) {
+	for attempt := 1; attempt <= maxPairAttempts; attempt++ {
+		spec, headers, err := download(specAddress, maxDownload)
+		if err != nil {
+			return nil, overlayBundle{}, err
+		}
+		data, _, err := download(overlayAddress, maxDownload)
+		if err != nil {
+			return nil, overlayBundle{}, err
+		}
+		var bundle overlayBundle
+		if err := json.Unmarshal(data, &bundle); err != nil {
+			return nil, overlayBundle{}, err
+		}
+		if headers.Get(revisionHeader) == bundle.C1Revision && headers.Get(sourceChecksumHeader) == bundle.SourceSHA256 {
+			return spec, bundle, nil
+		}
+		if attempt < maxPairAttempts {
+			time.Sleep(250 * time.Millisecond)
+		}
 	}
-	var bundle overlayBundle
-	err = json.Unmarshal(data, &bundle)
-	return bundle, err
+	return nil, overlayBundle{}, fmt.Errorf("spec and overlay metadata from Insulator differ after %d attempts", maxPairAttempts)
 }
 
 func addOverlay(overlays map[string]string, item overlayFile) error {
@@ -186,18 +202,15 @@ func readLock(root string) (lock, error) {
 	return current, nil
 }
 
-func (bundle overlayBundle) pin() (lock, error) {
+func (bundle overlayBundle) pin(spec []byte) (lock, error) {
 	if bundle.Version != 1 || !revisionPattern.MatchString(bundle.C1Revision) ||
 		!checksumPattern.MatchString(bundle.SourceSHA256) || bundle.APIGWVersion == "" ||
-		bundle.OpenAPI == "" || bundle.Overlays == nil {
+		len(spec) == 0 || bundle.Overlays == nil {
 		return lock{}, fmt.Errorf("invalid Insulator bundle metadata")
-	}
-	if checksum([]byte(bundle.OpenAPI)) != bundle.OpenAPISHA256 {
-		return lock{}, fmt.Errorf("bundle OpenAPI checksum mismatch")
 	}
 	next := lock{
 		Version: 1, C1Revision: bundle.C1Revision, SourceSHA256: bundle.SourceSHA256,
-		APIGWVersion: bundle.APIGWVersion, OpenAPISHA256: bundle.OpenAPISHA256,
+		APIGWVersion: bundle.APIGWVersion, OpenAPISHA256: checksum(spec),
 		Overlays: make([]overlayFile, 0, len(bundle.Overlays)),
 	}
 	overlayPaths := make(map[string]string, len(bundle.Overlays))
@@ -219,8 +232,8 @@ func (current lock) sameInputs(next lock) bool {
 		slices.Equal(current.Overlays, next.Overlays)
 }
 
-func adopt(root string, current lock, bundle overlayBundle) (bool, error) {
-	next, err := bundle.pin()
+func adopt(root string, current lock, spec []byte, bundle overlayBundle) (bool, error) {
+	next, err := bundle.pin(spec)
 	if err != nil {
 		return false, err
 	}
@@ -245,14 +258,14 @@ func adopt(root string, current lock, bundle overlayBundle) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if err := writeFile(filepath.Join(root, specPath), []byte(bundle.OpenAPI)); err != nil {
+	if err := writeFile(filepath.Join(root, specPath), spec); err != nil {
 		return false, err
 	}
 	return true, writeFile(filepath.Join(root, lockPath), append(data, '\n'))
 }
 
 func refresh(root string, current lock, expectedRevision string, optional bool) error {
-	bundle, err := fetchBundle(insulatorBundle)
+	spec, bundle, err := fetchInputs(insulatorSpec, insulatorBundle)
 	if err != nil {
 		var status *downloadStatusError
 		if optional && errors.As(err, &status) &&
@@ -265,7 +278,7 @@ func refresh(root string, current lock, expectedRevision string, optional bool) 
 	if expectedRevision != "" && bundle.C1Revision != expectedRevision {
 		return fmt.Errorf("deployed revision from Insulator is %s, expected %s", bundle.C1Revision, expectedRevision)
 	}
-	changed, err := adopt(root, current, bundle)
+	changed, err := adopt(root, current, spec, bundle)
 	if err == nil && changed {
 		fmt.Printf("Pinned the deployed Insulator spec and %d companion overlays from %s.\n", len(bundle.Overlays), bundle.C1Revision)
 	}

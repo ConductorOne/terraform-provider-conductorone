@@ -102,11 +102,11 @@ func run(args []string) error {
 		if current.C1Revision == "" {
 			return fmt.Errorf("the historical snapshot has no verified Insulator revision; refresh it first")
 		}
-		bundle, err := fetchBundle(insulatorBundle)
+		spec, bundle, err := fetchInputs(insulatorSpec, insulatorBundle)
 		if err != nil {
 			return err
 		}
-		deployed, err := bundle.pin()
+		deployed, err := bundle.pin(spec)
 		if err != nil {
 			return err
 		}
