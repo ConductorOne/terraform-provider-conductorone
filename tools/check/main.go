@@ -51,6 +51,7 @@ var subcommands = map[string]runFunc{
 
 func main() {
 	strict := flag.Bool("strict", false, "exit 1 on any finding (default: warning only, exit 0)")
+	base := flag.String("base", "", "report only newly unregistered constructors relative to the merge base")
 	flag.Usage = func() {
 		pf(os.Stderr, "usage: %s [-strict] <subcommand>\n", filepath.Base(os.Args[0]))
 		pln(os.Stderr, "subcommands:")
@@ -70,6 +71,19 @@ func main() {
 
 	if err := chdirToRepoRoot(); err != nil {
 		fail("locating repo root: %v", err)
+	}
+	if *base != "" {
+		if sub != "unregistered" {
+			fail("-base requires unregistered")
+		}
+		count, err := reportNewUnregistered(*base)
+		if err != nil {
+			fail("%v", err)
+		}
+		if count > 0 && *strict {
+			os.Exit(1)
+		}
+		return
 	}
 
 	if sub == "all" {

@@ -1,0 +1,133 @@
+name: Regenerate provider from approved inputs
+
+on:
+  workflow_dispatch:
+    inputs:
+      input_pr:
+        description: Approved provider input PR number
+        type: string
+        required: true
+      input_sha:
+        description: Exact approved commit
+        type: string
+        required: true
+      review_id:
+        description: GitHub approval review ID
+        type: string
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: terraform-regenerate-${{ inputs.input_pr }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@eef61447b9ff4aafe5dcd4e0bbf5d482be7e7871 # v4.2.1
+        with:
+          fetch-depth: 0
+      - name: Verify that this approval covers an input-only change
+        id: approved
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_PR: ${{ inputs.input_pr }}
+          INPUT_SHA: ${{ inputs.input_sha }}
+          REVIEW_ID: ${{ inputs.review_id }}
+        run: |
+          set -euo pipefail
+          [[ "$INPUT_PR" =~ ^[0-9]+$ && "$REVIEW_ID" =~ ^[0-9]+$ && "$INPUT_SHA" =~ ^[0-9a-f]{40}$ ]]
+          review=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$INPUT_PR/reviews/$REVIEW_ID")
+          jq -e --arg sha "$INPUT_SHA" '
+            .state == "APPROVED" and .commit_id == $sha and .user.type == "User" and
+            (.author_association == "OWNER" or .author_association == "MEMBER" or .author_association == "COLLABORATOR")
+          ' <<< "$review"
+          pr=$(gh pr view "$INPUT_PR" --json state,headRefOid,headRefName,baseRefName,reviewDecision,isCrossRepository)
+          if ! jq -e --arg sha "$INPUT_SHA" '
+            .state == "OPEN" and .headRefOid == $sha and .baseRefName == "main" and
+            .reviewDecision == "APPROVED" and .isCrossRepository == false and
+            (.headRefName | startswith("automation/terraform-gen-") | not)
+          ' <<< "$pr"; then
+            exit 0
+          fi
+          git fetch origin main
+          git fetch origin "refs/pull/$INPUT_PR/head"
+          [[ "$(git rev-parse FETCH_HEAD)" == "$INPUT_SHA" ]]
+          changed=$(mktemp)
+          git diff --name-only -z origin/main..."$INPUT_SHA" > "$changed"
+          mapfile -d '' paths < "$changed"
+          if (( ${#paths[@]} == 0 )); then exit 0; fi
+          verify_deployed=false
+          for path in "${paths[@]}"; do
+            case "$path" in
+              openapi.yaml|openapi-source.lock.json|c1-overlays/*) verify_deployed=true ;;
+              overlay.yaml) ;;
+              *) exit 0 ;;
+            esac
+          done
+          branch="automation/terraform-gen-$INPUT_SHA"
+          if [[ -n "$(gh pr list --state all --head "$branch" --json number --jq '.[].number')" ]]; then
+            exit 0
+          fi
+          git checkout --detach "$INPUT_SHA"
+          printf 'generate=true\nbranch=%s\nverify_deployed=%s\n' "$branch" "$verify_deployed" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32
+        if: steps.approved.outputs.generate == 'true'
+        with:
+          go-version-file: go.mod
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        if: steps.approved.outputs.generate == 'true'
+        with:
+          terraform_version: '1.13.5'
+          terraform_wrapper: false
+      - name: Install pinned Speakeasy
+        if: steps.approved.outputs.generate == 'true'
+        run: |
+          go run ./tools/specinputs install-speakeasy "$RUNNER_TEMP/speakeasy"
+          echo "$RUNNER_TEMP/speakeasy" >> "$GITHUB_PATH"
+      - name: Verify that refreshed inputs are still deployed
+        if: steps.approved.outputs.verify_deployed == 'true'
+        run: go run ./tools/specinputs verify-deployed
+      - name: Generate provider and docs
+        if: steps.approved.outputs.generate == 'true'
+        env:
+          SPEAKEASY_API_KEY: ${{ secrets.SPEAKEASY_API_KEY }}
+        run: make gen
+      - name: Report registration gaps and open the generated PR
+        if: steps.approved.outputs.generate == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_PR: ${{ inputs.input_pr }}
+          INPUT_SHA: ${{ inputs.input_sha }}
+          OUTPUT_BRANCH: ${{ steps.approved.outputs.branch }}
+        run: |
+          set -euo pipefail
+          if ! gh pr view "$INPUT_PR" --json state,headRefOid,reviewDecision             | jq -e --arg sha "$INPUT_SHA" '.state == "OPEN" and .headRefOid == $sha and .reviewDecision == "APPROVED"'; then
+            exit 0
+          fi
+          git diff --exit-code -- openapi.yaml openapi-source.lock.json overlay.yaml c1-overlays
+          bin/specinputs verify
+          report=$(mktemp)
+          ./bin/check -base origin/main unregistered > "$report"
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- . ':!docs'
+          if ! git diff --cached --quiet; then git commit -m "Regenerate Terraform provider"; fi
+          git add -A -- docs
+          if ! git diff --cached --quiet; then git commit -m "Regenerate Terraform provider docs"; fi
+          git push origin "HEAD:refs/heads/$OUTPUT_BRANCH"
+          body=$(mktemp)
+          {
+            printf 'Generated from the approved inputs in #%s at `%s`.\n\n' "$INPUT_PR" "$INPUT_SHA"
+            printf '%s\n\n' 'Speakeasy leaves registration to maintainers. Register any resources or data sources listed below before merging, then rerun `make generate-docs`. For integrations, update `getIntegrationResources()`.'
+            cat "$report"
+          } > "$body"
+          gh pr create --base main --head "$OUTPUT_BRANCH" --title "Regenerate Terraform provider from #$INPUT_PR" --body-file "$body"
