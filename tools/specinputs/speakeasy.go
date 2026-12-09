@@ -28,7 +28,7 @@ func installSpeakeasy(root, destination string) error {
 	}
 	release := "https://github.com/speakeasy-api/speakeasy/releases/download/v" + string(match[1]) + "/"
 	asset := "speakeasy_linux_" + runtime.GOARCH + ".zip"
-	sums, _, err := download(release+"checksums.txt", "", 64*1024)
+	sums, err := download(release+"checksums.txt", 64*1024)
 	if err != nil {
 		return err
 	}
@@ -40,7 +40,7 @@ func installSpeakeasy(root, destination string) error {
 			break
 		}
 	}
-	archive, _, err := download(release+asset, "", 128*1024*1024)
+	archive, err := download(release+asset, 128*1024*1024)
 	if err != nil {
 		return err
 	}

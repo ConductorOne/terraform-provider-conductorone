@@ -22,14 +22,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Refresh from the matching Insulator deployment
-        env:
-          C1_BUILDKITE_READ_TOKEN: ${{ secrets.C1_BUILDKITE_READ_TOKEN }}
-        run: |
-          if [[ -z "$C1_BUILDKITE_READ_TOKEN" ]]; then
-            echo "::notice::Set the read-only C1_BUILDKITE_READ_TOKEN secret to enable refreshes."
-            exit 0
-          fi
-          go run ./tools/specinputs refresh --if-available
+        run: go run ./tools/specinputs refresh --if-available
       - name: Open the input review PR
         env:
           GH_TOKEN: ${{ github.token }}

@@ -28,12 +28,11 @@ vendor:
 	go mod vendor
 
 APIGW_VERSION := v0.7.0
-BUNDLE ?=
 C1_SHA ?=
 
 .PHONY: refresh-spec prepare-spec check-spec check-speakeasy gen
 refresh-spec: bin/specinputs
-	bin/specinputs refresh $(if $(BUNDLE),--bundle "$(BUNDLE)") $(if $(C1_SHA),--revision "$(C1_SHA)")
+	bin/specinputs refresh $(if $(C1_SHA),--revision "$(C1_SHA)")
 
 bin/tfoverlay: Makefile
 	GOBIN="$(CURDIR)/bin" go install github.com/ductone/protoc-gen-apigw/cmd/tfoverlay@$(APIGW_VERSION)
