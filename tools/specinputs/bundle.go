@@ -4,23 +4,22 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"maps"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
-	"strings"
 	"time"
 )
 
-const insulatorSpec = "https://insulator.conductor.one/api/v1/openapi.yaml"
-const buildkitePipeline = "https://api.buildkite.com/v2/organizations/conductorone/pipelines/c1"
-const bundleArtifact = "artifacts/terraform-overlay-bundle.json"
+const insulatorHost = "insulator.conductor.one"
+const insulatorBundle = "https://" + insulatorHost + "/api/v1/openapi-terraform.json"
 const maxDownload = 16 * 1024 * 1024
 
 var revisionPattern = regexp.MustCompile(`^[a-f0-9]{40}$`)
@@ -47,17 +46,13 @@ type bundleOverlay struct {
 }
 
 type overlayBundle struct {
-	Version      int             `json:"version"`
-	C1Revision   string          `json:"c1_revision"`
-	APIGWVersion string          `json:"apigw_version"`
-	SourceSHA256 string          `json:"source_sha256"`
-	Overlays     []bundleOverlay `json:"overlays"`
-}
-
-type deployedSpec struct {
-	revision string
-	source   string
-	body     []byte
+	Version       int             `json:"version"`
+	C1Revision    string          `json:"c1_revision"`
+	APIGWVersion  string          `json:"apigw_version"`
+	SourceSHA256  string          `json:"source_sha256"`
+	OpenAPI       string          `json:"openapi"`
+	OpenAPISHA256 string          `json:"openapi_sha256"`
+	Overlays      []bundleOverlay `json:"overlays"`
 }
 
 func checksum(data []byte) string {
@@ -71,99 +66,53 @@ var httpClient = &http.Client{
 		if req.URL.Scheme != "https" || len(via) > 10 {
 			return fmt.Errorf("invalid download redirect")
 		}
-		if req.URL.Host != via[0].URL.Host {
-			req.Header.Del("Authorization")
+		if via[0].URL.Host == insulatorHost && req.URL.Host != insulatorHost {
+			return fmt.Errorf("invalid Insulator bundle redirect")
 		}
 		return nil
 	},
 }
 
-func download(address, token string, limit int64) ([]byte, http.Header, error) {
+type downloadStatusError struct {
+	host string
+	code int
+}
+
+func (err *downloadStatusError) Error() string {
+	return fmt.Sprintf("%s returned HTTP %d", err.host, err.code)
+}
+
+func download(address string, limit int64) ([]byte, error) {
 	req, err := http.NewRequest(http.MethodGet, address, nil)
 	if err != nil {
-		return nil, nil, err
-	}
-	if token != "" {
-		req.Header.Set("Authorization", "Bearer "+token)
+		return nil, err
 	}
 	response, err := httpClient.Do(req)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return nil, nil, fmt.Errorf("%s returned HTTP %d", req.URL.Host, response.StatusCode)
+		return nil, &downloadStatusError{host: req.URL.Host, code: response.StatusCode}
 	}
 	data, err := io.ReadAll(io.LimitReader(response.Body, limit+1))
 	if err != nil {
-		return nil, nil, err
-	}
-	if int64(len(data)) > limit {
-		return nil, nil, fmt.Errorf("download from %s exceeds the size limit", req.URL.Host)
-	}
-	return data, response.Header, nil
-}
-
-func fetchDeployedSpec() (deployedSpec, error) {
-	data, headers, err := download(insulatorSpec, "", maxDownload)
-	return deployedSpec{
-		revision: headers.Get("X-ConductorOne-Revision"),
-		source:   headers.Get("X-ConductorOne-OpenAPI-Source-SHA256"),
-		body:     data,
-	}, err
-}
-
-func buildkiteJSON(address, token string, value any) error {
-	data, _, err := download(address, token, maxDownload)
-	if err != nil {
-		return err
-	}
-	return json.Unmarshal(data, value)
-}
-
-func fetchBundle(revision, token string) (*overlayBundle, error) {
-	var builds []struct {
-		Branch string `json:"branch"`
-		Commit string `json:"commit"`
-		Number int    `json:"number"`
-	}
-	query := url.Values{"branch": {"main"}, "commit": {revision}, "state": {"passed"}, "per_page": {"10"}}
-	if err := buildkiteJSON(buildkitePipeline+"/builds?"+query.Encode(), token, &builds); err != nil {
 		return nil, err
 	}
-	for _, build := range builds {
-		if build.Commit != revision || build.Branch != "main" {
-			continue
-		}
-		prefix := fmt.Sprintf("%s/builds/%d/", buildkitePipeline, build.Number)
-		var artifacts []struct {
-			Path        string `json:"path"`
-			State       string `json:"state"`
-			DownloadURL string `json:"download_url"`
-		}
-		for page := 1; ; page++ {
-			if err := buildkiteJSON(fmt.Sprintf("%sartifacts?per_page=100&page=%d", prefix, page), token, &artifacts); err != nil {
-				return nil, err
-			}
-			for _, artifact := range artifacts {
-				if artifact.Path != bundleArtifact || artifact.State != "finished" {
-					continue
-				}
-				if !strings.HasPrefix(artifact.DownloadURL, prefix) {
-					return nil, fmt.Errorf("unexpected Buildkite artifact URL")
-				}
-				var bundle overlayBundle
-				if err := buildkiteJSON(artifact.DownloadURL, token, &bundle); err != nil {
-					return nil, err
-				}
-				return &bundle, nil
-			}
-			if len(artifacts) < 100 {
-				break
-			}
-		}
+	if int64(len(data)) > limit {
+		return nil, fmt.Errorf("download from %s exceeds the size limit", req.URL.Host)
 	}
-	return nil, nil
+	return data, nil
+}
+
+func fetchBundle(address string) (overlayBundle, error) {
+	data, err := download(address, maxDownload)
+	if err != nil {
+		return overlayBundle{}, err
+	}
+	var bundle overlayBundle
+	err = json.Unmarshal(data, &bundle)
+	return bundle, err
 }
 
 func addOverlay(overlays map[string]string, item overlayFile) error {
@@ -237,42 +186,56 @@ func readLock(root string) (lock, error) {
 	return current, nil
 }
 
-func adopt(root string, current lock, deployed deployedSpec, bundle overlayBundle) (bool, error) {
-	if bundle.Version != 1 || bundle.C1Revision != deployed.revision ||
-		bundle.SourceSHA256 != deployed.source || bundle.APIGWVersion == "" {
-		return false, fmt.Errorf("the bundle does not match the OpenAPI source deployed to Insulator")
+func (bundle overlayBundle) pin() (lock, error) {
+	if bundle.Version != 1 || !revisionPattern.MatchString(bundle.C1Revision) ||
+		!checksumPattern.MatchString(bundle.SourceSHA256) || bundle.APIGWVersion == "" ||
+		bundle.OpenAPI == "" || bundle.Overlays == nil {
+		return lock{}, fmt.Errorf("invalid Insulator bundle metadata")
+	}
+	if checksum([]byte(bundle.OpenAPI)) != bundle.OpenAPISHA256 {
+		return lock{}, fmt.Errorf("bundle OpenAPI checksum mismatch")
 	}
 	next := lock{
-		Version: 1, C1Revision: deployed.revision, SourceSHA256: deployed.source,
-		APIGWVersion: bundle.APIGWVersion, OpenAPISHA256: checksum(deployed.body),
+		Version: 1, C1Revision: bundle.C1Revision, SourceSHA256: bundle.SourceSHA256,
+		APIGWVersion: bundle.APIGWVersion, OpenAPISHA256: bundle.OpenAPISHA256,
 		Overlays: make([]overlayFile, 0, len(bundle.Overlays)),
 	}
 	overlayPaths := make(map[string]string, len(bundle.Overlays))
 	for _, item := range bundle.Overlays {
 		if err := addOverlay(overlayPaths, item.overlayFile); err != nil {
-			return false, err
+			return lock{}, err
 		}
 		if checksum([]byte(item.Content)) != item.SHA256 {
-			return false, fmt.Errorf("bundle checksum mismatch for %s", item.Path)
+			return lock{}, fmt.Errorf("bundle checksum mismatch for %s", item.Path)
 		}
 		next.Overlays = append(next.Overlays, item.overlayFile)
 	}
 	sort.Slice(next.Overlays, func(i, j int) bool { return next.Overlays[i].Path < next.Overlays[j].Path })
-	previousPaths := make(map[string]string, len(current.Overlays))
-	for _, item := range current.Overlays {
-		previousPaths[item.Path] = item.SHA256
+	return next, nil
+}
+
+func (current lock) sameInputs(next lock) bool {
+	return current.OpenAPISHA256 == next.OpenAPISHA256 && current.APIGWVersion == next.APIGWVersion &&
+		slices.Equal(current.Overlays, next.Overlays)
+}
+
+func adopt(root string, current lock, bundle overlayBundle) (bool, error) {
+	next, err := bundle.pin()
+	if err != nil {
+		return false, err
 	}
-	if current.C1Revision != "" && current.OpenAPISHA256 == next.OpenAPISHA256 &&
-		current.APIGWVersion == next.APIGWVersion && maps.Equal(previousPaths, overlayPaths) {
+	if current.C1Revision != "" && current.sameInputs(next) {
 		return false, nil
 	}
+	overlayPaths := make(map[string]bool, len(next.Overlays))
 	for _, item := range bundle.Overlays {
+		overlayPaths[item.Path] = true
 		if err := writeFile(filepath.Join(root, overlayDir, item.Path), []byte(item.Content)); err != nil {
 			return false, err
 		}
 	}
 	for _, item := range current.Overlays {
-		if _, keep := overlayPaths[item.Path]; !keep {
+		if !overlayPaths[item.Path] {
 			if err := os.Remove(filepath.Join(root, overlayDir, item.Path)); err != nil {
 				return false, err
 			}
@@ -282,57 +245,29 @@ func adopt(root string, current lock, deployed deployedSpec, bundle overlayBundl
 	if err != nil {
 		return false, err
 	}
-	if err := writeFile(filepath.Join(root, specPath), deployed.body); err != nil {
+	if err := writeFile(filepath.Join(root, specPath), []byte(bundle.OpenAPI)); err != nil {
 		return false, err
 	}
 	return true, writeFile(filepath.Join(root, lockPath), append(data, '\n'))
 }
 
-func refresh(root string, current lock, bundlePath, expectedRevision string, optional bool) error {
-	deployed, err := fetchDeployedSpec()
+func refresh(root string, current lock, expectedRevision string, optional bool) error {
+	bundle, err := fetchBundle(insulatorBundle)
 	if err != nil {
+		var status *downloadStatusError
+		if optional && errors.As(err, &status) &&
+			(status.code == http.StatusNotFound || status.code == http.StatusServiceUnavailable) {
+			fmt.Println("Waiting for a Terraform OpenAPI bundle on Insulator.")
+			return nil
+		}
 		return err
 	}
-	if !revisionPattern.MatchString(deployed.revision) || !checksumPattern.MatchString(deployed.source) {
-		if optional {
-			fmt.Println("Waiting for Insulator to publish OpenAPI revision headers.")
-			return nil
-		}
-		return fmt.Errorf("missing attested revision and source checksum from Insulator")
+	if expectedRevision != "" && bundle.C1Revision != expectedRevision {
+		return fmt.Errorf("deployed revision from Insulator is %s, expected %s", bundle.C1Revision, expectedRevision)
 	}
-	if expectedRevision != "" && deployed.revision != expectedRevision {
-		return fmt.Errorf("deployed revision from Insulator is %s, expected %s", deployed.revision, expectedRevision)
-	}
-	if current.C1Revision == deployed.revision && current.OpenAPISHA256 == checksum(deployed.body) && bundlePath == "" {
-		fmt.Println("The deployed spec is already pinned.")
-		return nil
-	}
-	var bundle *overlayBundle
-	if bundlePath != "" {
-		bundle = &overlayBundle{}
-		if err := readJSON(bundlePath, bundle); err != nil {
-			return err
-		}
-	} else {
-		token := os.Getenv("C1_BUILDKITE_READ_TOKEN")
-		if token == "" {
-			return fmt.Errorf("set C1_BUILDKITE_READ_TOKEN or pass a local bundle")
-		}
-		bundle, err = fetchBundle(deployed.revision, token)
-		if err != nil {
-			return err
-		}
-	}
-	if bundle == nil {
-		if optional {
-			fmt.Printf("Waiting for a successful C1 Buildkite bundle for %s.\n", deployed.revision)
-			return nil
-		}
-		return fmt.Errorf("no Buildkite bundle available for %s", deployed.revision)
-	}
-	changed, err := adopt(root, current, deployed, *bundle)
+	changed, err := adopt(root, current, bundle)
 	if err == nil && changed {
-		fmt.Printf("Pinned the deployed Insulator spec and %d companion overlays from %s.\n", len(bundle.Overlays), deployed.revision)
+		fmt.Printf("Pinned the deployed Insulator spec and %d companion overlays from %s.\n", len(bundle.Overlays), bundle.C1Revision)
 	}
 	return err
 }

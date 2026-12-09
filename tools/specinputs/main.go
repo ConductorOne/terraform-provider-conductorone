@@ -90,26 +90,29 @@ func run(args []string) error {
 	switch args[0] {
 	case "refresh":
 		flags := flag.NewFlagSet("refresh", flag.ContinueOnError)
-		bundlePath := flags.String("bundle", "", "local Buildkite bundle")
 		revision := flags.String("revision", "", "expected deployed C1 revision")
 		optional := flags.Bool("if-available", false, "skip revisions that cannot be imported yet")
 		if err := flags.Parse(args[1:]); err != nil {
 			return err
 		}
-		return refresh(root, current, *bundlePath, *revision, *optional)
+		return refresh(root, current, *revision, *optional)
 	case "verify":
 		return nil
 	case "verify-deployed":
 		if current.C1Revision == "" {
 			return fmt.Errorf("the historical snapshot has no verified Insulator revision; refresh it first")
 		}
-		deployed, err := fetchDeployedSpec()
+		bundle, err := fetchBundle(insulatorBundle)
 		if err != nil {
 			return err
 		}
-		if deployed.revision != current.C1Revision || deployed.source != current.SourceSHA256 ||
-			checksum(deployed.body) != current.OpenAPISHA256 {
-			return fmt.Errorf("the pinned revision and spec do not match Insulator")
+		deployed, err := bundle.pin()
+		if err != nil {
+			return err
+		}
+		if deployed.C1Revision != current.C1Revision || deployed.SourceSHA256 != current.SourceSHA256 ||
+			!current.sameInputs(deployed) {
+			return fmt.Errorf("the pinned spec and overlays do not match Insulator")
 		}
 		return nil
 	case "prepare", "check":
