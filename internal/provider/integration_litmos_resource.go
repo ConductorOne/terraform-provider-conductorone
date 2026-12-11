@@ -373,5 +373,5 @@ func (r *IntegrationLitmosResource) Delete(ctx context.Context, req resource.Del
 }
 
 func (r *IntegrationLitmosResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }

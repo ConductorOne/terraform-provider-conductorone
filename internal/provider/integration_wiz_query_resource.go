@@ -414,5 +414,5 @@ func (r *IntegrationWizQueryResource) Delete(ctx context.Context, req resource.D
 }
 
 func (r *IntegrationWizQueryResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }

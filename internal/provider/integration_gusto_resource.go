@@ -361,5 +361,5 @@ func (r *IntegrationGustoResource) Delete(ctx context.Context, req resource.Dele
 }
 
 func (r *IntegrationGustoResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }

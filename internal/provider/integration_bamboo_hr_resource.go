@@ -367,5 +367,5 @@ func (r *IntegrationBambooHrResource) Delete(ctx context.Context, req resource.D
 }
 
 func (r *IntegrationBambooHrResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }

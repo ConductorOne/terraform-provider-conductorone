@@ -362,5 +362,5 @@ func (r *IntegrationTemporalCloudResource) Delete(ctx context.Context, req resou
 }
 
 func (r *IntegrationTemporalCloudResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }

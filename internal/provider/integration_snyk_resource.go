@@ -378,5 +378,5 @@ func (r *IntegrationSnykResource) Delete(ctx context.Context, req resource.Delet
 }
 
 func (r *IntegrationSnykResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }

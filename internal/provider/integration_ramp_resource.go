@@ -356,5 +356,5 @@ func (r *IntegrationRampResource) Delete(ctx context.Context, req resource.Delet
 }
 
 func (r *IntegrationRampResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }

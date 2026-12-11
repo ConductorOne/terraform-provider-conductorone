@@ -368,5 +368,5 @@ func (r *IntegrationGithubV2TestResource) Delete(ctx context.Context, req resour
 }
 
 func (r *IntegrationGithubV2TestResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }

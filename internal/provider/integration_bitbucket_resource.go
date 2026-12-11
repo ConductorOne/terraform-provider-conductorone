@@ -373,5 +373,5 @@ func (r *IntegrationBitbucketResource) Delete(ctx context.Context, req resource.
 }
 
 func (r *IntegrationBitbucketResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }
