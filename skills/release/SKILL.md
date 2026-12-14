@@ -5,6 +5,10 @@ description: Spec-driven release workflow for this Speakeasy-generated Terraform
 
 # Release workflow
 
+For spec or overlay changes, read the [C1 generation guide](https://github.com/ductone/c1/blob/f746873550312834fb6a55195018181d5992e527/docs/terraform-and-sdk-generation.md)
+before refreshing inputs or moving a rule into C1. Prefer the current
+`docs/terraform-and-sdk-generation.md` when you have a C1 checkout.
+
 The provider is Speakeasy-generated from `openapi.yaml`. Most of the release is mechanical, but **seven places require hand intervention**. Skipping any of them ships a broken, misleading, or silently undocumented release.
 
 ## Canonical sequence
