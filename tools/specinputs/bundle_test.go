@@ -9,6 +9,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"gopkg.in/yaml.v3"
 )
 
 func TestAdoptPinsCompanionChangesWithIdenticalSpec(t *testing.T) {
@@ -31,7 +33,10 @@ func TestAdoptPinsCompanionChangesWithIdenticalSpec(t *testing.T) {
 	first := "overlay: 1.1.0\n"
 	bundle := overlayBundle{
 		Version: 1, C1Revision: strings.Repeat("a", 40), APIGWVersion: "v0.7.0", SourceSHA256: source,
-		Overlays: []bundleOverlay{{overlayFile: overlayFile{Path: file, SHA256: checksum([]byte(first))}, Content: first}},
+		Overlays: []bundleOverlay{{
+			overlayFile: overlayFile{Path: file, SHA256: checksum([]byte(first))},
+			Content:     map[string]any{"overlay": "1.1.0"},
+		}},
 	}
 	if changed, err := adopt(root, initial, spec, bundle); err != nil || !changed {
 		t.Fatalf("first adoption: changed=%v, error=%v", changed, err)
@@ -40,9 +45,9 @@ func TestAdoptPinsCompanionChangesWithIdenticalSpec(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	next := "overlay: 1.1.0\ninfo: {title: new}\n"
+	next := "info:\n    title: new\noverlay: 1.1.0\n"
 	bundle.C1Revision = strings.Repeat("b", 40)
-	bundle.Overlays[0].Content = next
+	bundle.Overlays[0].Content["info"] = map[string]any{"title": "new"}
 	bundle.Overlays[0].SHA256 = checksum([]byte(next))
 	if changed, err := adopt(root, current, spec, bundle); err != nil || !changed {
 		t.Fatalf("overlay-only adoption: changed=%v, error=%v", changed, err)
@@ -66,6 +71,40 @@ func TestAdoptPinsCompanionChangesWithIdenticalSpec(t *testing.T) {
 	}
 }
 
+func TestBundleWireFormatsPinSameYAML(t *testing.T) {
+	const file = "c1/api/example.terraform_overlay.yaml"
+	const canonical = "actions:\n    - target: $.z\n    - target: $.a\noverlay: 1.1.0\n"
+	bundle := overlayBundle{
+		Version: 1, C1Revision: strings.Repeat("a", 40), APIGWVersion: "v0.7.0", SourceSHA256: checksum(nil),
+		Overlays: []bundleOverlay{{
+			overlayFile: overlayFile{Path: file, SHA256: checksum([]byte(canonical))},
+			Content: map[string]any{
+				"overlay": "1.1.0",
+				"actions": []map[string]any{{"target": "$.z"}, {"target": "$.a"}},
+			},
+		}},
+	}
+	for name, encode := range map[string]func(any) ([]byte, error){"json": json.Marshal, "yaml": yaml.Marshal} {
+		t.Run(name, func(t *testing.T) {
+			encoded, err := encode(bundle)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var decoded overlayBundle
+			if err := yaml.Unmarshal(encoded, &decoded); err != nil {
+				t.Fatal(err)
+			}
+			lock, contents, err := decoded.pin([]byte("openapi: 3.1.0\n"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(lock.Overlays) != 1 || string(contents[file]) != canonical {
+				t.Fatalf("unexpected pinned YAML: %q", contents[file])
+			}
+		})
+	}
+}
+
 func TestAdoptRejectsInvalidAndCorruptBundles(t *testing.T) {
 	source := checksum([]byte("embedded spec"))
 	const spec = "openapi: 3.1.0\n"
@@ -83,7 +122,10 @@ func TestAdoptRejectsInvalidAndCorruptBundles(t *testing.T) {
 			root := t.TempDir()
 			bundle := overlayBundle{
 				Version: 1, C1Revision: tc.revision, SourceSHA256: tc.source, APIGWVersion: "v0.7.0",
-				Overlays: []bundleOverlay{{overlayFile: overlayFile{Path: tc.path, SHA256: tc.overlayDigest}, Content: "wrong"}},
+				Overlays: []bundleOverlay{{
+					overlayFile: overlayFile{Path: tc.path, SHA256: tc.overlayDigest},
+					Content:     map[string]any{"overlay": "wrong"},
+				}},
 			}
 			if changed, err := adopt(root, lock{}, []byte(tc.spec), bundle); changed || err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("changed=%v, error=%v", changed, err)
@@ -99,7 +141,7 @@ func TestAdoptRejectsInvalidAndCorruptBundles(t *testing.T) {
 func TestFetchInputsPairsMatchingDeployments(t *testing.T) {
 	const spec = "openapi: 3.1.0\n"
 	const yamlPath = "/api/v1/openapi.yaml"
-	const bundlePath = "/api/v1/openapi-terraform.json"
+	const bundlePath = "/api/v1/openapi-terraform.yaml"
 	bundle := overlayBundle{
 		Version: 1, C1Revision: strings.Repeat("a", 40), APIGWVersion: "v0.7.0", SourceSHA256: checksum(nil),
 		Overlays: []bundleOverlay{},
@@ -131,7 +173,7 @@ func TestFetchInputsPairsMatchingDeployments(t *testing.T) {
 					}
 				case bundlePath:
 					bundleRequests.Add(1)
-					if err := json.NewEncoder(w).Encode(bundle); err != nil {
+					if err := yaml.NewEncoder(w).Encode(bundle); err != nil {
 						t.Error(err)
 					}
 				default:
@@ -153,7 +195,7 @@ func TestFetchInputsPairsMatchingDeployments(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			pin, err := deployed.pin(gotSpec)
+			pin, _, err := deployed.pin(gotSpec)
 			if err != nil || pin.C1Revision != bundle.C1Revision || pin.OpenAPISHA256 != checksum([]byte(spec)) {
 				t.Fatalf("pin=%+v error=%v", pin, err)
 			}

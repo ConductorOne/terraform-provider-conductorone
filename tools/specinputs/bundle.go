@@ -16,11 +16,13 @@ import (
 	"slices"
 	"sort"
 	"time"
+
+	"gopkg.in/yaml.v3"
 )
 
 const insulatorHost = "insulator.conductor.one"
 const insulatorSpec = "https://" + insulatorHost + "/api/v1/openapi.yaml"
-const insulatorBundle = "https://" + insulatorHost + "/api/v1/openapi-terraform.json"
+const insulatorBundle = "https://" + insulatorHost + "/api/v1/openapi-terraform.yaml"
 const maxDownload = 16 * 1024 * 1024
 const maxPairAttempts = 3
 const revisionHeader = "X-ConductorOne-Revision"
@@ -31,8 +33,8 @@ var checksumPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
 var overlayPattern = regexp.MustCompile(`^c1/(api|webhooks)/([a-zA-Z0-9_-]+/)*[a-zA-Z0-9_.-]+\.terraform(_entity)?_overlay\.yaml$`)
 
 type overlayFile struct {
-	Path   string `json:"path"`
-	SHA256 string `json:"sha256"`
+	Path   string `json:"path" yaml:"path"`
+	SHA256 string `json:"sha256" yaml:"sha256"`
 }
 
 type lock struct {
@@ -45,16 +47,16 @@ type lock struct {
 }
 
 type bundleOverlay struct {
-	overlayFile
-	Content string `json:"content"`
+	overlayFile `yaml:",inline"`
+	Content     map[string]any `json:"content" yaml:"content"`
 }
 
 type overlayBundle struct {
-	Version      int             `json:"version"`
-	C1Revision   string          `json:"c1_revision"`
-	APIGWVersion string          `json:"apigw_version"`
-	SourceSHA256 string          `json:"source_sha256"`
-	Overlays     []bundleOverlay `json:"overlays"`
+	Version      int             `json:"version" yaml:"version"`
+	C1Revision   string          `json:"c1_revision" yaml:"c1_revision"`
+	APIGWVersion string          `json:"apigw_version" yaml:"apigw_version"`
+	SourceSHA256 string          `json:"source_sha256" yaml:"source_sha256"`
+	Overlays     []bundleOverlay `json:"overlays" yaml:"overlays"`
 }
 
 func checksum(data []byte) string {
@@ -118,7 +120,7 @@ func fetchInputs(specAddress, overlayAddress string) ([]byte, overlayBundle, err
 			return nil, overlayBundle{}, err
 		}
 		var bundle overlayBundle
-		if err := json.Unmarshal(data, &bundle); err != nil {
+		if err := yaml.Unmarshal(data, &bundle); err != nil {
 			return nil, overlayBundle{}, err
 		}
 		if headers.Get(revisionHeader) == bundle.C1Revision && headers.Get(sourceChecksumHeader) == bundle.SourceSHA256 {
@@ -202,11 +204,11 @@ func readLock(root string) (lock, error) {
 	return current, nil
 }
 
-func (bundle overlayBundle) pin(spec []byte) (lock, error) {
+func (bundle overlayBundle) pin(spec []byte) (lock, map[string][]byte, error) {
 	if bundle.Version != 1 || !revisionPattern.MatchString(bundle.C1Revision) ||
 		!checksumPattern.MatchString(bundle.SourceSHA256) || bundle.APIGWVersion == "" ||
 		len(spec) == 0 || bundle.Overlays == nil {
-		return lock{}, fmt.Errorf("invalid Insulator bundle metadata")
+		return lock{}, nil, fmt.Errorf("invalid Insulator bundle metadata")
 	}
 	next := lock{
 		Version: 1, C1Revision: bundle.C1Revision, SourceSHA256: bundle.SourceSHA256,
@@ -214,17 +216,28 @@ func (bundle overlayBundle) pin(spec []byte) (lock, error) {
 		Overlays: make([]overlayFile, 0, len(bundle.Overlays)),
 	}
 	overlayPaths := make(map[string]string, len(bundle.Overlays))
+	contents := make(map[string][]byte, len(bundle.Overlays))
 	for _, item := range bundle.Overlays {
 		if err := addOverlay(overlayPaths, item.overlayFile); err != nil {
-			return lock{}, err
+			return lock{}, nil, err
 		}
-		if checksum([]byte(item.Content)) != item.SHA256 {
-			return lock{}, fmt.Errorf("bundle checksum mismatch for %s", item.Path)
+		if len(item.Content) == 0 {
+			return lock{}, nil, fmt.Errorf("overlay content must be a nonempty object for %s", item.Path)
 		}
+		// Match C1's canonical YAML encoding, with sorted map keys and
+		// action order preserved, regardless of the bundle's wire format.
+		content, err := yaml.Marshal(item.Content)
+		if err != nil {
+			return lock{}, nil, fmt.Errorf("encode canonical YAML for %s: %w", item.Path, err)
+		}
+		if checksum(content) != item.SHA256 {
+			return lock{}, nil, fmt.Errorf("bundle checksum mismatch for %s", item.Path)
+		}
+		contents[item.Path] = content
 		next.Overlays = append(next.Overlays, item.overlayFile)
 	}
 	sort.Slice(next.Overlays, func(i, j int) bool { return next.Overlays[i].Path < next.Overlays[j].Path })
-	return next, nil
+	return next, contents, nil
 }
 
 func (current lock) sameInputs(next lock) bool {
@@ -233,7 +246,7 @@ func (current lock) sameInputs(next lock) bool {
 }
 
 func adopt(root string, current lock, spec []byte, bundle overlayBundle) (bool, error) {
-	next, err := bundle.pin(spec)
+	next, contents, err := bundle.pin(spec)
 	if err != nil {
 		return false, err
 	}
@@ -241,9 +254,9 @@ func adopt(root string, current lock, spec []byte, bundle overlayBundle) (bool, 
 		return false, nil
 	}
 	overlayPaths := make(map[string]bool, len(next.Overlays))
-	for _, item := range bundle.Overlays {
+	for _, item := range next.Overlays {
 		overlayPaths[item.Path] = true
-		if err := writeFile(filepath.Join(root, overlayDir, item.Path), []byte(item.Content)); err != nil {
+		if err := writeFile(filepath.Join(root, overlayDir, item.Path), contents[item.Path]); err != nil {
 			return false, err
 		}
 	}

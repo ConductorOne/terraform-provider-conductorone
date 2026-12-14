@@ -106,7 +106,7 @@ func run(args []string) error {
 		if err != nil {
 			return err
 		}
-		deployed, err := bundle.pin(spec)
+		deployed, _, err := bundle.pin(spec)
 		if err != nil {
 			return err
 		}
