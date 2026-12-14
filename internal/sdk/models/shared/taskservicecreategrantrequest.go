@@ -11,18 +11,17 @@ type TaskServiceCreateGrantRequest struct {
 	AppEntitlementID string `json:"appEntitlementId"`
 	// The ID of the app that is associated with the entitlement.
 	AppID string `json:"appId"`
-	// The ID of the app user to grant access for. This field and identityUserId cannot both be set for a given request.
+	// The application account ID receiving access. Required unless identityUserId is set. If both are supplied, the account must belong to that user.
 	AppUserID *string `json:"appUserId,omitempty"`
 	// The description of the request.
 	Description *string `json:"description,omitempty"`
 	// Boolean stating whether or not the task is marked as emergency access.
 	EmergencyAccess *bool   `json:"emergencyAccess,omitempty"`
 	GrantDuration   *string `json:"grantDuration,omitempty"`
-	// The ID of the user associated with the app user we are granting access for. This field cannot be set if appUserID is also set.
-	IdentityUserID *string      `json:"identityUserId,omitempty"`
-	RequestData    *RequestData `json:"requestData,omitempty"`
-	// The TaskGrantSource message tracks which external URL was the source of the specificed grant ticket.
-	TaskGrantSource *TaskGrantSource `json:"source,omitempty"`
+	// The C1 user ID receiving access. Required unless appUserId is set. If both are supplied, the account must belong to this user.
+	IdentityUserID *string          `json:"identityUserId,omitempty"`
+	RequestData    *RequestData     `json:"requestData,omitempty"`
+	Source         *TaskGrantSource `json:"source,omitempty"`
 }
 
 func (t *TaskServiceCreateGrantRequest) GetAppEntitlementID() string {
@@ -81,9 +80,9 @@ func (t *TaskServiceCreateGrantRequest) GetRequestData() *RequestData {
 	return t.RequestData
 }
 
-func (t *TaskServiceCreateGrantRequest) GetTaskGrantSource() *TaskGrantSource {
+func (t *TaskServiceCreateGrantRequest) GetSource() *TaskGrantSource {
 	if t == nil {
 		return nil
 	}
-	return t.TaskGrantSource
+	return t.Source
 }

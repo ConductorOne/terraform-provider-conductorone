@@ -7,6 +7,34 @@ import (
 	"time"
 )
 
+// CompileStatus - Compile state of the published commit for the function's current
+//
+//	configuration. Populated by GetFunction only; unset in list responses.
+type CompileStatus string
+
+const (
+	CompileStatusFunctionCompileStatusUnspecified CompileStatus = "FUNCTION_COMPILE_STATUS_UNSPECIFIED"
+	CompileStatusFunctionCompileStatusNotCompiled CompileStatus = "FUNCTION_COMPILE_STATUS_NOT_COMPILED"
+	CompileStatusFunctionCompileStatusCompiling   CompileStatus = "FUNCTION_COMPILE_STATUS_COMPILING"
+	CompileStatusFunctionCompileStatusReady       CompileStatus = "FUNCTION_COMPILE_STATUS_READY"
+	CompileStatusFunctionCompileStatusFailed      CompileStatus = "FUNCTION_COMPILE_STATUS_FAILED"
+)
+
+func (e CompileStatus) ToPointer() *CompileStatus {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *CompileStatus) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "FUNCTION_COMPILE_STATUS_UNSPECIFIED", "FUNCTION_COMPILE_STATUS_NOT_COMPILED", "FUNCTION_COMPILE_STATUS_COMPILING", "FUNCTION_COMPILE_STATUS_READY", "FUNCTION_COMPILE_STATUS_FAILED":
+			return true
+		}
+	}
+	return false
+}
+
 // FunctionType - The functionType field.
 type FunctionType string
 
@@ -14,6 +42,7 @@ const (
 	FunctionTypeFunctionTypeUnspecified FunctionType = "FUNCTION_TYPE_UNSPECIFIED"
 	FunctionTypeFunctionTypeAny         FunctionType = "FUNCTION_TYPE_ANY"
 	FunctionTypeFunctionTypeCodeMode    FunctionType = "FUNCTION_TYPE_CODE_MODE"
+	FunctionTypeFunctionTypeConnector   FunctionType = "FUNCTION_TYPE_CONNECTOR"
 )
 
 func (e FunctionType) ToPointer() *FunctionType {
@@ -24,7 +53,7 @@ func (e FunctionType) ToPointer() *FunctionType {
 func (e *FunctionType) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "FUNCTION_TYPE_UNSPECIFIED", "FUNCTION_TYPE_ANY", "FUNCTION_TYPE_CODE_MODE":
+		case "FUNCTION_TYPE_UNSPECIFIED", "FUNCTION_TYPE_ANY", "FUNCTION_TYPE_CODE_MODE", "FUNCTION_TYPE_CONNECTOR":
 			return true
 		}
 	}
@@ -33,8 +62,25 @@ func (e *FunctionType) IsExact() bool {
 
 // Function represents a customer-provided code extension in the API
 type Function struct {
-	CreatedAt *time.Time `json:"createdAt,omitempty"`
-	DeletedAt *time.Time `json:"deletedAt,omitempty"`
+	// browser_enabled marks the function as browser-capable: the executor
+	//  supervises a headless Chromium plus a default-deny egress proxy and
+	//  exposes CDP on loopback to the function's sandbox. Toggling it changes
+	//  the deployed image contents and executor arguments, so an update that
+	//  touches it triggers a redeployment, same as secrets or the outbound
+	//  network allowlist.
+	//
+	//  Scope today: code-mode functions only. Regular (ANY) functions run
+	//  pre-compiled binaries and the executor's compiled path has no browser
+	//  support; setting this on FUNCTION_TYPE_ANY is rejected. Connector-type
+	//  functions may join code-mode in the future.
+	BrowserEnabled *bool `json:"browserEnabled,omitempty"`
+	// Compiler output when compile_status is FUNCTION_COMPILE_STATUS_FAILED.
+	CompileError *string `json:"compileError,omitempty"`
+	// Compile state of the published commit for the function's current
+	//  configuration. Populated by GetFunction only; unset in list responses.
+	CompileStatus *CompileStatus `json:"compileStatus,omitempty"`
+	CreatedAt     *time.Time     `json:"createdAt,omitempty"`
+	DeletedAt     *time.Time     `json:"deletedAt,omitempty"`
 	// The description field.
 	Description *string `json:"description,omitempty"`
 	// The displayName field.
@@ -43,12 +89,23 @@ type Function struct {
 	FunctionType *FunctionType `json:"functionType,omitempty"`
 	// The head field.
 	Head *string `json:"head,omitempty"`
+	// IDs of every non-deleted hook that still references this function.
+	//  Read-only: maintained by the Hook API, not by CreateFunction/UpdateFunction.
+	//  Non-empty means DeleteFunction will refuse to delete until these are
+	//  removed or retargeted.
+	HookRefs []string `json:"hookRefs,omitempty"`
 	// The id field.
 	ID *string `json:"id,omitempty"`
 	// The isDraft field.
 	IsDraft *bool `json:"isDraft,omitempty"`
 	// The outboundNetworkAllowlist field.
 	OutboundNetworkAllowlist []string `json:"outboundNetworkAllowlist,omitempty"`
+	// Number of pre-warmed Lambda instances. 0 (default) leaves the function
+	//  cold-started on first invoke. > 0 reserves and provisions that many
+	//  execution environments via AWS Lambda provisioned concurrency.
+	//  Ignored for FUNCTION_TYPE_CODE_MODE functions — that value is driven
+	//  by AIGovernanceSettings.code_mode_concurrency.
+	ProvisionedConcurrency *int `json:"provisionedConcurrency,omitempty"`
 	// The publishedCommitId field.
 	PublishedCommitID *string `json:"publishedCommitId,omitempty"`
 	// Scoped role IDs define the permissions granted to this function when calling
@@ -68,6 +125,9 @@ type Function struct {
 	//  tenant has completed the FunctionsToSPN migration) and by the migration
 	//  itself, never by UpdateFunction. Retired once all functions are on SPN.
 	UseSpn *bool `json:"useSpn,omitempty"`
+	// IDs of every non-deleted workflow template whose CallFunction step still
+	//  references this function. Read-only, same semantics as hook_refs.
+	WorkflowTemplateRefs []string `json:"workflowTemplateRefs,omitempty"`
 }
 
 func (f Function) MarshalJSON() ([]byte, error) {
@@ -79,6 +139,27 @@ func (f *Function) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (f *Function) GetBrowserEnabled() *bool {
+	if f == nil {
+		return nil
+	}
+	return f.BrowserEnabled
+}
+
+func (f *Function) GetCompileError() *string {
+	if f == nil {
+		return nil
+	}
+	return f.CompileError
+}
+
+func (f *Function) GetCompileStatus() *CompileStatus {
+	if f == nil {
+		return nil
+	}
+	return f.CompileStatus
 }
 
 func (f *Function) GetCreatedAt() *time.Time {
@@ -123,6 +204,13 @@ func (f *Function) GetHead() *string {
 	return f.Head
 }
 
+func (f *Function) GetHookRefs() []string {
+	if f == nil {
+		return nil
+	}
+	return f.HookRefs
+}
+
 func (f *Function) GetID() *string {
 	if f == nil {
 		return nil
@@ -142,6 +230,13 @@ func (f *Function) GetOutboundNetworkAllowlist() []string {
 		return nil
 	}
 	return f.OutboundNetworkAllowlist
+}
+
+func (f *Function) GetProvisionedConcurrency() *int {
+	if f == nil {
+		return nil
+	}
+	return f.ProvisionedConcurrency
 }
 
 func (f *Function) GetPublishedCommitID() *string {
@@ -179,8 +274,27 @@ func (f *Function) GetUseSpn() *bool {
 	return f.UseSpn
 }
 
+func (f *Function) GetWorkflowTemplateRefs() []string {
+	if f == nil {
+		return nil
+	}
+	return f.WorkflowTemplateRefs
+}
+
 // FunctionInput - Function represents a customer-provided code extension in the API
 type FunctionInput struct {
+	// browser_enabled marks the function as browser-capable: the executor
+	//  supervises a headless Chromium plus a default-deny egress proxy and
+	//  exposes CDP on loopback to the function's sandbox. Toggling it changes
+	//  the deployed image contents and executor arguments, so an update that
+	//  touches it triggers a redeployment, same as secrets or the outbound
+	//  network allowlist.
+	//
+	//  Scope today: code-mode functions only. Regular (ANY) functions run
+	//  pre-compiled binaries and the executor's compiled path has no browser
+	//  support; setting this on FUNCTION_TYPE_ANY is rejected. Connector-type
+	//  functions may join code-mode in the future.
+	BrowserEnabled *bool `json:"browserEnabled,omitempty"`
 	// The description field.
 	Description *string `json:"description,omitempty"`
 	// The displayName field.
@@ -195,6 +309,12 @@ type FunctionInput struct {
 	IsDraft *bool `json:"isDraft,omitempty"`
 	// The outboundNetworkAllowlist field.
 	OutboundNetworkAllowlist []string `json:"outboundNetworkAllowlist,omitempty"`
+	// Number of pre-warmed Lambda instances. 0 (default) leaves the function
+	//  cold-started on first invoke. > 0 reserves and provisions that many
+	//  execution environments via AWS Lambda provisioned concurrency.
+	//  Ignored for FUNCTION_TYPE_CODE_MODE functions — that value is driven
+	//  by AIGovernanceSettings.code_mode_concurrency.
+	ProvisionedConcurrency *int `json:"provisionedConcurrency,omitempty"`
 	// The publishedCommitId field.
 	PublishedCommitID *string `json:"publishedCommitId,omitempty"`
 	// Scoped role IDs define the permissions granted to this function when calling
@@ -206,6 +326,13 @@ type FunctionInput struct {
 	ScopedRoleIds []string `json:"scopedRoleIds,omitempty"`
 	// The secret field.
 	Secret map[string]string `json:"secret,omitempty"`
+}
+
+func (f *FunctionInput) GetBrowserEnabled() *bool {
+	if f == nil {
+		return nil
+	}
+	return f.BrowserEnabled
 }
 
 func (f *FunctionInput) GetDescription() *string {
@@ -255,6 +382,13 @@ func (f *FunctionInput) GetOutboundNetworkAllowlist() []string {
 		return nil
 	}
 	return f.OutboundNetworkAllowlist
+}
+
+func (f *FunctionInput) GetProvisionedConcurrency() *int {
+	if f == nil {
+		return nil
+	}
+	return f.ProvisionedConcurrency
 }
 
 func (f *FunctionInput) GetPublishedCommitID() *string {

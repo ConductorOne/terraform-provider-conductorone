@@ -36,15 +36,26 @@ actions:
   - target: $..deletedAt
     update:
       x-speakeasy-soft-delete-property: true
-  - target: $["components"]["schemas"]["c1.api.app.v1.AppEntitlement"]["properties"]["durationUnset"]
-    update:
-      x-speakeasy-terraform-plan-only: true
+  # Keep the v1.5.0 Terraform contract: existing recurrence_rule blocks may
+  # omit frequency, and the API continues to accept the enum zero value.
+  - target: $["components"]["schemas"]["c1.api.accessreview.v1.RecurrenceRule"]["required"][?(@ == "frequency")]
+    remove: true
+  # durationUnset stays Computed (not plan-only): the API returns `{}` whenever no
+  # grant duration is set, so plan-only's UseConfigValue re-nulls it every plan.
   - target: $["components"]["schemas"]["c1.api.user.v1.User"]
     update:
       x-speakeasy-entity: User
   - target: $["components"]["schemas"]["c1.api.app.v1.AppEntitlement"]["properties"]["deprovisionerPolicy"]
     remove: true
   - target: $["components"]["schemas"]["c1.api.app.v1.AppEntitlement"]["properties"]
+    update:
+      deprovisionerPolicy:
+        allOf:
+          - $ref: '#/components/schemas/c1.api.policy.v1.ProvisionPolicy'
+          - x-speakeasy-name-override: deprovisionerPolicy
+  - target: $["components"]["schemas"]["c1.api.app.v1.CreateAppEntitlementRequestInput"]["properties"]["deprovisionerPolicy"]
+    remove: true
+  - target: $["components"]["schemas"]["c1.api.app.v1.CreateAppEntitlementRequestInput"]["properties"]
     update:
       deprovisionerPolicy:
         allOf:
@@ -74,9 +85,14 @@ actions:
   - target: $["components"]["schemas"]["c1.api.app.v1.AppEntitlementAutomationRuleNone"]
     update:
       x-speakeasy-terraform-plan-only: true
-  - target: $["components"]["schemas"]["c1.api.policy.v1.Approval"]
-    update:
-      x-speakeasy-terraform-plan-only: true
+  # Approval: do NOT mark the whole object plan-only. Object-level plan-only
+  # (UseConfigValue) stamps the config object onto the plan, re-nulling the
+  # Computed+Optional scalar leaves (allowDelegation, escalationEnabled, …)
+  # that the API always returns as literal `false` — a perpetual `false -> null`
+  # diff (IGA-1898 / IGA-1899). Mirror the ProvisionPolicy union treatment
+  # below instead: leave the parent alone and disable computed on each approver
+  # oneof member so unselected members go null while a selected member's scalar
+  # leaves keep their server value.
   # ProvisionPolicy: keep Computed: true on the parent union so API-returned
   # defaults (unconfigured_provision) don't cause perpetual diffs. Instead,
   # disable computed on each individual union member below.
@@ -100,6 +116,41 @@ actions:
     update:
       x-speakeasy-param-computed: false
   - target: $["components"]["schemas"]["c1.api.policy.v1.WebhookProvision"]
+    update:
+      x-speakeasy-param-computed: false
+  # Approval typ-oneof members: disable computed on each so unselected members
+  # plan as null (config-driven) instead of retaining stale/computed state, and
+  # so the parent Approval object no longer needs object-level plan-only. A
+  # selected member's own scalar leaves stay Computed and keep their server
+  # value, eliminating the IGA-1898/1899 `false -> null` drift.
+  - target: $["components"]["schemas"]["c1.api.policy.v1.AgentApproval"]
+    update:
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["c1.api.policy.v1.AppGroupApproval"]
+    update:
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["c1.api.policy.v1.AppOwnerApproval"]
+    update:
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["c1.api.policy.v1.EntitlementOwnerApproval"]
+    update:
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["c1.api.policy.v1.ExpressionApproval"]
+    update:
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["c1.api.policy.v1.ManagerApproval"]
+    update:
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["c1.api.policy.v1.ResourceOwnerApproval"]
+    update:
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["c1.api.policy.v1.SelfApproval"]
+    update:
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["c1.api.policy.v1.UserApproval"]
+    update:
+      x-speakeasy-param-computed: false
+  - target: $["components"]["schemas"]["c1.api.policy.v1.WebhookApproval"]
     update:
       x-speakeasy-param-computed: false
   - target: $["components"]["schemas"]["c1.api.app.v1.App"]["properties"]["appOwners"]
@@ -568,6 +619,14 @@ actions:
   - target: $["components"]["schemas"]["c1.api.attribute.v1.DeleteRiskLevelAttributeValueRequestInput"]
     update:
       x-speakeasy-terraform-ignore: true
+  # Terraform selects access profile type during creation; configured changes
+  # require replacement. Patch 09 omits the stored type from update requests.
+  - target: $["components"]["schemas"]["c1.api.requestcatalog.v1.RequestCatalog"]["properties"]["type"]
+    update:
+      x-speakeasy-param-force-new: true
+  - target: $["components"]["schemas"]["c1.api.requestcatalog.v1.RequestCatalogManagementServiceCreateRequest"]["properties"]["type"]
+    update:
+      example: REQUEST_CATALOG_TYPE_CATALOG_AND_BUNDLE
   - target: $["components"]["schemas"]["c1.api.requestcatalog.v1.RequestCatalogManagementServiceListAllEntitlementIdsPerCatalogResponse"]["properties"]["refs"]
     update:
       x-speakeasy-name-override: app_entitlements
@@ -619,6 +678,28 @@ actions:
   - target: $["components"]["schemas"]["c1.api.request_schema.v1.RequestSchema"]["properties"]["id"]
     update:
       x-speakeasy-param-suppress-computed-diff: allow
+  # IGA-743 convergence: these attributes are server-derived/computed. Without a
+  # plan-stability modifier they re-plan as "(known after apply)" on every plan
+  # after the first apply, so a config that matches the read-back never reaches
+  # an empty plan. Mirror the `id` treatment above so the prior state value is
+  # carried forward when the planned value is unknown (SuppressDiff == the
+  # framework's UseStateForUnknown). A field the user explicitly sets is left
+  # untouched (the modifier is a no-op when the planned value is known).
+  - target: $["components"]["schemas"]["c1.api.request_schema.v1.RequestSchema"]["properties"]["createdAt"]
+    update:
+      x-speakeasy-param-suppress-computed-diff: allow
+  - target: $["components"]["schemas"]["c1.api.request_schema.v1.RequestSchema"]["properties"]["justificationVisibility"]
+    update:
+      x-speakeasy-param-suppress-computed-diff: allow
+  - target: $["components"]["schemas"]["c1.api.form.v1.Form"]["properties"]["fieldGroups"]
+    update:
+      x-speakeasy-param-suppress-computed-diff: allow
+  - target: $["components"]["schemas"]["c1.api.form.v1.Form"]["properties"]["fieldRelationships"]
+    update:
+      x-speakeasy-param-suppress-computed-diff: allow
+  - target: $["components"]["schemas"]["c1.api.form.v1.Field"]["properties"]["name"]
+    update:
+      x-speakeasy-param-suppress-computed-diff: allow
   - target: $["components"]["schemas"]["c1.api.form.v1.Field"]["properties"]["stringSliceField"]
     remove: true
   ## len is a builtin function in golang, we have to rename `len` with a different name.
@@ -658,6 +739,20 @@ actions:
   - target: $["components"]["schemas"]["c1.api.accessreview.v1.AccessReviewTemplateServiceDeleteRequestInput"]
     update:
       x-speakeasy-terraform-ignore: true
+  # EPD-2734: ownerIds is a create-only field that the GET API does not return.
+  # Speakeasy auto-generates RequiresReplaceIfConfigured for create-only fields,
+  # but that causes destructive template ID churn on import. Adding ownerIds to
+  # the entity schema as plan-only prevents the force-replace behavior and
+  # preserves the configured value across reads.
+  - target: $["components"]["schemas"]["c1.api.accessreview.v1.AccessReviewTemplate"]["properties"]
+    update:
+      ownerIds:
+        description: "The IDs of the users who own this template. At least one owner is required. Owners are only applied when the template is created: changing this list later, or changing owners in ConductorOne, is not applied or detected by Terraform."
+        items:
+          type: string
+        nullable: true
+        type: array
+        x-speakeasy-terraform-plan-only: true
   - target: $["components"]["schemas"]["c1.api.accessreview.v1.AccessReviewExpandMask"]
     update:
       x-speakeasy-ignore: true
@@ -684,4 +779,23 @@ actions:
     update:
       x-speakeasy-terraform-ignore: true
 
-  
+  # These API families remain SDK-only until their Terraform lifecycles are validated.
+  # MCP resource registration and configuration are maintained in PR #265.
+  - target: $["paths"]["/api/v1/apps/{app_id}/mcp_servers"][*]["x-speakeasy-entity-operation"]
+    remove: true
+  - target: $["paths"]["/api/v1/apps/{app_id}/mcp_servers/{connector_id}"][*]["x-speakeasy-entity-operation"]
+    remove: true
+  - target: $["paths"]["/api/v1/apps/{app_id}/mcp_servers/{connector_id}/credentials"][*]["x-speakeasy-entity-operation"]
+    remove: true
+  - target: $["paths"]["/api/v1/golinks"][*]["x-speakeasy-entity-operation"]
+    remove: true
+  - target: $["paths"]["/api/v1/golinks/{id}"][*]["x-speakeasy-entity-operation"]
+    remove: true
+  - target: $["paths"]["/api/v1/session-policies/{id}/users/search"][*]["x-speakeasy-entity-operation"]
+    remove: true
+  - target: $["paths"]["/api/v1/user-attribute-mappings"][*]["x-speakeasy-entity-operation"]
+    remove: true
+  - target: $["paths"]["/api/v1/user-attribute-mappings/{id}"][*]["x-speakeasy-entity-operation"]
+    remove: true
+  - target: $["paths"]["/api/v1/user-attribute-types"][*]["x-speakeasy-entity-operation"]
+    remove: true

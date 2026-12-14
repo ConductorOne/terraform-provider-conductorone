@@ -4,29 +4,67 @@ package provider
 
 import (
 	"context"
-	"time"
-
 	"github.com/conductorone/terraform-provider-conductorone/internal/provider/typeconvert"
 	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/operations"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/shared"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"time"
 )
 
 func (r *RequestSchemaResourceModel) RefreshFromSharedRequestSchema(ctx context.Context, resp *shared.RequestSchema) diag.Diagnostics {
 	var diags diag.Diagnostics
-	r.CreatedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.CreatedAt))
-	r.DeletedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.DeletedAt))
-	r.ID = types.StringPointerValue(resp.ID)
+
+	if resp != nil {
+		r.CreatedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.CreatedAt))
+		r.DeletedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.DeletedAt))
+		diags.Append(r.RefreshFromSharedRequestSchemaForm(ctx, resp.Form)...)
+
+		if diags.HasError() {
+			return diags
+		}
+
+		r.ID = types.StringPointerValue(resp.ID)
+		if resp.JustificationVisibility != nil {
+			r.JustificationVisibility = types.StringValue(string(*resp.JustificationVisibility))
+		} else {
+			r.JustificationVisibility = types.StringNull()
+		}
+	}
+
 	return diags
 }
 
-func (r *RequestSchemaResourceModel) RefreshFromSharedForm(ctx context.Context, resp *shared.RequestSchemaForm) diag.Diagnostics {
+func (r *RequestSchemaResourceModel) RefreshFromSharedRequestSchemaForm(ctx context.Context, resp *shared.RequestSchemaForm) diag.Diagnostics {
 	var diags diag.Diagnostics
 
 	if resp != nil {
 		r.Description = types.StringPointerValue(resp.Description)
+		if resp.FieldGroups != nil {
+			r.FieldGroups = []tfTypes.FormFieldGroup{}
+
+			for _, fieldGroupsItem := range resp.FieldGroups {
+				var fieldGroups tfTypes.FormFieldGroup
+
+				fieldGroups.Default = types.BoolPointerValue(fieldGroupsItem.Default)
+				fieldGroups.DisplayName = types.StringPointerValue(fieldGroupsItem.DisplayName)
+				if fieldGroupsItem.Fields != nil {
+					fieldGroups.Fields = make([]types.String, 0, len(fieldGroupsItem.Fields))
+					for _, v := range fieldGroupsItem.Fields {
+						fieldGroups.Fields = append(fieldGroups.Fields, types.StringValue(v))
+					}
+				} else {
+					fieldGroups.Fields = nil
+				}
+				fieldGroups.HelpText = types.StringPointerValue(fieldGroupsItem.HelpText)
+				fieldGroups.Name = types.StringPointerValue(fieldGroupsItem.Name)
+
+				r.FieldGroups = append(r.FieldGroups, fieldGroups)
+			}
+		} else {
+			r.FieldGroups = nil
+		}
 		if resp.FieldRelationships != nil {
 			r.FieldRelationships = []tfTypes.FieldRelationship{}
 
@@ -38,11 +76,26 @@ func (r *RequestSchemaResourceModel) RefreshFromSharedForm(ctx context.Context, 
 				} else {
 					fieldRelationships.AtLeastOne = &tfTypes.AtLeastOne{}
 				}
+				if fieldRelationshipsItem.DependentOn == nil {
+					fieldRelationships.DependentOn = nil
+				} else {
+					fieldRelationships.DependentOn = &tfTypes.DependentOn{}
+					if fieldRelationshipsItem.DependentOn.DependencyFieldNames != nil {
+						fieldRelationships.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem.DependentOn.DependencyFieldNames))
+						for _, v := range fieldRelationshipsItem.DependentOn.DependencyFieldNames {
+							fieldRelationships.DependentOn.DependencyFieldNames = append(fieldRelationships.DependentOn.DependencyFieldNames, types.StringValue(v))
+						}
+					} else {
+						fieldRelationships.DependentOn.DependencyFieldNames = nil
+					}
+				}
 				if fieldRelationshipsItem.FieldNames != nil {
 					fieldRelationships.FieldNames = make([]types.String, 0, len(fieldRelationshipsItem.FieldNames))
 					for _, v := range fieldRelationshipsItem.FieldNames {
 						fieldRelationships.FieldNames = append(fieldRelationships.FieldNames, types.StringValue(v))
 					}
+				} else {
+					fieldRelationships.FieldNames = nil
 				}
 				if fieldRelationshipsItem.MutuallyExclusive == nil {
 					fieldRelationships.MutuallyExclusive = nil
@@ -57,6 +110,8 @@ func (r *RequestSchemaResourceModel) RefreshFromSharedForm(ctx context.Context, 
 
 				r.FieldRelationships = append(r.FieldRelationships, fieldRelationships)
 			}
+		} else {
+			r.FieldRelationships = nil
 		}
 		if resp.Fields != nil {
 			r.Fields = []tfTypes.FormField{}
@@ -64,22 +119,34 @@ func (r *RequestSchemaResourceModel) RefreshFromSharedForm(ctx context.Context, 
 			for _, fieldsItem := range resp.Fields {
 				var fields tfTypes.FormField
 
+				if fieldsItem.AdminConfig == nil {
+					fields.AdminConfig = nil
+				} else {
+					fields.AdminConfig = &tfTypes.AdminProviderConfig{}
+					fields.AdminConfig.DefaultValueCel = types.StringPointerValue(fieldsItem.AdminConfig.DefaultValueCel)
+					fields.AdminConfig.ShowToUser = types.BoolPointerValue(fieldsItem.AdminConfig.ShowToUser)
+				}
 				if fieldsItem.BoolField == nil {
 					fields.BoolField = nil
 				} else {
 					fields.BoolField = &tfTypes.BoolField{}
-					if fieldsItem.BoolField.BoolRules == nil {
-						fields.BoolField.BoolRules = nil
-					} else {
-						fields.BoolField.BoolRules = &tfTypes.BoolRules{}
-						fields.BoolField.BoolRules.Const = types.BoolPointerValue(fieldsItem.BoolField.BoolRules.Const)
-					}
 					if fieldsItem.BoolField.CheckboxField == nil {
 						fields.BoolField.CheckboxField = nil
 					} else {
 						fields.BoolField.CheckboxField = &tfTypes.CheckboxField{}
 					}
 					fields.BoolField.DefaultValue = types.BoolPointerValue(fieldsItem.BoolField.DefaultValue)
+					if fieldsItem.BoolField.Rules == nil {
+						fields.BoolField.Rules = nil
+					} else {
+						fields.BoolField.Rules = &tfTypes.BoolRules{}
+						fields.BoolField.Rules.Const = types.BoolPointerValue(fieldsItem.BoolField.Rules.Const)
+					}
+					if fieldsItem.BoolField.ToggleField == nil {
+						fields.BoolField.ToggleField = nil
+					} else {
+						fields.BoolField.ToggleField = &tfTypes.ToggleField{}
+					}
 				}
 				fields.Description = types.StringPointerValue(fieldsItem.Description)
 				fields.DisplayName = types.StringPointerValue(fieldsItem.DisplayName)
@@ -92,6 +159,8 @@ func (r *RequestSchemaResourceModel) RefreshFromSharedForm(ctx context.Context, 
 						for _, v := range fieldsItem.FileField.AcceptedFileTypes {
 							fields.FileField.AcceptedFileTypes = append(fields.FileField.AcceptedFileTypes, types.StringValue(v))
 						}
+					} else {
+						fields.FileField.AcceptedFileTypes = nil
 					}
 					if fieldsItem.FileField.FileInputField == nil {
 						fields.FileField.FileInputField = nil
@@ -105,29 +174,6 @@ func (r *RequestSchemaResourceModel) RefreshFromSharedForm(ctx context.Context, 
 				} else {
 					fields.Int64Field = &tfTypes.Int64Field{}
 					fields.Int64Field.DefaultValue = types.StringPointerValue(fieldsItem.Int64Field.DefaultValue)
-					if fieldsItem.Int64Field.Int64Rules == nil {
-						fields.Int64Field.Int64Rules = nil
-					} else {
-						fields.Int64Field.Int64Rules = &tfTypes.Int64Rules{}
-						fields.Int64Field.Int64Rules.Const = types.StringPointerValue(fieldsItem.Int64Field.Int64Rules.Const)
-						fields.Int64Field.Int64Rules.Gt = types.StringPointerValue(fieldsItem.Int64Field.Int64Rules.Gt)
-						fields.Int64Field.Int64Rules.Gte = types.StringPointerValue(fieldsItem.Int64Field.Int64Rules.Gte)
-						fields.Int64Field.Int64Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem.Int64Field.Int64Rules.IgnoreEmpty)
-						if fieldsItem.Int64Field.Int64Rules.In != nil {
-							fields.Int64Field.Int64Rules.In = make([]types.String, 0, len(fieldsItem.Int64Field.Int64Rules.In))
-							for _, v := range fieldsItem.Int64Field.Int64Rules.In {
-								fields.Int64Field.Int64Rules.In = append(fields.Int64Field.Int64Rules.In, types.StringValue(v))
-							}
-						}
-						fields.Int64Field.Int64Rules.Lt = types.StringPointerValue(fieldsItem.Int64Field.Int64Rules.Lt)
-						fields.Int64Field.Int64Rules.Lte = types.StringPointerValue(fieldsItem.Int64Field.Int64Rules.Lte)
-						if fieldsItem.Int64Field.Int64Rules.NotIn != nil {
-							fields.Int64Field.Int64Rules.NotIn = make([]types.String, 0, len(fieldsItem.Int64Field.Int64Rules.NotIn))
-							for _, v := range fieldsItem.Int64Field.Int64Rules.NotIn {
-								fields.Int64Field.Int64Rules.NotIn = append(fields.Int64Field.Int64Rules.NotIn, types.StringValue(v))
-							}
-						}
-					}
 					if fieldsItem.Int64Field.NumberField == nil {
 						fields.Int64Field.NumberField = nil
 					} else {
@@ -137,93 +183,275 @@ func (r *RequestSchemaResourceModel) RefreshFromSharedForm(ctx context.Context, 
 						fields.Int64Field.NumberField.Step = types.StringPointerValue(fieldsItem.Int64Field.NumberField.Step)
 					}
 					fields.Int64Field.Placeholder = types.StringPointerValue(fieldsItem.Int64Field.Placeholder)
+					if fieldsItem.Int64Field.Rules == nil {
+						fields.Int64Field.Rules = nil
+					} else {
+						fields.Int64Field.Rules = &tfTypes.Int64Rules{}
+						fields.Int64Field.Rules.Const = types.StringPointerValue(fieldsItem.Int64Field.Rules.Const)
+						fields.Int64Field.Rules.Gt = types.StringPointerValue(fieldsItem.Int64Field.Rules.Gt)
+						fields.Int64Field.Rules.Gte = types.StringPointerValue(fieldsItem.Int64Field.Rules.Gte)
+						fields.Int64Field.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem.Int64Field.Rules.IgnoreEmpty)
+						if fieldsItem.Int64Field.Rules.In != nil {
+							fields.Int64Field.Rules.In = make([]types.String, 0, len(fieldsItem.Int64Field.Rules.In))
+							for _, v := range fieldsItem.Int64Field.Rules.In {
+								fields.Int64Field.Rules.In = append(fields.Int64Field.Rules.In, types.StringValue(v))
+							}
+						} else {
+							fields.Int64Field.Rules.In = nil
+						}
+						fields.Int64Field.Rules.Lt = types.StringPointerValue(fieldsItem.Int64Field.Rules.Lt)
+						fields.Int64Field.Rules.Lte = types.StringPointerValue(fieldsItem.Int64Field.Rules.Lte)
+						if fieldsItem.Int64Field.Rules.NotIn != nil {
+							fields.Int64Field.Rules.NotIn = make([]types.String, 0, len(fieldsItem.Int64Field.Rules.NotIn))
+							for _, v := range fieldsItem.Int64Field.Rules.NotIn {
+								fields.Int64Field.Rules.NotIn = append(fields.Int64Field.Rules.NotIn, types.StringValue(v))
+							}
+						} else {
+							fields.Int64Field.Rules.NotIn = nil
+						}
+					}
 				}
 				fields.Name = types.StringPointerValue(fieldsItem.Name)
-				if fieldsItem.FormStringField == nil {
-					fields.FormStringField = nil
+				if fieldsItem.Oauth2Field == nil {
+					fields.Oauth2Field = nil
 				} else {
-					fields.FormStringField = &tfTypes.FormStringField{}
-					fields.FormStringField.DefaultValue = types.StringPointerValue(fieldsItem.FormStringField.DefaultValue)
-					if fieldsItem.FormStringField.PasswordField == nil {
-						fields.FormStringField.PasswordField = nil
+					fields.Oauth2Field = &tfTypes.Oauth2Field{}
+					if fieldsItem.Oauth2Field.Oauth2FieldView == nil {
+						fields.Oauth2Field.Oauth2FieldView = nil
 					} else {
-						fields.FormStringField.PasswordField = &tfTypes.PasswordField{}
+						fields.Oauth2Field.Oauth2FieldView = &tfTypes.Oauth2FieldView{}
 					}
-					fields.FormStringField.Placeholder = types.StringPointerValue(fieldsItem.FormStringField.Placeholder)
-					if fieldsItem.FormStringField.SelectField == nil {
-						fields.FormStringField.SelectField = nil
+				}
+				fields.ReadOnly = types.BoolPointerValue(fieldsItem.ReadOnly)
+				fields.Required = types.BoolPointerValue(fieldsItem.Required)
+				if fieldsItem.SharedConfig == nil {
+					fields.SharedConfig = nil
+				} else {
+					fields.SharedConfig = &tfTypes.SharedProviderConfig{}
+					fields.SharedConfig.DefaultValueCel = types.StringPointerValue(fieldsItem.SharedConfig.DefaultValueCel)
+					fields.SharedConfig.InputTransformationCel = types.StringPointerValue(fieldsItem.SharedConfig.InputTransformationCel)
+					fields.SharedConfig.LockDefaultValues = types.BoolPointerValue(fieldsItem.SharedConfig.LockDefaultValues)
+				}
+				if fieldsItem.StringField == nil {
+					fields.StringField = nil
+				} else {
+					fields.StringField = &tfTypes.FormStringField{}
+					if fieldsItem.StringField.DateField == nil {
+						fields.StringField.DateField = nil
 					} else {
-						fields.FormStringField.SelectField = &tfTypes.SelectField{}
-						if fieldsItem.FormStringField.SelectField.Options != nil {
-							fields.FormStringField.SelectField.Options = []tfTypes.SelectOption{}
+						fields.StringField.DateField = &tfTypes.DateField{}
+						fields.StringField.DateField.DefaultToToday = types.BoolPointerValue(fieldsItem.StringField.DateField.DefaultToToday)
+						fields.StringField.DateField.MaxDate = types.StringPointerValue(fieldsItem.StringField.DateField.MaxDate)
+						fields.StringField.DateField.MaxDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem.StringField.DateField.MaxDaysFromToday))
+						fields.StringField.DateField.MinDate = types.StringPointerValue(fieldsItem.StringField.DateField.MinDate)
+						fields.StringField.DateField.MinDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem.StringField.DateField.MinDaysFromToday))
+					}
+					fields.StringField.DefaultValue = types.StringPointerValue(fieldsItem.StringField.DefaultValue)
+					if fieldsItem.StringField.PasswordField == nil {
+						fields.StringField.PasswordField = nil
+					} else {
+						fields.StringField.PasswordField = &tfTypes.PasswordField{}
+						fields.StringField.PasswordField.Multiline = types.BoolPointerValue(fieldsItem.StringField.PasswordField.Multiline)
+					}
+					if fieldsItem.StringField.PickerField == nil {
+						fields.StringField.PickerField = nil
+					} else {
+						fields.StringField.PickerField = &tfTypes.PickerField{}
+						if fieldsItem.StringField.PickerField.AppUserPicker == nil {
+							fields.StringField.PickerField.AppUserPicker = nil
+						} else {
+							fields.StringField.PickerField.AppUserPicker = &tfTypes.AppUserFilter{}
+							fields.StringField.PickerField.AppUserPicker.AppID = types.StringPointerValue(fieldsItem.StringField.PickerField.AppUserPicker.AppID)
+						}
+						if fieldsItem.StringField.PickerField.C1UserPicker == nil {
+							fields.StringField.PickerField.C1UserPicker = nil
+						} else {
+							fields.StringField.PickerField.C1UserPicker = &tfTypes.C1UserFilter{}
+							if fieldsItem.StringField.PickerField.C1UserPicker.ExcludeUserIds != nil {
+								fields.StringField.PickerField.C1UserPicker.ExcludeUserIds = make([]types.String, 0, len(fieldsItem.StringField.PickerField.C1UserPicker.ExcludeUserIds))
+								for _, v := range fieldsItem.StringField.PickerField.C1UserPicker.ExcludeUserIds {
+									fields.StringField.PickerField.C1UserPicker.ExcludeUserIds = append(fields.StringField.PickerField.C1UserPicker.ExcludeUserIds, types.StringValue(v))
+								}
+							} else {
+								fields.StringField.PickerField.C1UserPicker.ExcludeUserIds = nil
+							}
+							fields.StringField.PickerField.C1UserPicker.IncludeDeactivated = types.BoolPointerValue(fieldsItem.StringField.PickerField.C1UserPicker.IncludeDeactivated)
+							if fieldsItem.StringField.PickerField.C1UserPicker.UserIds != nil {
+								fields.StringField.PickerField.C1UserPicker.UserIds = make([]types.String, 0, len(fieldsItem.StringField.PickerField.C1UserPicker.UserIds))
+								for _, v := range fieldsItem.StringField.PickerField.C1UserPicker.UserIds {
+									fields.StringField.PickerField.C1UserPicker.UserIds = append(fields.StringField.PickerField.C1UserPicker.UserIds, types.StringValue(v))
+								}
+							} else {
+								fields.StringField.PickerField.C1UserPicker.UserIds = nil
+							}
+						}
+						if fieldsItem.StringField.PickerField.ResourcePicker == nil {
+							fields.StringField.PickerField.ResourcePicker = nil
+						} else {
+							fields.StringField.PickerField.ResourcePicker = &tfTypes.AppResourceFilter{}
+							fields.StringField.PickerField.ResourcePicker.AppID = types.StringPointerValue(fieldsItem.StringField.PickerField.ResourcePicker.AppID)
+							fields.StringField.PickerField.ResourcePicker.ResourceTypeID = types.StringPointerValue(fieldsItem.StringField.PickerField.ResourcePicker.ResourceTypeID)
+						}
+					}
+					fields.StringField.Placeholder = types.StringPointerValue(fieldsItem.StringField.Placeholder)
+					if fieldsItem.StringField.Rules == nil {
+						fields.StringField.Rules = nil
+					} else {
+						fields.StringField.Rules = &tfTypes.StringRules{}
+						fields.StringField.Rules.Address = types.BoolPointerValue(fieldsItem.StringField.Rules.Address)
+						fields.StringField.Rules.Const = types.StringPointerValue(fieldsItem.StringField.Rules.Const)
+						fields.StringField.Rules.Contains = types.StringPointerValue(fieldsItem.StringField.Rules.Contains)
+						fields.StringField.Rules.Email = types.BoolPointerValue(fieldsItem.StringField.Rules.Email)
+						fields.StringField.Rules.Hostname = types.BoolPointerValue(fieldsItem.StringField.Rules.Hostname)
+						fields.StringField.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem.StringField.Rules.IgnoreEmpty)
+						if fieldsItem.StringField.Rules.In != nil {
+							fields.StringField.Rules.In = make([]types.String, 0, len(fieldsItem.StringField.Rules.In))
+							for _, v := range fieldsItem.StringField.Rules.In {
+								fields.StringField.Rules.In = append(fields.StringField.Rules.In, types.StringValue(v))
+							}
+						} else {
+							fields.StringField.Rules.In = nil
+						}
+						fields.StringField.Rules.IP = types.BoolPointerValue(fieldsItem.StringField.Rules.IP)
+						fields.StringField.Rules.Ipv4 = types.BoolPointerValue(fieldsItem.StringField.Rules.Ipv4)
+						fields.StringField.Rules.Ipv6 = types.BoolPointerValue(fieldsItem.StringField.Rules.Ipv6)
+						fields.StringField.Rules.LenBytes = types.StringPointerValue(fieldsItem.StringField.Rules.LenBytes)
+						fields.StringField.Rules.Length = types.StringPointerValue(fieldsItem.StringField.Rules.Length)
+						fields.StringField.Rules.MaxBytes = types.StringPointerValue(fieldsItem.StringField.Rules.MaxBytes)
+						fields.StringField.Rules.MaxLen = types.StringPointerValue(fieldsItem.StringField.Rules.MaxLen)
+						fields.StringField.Rules.MinBytes = types.StringPointerValue(fieldsItem.StringField.Rules.MinBytes)
+						fields.StringField.Rules.MinLen = types.StringPointerValue(fieldsItem.StringField.Rules.MinLen)
+						fields.StringField.Rules.NotContains = types.StringPointerValue(fieldsItem.StringField.Rules.NotContains)
+						if fieldsItem.StringField.Rules.NotIn != nil {
+							fields.StringField.Rules.NotIn = make([]types.String, 0, len(fieldsItem.StringField.Rules.NotIn))
+							for _, v := range fieldsItem.StringField.Rules.NotIn {
+								fields.StringField.Rules.NotIn = append(fields.StringField.Rules.NotIn, types.StringValue(v))
+							}
+						} else {
+							fields.StringField.Rules.NotIn = nil
+						}
+						fields.StringField.Rules.Pattern = types.StringPointerValue(fieldsItem.StringField.Rules.Pattern)
+						fields.StringField.Rules.Prefix = types.StringPointerValue(fieldsItem.StringField.Rules.Prefix)
+						fields.StringField.Rules.Strict = types.BoolPointerValue(fieldsItem.StringField.Rules.Strict)
+						fields.StringField.Rules.Suffix = types.StringPointerValue(fieldsItem.StringField.Rules.Suffix)
+						fields.StringField.Rules.URI = types.BoolPointerValue(fieldsItem.StringField.Rules.URI)
+						fields.StringField.Rules.URIRef = types.BoolPointerValue(fieldsItem.StringField.Rules.URIRef)
+						fields.StringField.Rules.UUID = types.BoolPointerValue(fieldsItem.StringField.Rules.UUID)
+						if fieldsItem.StringField.Rules.WellKnownRegex != nil {
+							fields.StringField.Rules.WellKnownRegex = types.StringValue(string(*fieldsItem.StringField.Rules.WellKnownRegex))
+						} else {
+							fields.StringField.Rules.WellKnownRegex = types.StringNull()
+						}
+					}
+					if fieldsItem.StringField.SelectField == nil {
+						fields.StringField.SelectField = nil
+					} else {
+						fields.StringField.SelectField = &tfTypes.SelectField{}
+						if fieldsItem.StringField.SelectField.Options != nil {
+							fields.StringField.SelectField.Options = []tfTypes.SelectOption{}
 
-							for _, optionsVarItem := range fieldsItem.FormStringField.SelectField.Options {
+							for _, optionsVarItem := range fieldsItem.StringField.SelectField.Options {
 								var optionsVar tfTypes.SelectOption
 
+								optionsVar.Description = types.StringPointerValue(optionsVarItem.Description)
 								optionsVar.DisplayName = types.StringPointerValue(optionsVarItem.DisplayName)
 								optionsVar.Value = types.StringPointerValue(optionsVarItem.Value)
 
-								fields.FormStringField.SelectField.Options = append(fields.FormStringField.SelectField.Options, optionsVar)
+								fields.StringField.SelectField.Options = append(fields.StringField.SelectField.Options, optionsVar)
 							}
-						}
-					}
-					if fieldsItem.FormStringField.StringRules == nil {
-						fields.FormStringField.StringRules = nil
-					} else {
-						fields.FormStringField.StringRules = &tfTypes.StringRules{}
-						fields.FormStringField.StringRules.Address = types.BoolPointerValue(fieldsItem.FormStringField.StringRules.Address)
-						fields.FormStringField.StringRules.Const = types.StringPointerValue(fieldsItem.FormStringField.StringRules.Const)
-						fields.FormStringField.StringRules.Contains = types.StringPointerValue(fieldsItem.FormStringField.StringRules.Contains)
-						fields.FormStringField.StringRules.Email = types.BoolPointerValue(fieldsItem.FormStringField.StringRules.Email)
-						fields.FormStringField.StringRules.Hostname = types.BoolPointerValue(fieldsItem.FormStringField.StringRules.Hostname)
-						fields.FormStringField.StringRules.IgnoreEmpty = types.BoolPointerValue(fieldsItem.FormStringField.StringRules.IgnoreEmpty)
-						if fieldsItem.FormStringField.StringRules.In != nil {
-							fields.FormStringField.StringRules.In = make([]types.String, 0, len(fieldsItem.FormStringField.StringRules.In))
-							for _, v := range fieldsItem.FormStringField.StringRules.In {
-								fields.FormStringField.StringRules.In = append(fields.FormStringField.StringRules.In, types.StringValue(v))
-							}
-						}
-						fields.FormStringField.StringRules.IP = types.BoolPointerValue(fieldsItem.FormStringField.StringRules.IP)
-						fields.FormStringField.StringRules.Ipv4 = types.BoolPointerValue(fieldsItem.FormStringField.StringRules.Ipv4)
-						fields.FormStringField.StringRules.Ipv6 = types.BoolPointerValue(fieldsItem.FormStringField.StringRules.Ipv6)
-						fields.FormStringField.StringRules.LenBytes = types.StringPointerValue(fieldsItem.FormStringField.StringRules.LenBytes)
-						fields.FormStringField.StringRules.Length = types.StringPointerValue(fieldsItem.FormStringField.StringRules.Length)
-						fields.FormStringField.StringRules.MaxBytes = types.StringPointerValue(fieldsItem.FormStringField.StringRules.MaxBytes)
-						fields.FormStringField.StringRules.MaxLen = types.StringPointerValue(fieldsItem.FormStringField.StringRules.MaxLen)
-						fields.FormStringField.StringRules.MinBytes = types.StringPointerValue(fieldsItem.FormStringField.StringRules.MinBytes)
-						fields.FormStringField.StringRules.MinLen = types.StringPointerValue(fieldsItem.FormStringField.StringRules.MinLen)
-						fields.FormStringField.StringRules.NotContains = types.StringPointerValue(fieldsItem.FormStringField.StringRules.NotContains)
-						if fieldsItem.FormStringField.StringRules.NotIn != nil {
-							fields.FormStringField.StringRules.NotIn = make([]types.String, 0, len(fieldsItem.FormStringField.StringRules.NotIn))
-							for _, v := range fieldsItem.FormStringField.StringRules.NotIn {
-								fields.FormStringField.StringRules.NotIn = append(fields.FormStringField.StringRules.NotIn, types.StringValue(v))
-							}
-						}
-						fields.FormStringField.StringRules.Pattern = types.StringPointerValue(fieldsItem.FormStringField.StringRules.Pattern)
-						fields.FormStringField.StringRules.Prefix = types.StringPointerValue(fieldsItem.FormStringField.StringRules.Prefix)
-						fields.FormStringField.StringRules.Strict = types.BoolPointerValue(fieldsItem.FormStringField.StringRules.Strict)
-						fields.FormStringField.StringRules.Suffix = types.StringPointerValue(fieldsItem.FormStringField.StringRules.Suffix)
-						fields.FormStringField.StringRules.URI = types.BoolPointerValue(fieldsItem.FormStringField.StringRules.URI)
-						fields.FormStringField.StringRules.URIRef = types.BoolPointerValue(fieldsItem.FormStringField.StringRules.URIRef)
-						fields.FormStringField.StringRules.UUID = types.BoolPointerValue(fieldsItem.FormStringField.StringRules.UUID)
-						if fieldsItem.FormStringField.StringRules.WellKnownRegex != nil {
-							fields.FormStringField.StringRules.WellKnownRegex = types.StringValue(string(*fieldsItem.FormStringField.StringRules.WellKnownRegex))
 						} else {
-							fields.FormStringField.StringRules.WellKnownRegex = types.StringNull()
+							fields.StringField.SelectField.Options = nil
+						}
+						if fieldsItem.StringField.SelectField.Type != nil {
+							fields.StringField.SelectField.Type = types.StringValue(string(*fieldsItem.StringField.SelectField.Type))
+						} else {
+							fields.StringField.SelectField.Type = types.StringNull()
 						}
 					}
-					if fieldsItem.FormStringField.TextField == nil {
-						fields.FormStringField.TextField = nil
+					if fieldsItem.StringField.TextField == nil {
+						fields.StringField.TextField = nil
 					} else {
-						fields.FormStringField.TextField = &tfTypes.TextField{}
-						fields.FormStringField.TextField.Multiline = types.BoolPointerValue(fieldsItem.FormStringField.TextField.Multiline)
+						fields.StringField.TextField = &tfTypes.TextField{}
+						fields.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem.StringField.TextField.Multiline)
+						fields.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem.StringField.TextField.Suffix)
 					}
+				}
+				if fieldsItem.StringMapField == nil {
+					fields.StringMapField = nil
+				} else {
+					fields.StringMapField = &tfTypes.FormStringMapField{}
+					if len(fieldsItem.StringMapField.DefaultValue) > 0 {
+						fields.StringMapField.DefaultValue = make(map[string]types.String, len(fieldsItem.StringMapField.DefaultValue))
+						for key, value := range fieldsItem.StringMapField.DefaultValue {
+							fields.StringMapField.DefaultValue[key] = types.StringValue(value)
+						}
+					}
+					if fieldsItem.StringMapField.Rules == nil {
+						fields.StringMapField.Rules = nil
+					} else {
+						fields.StringMapField.Rules = &tfTypes.StringMapRules{}
+						fields.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem.StringMapField.Rules.IsRequired)
+						fields.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem.StringMapField.Rules.ValidateEmpty)
+					}
+				}
+				if fieldsItem.UserConfig == nil {
+					fields.UserConfig = nil
+				} else {
+					fields.UserConfig = &tfTypes.UserProviderConfig{}
+					fields.UserConfig.InputTransformationCel = types.StringPointerValue(fieldsItem.UserConfig.InputTransformationCel)
 				}
 
 				r.Fields = append(r.Fields, fields)
 			}
+		} else {
+			r.Fields = nil
 		}
 		r.Name = types.StringPointerValue(resp.Name)
+	}
+
+	return diags
+}
+
+func (r *RequestSchemaResourceModel) RefreshFromSharedRequestSchemaServiceCreateResponse(ctx context.Context, resp *shared.RequestSchemaServiceCreateResponse) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	if resp != nil {
+		diags.Append(r.RefreshFromSharedRequestSchema(ctx, resp.RequestSchema)...)
+
+		if diags.HasError() {
+			return diags
+		}
+
+	}
+
+	return diags
+}
+
+func (r *RequestSchemaResourceModel) RefreshFromSharedRequestSchemaServiceGetResponse(ctx context.Context, resp *shared.RequestSchemaServiceGetResponse) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	if resp != nil {
+		diags.Append(r.RefreshFromSharedRequestSchema(ctx, resp.RequestSchema)...)
+
+		if diags.HasError() {
+			return diags
+		}
+
+	}
+
+	return diags
+}
+
+func (r *RequestSchemaResourceModel) RefreshFromSharedRequestSchemaServiceUpdateResponse(ctx context.Context, resp *shared.RequestSchemaServiceUpdateResponse) diag.Diagnostics {
+	var diags diag.Diagnostics
+
+	if resp != nil {
+		diags.Append(r.RefreshFromSharedRequestSchema(ctx, resp.RequestSchema)...)
+
+		if diags.HasError() {
+			return diags
+		}
+
 	}
 
 	return diags
@@ -276,516 +504,6 @@ func (r *RequestSchemaResourceModel) ToOperationsC1APIRequestSchemaV1RequestSche
 	return &out, diags
 }
 
-func (r *RequestSchemaResourceModel) ToSharedForm(ctx context.Context) (*shared.RequestSchemaForm, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	description := new(string)
-	if !r.Description.IsUnknown() && !r.Description.IsNull() {
-		*description = r.Description.ValueString()
-	} else {
-		description = nil
-	}
-	name := new(string)
-	if !r.Name.IsUnknown() && !r.Name.IsNull() {
-		*name = r.Name.ValueString()
-	} else {
-		name = nil
-	}
-	var fieldRelationships []shared.FieldRelationship
-	if r.FieldRelationships != nil {
-		fieldRelationships = make([]shared.FieldRelationship, 0, len(r.FieldRelationships))
-		for _, fieldRelationshipsItem := range r.FieldRelationships {
-			var atLeastOne *shared.AtLeastOne
-			if fieldRelationshipsItem.AtLeastOne != nil {
-				atLeastOne = &shared.AtLeastOne{}
-			}
-			var fieldNames []string
-			if fieldRelationshipsItem.FieldNames != nil {
-				fieldNames = make([]string, 0, len(fieldRelationshipsItem.FieldNames))
-				for _, fieldNamesItem := range fieldRelationshipsItem.FieldNames {
-					fieldNames = append(fieldNames, fieldNamesItem.ValueString())
-				}
-			}
-			var mutuallyExclusive *shared.MutuallyExclusive
-			if fieldRelationshipsItem.MutuallyExclusive != nil {
-				mutuallyExclusive = &shared.MutuallyExclusive{}
-			}
-			var requiredTogether *shared.RequiredTogether
-			if fieldRelationshipsItem.RequiredTogether != nil {
-				requiredTogether = &shared.RequiredTogether{}
-			}
-			fieldRelationships = append(fieldRelationships, shared.FieldRelationship{
-				AtLeastOne:        atLeastOne,
-				FieldNames:        fieldNames,
-				MutuallyExclusive: mutuallyExclusive,
-				RequiredTogether:  requiredTogether,
-			})
-		}
-	}
-	var fields []shared.FormField
-	if r.Fields != nil {
-		fields = make([]shared.FormField, 0, len(r.Fields))
-		for _, fieldsItem := range r.Fields {
-			var boolField *shared.BoolField
-			if fieldsItem.BoolField != nil {
-				var checkboxField *shared.CheckboxField
-				if fieldsItem.BoolField.CheckboxField != nil {
-					checkboxField = &shared.CheckboxField{}
-				}
-				defaultValue := new(bool)
-				if !fieldsItem.BoolField.DefaultValue.IsUnknown() && !fieldsItem.BoolField.DefaultValue.IsNull() {
-					*defaultValue = fieldsItem.BoolField.DefaultValue.ValueBool()
-				} else {
-					defaultValue = nil
-				}
-				var boolRules *shared.BoolRules
-				if fieldsItem.BoolField.BoolRules != nil {
-					constVar := new(bool)
-					if !fieldsItem.BoolField.BoolRules.Const.IsUnknown() && !fieldsItem.BoolField.BoolRules.Const.IsNull() {
-						*constVar = fieldsItem.BoolField.BoolRules.Const.ValueBool()
-					} else {
-						constVar = nil
-					}
-					boolRules = &shared.BoolRules{
-						Const: constVar,
-					}
-				}
-				boolField = &shared.BoolField{
-					CheckboxField: checkboxField,
-					DefaultValue:  defaultValue,
-					BoolRules:     boolRules,
-				}
-			}
-			description1 := new(string)
-			if !fieldsItem.Description.IsUnknown() && !fieldsItem.Description.IsNull() {
-				*description1 = fieldsItem.Description.ValueString()
-			} else {
-				description1 = nil
-			}
-			displayName := new(string)
-			if !fieldsItem.DisplayName.IsUnknown() && !fieldsItem.DisplayName.IsNull() {
-				*displayName = fieldsItem.DisplayName.ValueString()
-			} else {
-				displayName = nil
-			}
-			var fileField *shared.FileField
-			if fieldsItem.FileField != nil {
-				var acceptedFileTypes []string
-				if fieldsItem.FileField.AcceptedFileTypes != nil {
-					acceptedFileTypes = make([]string, 0, len(fieldsItem.FileField.AcceptedFileTypes))
-					for _, acceptedFileTypesItem := range fieldsItem.FileField.AcceptedFileTypes {
-						acceptedFileTypes = append(acceptedFileTypes, acceptedFileTypesItem.ValueString())
-					}
-				}
-				var fileInputField *shared.FileInputField
-				if fieldsItem.FileField.FileInputField != nil {
-					fileInputField = &shared.FileInputField{}
-				}
-				maxFileSize := new(string)
-				if !fieldsItem.FileField.MaxFileSize.IsUnknown() && !fieldsItem.FileField.MaxFileSize.IsNull() {
-					*maxFileSize = fieldsItem.FileField.MaxFileSize.ValueString()
-				} else {
-					maxFileSize = nil
-				}
-				fileField = &shared.FileField{
-					AcceptedFileTypes: acceptedFileTypes,
-					FileInputField:    fileInputField,
-					MaxFileSize:       maxFileSize,
-				}
-			}
-			var int64Field *shared.Int64Field
-			if fieldsItem.Int64Field != nil {
-				defaultValue1 := new(string)
-				if !fieldsItem.Int64Field.DefaultValue.IsUnknown() && !fieldsItem.Int64Field.DefaultValue.IsNull() {
-					*defaultValue1 = fieldsItem.Int64Field.DefaultValue.ValueString()
-				} else {
-					defaultValue1 = nil
-				}
-				var numberField *shared.NumberField
-				if fieldsItem.Int64Field.NumberField != nil {
-					maxValue := new(string)
-					if !fieldsItem.Int64Field.NumberField.MaxValue.IsUnknown() && !fieldsItem.Int64Field.NumberField.MaxValue.IsNull() {
-						*maxValue = fieldsItem.Int64Field.NumberField.MaxValue.ValueString()
-					} else {
-						maxValue = nil
-					}
-					minValue := new(string)
-					if !fieldsItem.Int64Field.NumberField.MinValue.IsUnknown() && !fieldsItem.Int64Field.NumberField.MinValue.IsNull() {
-						*minValue = fieldsItem.Int64Field.NumberField.MinValue.ValueString()
-					} else {
-						minValue = nil
-					}
-					step := new(string)
-					if !fieldsItem.Int64Field.NumberField.Step.IsUnknown() && !fieldsItem.Int64Field.NumberField.Step.IsNull() {
-						*step = fieldsItem.Int64Field.NumberField.Step.ValueString()
-					} else {
-						step = nil
-					}
-					numberField = &shared.NumberField{
-						MaxValue: maxValue,
-						MinValue: minValue,
-						Step:     step,
-					}
-				}
-				placeholder := new(string)
-				if !fieldsItem.Int64Field.Placeholder.IsUnknown() && !fieldsItem.Int64Field.Placeholder.IsNull() {
-					*placeholder = fieldsItem.Int64Field.Placeholder.ValueString()
-				} else {
-					placeholder = nil
-				}
-				var int64Rules *shared.Int64Rules
-				if fieldsItem.Int64Field.Int64Rules != nil {
-					constVar1 := new(string)
-					if !fieldsItem.Int64Field.Int64Rules.Const.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.Const.IsNull() {
-						*constVar1 = fieldsItem.Int64Field.Int64Rules.Const.ValueString()
-					} else {
-						constVar1 = nil
-					}
-					gt := new(string)
-					if !fieldsItem.Int64Field.Int64Rules.Gt.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.Gt.IsNull() {
-						*gt = fieldsItem.Int64Field.Int64Rules.Gt.ValueString()
-					} else {
-						gt = nil
-					}
-					gte := new(string)
-					if !fieldsItem.Int64Field.Int64Rules.Gte.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.Gte.IsNull() {
-						*gte = fieldsItem.Int64Field.Int64Rules.Gte.ValueString()
-					} else {
-						gte = nil
-					}
-					ignoreEmpty := new(bool)
-					if !fieldsItem.Int64Field.Int64Rules.IgnoreEmpty.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.IgnoreEmpty.IsNull() {
-						*ignoreEmpty = fieldsItem.Int64Field.Int64Rules.IgnoreEmpty.ValueBool()
-					} else {
-						ignoreEmpty = nil
-					}
-					var in []string
-					if fieldsItem.Int64Field.Int64Rules.In != nil {
-						in = make([]string, 0, len(fieldsItem.Int64Field.Int64Rules.In))
-						for _, inItem := range fieldsItem.Int64Field.Int64Rules.In {
-							in = append(in, inItem.ValueString())
-						}
-					}
-					lt := new(string)
-					if !fieldsItem.Int64Field.Int64Rules.Lt.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.Lt.IsNull() {
-						*lt = fieldsItem.Int64Field.Int64Rules.Lt.ValueString()
-					} else {
-						lt = nil
-					}
-					lte := new(string)
-					if !fieldsItem.Int64Field.Int64Rules.Lte.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.Lte.IsNull() {
-						*lte = fieldsItem.Int64Field.Int64Rules.Lte.ValueString()
-					} else {
-						lte = nil
-					}
-					var notIn []string
-					if fieldsItem.Int64Field.Int64Rules.NotIn != nil {
-						notIn = make([]string, 0, len(fieldsItem.Int64Field.Int64Rules.NotIn))
-						for _, notInItem := range fieldsItem.Int64Field.Int64Rules.NotIn {
-							notIn = append(notIn, notInItem.ValueString())
-						}
-					}
-					int64Rules = &shared.Int64Rules{
-						Const:       constVar1,
-						Gt:          gt,
-						Gte:         gte,
-						IgnoreEmpty: ignoreEmpty,
-						In:          in,
-						Lt:          lt,
-						Lte:         lte,
-						NotIn:       notIn,
-					}
-				}
-				int64Field = &shared.Int64Field{
-					DefaultValue: defaultValue1,
-					NumberField:  numberField,
-					Placeholder:  placeholder,
-					Int64Rules:   int64Rules,
-				}
-			}
-			name1 := new(string)
-			if !fieldsItem.Name.IsUnknown() && !fieldsItem.Name.IsNull() {
-				*name1 = fieldsItem.Name.ValueString()
-			} else {
-				name1 = nil
-			}
-			var stringField *shared.FormStringField
-			if fieldsItem.FormStringField != nil {
-				defaultValue2 := new(string)
-				if !fieldsItem.FormStringField.DefaultValue.IsUnknown() && !fieldsItem.FormStringField.DefaultValue.IsNull() {
-					*defaultValue2 = fieldsItem.FormStringField.DefaultValue.ValueString()
-				} else {
-					defaultValue2 = nil
-				}
-				var passwordField *shared.PasswordField
-				if fieldsItem.FormStringField.PasswordField != nil {
-					passwordField = &shared.PasswordField{}
-				}
-				placeholder1 := new(string)
-				if !fieldsItem.FormStringField.Placeholder.IsUnknown() && !fieldsItem.FormStringField.Placeholder.IsNull() {
-					*placeholder1 = fieldsItem.FormStringField.Placeholder.ValueString()
-				} else {
-					placeholder1 = nil
-				}
-				var stringRules *shared.StringRules
-				if fieldsItem.FormStringField.StringRules != nil {
-					address := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Address.IsUnknown() && !fieldsItem.FormStringField.StringRules.Address.IsNull() {
-						*address = fieldsItem.FormStringField.StringRules.Address.ValueBool()
-					} else {
-						address = nil
-					}
-					constVar2 := new(string)
-					if !fieldsItem.FormStringField.StringRules.Const.IsUnknown() && !fieldsItem.FormStringField.StringRules.Const.IsNull() {
-						*constVar2 = fieldsItem.FormStringField.StringRules.Const.ValueString()
-					} else {
-						constVar2 = nil
-					}
-					contains := new(string)
-					if !fieldsItem.FormStringField.StringRules.Contains.IsUnknown() && !fieldsItem.FormStringField.StringRules.Contains.IsNull() {
-						*contains = fieldsItem.FormStringField.StringRules.Contains.ValueString()
-					} else {
-						contains = nil
-					}
-					email := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Email.IsUnknown() && !fieldsItem.FormStringField.StringRules.Email.IsNull() {
-						*email = fieldsItem.FormStringField.StringRules.Email.ValueBool()
-					} else {
-						email = nil
-					}
-					hostname := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Hostname.IsUnknown() && !fieldsItem.FormStringField.StringRules.Hostname.IsNull() {
-						*hostname = fieldsItem.FormStringField.StringRules.Hostname.ValueBool()
-					} else {
-						hostname = nil
-					}
-					ignoreEmpty1 := new(bool)
-					if !fieldsItem.FormStringField.StringRules.IgnoreEmpty.IsUnknown() && !fieldsItem.FormStringField.StringRules.IgnoreEmpty.IsNull() {
-						*ignoreEmpty1 = fieldsItem.FormStringField.StringRules.IgnoreEmpty.ValueBool()
-					} else {
-						ignoreEmpty1 = nil
-					}
-					var in1 []string
-					if fieldsItem.FormStringField.StringRules.In != nil {
-						in1 = make([]string, 0, len(fieldsItem.FormStringField.StringRules.In))
-						for _, inItem1 := range fieldsItem.FormStringField.StringRules.In {
-							in1 = append(in1, inItem1.ValueString())
-						}
-					}
-					ip := new(bool)
-					if !fieldsItem.FormStringField.StringRules.IP.IsUnknown() && !fieldsItem.FormStringField.StringRules.IP.IsNull() {
-						*ip = fieldsItem.FormStringField.StringRules.IP.ValueBool()
-					} else {
-						ip = nil
-					}
-					ipv4 := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Ipv4.IsUnknown() && !fieldsItem.FormStringField.StringRules.Ipv4.IsNull() {
-						*ipv4 = fieldsItem.FormStringField.StringRules.Ipv4.ValueBool()
-					} else {
-						ipv4 = nil
-					}
-					ipv6 := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Ipv6.IsUnknown() && !fieldsItem.FormStringField.StringRules.Ipv6.IsNull() {
-						*ipv6 = fieldsItem.FormStringField.StringRules.Ipv6.ValueBool()
-					} else {
-						ipv6 = nil
-					}
-					length := new(string)
-					if !fieldsItem.FormStringField.StringRules.Length.IsUnknown() && !fieldsItem.FormStringField.StringRules.Length.IsNull() {
-						*length = fieldsItem.FormStringField.StringRules.Length.ValueString()
-					} else {
-						length = nil
-					}
-					lenBytes := new(string)
-					if !fieldsItem.FormStringField.StringRules.LenBytes.IsUnknown() && !fieldsItem.FormStringField.StringRules.LenBytes.IsNull() {
-						*lenBytes = fieldsItem.FormStringField.StringRules.LenBytes.ValueString()
-					} else {
-						lenBytes = nil
-					}
-					maxBytes := new(string)
-					if !fieldsItem.FormStringField.StringRules.MaxBytes.IsUnknown() && !fieldsItem.FormStringField.StringRules.MaxBytes.IsNull() {
-						*maxBytes = fieldsItem.FormStringField.StringRules.MaxBytes.ValueString()
-					} else {
-						maxBytes = nil
-					}
-					maxLen := new(string)
-					if !fieldsItem.FormStringField.StringRules.MaxLen.IsUnknown() && !fieldsItem.FormStringField.StringRules.MaxLen.IsNull() {
-						*maxLen = fieldsItem.FormStringField.StringRules.MaxLen.ValueString()
-					} else {
-						maxLen = nil
-					}
-					minBytes := new(string)
-					if !fieldsItem.FormStringField.StringRules.MinBytes.IsUnknown() && !fieldsItem.FormStringField.StringRules.MinBytes.IsNull() {
-						*minBytes = fieldsItem.FormStringField.StringRules.MinBytes.ValueString()
-					} else {
-						minBytes = nil
-					}
-					minLen := new(string)
-					if !fieldsItem.FormStringField.StringRules.MinLen.IsUnknown() && !fieldsItem.FormStringField.StringRules.MinLen.IsNull() {
-						*minLen = fieldsItem.FormStringField.StringRules.MinLen.ValueString()
-					} else {
-						minLen = nil
-					}
-					notContains := new(string)
-					if !fieldsItem.FormStringField.StringRules.NotContains.IsUnknown() && !fieldsItem.FormStringField.StringRules.NotContains.IsNull() {
-						*notContains = fieldsItem.FormStringField.StringRules.NotContains.ValueString()
-					} else {
-						notContains = nil
-					}
-					var notIn1 []string
-					if fieldsItem.FormStringField.StringRules.NotIn != nil {
-						notIn1 = make([]string, 0, len(fieldsItem.FormStringField.StringRules.NotIn))
-						for _, notInItem1 := range fieldsItem.FormStringField.StringRules.NotIn {
-							notIn1 = append(notIn1, notInItem1.ValueString())
-						}
-					}
-					pattern := new(string)
-					if !fieldsItem.FormStringField.StringRules.Pattern.IsUnknown() && !fieldsItem.FormStringField.StringRules.Pattern.IsNull() {
-						*pattern = fieldsItem.FormStringField.StringRules.Pattern.ValueString()
-					} else {
-						pattern = nil
-					}
-					prefix := new(string)
-					if !fieldsItem.FormStringField.StringRules.Prefix.IsUnknown() && !fieldsItem.FormStringField.StringRules.Prefix.IsNull() {
-						*prefix = fieldsItem.FormStringField.StringRules.Prefix.ValueString()
-					} else {
-						prefix = nil
-					}
-					strict := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Strict.IsUnknown() && !fieldsItem.FormStringField.StringRules.Strict.IsNull() {
-						*strict = fieldsItem.FormStringField.StringRules.Strict.ValueBool()
-					} else {
-						strict = nil
-					}
-					suffix := new(string)
-					if !fieldsItem.FormStringField.StringRules.Suffix.IsUnknown() && !fieldsItem.FormStringField.StringRules.Suffix.IsNull() {
-						*suffix = fieldsItem.FormStringField.StringRules.Suffix.ValueString()
-					} else {
-						suffix = nil
-					}
-					uri := new(bool)
-					if !fieldsItem.FormStringField.StringRules.URI.IsUnknown() && !fieldsItem.FormStringField.StringRules.URI.IsNull() {
-						*uri = fieldsItem.FormStringField.StringRules.URI.ValueBool()
-					} else {
-						uri = nil
-					}
-					uriRef := new(bool)
-					if !fieldsItem.FormStringField.StringRules.URIRef.IsUnknown() && !fieldsItem.FormStringField.StringRules.URIRef.IsNull() {
-						*uriRef = fieldsItem.FormStringField.StringRules.URIRef.ValueBool()
-					} else {
-						uriRef = nil
-					}
-					uuid := new(bool)
-					if !fieldsItem.FormStringField.StringRules.UUID.IsUnknown() && !fieldsItem.FormStringField.StringRules.UUID.IsNull() {
-						*uuid = fieldsItem.FormStringField.StringRules.UUID.ValueBool()
-					} else {
-						uuid = nil
-					}
-					wellKnownRegex := new(shared.WellKnownRegex)
-					if !fieldsItem.FormStringField.StringRules.WellKnownRegex.IsUnknown() && !fieldsItem.FormStringField.StringRules.WellKnownRegex.IsNull() {
-						*wellKnownRegex = shared.WellKnownRegex(fieldsItem.FormStringField.StringRules.WellKnownRegex.ValueString())
-					} else {
-						wellKnownRegex = nil
-					}
-					stringRules = &shared.StringRules{
-						Address:        address,
-						Const:          constVar2,
-						Contains:       contains,
-						Email:          email,
-						Hostname:       hostname,
-						IgnoreEmpty:    ignoreEmpty1,
-						In:             in1,
-						IP:             ip,
-						Ipv4:           ipv4,
-						Ipv6:           ipv6,
-						Length:         length,
-						LenBytes:       lenBytes,
-						MaxBytes:       maxBytes,
-						MaxLen:         maxLen,
-						MinBytes:       minBytes,
-						MinLen:         minLen,
-						NotContains:    notContains,
-						NotIn:          notIn1,
-						Pattern:        pattern,
-						Prefix:         prefix,
-						Strict:         strict,
-						Suffix:         suffix,
-						URI:            uri,
-						URIRef:         uriRef,
-						UUID:           uuid,
-						WellKnownRegex: wellKnownRegex,
-					}
-				}
-				var selectField *shared.SelectField
-				if fieldsItem.FormStringField.SelectField != nil {
-					var optionsVar []shared.SelectOption
-					if fieldsItem.FormStringField.SelectField.Options != nil {
-						optionsVar = make([]shared.SelectOption, 0, len(fieldsItem.FormStringField.SelectField.Options))
-						for _, optionsItem := range fieldsItem.FormStringField.SelectField.Options {
-							displayName1 := new(string)
-							if !optionsItem.DisplayName.IsUnknown() && !optionsItem.DisplayName.IsNull() {
-								*displayName1 = optionsItem.DisplayName.ValueString()
-							} else {
-								displayName1 = nil
-							}
-							value := new(string)
-							if !optionsItem.Value.IsUnknown() && !optionsItem.Value.IsNull() {
-								*value = optionsItem.Value.ValueString()
-							} else {
-								value = nil
-							}
-							optionsVar = append(optionsVar, shared.SelectOption{
-								DisplayName: displayName1,
-								Value:       value,
-							})
-						}
-					}
-					selectField = &shared.SelectField{
-						Options: optionsVar,
-					}
-				}
-				var textField *shared.TextField
-				if fieldsItem.FormStringField.TextField != nil {
-					multiline := new(bool)
-					if !fieldsItem.FormStringField.TextField.Multiline.IsUnknown() && !fieldsItem.FormStringField.TextField.Multiline.IsNull() {
-						*multiline = fieldsItem.FormStringField.TextField.Multiline.ValueBool()
-					} else {
-						multiline = nil
-					}
-					textField = &shared.TextField{
-						Multiline: multiline,
-					}
-				}
-				stringField = &shared.FormStringField{
-					DefaultValue:  defaultValue2,
-					PasswordField: passwordField,
-					Placeholder:   placeholder1,
-					StringRules:   stringRules,
-					SelectField:   selectField,
-					TextField:     textField,
-				}
-			}
-			fields = append(fields, shared.FormField{
-				BoolField:   boolField,
-				Description: description1,
-				DisplayName: displayName,
-				FileField:   fileField,
-				Int64Field:  int64Field,
-				Name:        name1,
-				FormStringField: stringField,
-			})
-		}
-	}
-	out := shared.RequestSchemaForm{
-		Description:        description,
-		Name:               name,
-		FieldRelationships: fieldRelationships,
-		Fields:             fields,
-	}
-
-	return &out, diags
-}
-
 func (r *RequestSchemaResourceModel) ToSharedRequestSchema(ctx context.Context) (*shared.RequestSchema, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
@@ -801,7 +519,7 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchema(ctx context.Context) 
 	} else {
 		deletedAt = nil
 	}
-	form, formDiags := r.ToSharedForm(ctx)
+	form, formDiags := r.ToSharedRequestSchemaForm(ctx)
 	diags.Append(formDiags...)
 
 	if diags.HasError() {
@@ -814,17 +532,24 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchema(ctx context.Context) 
 	} else {
 		id = nil
 	}
+	justificationVisibility := new(shared.RequestSchemaJustificationVisibility)
+	if !r.JustificationVisibility.IsUnknown() && !r.JustificationVisibility.IsNull() {
+		*justificationVisibility = shared.RequestSchemaJustificationVisibility(r.JustificationVisibility.ValueString())
+	} else {
+		justificationVisibility = nil
+	}
 	out := shared.RequestSchema{
-		CreatedAt: createdAt,
-		DeletedAt: deletedAt,
-		RequestSchemaForm: form,
-		ID:        id,
+		CreatedAt:               createdAt,
+		DeletedAt:               deletedAt,
+		Form:                    form,
+		ID:                      id,
+		JustificationVisibility: justificationVisibility,
 	}
 
 	return &out, diags
 }
 
-func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(ctx context.Context) (*shared.RequestSchemaServiceCreateRequest, diag.Diagnostics) {
+func (r *RequestSchemaResourceModel) ToSharedRequestSchemaForm(ctx context.Context) (*shared.RequestSchemaForm, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	description := new(string)
@@ -833,68 +558,187 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(c
 	} else {
 		description = nil
 	}
-	var fields []shared.FormField
+	name := new(string)
+	if !r.Name.IsUnknown() && !r.Name.IsNull() {
+		*name = r.Name.ValueString()
+	} else {
+		name = nil
+	}
+	var fieldGroups []shared.FormFieldGroup
+	if r.FieldGroups != nil {
+		fieldGroups = make([]shared.FormFieldGroup, 0, len(r.FieldGroups))
+		for fieldGroupsIndex := range r.FieldGroups {
+			defaultVar := new(bool)
+			if !r.FieldGroups[fieldGroupsIndex].Default.IsUnknown() && !r.FieldGroups[fieldGroupsIndex].Default.IsNull() {
+				*defaultVar = r.FieldGroups[fieldGroupsIndex].Default.ValueBool()
+			} else {
+				defaultVar = nil
+			}
+			displayName := new(string)
+			if !r.FieldGroups[fieldGroupsIndex].DisplayName.IsUnknown() && !r.FieldGroups[fieldGroupsIndex].DisplayName.IsNull() {
+				*displayName = r.FieldGroups[fieldGroupsIndex].DisplayName.ValueString()
+			} else {
+				displayName = nil
+			}
+			var fields []string
+			if r.FieldGroups[fieldGroupsIndex].Fields != nil {
+				fields = make([]string, 0, len(r.FieldGroups[fieldGroupsIndex].Fields))
+				for fieldsIndex := range r.FieldGroups[fieldGroupsIndex].Fields {
+					fields = append(fields, r.FieldGroups[fieldGroupsIndex].Fields[fieldsIndex].ValueString())
+				}
+			}
+			helpText := new(string)
+			if !r.FieldGroups[fieldGroupsIndex].HelpText.IsUnknown() && !r.FieldGroups[fieldGroupsIndex].HelpText.IsNull() {
+				*helpText = r.FieldGroups[fieldGroupsIndex].HelpText.ValueString()
+			} else {
+				helpText = nil
+			}
+			name1 := new(string)
+			if !r.FieldGroups[fieldGroupsIndex].Name.IsUnknown() && !r.FieldGroups[fieldGroupsIndex].Name.IsNull() {
+				*name1 = r.FieldGroups[fieldGroupsIndex].Name.ValueString()
+			} else {
+				name1 = nil
+			}
+			fieldGroups = append(fieldGroups, shared.FormFieldGroup{
+				Default:     defaultVar,
+				DisplayName: displayName,
+				Fields:      fields,
+				HelpText:    helpText,
+				Name:        name1,
+			})
+		}
+	}
+	var fieldRelationships []shared.FieldRelationship
+	if r.FieldRelationships != nil {
+		fieldRelationships = make([]shared.FieldRelationship, 0, len(r.FieldRelationships))
+		for fieldRelationshipsIndex := range r.FieldRelationships {
+			var atLeastOne *shared.AtLeastOne
+			if r.FieldRelationships[fieldRelationshipsIndex].AtLeastOne != nil {
+				atLeastOne = &shared.AtLeastOne{}
+			}
+			var dependentOn *shared.DependentOn
+			if r.FieldRelationships[fieldRelationshipsIndex].DependentOn != nil {
+				var dependencyFieldNames []string
+				if r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames != nil {
+					dependencyFieldNames = make([]string, 0, len(r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames))
+					for dependencyFieldNamesIndex := range r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames {
+						dependencyFieldNames = append(dependencyFieldNames, r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames[dependencyFieldNamesIndex].ValueString())
+					}
+				}
+				dependentOn = &shared.DependentOn{
+					DependencyFieldNames: dependencyFieldNames,
+				}
+			}
+			var fieldNames []string
+			if r.FieldRelationships[fieldRelationshipsIndex].FieldNames != nil {
+				fieldNames = make([]string, 0, len(r.FieldRelationships[fieldRelationshipsIndex].FieldNames))
+				for fieldNamesIndex := range r.FieldRelationships[fieldRelationshipsIndex].FieldNames {
+					fieldNames = append(fieldNames, r.FieldRelationships[fieldRelationshipsIndex].FieldNames[fieldNamesIndex].ValueString())
+				}
+			}
+			var mutuallyExclusive *shared.MutuallyExclusive
+			if r.FieldRelationships[fieldRelationshipsIndex].MutuallyExclusive != nil {
+				mutuallyExclusive = &shared.MutuallyExclusive{}
+			}
+			var requiredTogether *shared.RequiredTogether
+			if r.FieldRelationships[fieldRelationshipsIndex].RequiredTogether != nil {
+				requiredTogether = &shared.RequiredTogether{}
+			}
+			fieldRelationships = append(fieldRelationships, shared.FieldRelationship{
+				AtLeastOne:        atLeastOne,
+				DependentOn:       dependentOn,
+				FieldNames:        fieldNames,
+				MutuallyExclusive: mutuallyExclusive,
+				RequiredTogether:  requiredTogether,
+			})
+		}
+	}
+	var fields1 []shared.FormField
 	if r.Fields != nil {
-		fields = make([]shared.FormField, 0, len(r.Fields))
-		for _, fieldsItem := range r.Fields {
+		fields1 = make([]shared.FormField, 0, len(r.Fields))
+		for fieldsIndex1 := range r.Fields {
+			var adminConfig *shared.AdminProviderConfig
+			if r.Fields[fieldsIndex1].AdminConfig != nil {
+				defaultValueCel := new(string)
+				if !r.Fields[fieldsIndex1].AdminConfig.DefaultValueCel.IsUnknown() && !r.Fields[fieldsIndex1].AdminConfig.DefaultValueCel.IsNull() {
+					*defaultValueCel = r.Fields[fieldsIndex1].AdminConfig.DefaultValueCel.ValueString()
+				} else {
+					defaultValueCel = nil
+				}
+				showToUser := new(bool)
+				if !r.Fields[fieldsIndex1].AdminConfig.ShowToUser.IsUnknown() && !r.Fields[fieldsIndex1].AdminConfig.ShowToUser.IsNull() {
+					*showToUser = r.Fields[fieldsIndex1].AdminConfig.ShowToUser.ValueBool()
+				} else {
+					showToUser = nil
+				}
+				adminConfig = &shared.AdminProviderConfig{
+					DefaultValueCel: defaultValueCel,
+					ShowToUser:      showToUser,
+				}
+			}
 			var boolField *shared.BoolField
-			if fieldsItem.BoolField != nil {
+			if r.Fields[fieldsIndex1].BoolField != nil {
 				var checkboxField *shared.CheckboxField
-				if fieldsItem.BoolField.CheckboxField != nil {
+				if r.Fields[fieldsIndex1].BoolField.CheckboxField != nil {
 					checkboxField = &shared.CheckboxField{}
 				}
 				defaultValue := new(bool)
-				if !fieldsItem.BoolField.DefaultValue.IsUnknown() && !fieldsItem.BoolField.DefaultValue.IsNull() {
-					*defaultValue = fieldsItem.BoolField.DefaultValue.ValueBool()
+				if !r.Fields[fieldsIndex1].BoolField.DefaultValue.IsUnknown() && !r.Fields[fieldsIndex1].BoolField.DefaultValue.IsNull() {
+					*defaultValue = r.Fields[fieldsIndex1].BoolField.DefaultValue.ValueBool()
 				} else {
 					defaultValue = nil
 				}
-				var boolRules *shared.BoolRules
-				if fieldsItem.BoolField.BoolRules != nil {
+				var rules *shared.BoolRules
+				if r.Fields[fieldsIndex1].BoolField.Rules != nil {
 					constVar := new(bool)
-					if !fieldsItem.BoolField.BoolRules.Const.IsUnknown() && !fieldsItem.BoolField.BoolRules.Const.IsNull() {
-						*constVar = fieldsItem.BoolField.BoolRules.Const.ValueBool()
+					if !r.Fields[fieldsIndex1].BoolField.Rules.Const.IsUnknown() && !r.Fields[fieldsIndex1].BoolField.Rules.Const.IsNull() {
+						*constVar = r.Fields[fieldsIndex1].BoolField.Rules.Const.ValueBool()
 					} else {
 						constVar = nil
 					}
-					boolRules = &shared.BoolRules{
+					rules = &shared.BoolRules{
 						Const: constVar,
 					}
+				}
+				var toggleField *shared.ToggleField
+				if r.Fields[fieldsIndex1].BoolField.ToggleField != nil {
+					toggleField = &shared.ToggleField{}
 				}
 				boolField = &shared.BoolField{
 					CheckboxField: checkboxField,
 					DefaultValue:  defaultValue,
-					BoolRules:     boolRules,
+					Rules:         rules,
+					ToggleField:   toggleField,
 				}
 			}
 			description1 := new(string)
-			if !fieldsItem.Description.IsUnknown() && !fieldsItem.Description.IsNull() {
-				*description1 = fieldsItem.Description.ValueString()
+			if !r.Fields[fieldsIndex1].Description.IsUnknown() && !r.Fields[fieldsIndex1].Description.IsNull() {
+				*description1 = r.Fields[fieldsIndex1].Description.ValueString()
 			} else {
 				description1 = nil
 			}
-			displayName := new(string)
-			if !fieldsItem.DisplayName.IsUnknown() && !fieldsItem.DisplayName.IsNull() {
-				*displayName = fieldsItem.DisplayName.ValueString()
+			displayName1 := new(string)
+			if !r.Fields[fieldsIndex1].DisplayName.IsUnknown() && !r.Fields[fieldsIndex1].DisplayName.IsNull() {
+				*displayName1 = r.Fields[fieldsIndex1].DisplayName.ValueString()
 			} else {
-				displayName = nil
+				displayName1 = nil
 			}
 			var fileField *shared.FileField
-			if fieldsItem.FileField != nil {
+			if r.Fields[fieldsIndex1].FileField != nil {
 				var acceptedFileTypes []string
-				if fieldsItem.FileField.AcceptedFileTypes != nil {
-					acceptedFileTypes = make([]string, 0, len(fieldsItem.FileField.AcceptedFileTypes))
-					for _, acceptedFileTypesItem := range fieldsItem.FileField.AcceptedFileTypes {
-						acceptedFileTypes = append(acceptedFileTypes, acceptedFileTypesItem.ValueString())
+				if r.Fields[fieldsIndex1].FileField.AcceptedFileTypes != nil {
+					acceptedFileTypes = make([]string, 0, len(r.Fields[fieldsIndex1].FileField.AcceptedFileTypes))
+					for acceptedFileTypesIndex := range r.Fields[fieldsIndex1].FileField.AcceptedFileTypes {
+						acceptedFileTypes = append(acceptedFileTypes, r.Fields[fieldsIndex1].FileField.AcceptedFileTypes[acceptedFileTypesIndex].ValueString())
 					}
 				}
 				var fileInputField *shared.FileInputField
-				if fieldsItem.FileField.FileInputField != nil {
+				if r.Fields[fieldsIndex1].FileField.FileInputField != nil {
 					fileInputField = &shared.FileInputField{}
 				}
 				maxFileSize := new(string)
-				if !fieldsItem.FileField.MaxFileSize.IsUnknown() && !fieldsItem.FileField.MaxFileSize.IsNull() {
-					*maxFileSize = fieldsItem.FileField.MaxFileSize.ValueString()
+				if !r.Fields[fieldsIndex1].FileField.MaxFileSize.IsUnknown() && !r.Fields[fieldsIndex1].FileField.MaxFileSize.IsNull() {
+					*maxFileSize = r.Fields[fieldsIndex1].FileField.MaxFileSize.ValueString()
 				} else {
 					maxFileSize = nil
 				}
@@ -905,30 +749,30 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(c
 				}
 			}
 			var int64Field *shared.Int64Field
-			if fieldsItem.Int64Field != nil {
+			if r.Fields[fieldsIndex1].Int64Field != nil {
 				defaultValue1 := new(string)
-				if !fieldsItem.Int64Field.DefaultValue.IsUnknown() && !fieldsItem.Int64Field.DefaultValue.IsNull() {
-					*defaultValue1 = fieldsItem.Int64Field.DefaultValue.ValueString()
+				if !r.Fields[fieldsIndex1].Int64Field.DefaultValue.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.DefaultValue.IsNull() {
+					*defaultValue1 = r.Fields[fieldsIndex1].Int64Field.DefaultValue.ValueString()
 				} else {
 					defaultValue1 = nil
 				}
 				var numberField *shared.NumberField
-				if fieldsItem.Int64Field.NumberField != nil {
+				if r.Fields[fieldsIndex1].Int64Field.NumberField != nil {
 					maxValue := new(string)
-					if !fieldsItem.Int64Field.NumberField.MaxValue.IsUnknown() && !fieldsItem.Int64Field.NumberField.MaxValue.IsNull() {
-						*maxValue = fieldsItem.Int64Field.NumberField.MaxValue.ValueString()
+					if !r.Fields[fieldsIndex1].Int64Field.NumberField.MaxValue.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.NumberField.MaxValue.IsNull() {
+						*maxValue = r.Fields[fieldsIndex1].Int64Field.NumberField.MaxValue.ValueString()
 					} else {
 						maxValue = nil
 					}
 					minValue := new(string)
-					if !fieldsItem.Int64Field.NumberField.MinValue.IsUnknown() && !fieldsItem.Int64Field.NumberField.MinValue.IsNull() {
-						*minValue = fieldsItem.Int64Field.NumberField.MinValue.ValueString()
+					if !r.Fields[fieldsIndex1].Int64Field.NumberField.MinValue.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.NumberField.MinValue.IsNull() {
+						*minValue = r.Fields[fieldsIndex1].Int64Field.NumberField.MinValue.ValueString()
 					} else {
 						minValue = nil
 					}
 					step := new(string)
-					if !fieldsItem.Int64Field.NumberField.Step.IsUnknown() && !fieldsItem.Int64Field.NumberField.Step.IsNull() {
-						*step = fieldsItem.Int64Field.NumberField.Step.ValueString()
+					if !r.Fields[fieldsIndex1].Int64Field.NumberField.Step.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.NumberField.Step.IsNull() {
+						*step = r.Fields[fieldsIndex1].Int64Field.NumberField.Step.ValueString()
 					} else {
 						step = nil
 					}
@@ -939,64 +783,64 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(c
 					}
 				}
 				placeholder := new(string)
-				if !fieldsItem.Int64Field.Placeholder.IsUnknown() && !fieldsItem.Int64Field.Placeholder.IsNull() {
-					*placeholder = fieldsItem.Int64Field.Placeholder.ValueString()
+				if !r.Fields[fieldsIndex1].Int64Field.Placeholder.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Placeholder.IsNull() {
+					*placeholder = r.Fields[fieldsIndex1].Int64Field.Placeholder.ValueString()
 				} else {
 					placeholder = nil
 				}
-				var int64Rules *shared.Int64Rules
-				if fieldsItem.Int64Field.Int64Rules != nil {
+				var rules1 *shared.Int64Rules
+				if r.Fields[fieldsIndex1].Int64Field.Rules != nil {
 					constVar1 := new(string)
-					if !fieldsItem.Int64Field.Int64Rules.Const.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.Const.IsNull() {
-						*constVar1 = fieldsItem.Int64Field.Int64Rules.Const.ValueString()
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.Const.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.Const.IsNull() {
+						*constVar1 = r.Fields[fieldsIndex1].Int64Field.Rules.Const.ValueString()
 					} else {
 						constVar1 = nil
 					}
 					gt := new(string)
-					if !fieldsItem.Int64Field.Int64Rules.Gt.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.Gt.IsNull() {
-						*gt = fieldsItem.Int64Field.Int64Rules.Gt.ValueString()
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.Gt.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.Gt.IsNull() {
+						*gt = r.Fields[fieldsIndex1].Int64Field.Rules.Gt.ValueString()
 					} else {
 						gt = nil
 					}
 					gte := new(string)
-					if !fieldsItem.Int64Field.Int64Rules.Gte.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.Gte.IsNull() {
-						*gte = fieldsItem.Int64Field.Int64Rules.Gte.ValueString()
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.Gte.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.Gte.IsNull() {
+						*gte = r.Fields[fieldsIndex1].Int64Field.Rules.Gte.ValueString()
 					} else {
 						gte = nil
 					}
 					ignoreEmpty := new(bool)
-					if !fieldsItem.Int64Field.Int64Rules.IgnoreEmpty.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.IgnoreEmpty.IsNull() {
-						*ignoreEmpty = fieldsItem.Int64Field.Int64Rules.IgnoreEmpty.ValueBool()
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.IgnoreEmpty.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.IgnoreEmpty.IsNull() {
+						*ignoreEmpty = r.Fields[fieldsIndex1].Int64Field.Rules.IgnoreEmpty.ValueBool()
 					} else {
 						ignoreEmpty = nil
 					}
 					var in []string
-					if fieldsItem.Int64Field.Int64Rules.In != nil {
-						in = make([]string, 0, len(fieldsItem.Int64Field.Int64Rules.In))
-						for _, inItem := range fieldsItem.Int64Field.Int64Rules.In {
-							in = append(in, inItem.ValueString())
+					if r.Fields[fieldsIndex1].Int64Field.Rules.In != nil {
+						in = make([]string, 0, len(r.Fields[fieldsIndex1].Int64Field.Rules.In))
+						for inIndex := range r.Fields[fieldsIndex1].Int64Field.Rules.In {
+							in = append(in, r.Fields[fieldsIndex1].Int64Field.Rules.In[inIndex].ValueString())
 						}
 					}
 					lt := new(string)
-					if !fieldsItem.Int64Field.Int64Rules.Lt.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.Lt.IsNull() {
-						*lt = fieldsItem.Int64Field.Int64Rules.Lt.ValueString()
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.Lt.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.Lt.IsNull() {
+						*lt = r.Fields[fieldsIndex1].Int64Field.Rules.Lt.ValueString()
 					} else {
 						lt = nil
 					}
 					lte := new(string)
-					if !fieldsItem.Int64Field.Int64Rules.Lte.IsUnknown() && !fieldsItem.Int64Field.Int64Rules.Lte.IsNull() {
-						*lte = fieldsItem.Int64Field.Int64Rules.Lte.ValueString()
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.Lte.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.Lte.IsNull() {
+						*lte = r.Fields[fieldsIndex1].Int64Field.Rules.Lte.ValueString()
 					} else {
 						lte = nil
 					}
 					var notIn []string
-					if fieldsItem.Int64Field.Int64Rules.NotIn != nil {
-						notIn = make([]string, 0, len(fieldsItem.Int64Field.Int64Rules.NotIn))
-						for _, notInItem := range fieldsItem.Int64Field.Int64Rules.NotIn {
-							notIn = append(notIn, notInItem.ValueString())
+					if r.Fields[fieldsIndex1].Int64Field.Rules.NotIn != nil {
+						notIn = make([]string, 0, len(r.Fields[fieldsIndex1].Int64Field.Rules.NotIn))
+						for notInIndex := range r.Fields[fieldsIndex1].Int64Field.Rules.NotIn {
+							notIn = append(notIn, r.Fields[fieldsIndex1].Int64Field.Rules.NotIn[notInIndex].ValueString())
 						}
 					}
-					int64Rules = &shared.Int64Rules{
+					rules1 = &shared.Int64Rules{
 						Const:       constVar1,
 						Gt:          gt,
 						Gte:         gte,
@@ -1011,194 +855,357 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(c
 					DefaultValue: defaultValue1,
 					NumberField:  numberField,
 					Placeholder:  placeholder,
-					Int64Rules:   int64Rules,
+					Rules:        rules1,
 				}
 			}
-			name := new(string)
-			if !fieldsItem.Name.IsUnknown() && !fieldsItem.Name.IsNull() {
-				*name = fieldsItem.Name.ValueString()
+			name2 := new(string)
+			if !r.Fields[fieldsIndex1].Name.IsUnknown() && !r.Fields[fieldsIndex1].Name.IsNull() {
+				*name2 = r.Fields[fieldsIndex1].Name.ValueString()
 			} else {
-				name = nil
+				name2 = nil
+			}
+			var oauth2Field *shared.Oauth2Field
+			if r.Fields[fieldsIndex1].Oauth2Field != nil {
+				var oauth2FieldView *shared.Oauth2FieldView
+				if r.Fields[fieldsIndex1].Oauth2Field.Oauth2FieldView != nil {
+					oauth2FieldView = &shared.Oauth2FieldView{}
+				}
+				oauth2Field = &shared.Oauth2Field{
+					Oauth2FieldView: oauth2FieldView,
+				}
+			}
+			readOnly := new(bool)
+			if !r.Fields[fieldsIndex1].ReadOnly.IsUnknown() && !r.Fields[fieldsIndex1].ReadOnly.IsNull() {
+				*readOnly = r.Fields[fieldsIndex1].ReadOnly.ValueBool()
+			} else {
+				readOnly = nil
+			}
+			required := new(bool)
+			if !r.Fields[fieldsIndex1].Required.IsUnknown() && !r.Fields[fieldsIndex1].Required.IsNull() {
+				*required = r.Fields[fieldsIndex1].Required.ValueBool()
+			} else {
+				required = nil
+			}
+			var sharedConfig *shared.SharedProviderConfig
+			if r.Fields[fieldsIndex1].SharedConfig != nil {
+				defaultValueCel1 := new(string)
+				if !r.Fields[fieldsIndex1].SharedConfig.DefaultValueCel.IsUnknown() && !r.Fields[fieldsIndex1].SharedConfig.DefaultValueCel.IsNull() {
+					*defaultValueCel1 = r.Fields[fieldsIndex1].SharedConfig.DefaultValueCel.ValueString()
+				} else {
+					defaultValueCel1 = nil
+				}
+				inputTransformationCel := new(string)
+				if !r.Fields[fieldsIndex1].SharedConfig.InputTransformationCel.IsUnknown() && !r.Fields[fieldsIndex1].SharedConfig.InputTransformationCel.IsNull() {
+					*inputTransformationCel = r.Fields[fieldsIndex1].SharedConfig.InputTransformationCel.ValueString()
+				} else {
+					inputTransformationCel = nil
+				}
+				lockDefaultValues := new(bool)
+				if !r.Fields[fieldsIndex1].SharedConfig.LockDefaultValues.IsUnknown() && !r.Fields[fieldsIndex1].SharedConfig.LockDefaultValues.IsNull() {
+					*lockDefaultValues = r.Fields[fieldsIndex1].SharedConfig.LockDefaultValues.ValueBool()
+				} else {
+					lockDefaultValues = nil
+				}
+				sharedConfig = &shared.SharedProviderConfig{
+					DefaultValueCel:        defaultValueCel1,
+					InputTransformationCel: inputTransformationCel,
+					LockDefaultValues:      lockDefaultValues,
+				}
 			}
 			var stringField *shared.FormStringField
-			if fieldsItem.FormStringField != nil {
+			if r.Fields[fieldsIndex1].StringField != nil {
+				var dateField *shared.DateField
+				if r.Fields[fieldsIndex1].StringField.DateField != nil {
+					defaultToToday := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.DateField.DefaultToToday.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DateField.DefaultToToday.IsNull() {
+						*defaultToToday = r.Fields[fieldsIndex1].StringField.DateField.DefaultToToday.ValueBool()
+					} else {
+						defaultToToday = nil
+					}
+					maxDate := new(string)
+					if !r.Fields[fieldsIndex1].StringField.DateField.MaxDate.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DateField.MaxDate.IsNull() {
+						*maxDate = r.Fields[fieldsIndex1].StringField.DateField.MaxDate.ValueString()
+					} else {
+						maxDate = nil
+					}
+					maxDaysFromToday := new(int)
+					if !r.Fields[fieldsIndex1].StringField.DateField.MaxDaysFromToday.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DateField.MaxDaysFromToday.IsNull() {
+						*maxDaysFromToday = int(r.Fields[fieldsIndex1].StringField.DateField.MaxDaysFromToday.ValueInt32())
+					} else {
+						maxDaysFromToday = nil
+					}
+					minDate := new(string)
+					if !r.Fields[fieldsIndex1].StringField.DateField.MinDate.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DateField.MinDate.IsNull() {
+						*minDate = r.Fields[fieldsIndex1].StringField.DateField.MinDate.ValueString()
+					} else {
+						minDate = nil
+					}
+					minDaysFromToday := new(int)
+					if !r.Fields[fieldsIndex1].StringField.DateField.MinDaysFromToday.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DateField.MinDaysFromToday.IsNull() {
+						*minDaysFromToday = int(r.Fields[fieldsIndex1].StringField.DateField.MinDaysFromToday.ValueInt32())
+					} else {
+						minDaysFromToday = nil
+					}
+					dateField = &shared.DateField{
+						DefaultToToday:   defaultToToday,
+						MaxDate:          maxDate,
+						MaxDaysFromToday: maxDaysFromToday,
+						MinDate:          minDate,
+						MinDaysFromToday: minDaysFromToday,
+					}
+				}
 				defaultValue2 := new(string)
-				if !fieldsItem.FormStringField.DefaultValue.IsUnknown() && !fieldsItem.FormStringField.DefaultValue.IsNull() {
-					*defaultValue2 = fieldsItem.FormStringField.DefaultValue.ValueString()
+				if !r.Fields[fieldsIndex1].StringField.DefaultValue.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DefaultValue.IsNull() {
+					*defaultValue2 = r.Fields[fieldsIndex1].StringField.DefaultValue.ValueString()
 				} else {
 					defaultValue2 = nil
 				}
 				var passwordField *shared.PasswordField
-				if fieldsItem.FormStringField.PasswordField != nil {
-					passwordField = &shared.PasswordField{}
+				if r.Fields[fieldsIndex1].StringField.PasswordField != nil {
+					multiline := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.PasswordField.Multiline.IsUnknown() && !r.Fields[fieldsIndex1].StringField.PasswordField.Multiline.IsNull() {
+						*multiline = r.Fields[fieldsIndex1].StringField.PasswordField.Multiline.ValueBool()
+					} else {
+						multiline = nil
+					}
+					passwordField = &shared.PasswordField{
+						Multiline: multiline,
+					}
+				}
+				var pickerField *shared.PickerField
+				if r.Fields[fieldsIndex1].StringField.PickerField != nil {
+					var appUserPicker *shared.AppUserFilter
+					if r.Fields[fieldsIndex1].StringField.PickerField.AppUserPicker != nil {
+						appID := new(string)
+						if !r.Fields[fieldsIndex1].StringField.PickerField.AppUserPicker.AppID.IsUnknown() && !r.Fields[fieldsIndex1].StringField.PickerField.AppUserPicker.AppID.IsNull() {
+							*appID = r.Fields[fieldsIndex1].StringField.PickerField.AppUserPicker.AppID.ValueString()
+						} else {
+							appID = nil
+						}
+						appUserPicker = &shared.AppUserFilter{
+							AppID: appID,
+						}
+					}
+					var c1UserPicker *shared.C1UserFilter
+					if r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker != nil {
+						var excludeUserIds []string
+						if r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.ExcludeUserIds != nil {
+							excludeUserIds = make([]string, 0, len(r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.ExcludeUserIds))
+							for excludeUserIdsIndex := range r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.ExcludeUserIds {
+								excludeUserIds = append(excludeUserIds, r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.ExcludeUserIds[excludeUserIdsIndex].ValueString())
+							}
+						}
+						includeDeactivated := new(bool)
+						if !r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.IncludeDeactivated.IsUnknown() && !r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.IncludeDeactivated.IsNull() {
+							*includeDeactivated = r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.IncludeDeactivated.ValueBool()
+						} else {
+							includeDeactivated = nil
+						}
+						var userIds []string
+						if r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.UserIds != nil {
+							userIds = make([]string, 0, len(r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.UserIds))
+							for userIdsIndex := range r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.UserIds {
+								userIds = append(userIds, r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.UserIds[userIdsIndex].ValueString())
+							}
+						}
+						c1UserPicker = &shared.C1UserFilter{
+							ExcludeUserIds:     excludeUserIds,
+							IncludeDeactivated: includeDeactivated,
+							UserIds:            userIds,
+						}
+					}
+					var resourcePicker *shared.AppResourceFilter
+					if r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker != nil {
+						appId1 := new(string)
+						if !r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.AppID.IsUnknown() && !r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.AppID.IsNull() {
+							*appId1 = r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.AppID.ValueString()
+						} else {
+							appId1 = nil
+						}
+						resourceTypeID := new(string)
+						if !r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.ResourceTypeID.IsUnknown() && !r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.ResourceTypeID.IsNull() {
+							*resourceTypeID = r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.ResourceTypeID.ValueString()
+						} else {
+							resourceTypeID = nil
+						}
+						resourcePicker = &shared.AppResourceFilter{
+							AppID:          appId1,
+							ResourceTypeID: resourceTypeID,
+						}
+					}
+					pickerField = &shared.PickerField{
+						AppUserPicker:  appUserPicker,
+						C1UserPicker:   c1UserPicker,
+						ResourcePicker: resourcePicker,
+					}
 				}
 				placeholder1 := new(string)
-				if !fieldsItem.FormStringField.Placeholder.IsUnknown() && !fieldsItem.FormStringField.Placeholder.IsNull() {
-					*placeholder1 = fieldsItem.FormStringField.Placeholder.ValueString()
+				if !r.Fields[fieldsIndex1].StringField.Placeholder.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Placeholder.IsNull() {
+					*placeholder1 = r.Fields[fieldsIndex1].StringField.Placeholder.ValueString()
 				} else {
 					placeholder1 = nil
 				}
-				var stringRules *shared.StringRules
-				if fieldsItem.FormStringField.StringRules != nil {
+				var rules2 *shared.StringRules
+				if r.Fields[fieldsIndex1].StringField.Rules != nil {
 					address := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Address.IsUnknown() && !fieldsItem.FormStringField.StringRules.Address.IsNull() {
-						*address = fieldsItem.FormStringField.StringRules.Address.ValueBool()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Address.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Address.IsNull() {
+						*address = r.Fields[fieldsIndex1].StringField.Rules.Address.ValueBool()
 					} else {
 						address = nil
 					}
 					constVar2 := new(string)
-					if !fieldsItem.FormStringField.StringRules.Const.IsUnknown() && !fieldsItem.FormStringField.StringRules.Const.IsNull() {
-						*constVar2 = fieldsItem.FormStringField.StringRules.Const.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Const.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Const.IsNull() {
+						*constVar2 = r.Fields[fieldsIndex1].StringField.Rules.Const.ValueString()
 					} else {
 						constVar2 = nil
 					}
 					contains := new(string)
-					if !fieldsItem.FormStringField.StringRules.Contains.IsUnknown() && !fieldsItem.FormStringField.StringRules.Contains.IsNull() {
-						*contains = fieldsItem.FormStringField.StringRules.Contains.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Contains.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Contains.IsNull() {
+						*contains = r.Fields[fieldsIndex1].StringField.Rules.Contains.ValueString()
 					} else {
 						contains = nil
 					}
 					email := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Email.IsUnknown() && !fieldsItem.FormStringField.StringRules.Email.IsNull() {
-						*email = fieldsItem.FormStringField.StringRules.Email.ValueBool()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Email.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Email.IsNull() {
+						*email = r.Fields[fieldsIndex1].StringField.Rules.Email.ValueBool()
 					} else {
 						email = nil
 					}
 					hostname := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Hostname.IsUnknown() && !fieldsItem.FormStringField.StringRules.Hostname.IsNull() {
-						*hostname = fieldsItem.FormStringField.StringRules.Hostname.ValueBool()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Hostname.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Hostname.IsNull() {
+						*hostname = r.Fields[fieldsIndex1].StringField.Rules.Hostname.ValueBool()
 					} else {
 						hostname = nil
 					}
 					ignoreEmpty1 := new(bool)
-					if !fieldsItem.FormStringField.StringRules.IgnoreEmpty.IsUnknown() && !fieldsItem.FormStringField.StringRules.IgnoreEmpty.IsNull() {
-						*ignoreEmpty1 = fieldsItem.FormStringField.StringRules.IgnoreEmpty.ValueBool()
+					if !r.Fields[fieldsIndex1].StringField.Rules.IgnoreEmpty.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.IgnoreEmpty.IsNull() {
+						*ignoreEmpty1 = r.Fields[fieldsIndex1].StringField.Rules.IgnoreEmpty.ValueBool()
 					} else {
 						ignoreEmpty1 = nil
 					}
 					var in1 []string
-					if fieldsItem.FormStringField.StringRules.In != nil {
-						in1 = make([]string, 0, len(fieldsItem.FormStringField.StringRules.In))
-						for _, inItem1 := range fieldsItem.FormStringField.StringRules.In {
-							in1 = append(in1, inItem1.ValueString())
+					if r.Fields[fieldsIndex1].StringField.Rules.In != nil {
+						in1 = make([]string, 0, len(r.Fields[fieldsIndex1].StringField.Rules.In))
+						for inIndex1 := range r.Fields[fieldsIndex1].StringField.Rules.In {
+							in1 = append(in1, r.Fields[fieldsIndex1].StringField.Rules.In[inIndex1].ValueString())
 						}
 					}
 					ip := new(bool)
-					if !fieldsItem.FormStringField.StringRules.IP.IsUnknown() && !fieldsItem.FormStringField.StringRules.IP.IsNull() {
-						*ip = fieldsItem.FormStringField.StringRules.IP.ValueBool()
+					if !r.Fields[fieldsIndex1].StringField.Rules.IP.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.IP.IsNull() {
+						*ip = r.Fields[fieldsIndex1].StringField.Rules.IP.ValueBool()
 					} else {
 						ip = nil
 					}
 					ipv4 := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Ipv4.IsUnknown() && !fieldsItem.FormStringField.StringRules.Ipv4.IsNull() {
-						*ipv4 = fieldsItem.FormStringField.StringRules.Ipv4.ValueBool()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Ipv4.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Ipv4.IsNull() {
+						*ipv4 = r.Fields[fieldsIndex1].StringField.Rules.Ipv4.ValueBool()
 					} else {
 						ipv4 = nil
 					}
 					ipv6 := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Ipv6.IsUnknown() && !fieldsItem.FormStringField.StringRules.Ipv6.IsNull() {
-						*ipv6 = fieldsItem.FormStringField.StringRules.Ipv6.ValueBool()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Ipv6.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Ipv6.IsNull() {
+						*ipv6 = r.Fields[fieldsIndex1].StringField.Rules.Ipv6.ValueBool()
 					} else {
 						ipv6 = nil
 					}
 					length := new(string)
-					if !fieldsItem.FormStringField.StringRules.Length.IsUnknown() && !fieldsItem.FormStringField.StringRules.Length.IsNull() {
-						*length = fieldsItem.FormStringField.StringRules.Length.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Length.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Length.IsNull() {
+						*length = r.Fields[fieldsIndex1].StringField.Rules.Length.ValueString()
 					} else {
 						length = nil
 					}
 					lenBytes := new(string)
-					if !fieldsItem.FormStringField.StringRules.LenBytes.IsUnknown() && !fieldsItem.FormStringField.StringRules.LenBytes.IsNull() {
-						*lenBytes = fieldsItem.FormStringField.StringRules.LenBytes.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.LenBytes.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.LenBytes.IsNull() {
+						*lenBytes = r.Fields[fieldsIndex1].StringField.Rules.LenBytes.ValueString()
 					} else {
 						lenBytes = nil
 					}
 					maxBytes := new(string)
-					if !fieldsItem.FormStringField.StringRules.MaxBytes.IsUnknown() && !fieldsItem.FormStringField.StringRules.MaxBytes.IsNull() {
-						*maxBytes = fieldsItem.FormStringField.StringRules.MaxBytes.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.MaxBytes.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.MaxBytes.IsNull() {
+						*maxBytes = r.Fields[fieldsIndex1].StringField.Rules.MaxBytes.ValueString()
 					} else {
 						maxBytes = nil
 					}
 					maxLen := new(string)
-					if !fieldsItem.FormStringField.StringRules.MaxLen.IsUnknown() && !fieldsItem.FormStringField.StringRules.MaxLen.IsNull() {
-						*maxLen = fieldsItem.FormStringField.StringRules.MaxLen.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.MaxLen.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.MaxLen.IsNull() {
+						*maxLen = r.Fields[fieldsIndex1].StringField.Rules.MaxLen.ValueString()
 					} else {
 						maxLen = nil
 					}
 					minBytes := new(string)
-					if !fieldsItem.FormStringField.StringRules.MinBytes.IsUnknown() && !fieldsItem.FormStringField.StringRules.MinBytes.IsNull() {
-						*minBytes = fieldsItem.FormStringField.StringRules.MinBytes.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.MinBytes.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.MinBytes.IsNull() {
+						*minBytes = r.Fields[fieldsIndex1].StringField.Rules.MinBytes.ValueString()
 					} else {
 						minBytes = nil
 					}
 					minLen := new(string)
-					if !fieldsItem.FormStringField.StringRules.MinLen.IsUnknown() && !fieldsItem.FormStringField.StringRules.MinLen.IsNull() {
-						*minLen = fieldsItem.FormStringField.StringRules.MinLen.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.MinLen.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.MinLen.IsNull() {
+						*minLen = r.Fields[fieldsIndex1].StringField.Rules.MinLen.ValueString()
 					} else {
 						minLen = nil
 					}
 					notContains := new(string)
-					if !fieldsItem.FormStringField.StringRules.NotContains.IsUnknown() && !fieldsItem.FormStringField.StringRules.NotContains.IsNull() {
-						*notContains = fieldsItem.FormStringField.StringRules.NotContains.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.NotContains.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.NotContains.IsNull() {
+						*notContains = r.Fields[fieldsIndex1].StringField.Rules.NotContains.ValueString()
 					} else {
 						notContains = nil
 					}
 					var notIn1 []string
-					if fieldsItem.FormStringField.StringRules.NotIn != nil {
-						notIn1 = make([]string, 0, len(fieldsItem.FormStringField.StringRules.NotIn))
-						for _, notInItem1 := range fieldsItem.FormStringField.StringRules.NotIn {
-							notIn1 = append(notIn1, notInItem1.ValueString())
+					if r.Fields[fieldsIndex1].StringField.Rules.NotIn != nil {
+						notIn1 = make([]string, 0, len(r.Fields[fieldsIndex1].StringField.Rules.NotIn))
+						for notInIndex1 := range r.Fields[fieldsIndex1].StringField.Rules.NotIn {
+							notIn1 = append(notIn1, r.Fields[fieldsIndex1].StringField.Rules.NotIn[notInIndex1].ValueString())
 						}
 					}
 					pattern := new(string)
-					if !fieldsItem.FormStringField.StringRules.Pattern.IsUnknown() && !fieldsItem.FormStringField.StringRules.Pattern.IsNull() {
-						*pattern = fieldsItem.FormStringField.StringRules.Pattern.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Pattern.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Pattern.IsNull() {
+						*pattern = r.Fields[fieldsIndex1].StringField.Rules.Pattern.ValueString()
 					} else {
 						pattern = nil
 					}
 					prefix := new(string)
-					if !fieldsItem.FormStringField.StringRules.Prefix.IsUnknown() && !fieldsItem.FormStringField.StringRules.Prefix.IsNull() {
-						*prefix = fieldsItem.FormStringField.StringRules.Prefix.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Prefix.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Prefix.IsNull() {
+						*prefix = r.Fields[fieldsIndex1].StringField.Rules.Prefix.ValueString()
 					} else {
 						prefix = nil
 					}
 					strict := new(bool)
-					if !fieldsItem.FormStringField.StringRules.Strict.IsUnknown() && !fieldsItem.FormStringField.StringRules.Strict.IsNull() {
-						*strict = fieldsItem.FormStringField.StringRules.Strict.ValueBool()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Strict.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Strict.IsNull() {
+						*strict = r.Fields[fieldsIndex1].StringField.Rules.Strict.ValueBool()
 					} else {
 						strict = nil
 					}
 					suffix := new(string)
-					if !fieldsItem.FormStringField.StringRules.Suffix.IsUnknown() && !fieldsItem.FormStringField.StringRules.Suffix.IsNull() {
-						*suffix = fieldsItem.FormStringField.StringRules.Suffix.ValueString()
+					if !r.Fields[fieldsIndex1].StringField.Rules.Suffix.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Suffix.IsNull() {
+						*suffix = r.Fields[fieldsIndex1].StringField.Rules.Suffix.ValueString()
 					} else {
 						suffix = nil
 					}
 					uri := new(bool)
-					if !fieldsItem.FormStringField.StringRules.URI.IsUnknown() && !fieldsItem.FormStringField.StringRules.URI.IsNull() {
-						*uri = fieldsItem.FormStringField.StringRules.URI.ValueBool()
+					if !r.Fields[fieldsIndex1].StringField.Rules.URI.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.URI.IsNull() {
+						*uri = r.Fields[fieldsIndex1].StringField.Rules.URI.ValueBool()
 					} else {
 						uri = nil
 					}
 					uriRef := new(bool)
-					if !fieldsItem.FormStringField.StringRules.URIRef.IsUnknown() && !fieldsItem.FormStringField.StringRules.URIRef.IsNull() {
-						*uriRef = fieldsItem.FormStringField.StringRules.URIRef.ValueBool()
+					if !r.Fields[fieldsIndex1].StringField.Rules.URIRef.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.URIRef.IsNull() {
+						*uriRef = r.Fields[fieldsIndex1].StringField.Rules.URIRef.ValueBool()
 					} else {
 						uriRef = nil
 					}
 					uuid := new(bool)
-					if !fieldsItem.FormStringField.StringRules.UUID.IsUnknown() && !fieldsItem.FormStringField.StringRules.UUID.IsNull() {
-						*uuid = fieldsItem.FormStringField.StringRules.UUID.ValueBool()
+					if !r.Fields[fieldsIndex1].StringField.Rules.UUID.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.UUID.IsNull() {
+						*uuid = r.Fields[fieldsIndex1].StringField.Rules.UUID.ValueBool()
 					} else {
 						uuid = nil
 					}
 					wellKnownRegex := new(shared.WellKnownRegex)
-					if !fieldsItem.FormStringField.StringRules.WellKnownRegex.IsUnknown() && !fieldsItem.FormStringField.StringRules.WellKnownRegex.IsNull() {
-						*wellKnownRegex = shared.WellKnownRegex(fieldsItem.FormStringField.StringRules.WellKnownRegex.ValueString())
+					if !r.Fields[fieldsIndex1].StringField.Rules.WellKnownRegex.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.WellKnownRegex.IsNull() {
+						*wellKnownRegex = shared.WellKnownRegex(r.Fields[fieldsIndex1].StringField.Rules.WellKnownRegex.ValueString())
 					} else {
 						wellKnownRegex = nil
 					}
-					stringRules = &shared.StringRules{
+					rules2 = &shared.StringRules{
 						Address:        address,
 						Const:          constVar2,
 						Contains:       contains,
@@ -1228,76 +1235,993 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(c
 					}
 				}
 				var selectField *shared.SelectField
-				if fieldsItem.FormStringField.SelectField != nil {
+				if r.Fields[fieldsIndex1].StringField.SelectField != nil {
 					var optionsVar []shared.SelectOption
-					if fieldsItem.FormStringField.SelectField.Options != nil {
-						optionsVar = make([]shared.SelectOption, 0, len(fieldsItem.FormStringField.SelectField.Options))
-						for _, optionsItem := range fieldsItem.FormStringField.SelectField.Options {
-							displayName1 := new(string)
-							if !optionsItem.DisplayName.IsUnknown() && !optionsItem.DisplayName.IsNull() {
-								*displayName1 = optionsItem.DisplayName.ValueString()
+					if r.Fields[fieldsIndex1].StringField.SelectField.Options != nil {
+						optionsVar = make([]shared.SelectOption, 0, len(r.Fields[fieldsIndex1].StringField.SelectField.Options))
+						for optionsIndex := range r.Fields[fieldsIndex1].StringField.SelectField.Options {
+							description2 := new(string)
+							if !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Description.IsUnknown() && !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Description.IsNull() {
+								*description2 = r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Description.ValueString()
 							} else {
-								displayName1 = nil
+								description2 = nil
+							}
+							displayName2 := new(string)
+							if !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].DisplayName.IsUnknown() && !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].DisplayName.IsNull() {
+								*displayName2 = r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].DisplayName.ValueString()
+							} else {
+								displayName2 = nil
 							}
 							value := new(string)
-							if !optionsItem.Value.IsUnknown() && !optionsItem.Value.IsNull() {
-								*value = optionsItem.Value.ValueString()
+							if !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Value.IsUnknown() && !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Value.IsNull() {
+								*value = r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Value.ValueString()
 							} else {
 								value = nil
 							}
 							optionsVar = append(optionsVar, shared.SelectOption{
-								DisplayName: displayName1,
+								Description: description2,
+								DisplayName: displayName2,
 								Value:       value,
 							})
 						}
 					}
+					typeVar := new(shared.SelectFieldType)
+					if !r.Fields[fieldsIndex1].StringField.SelectField.Type.IsUnknown() && !r.Fields[fieldsIndex1].StringField.SelectField.Type.IsNull() {
+						*typeVar = shared.SelectFieldType(r.Fields[fieldsIndex1].StringField.SelectField.Type.ValueString())
+					} else {
+						typeVar = nil
+					}
 					selectField = &shared.SelectField{
 						Options: optionsVar,
+						Type:    typeVar,
 					}
 				}
 				var textField *shared.TextField
-				if fieldsItem.FormStringField.TextField != nil {
-					multiline := new(bool)
-					if !fieldsItem.FormStringField.TextField.Multiline.IsUnknown() && !fieldsItem.FormStringField.TextField.Multiline.IsNull() {
-						*multiline = fieldsItem.FormStringField.TextField.Multiline.ValueBool()
+				if r.Fields[fieldsIndex1].StringField.TextField != nil {
+					multiline1 := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.TextField.Multiline.IsUnknown() && !r.Fields[fieldsIndex1].StringField.TextField.Multiline.IsNull() {
+						*multiline1 = r.Fields[fieldsIndex1].StringField.TextField.Multiline.ValueBool()
 					} else {
-						multiline = nil
+						multiline1 = nil
+					}
+					suffix1 := new(string)
+					if !r.Fields[fieldsIndex1].StringField.TextField.Suffix.IsUnknown() && !r.Fields[fieldsIndex1].StringField.TextField.Suffix.IsNull() {
+						*suffix1 = r.Fields[fieldsIndex1].StringField.TextField.Suffix.ValueString()
+					} else {
+						suffix1 = nil
 					}
 					textField = &shared.TextField{
-						Multiline: multiline,
+						Multiline: multiline1,
+						Suffix:    suffix1,
 					}
 				}
 				stringField = &shared.FormStringField{
+					DateField:     dateField,
 					DefaultValue:  defaultValue2,
 					PasswordField: passwordField,
+					PickerField:   pickerField,
 					Placeholder:   placeholder1,
-					StringRules:   stringRules,
+					Rules:         rules2,
 					SelectField:   selectField,
 					TextField:     textField,
 				}
 			}
-			fields = append(fields, shared.FormField{
-				BoolField:   boolField,
-				Description: description1,
-				DisplayName: displayName,
-				FileField:   fileField,
-				Int64Field:  int64Field,
-				Name:        name,
-				FormStringField: stringField,
+			var stringMapField *shared.FormStringMapField
+			if r.Fields[fieldsIndex1].StringMapField != nil {
+				defaultValue3 := make(map[string]string)
+				for defaultValueKey := range r.Fields[fieldsIndex1].StringMapField.DefaultValue {
+					var defaultValueInst string
+					defaultValueInst = r.Fields[fieldsIndex1].StringMapField.DefaultValue[defaultValueKey].ValueString()
+
+					defaultValue3[defaultValueKey] = defaultValueInst
+				}
+				var rules3 *shared.StringMapRules
+				if r.Fields[fieldsIndex1].StringMapField.Rules != nil {
+					isRequired := new(bool)
+					if !r.Fields[fieldsIndex1].StringMapField.Rules.IsRequired.IsUnknown() && !r.Fields[fieldsIndex1].StringMapField.Rules.IsRequired.IsNull() {
+						*isRequired = r.Fields[fieldsIndex1].StringMapField.Rules.IsRequired.ValueBool()
+					} else {
+						isRequired = nil
+					}
+					validateEmpty := new(bool)
+					if !r.Fields[fieldsIndex1].StringMapField.Rules.ValidateEmpty.IsUnknown() && !r.Fields[fieldsIndex1].StringMapField.Rules.ValidateEmpty.IsNull() {
+						*validateEmpty = r.Fields[fieldsIndex1].StringMapField.Rules.ValidateEmpty.ValueBool()
+					} else {
+						validateEmpty = nil
+					}
+					rules3 = &shared.StringMapRules{
+						IsRequired:    isRequired,
+						ValidateEmpty: validateEmpty,
+					}
+				}
+				stringMapField = &shared.FormStringMapField{
+					DefaultValue: defaultValue3,
+					Rules:        rules3,
+				}
+			}
+			var userConfig *shared.UserProviderConfig
+			if r.Fields[fieldsIndex1].UserConfig != nil {
+				inputTransformationCel1 := new(string)
+				if !r.Fields[fieldsIndex1].UserConfig.InputTransformationCel.IsUnknown() && !r.Fields[fieldsIndex1].UserConfig.InputTransformationCel.IsNull() {
+					*inputTransformationCel1 = r.Fields[fieldsIndex1].UserConfig.InputTransformationCel.ValueString()
+				} else {
+					inputTransformationCel1 = nil
+				}
+				userConfig = &shared.UserProviderConfig{
+					InputTransformationCel: inputTransformationCel1,
+				}
+			}
+			fields1 = append(fields1, shared.FormField{
+				AdminConfig:    adminConfig,
+				BoolField:      boolField,
+				Description:    description1,
+				DisplayName:    displayName1,
+				FileField:      fileField,
+				Int64Field:     int64Field,
+				Name:           name2,
+				Oauth2Field:    oauth2Field,
+				ReadOnly:       readOnly,
+				Required:       required,
+				SharedConfig:   sharedConfig,
+				StringField:    stringField,
+				StringMapField: stringMapField,
+				UserConfig:     userConfig,
 			})
 		}
 	}
-	name1 := new(string)
-	if !r.Name.IsUnknown() && !r.Name.IsNull() {
-		*name1 = r.Name.ValueString()
+	out := shared.RequestSchemaForm{
+		Description:        description,
+		Name:               name,
+		FieldGroups:        fieldGroups,
+		FieldRelationships: fieldRelationships,
+		Fields:             fields1,
+	}
+
+	return &out, diags
+}
+
+func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(ctx context.Context) (*shared.RequestSchemaServiceCreateRequest, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	description := new(string)
+	if !r.Description.IsUnknown() && !r.Description.IsNull() {
+		*description = r.Description.ValueString()
 	} else {
-		name1 = nil
+		description = nil
+	}
+	var fieldGroups []shared.FormFieldGroup
+	if r.FieldGroups != nil {
+		fieldGroups = make([]shared.FormFieldGroup, 0, len(r.FieldGroups))
+		for fieldGroupsIndex := range r.FieldGroups {
+			defaultVar := new(bool)
+			if !r.FieldGroups[fieldGroupsIndex].Default.IsUnknown() && !r.FieldGroups[fieldGroupsIndex].Default.IsNull() {
+				*defaultVar = r.FieldGroups[fieldGroupsIndex].Default.ValueBool()
+			} else {
+				defaultVar = nil
+			}
+			displayName := new(string)
+			if !r.FieldGroups[fieldGroupsIndex].DisplayName.IsUnknown() && !r.FieldGroups[fieldGroupsIndex].DisplayName.IsNull() {
+				*displayName = r.FieldGroups[fieldGroupsIndex].DisplayName.ValueString()
+			} else {
+				displayName = nil
+			}
+			var fields []string
+			if r.FieldGroups[fieldGroupsIndex].Fields != nil {
+				fields = make([]string, 0, len(r.FieldGroups[fieldGroupsIndex].Fields))
+				for fieldsIndex := range r.FieldGroups[fieldGroupsIndex].Fields {
+					fields = append(fields, r.FieldGroups[fieldGroupsIndex].Fields[fieldsIndex].ValueString())
+				}
+			}
+			helpText := new(string)
+			if !r.FieldGroups[fieldGroupsIndex].HelpText.IsUnknown() && !r.FieldGroups[fieldGroupsIndex].HelpText.IsNull() {
+				*helpText = r.FieldGroups[fieldGroupsIndex].HelpText.ValueString()
+			} else {
+				helpText = nil
+			}
+			name := new(string)
+			if !r.FieldGroups[fieldGroupsIndex].Name.IsUnknown() && !r.FieldGroups[fieldGroupsIndex].Name.IsNull() {
+				*name = r.FieldGroups[fieldGroupsIndex].Name.ValueString()
+			} else {
+				name = nil
+			}
+			fieldGroups = append(fieldGroups, shared.FormFieldGroup{
+				Default:     defaultVar,
+				DisplayName: displayName,
+				Fields:      fields,
+				HelpText:    helpText,
+				Name:        name,
+			})
+		}
+	}
+	var fieldRelationships []shared.FieldRelationship
+	if r.FieldRelationships != nil {
+		fieldRelationships = make([]shared.FieldRelationship, 0, len(r.FieldRelationships))
+		for fieldRelationshipsIndex := range r.FieldRelationships {
+			var atLeastOne *shared.AtLeastOne
+			if r.FieldRelationships[fieldRelationshipsIndex].AtLeastOne != nil {
+				atLeastOne = &shared.AtLeastOne{}
+			}
+			var dependentOn *shared.DependentOn
+			if r.FieldRelationships[fieldRelationshipsIndex].DependentOn != nil {
+				var dependencyFieldNames []string
+				if r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames != nil {
+					dependencyFieldNames = make([]string, 0, len(r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames))
+					for dependencyFieldNamesIndex := range r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames {
+						dependencyFieldNames = append(dependencyFieldNames, r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames[dependencyFieldNamesIndex].ValueString())
+					}
+				}
+				dependentOn = &shared.DependentOn{
+					DependencyFieldNames: dependencyFieldNames,
+				}
+			}
+			var fieldNames []string
+			if r.FieldRelationships[fieldRelationshipsIndex].FieldNames != nil {
+				fieldNames = make([]string, 0, len(r.FieldRelationships[fieldRelationshipsIndex].FieldNames))
+				for fieldNamesIndex := range r.FieldRelationships[fieldRelationshipsIndex].FieldNames {
+					fieldNames = append(fieldNames, r.FieldRelationships[fieldRelationshipsIndex].FieldNames[fieldNamesIndex].ValueString())
+				}
+			}
+			var mutuallyExclusive *shared.MutuallyExclusive
+			if r.FieldRelationships[fieldRelationshipsIndex].MutuallyExclusive != nil {
+				mutuallyExclusive = &shared.MutuallyExclusive{}
+			}
+			var requiredTogether *shared.RequiredTogether
+			if r.FieldRelationships[fieldRelationshipsIndex].RequiredTogether != nil {
+				requiredTogether = &shared.RequiredTogether{}
+			}
+			fieldRelationships = append(fieldRelationships, shared.FieldRelationship{
+				AtLeastOne:        atLeastOne,
+				DependentOn:       dependentOn,
+				FieldNames:        fieldNames,
+				MutuallyExclusive: mutuallyExclusive,
+				RequiredTogether:  requiredTogether,
+			})
+		}
+	}
+	var fields1 []shared.FormField
+	if r.Fields != nil {
+		fields1 = make([]shared.FormField, 0, len(r.Fields))
+		for fieldsIndex1 := range r.Fields {
+			var adminConfig *shared.AdminProviderConfig
+			if r.Fields[fieldsIndex1].AdminConfig != nil {
+				defaultValueCel := new(string)
+				if !r.Fields[fieldsIndex1].AdminConfig.DefaultValueCel.IsUnknown() && !r.Fields[fieldsIndex1].AdminConfig.DefaultValueCel.IsNull() {
+					*defaultValueCel = r.Fields[fieldsIndex1].AdminConfig.DefaultValueCel.ValueString()
+				} else {
+					defaultValueCel = nil
+				}
+				showToUser := new(bool)
+				if !r.Fields[fieldsIndex1].AdminConfig.ShowToUser.IsUnknown() && !r.Fields[fieldsIndex1].AdminConfig.ShowToUser.IsNull() {
+					*showToUser = r.Fields[fieldsIndex1].AdminConfig.ShowToUser.ValueBool()
+				} else {
+					showToUser = nil
+				}
+				adminConfig = &shared.AdminProviderConfig{
+					DefaultValueCel: defaultValueCel,
+					ShowToUser:      showToUser,
+				}
+			}
+			var boolField *shared.BoolField
+			if r.Fields[fieldsIndex1].BoolField != nil {
+				var checkboxField *shared.CheckboxField
+				if r.Fields[fieldsIndex1].BoolField.CheckboxField != nil {
+					checkboxField = &shared.CheckboxField{}
+				}
+				defaultValue := new(bool)
+				if !r.Fields[fieldsIndex1].BoolField.DefaultValue.IsUnknown() && !r.Fields[fieldsIndex1].BoolField.DefaultValue.IsNull() {
+					*defaultValue = r.Fields[fieldsIndex1].BoolField.DefaultValue.ValueBool()
+				} else {
+					defaultValue = nil
+				}
+				var rules *shared.BoolRules
+				if r.Fields[fieldsIndex1].BoolField.Rules != nil {
+					constVar := new(bool)
+					if !r.Fields[fieldsIndex1].BoolField.Rules.Const.IsUnknown() && !r.Fields[fieldsIndex1].BoolField.Rules.Const.IsNull() {
+						*constVar = r.Fields[fieldsIndex1].BoolField.Rules.Const.ValueBool()
+					} else {
+						constVar = nil
+					}
+					rules = &shared.BoolRules{
+						Const: constVar,
+					}
+				}
+				var toggleField *shared.ToggleField
+				if r.Fields[fieldsIndex1].BoolField.ToggleField != nil {
+					toggleField = &shared.ToggleField{}
+				}
+				boolField = &shared.BoolField{
+					CheckboxField: checkboxField,
+					DefaultValue:  defaultValue,
+					Rules:         rules,
+					ToggleField:   toggleField,
+				}
+			}
+			description1 := new(string)
+			if !r.Fields[fieldsIndex1].Description.IsUnknown() && !r.Fields[fieldsIndex1].Description.IsNull() {
+				*description1 = r.Fields[fieldsIndex1].Description.ValueString()
+			} else {
+				description1 = nil
+			}
+			displayName1 := new(string)
+			if !r.Fields[fieldsIndex1].DisplayName.IsUnknown() && !r.Fields[fieldsIndex1].DisplayName.IsNull() {
+				*displayName1 = r.Fields[fieldsIndex1].DisplayName.ValueString()
+			} else {
+				displayName1 = nil
+			}
+			var fileField *shared.FileField
+			if r.Fields[fieldsIndex1].FileField != nil {
+				var acceptedFileTypes []string
+				if r.Fields[fieldsIndex1].FileField.AcceptedFileTypes != nil {
+					acceptedFileTypes = make([]string, 0, len(r.Fields[fieldsIndex1].FileField.AcceptedFileTypes))
+					for acceptedFileTypesIndex := range r.Fields[fieldsIndex1].FileField.AcceptedFileTypes {
+						acceptedFileTypes = append(acceptedFileTypes, r.Fields[fieldsIndex1].FileField.AcceptedFileTypes[acceptedFileTypesIndex].ValueString())
+					}
+				}
+				var fileInputField *shared.FileInputField
+				if r.Fields[fieldsIndex1].FileField.FileInputField != nil {
+					fileInputField = &shared.FileInputField{}
+				}
+				maxFileSize := new(string)
+				if !r.Fields[fieldsIndex1].FileField.MaxFileSize.IsUnknown() && !r.Fields[fieldsIndex1].FileField.MaxFileSize.IsNull() {
+					*maxFileSize = r.Fields[fieldsIndex1].FileField.MaxFileSize.ValueString()
+				} else {
+					maxFileSize = nil
+				}
+				fileField = &shared.FileField{
+					AcceptedFileTypes: acceptedFileTypes,
+					FileInputField:    fileInputField,
+					MaxFileSize:       maxFileSize,
+				}
+			}
+			var int64Field *shared.Int64Field
+			if r.Fields[fieldsIndex1].Int64Field != nil {
+				defaultValue1 := new(string)
+				if !r.Fields[fieldsIndex1].Int64Field.DefaultValue.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.DefaultValue.IsNull() {
+					*defaultValue1 = r.Fields[fieldsIndex1].Int64Field.DefaultValue.ValueString()
+				} else {
+					defaultValue1 = nil
+				}
+				var numberField *shared.NumberField
+				if r.Fields[fieldsIndex1].Int64Field.NumberField != nil {
+					maxValue := new(string)
+					if !r.Fields[fieldsIndex1].Int64Field.NumberField.MaxValue.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.NumberField.MaxValue.IsNull() {
+						*maxValue = r.Fields[fieldsIndex1].Int64Field.NumberField.MaxValue.ValueString()
+					} else {
+						maxValue = nil
+					}
+					minValue := new(string)
+					if !r.Fields[fieldsIndex1].Int64Field.NumberField.MinValue.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.NumberField.MinValue.IsNull() {
+						*minValue = r.Fields[fieldsIndex1].Int64Field.NumberField.MinValue.ValueString()
+					} else {
+						minValue = nil
+					}
+					step := new(string)
+					if !r.Fields[fieldsIndex1].Int64Field.NumberField.Step.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.NumberField.Step.IsNull() {
+						*step = r.Fields[fieldsIndex1].Int64Field.NumberField.Step.ValueString()
+					} else {
+						step = nil
+					}
+					numberField = &shared.NumberField{
+						MaxValue: maxValue,
+						MinValue: minValue,
+						Step:     step,
+					}
+				}
+				placeholder := new(string)
+				if !r.Fields[fieldsIndex1].Int64Field.Placeholder.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Placeholder.IsNull() {
+					*placeholder = r.Fields[fieldsIndex1].Int64Field.Placeholder.ValueString()
+				} else {
+					placeholder = nil
+				}
+				var rules1 *shared.Int64Rules
+				if r.Fields[fieldsIndex1].Int64Field.Rules != nil {
+					constVar1 := new(string)
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.Const.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.Const.IsNull() {
+						*constVar1 = r.Fields[fieldsIndex1].Int64Field.Rules.Const.ValueString()
+					} else {
+						constVar1 = nil
+					}
+					gt := new(string)
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.Gt.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.Gt.IsNull() {
+						*gt = r.Fields[fieldsIndex1].Int64Field.Rules.Gt.ValueString()
+					} else {
+						gt = nil
+					}
+					gte := new(string)
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.Gte.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.Gte.IsNull() {
+						*gte = r.Fields[fieldsIndex1].Int64Field.Rules.Gte.ValueString()
+					} else {
+						gte = nil
+					}
+					ignoreEmpty := new(bool)
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.IgnoreEmpty.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.IgnoreEmpty.IsNull() {
+						*ignoreEmpty = r.Fields[fieldsIndex1].Int64Field.Rules.IgnoreEmpty.ValueBool()
+					} else {
+						ignoreEmpty = nil
+					}
+					var in []string
+					if r.Fields[fieldsIndex1].Int64Field.Rules.In != nil {
+						in = make([]string, 0, len(r.Fields[fieldsIndex1].Int64Field.Rules.In))
+						for inIndex := range r.Fields[fieldsIndex1].Int64Field.Rules.In {
+							in = append(in, r.Fields[fieldsIndex1].Int64Field.Rules.In[inIndex].ValueString())
+						}
+					}
+					lt := new(string)
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.Lt.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.Lt.IsNull() {
+						*lt = r.Fields[fieldsIndex1].Int64Field.Rules.Lt.ValueString()
+					} else {
+						lt = nil
+					}
+					lte := new(string)
+					if !r.Fields[fieldsIndex1].Int64Field.Rules.Lte.IsUnknown() && !r.Fields[fieldsIndex1].Int64Field.Rules.Lte.IsNull() {
+						*lte = r.Fields[fieldsIndex1].Int64Field.Rules.Lte.ValueString()
+					} else {
+						lte = nil
+					}
+					var notIn []string
+					if r.Fields[fieldsIndex1].Int64Field.Rules.NotIn != nil {
+						notIn = make([]string, 0, len(r.Fields[fieldsIndex1].Int64Field.Rules.NotIn))
+						for notInIndex := range r.Fields[fieldsIndex1].Int64Field.Rules.NotIn {
+							notIn = append(notIn, r.Fields[fieldsIndex1].Int64Field.Rules.NotIn[notInIndex].ValueString())
+						}
+					}
+					rules1 = &shared.Int64Rules{
+						Const:       constVar1,
+						Gt:          gt,
+						Gte:         gte,
+						IgnoreEmpty: ignoreEmpty,
+						In:          in,
+						Lt:          lt,
+						Lte:         lte,
+						NotIn:       notIn,
+					}
+				}
+				int64Field = &shared.Int64Field{
+					DefaultValue: defaultValue1,
+					NumberField:  numberField,
+					Placeholder:  placeholder,
+					Rules:        rules1,
+				}
+			}
+			name1 := new(string)
+			if !r.Fields[fieldsIndex1].Name.IsUnknown() && !r.Fields[fieldsIndex1].Name.IsNull() {
+				*name1 = r.Fields[fieldsIndex1].Name.ValueString()
+			} else {
+				name1 = nil
+			}
+			var oauth2Field *shared.Oauth2Field
+			if r.Fields[fieldsIndex1].Oauth2Field != nil {
+				var oauth2FieldView *shared.Oauth2FieldView
+				if r.Fields[fieldsIndex1].Oauth2Field.Oauth2FieldView != nil {
+					oauth2FieldView = &shared.Oauth2FieldView{}
+				}
+				oauth2Field = &shared.Oauth2Field{
+					Oauth2FieldView: oauth2FieldView,
+				}
+			}
+			readOnly := new(bool)
+			if !r.Fields[fieldsIndex1].ReadOnly.IsUnknown() && !r.Fields[fieldsIndex1].ReadOnly.IsNull() {
+				*readOnly = r.Fields[fieldsIndex1].ReadOnly.ValueBool()
+			} else {
+				readOnly = nil
+			}
+			required := new(bool)
+			if !r.Fields[fieldsIndex1].Required.IsUnknown() && !r.Fields[fieldsIndex1].Required.IsNull() {
+				*required = r.Fields[fieldsIndex1].Required.ValueBool()
+			} else {
+				required = nil
+			}
+			var sharedConfig *shared.SharedProviderConfig
+			if r.Fields[fieldsIndex1].SharedConfig != nil {
+				defaultValueCel1 := new(string)
+				if !r.Fields[fieldsIndex1].SharedConfig.DefaultValueCel.IsUnknown() && !r.Fields[fieldsIndex1].SharedConfig.DefaultValueCel.IsNull() {
+					*defaultValueCel1 = r.Fields[fieldsIndex1].SharedConfig.DefaultValueCel.ValueString()
+				} else {
+					defaultValueCel1 = nil
+				}
+				inputTransformationCel := new(string)
+				if !r.Fields[fieldsIndex1].SharedConfig.InputTransformationCel.IsUnknown() && !r.Fields[fieldsIndex1].SharedConfig.InputTransformationCel.IsNull() {
+					*inputTransformationCel = r.Fields[fieldsIndex1].SharedConfig.InputTransformationCel.ValueString()
+				} else {
+					inputTransformationCel = nil
+				}
+				lockDefaultValues := new(bool)
+				if !r.Fields[fieldsIndex1].SharedConfig.LockDefaultValues.IsUnknown() && !r.Fields[fieldsIndex1].SharedConfig.LockDefaultValues.IsNull() {
+					*lockDefaultValues = r.Fields[fieldsIndex1].SharedConfig.LockDefaultValues.ValueBool()
+				} else {
+					lockDefaultValues = nil
+				}
+				sharedConfig = &shared.SharedProviderConfig{
+					DefaultValueCel:        defaultValueCel1,
+					InputTransformationCel: inputTransformationCel,
+					LockDefaultValues:      lockDefaultValues,
+				}
+			}
+			var stringField *shared.FormStringField
+			if r.Fields[fieldsIndex1].StringField != nil {
+				var dateField *shared.DateField
+				if r.Fields[fieldsIndex1].StringField.DateField != nil {
+					defaultToToday := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.DateField.DefaultToToday.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DateField.DefaultToToday.IsNull() {
+						*defaultToToday = r.Fields[fieldsIndex1].StringField.DateField.DefaultToToday.ValueBool()
+					} else {
+						defaultToToday = nil
+					}
+					maxDate := new(string)
+					if !r.Fields[fieldsIndex1].StringField.DateField.MaxDate.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DateField.MaxDate.IsNull() {
+						*maxDate = r.Fields[fieldsIndex1].StringField.DateField.MaxDate.ValueString()
+					} else {
+						maxDate = nil
+					}
+					maxDaysFromToday := new(int)
+					if !r.Fields[fieldsIndex1].StringField.DateField.MaxDaysFromToday.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DateField.MaxDaysFromToday.IsNull() {
+						*maxDaysFromToday = int(r.Fields[fieldsIndex1].StringField.DateField.MaxDaysFromToday.ValueInt32())
+					} else {
+						maxDaysFromToday = nil
+					}
+					minDate := new(string)
+					if !r.Fields[fieldsIndex1].StringField.DateField.MinDate.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DateField.MinDate.IsNull() {
+						*minDate = r.Fields[fieldsIndex1].StringField.DateField.MinDate.ValueString()
+					} else {
+						minDate = nil
+					}
+					minDaysFromToday := new(int)
+					if !r.Fields[fieldsIndex1].StringField.DateField.MinDaysFromToday.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DateField.MinDaysFromToday.IsNull() {
+						*minDaysFromToday = int(r.Fields[fieldsIndex1].StringField.DateField.MinDaysFromToday.ValueInt32())
+					} else {
+						minDaysFromToday = nil
+					}
+					dateField = &shared.DateField{
+						DefaultToToday:   defaultToToday,
+						MaxDate:          maxDate,
+						MaxDaysFromToday: maxDaysFromToday,
+						MinDate:          minDate,
+						MinDaysFromToday: minDaysFromToday,
+					}
+				}
+				defaultValue2 := new(string)
+				if !r.Fields[fieldsIndex1].StringField.DefaultValue.IsUnknown() && !r.Fields[fieldsIndex1].StringField.DefaultValue.IsNull() {
+					*defaultValue2 = r.Fields[fieldsIndex1].StringField.DefaultValue.ValueString()
+				} else {
+					defaultValue2 = nil
+				}
+				var passwordField *shared.PasswordField
+				if r.Fields[fieldsIndex1].StringField.PasswordField != nil {
+					multiline := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.PasswordField.Multiline.IsUnknown() && !r.Fields[fieldsIndex1].StringField.PasswordField.Multiline.IsNull() {
+						*multiline = r.Fields[fieldsIndex1].StringField.PasswordField.Multiline.ValueBool()
+					} else {
+						multiline = nil
+					}
+					passwordField = &shared.PasswordField{
+						Multiline: multiline,
+					}
+				}
+				var pickerField *shared.PickerField
+				if r.Fields[fieldsIndex1].StringField.PickerField != nil {
+					var appUserPicker *shared.AppUserFilter
+					if r.Fields[fieldsIndex1].StringField.PickerField.AppUserPicker != nil {
+						appID := new(string)
+						if !r.Fields[fieldsIndex1].StringField.PickerField.AppUserPicker.AppID.IsUnknown() && !r.Fields[fieldsIndex1].StringField.PickerField.AppUserPicker.AppID.IsNull() {
+							*appID = r.Fields[fieldsIndex1].StringField.PickerField.AppUserPicker.AppID.ValueString()
+						} else {
+							appID = nil
+						}
+						appUserPicker = &shared.AppUserFilter{
+							AppID: appID,
+						}
+					}
+					var c1UserPicker *shared.C1UserFilter
+					if r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker != nil {
+						var excludeUserIds []string
+						if r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.ExcludeUserIds != nil {
+							excludeUserIds = make([]string, 0, len(r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.ExcludeUserIds))
+							for excludeUserIdsIndex := range r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.ExcludeUserIds {
+								excludeUserIds = append(excludeUserIds, r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.ExcludeUserIds[excludeUserIdsIndex].ValueString())
+							}
+						}
+						includeDeactivated := new(bool)
+						if !r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.IncludeDeactivated.IsUnknown() && !r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.IncludeDeactivated.IsNull() {
+							*includeDeactivated = r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.IncludeDeactivated.ValueBool()
+						} else {
+							includeDeactivated = nil
+						}
+						var userIds []string
+						if r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.UserIds != nil {
+							userIds = make([]string, 0, len(r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.UserIds))
+							for userIdsIndex := range r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.UserIds {
+								userIds = append(userIds, r.Fields[fieldsIndex1].StringField.PickerField.C1UserPicker.UserIds[userIdsIndex].ValueString())
+							}
+						}
+						c1UserPicker = &shared.C1UserFilter{
+							ExcludeUserIds:     excludeUserIds,
+							IncludeDeactivated: includeDeactivated,
+							UserIds:            userIds,
+						}
+					}
+					var resourcePicker *shared.AppResourceFilter
+					if r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker != nil {
+						appId1 := new(string)
+						if !r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.AppID.IsUnknown() && !r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.AppID.IsNull() {
+							*appId1 = r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.AppID.ValueString()
+						} else {
+							appId1 = nil
+						}
+						resourceTypeID := new(string)
+						if !r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.ResourceTypeID.IsUnknown() && !r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.ResourceTypeID.IsNull() {
+							*resourceTypeID = r.Fields[fieldsIndex1].StringField.PickerField.ResourcePicker.ResourceTypeID.ValueString()
+						} else {
+							resourceTypeID = nil
+						}
+						resourcePicker = &shared.AppResourceFilter{
+							AppID:          appId1,
+							ResourceTypeID: resourceTypeID,
+						}
+					}
+					pickerField = &shared.PickerField{
+						AppUserPicker:  appUserPicker,
+						C1UserPicker:   c1UserPicker,
+						ResourcePicker: resourcePicker,
+					}
+				}
+				placeholder1 := new(string)
+				if !r.Fields[fieldsIndex1].StringField.Placeholder.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Placeholder.IsNull() {
+					*placeholder1 = r.Fields[fieldsIndex1].StringField.Placeholder.ValueString()
+				} else {
+					placeholder1 = nil
+				}
+				var rules2 *shared.StringRules
+				if r.Fields[fieldsIndex1].StringField.Rules != nil {
+					address := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Address.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Address.IsNull() {
+						*address = r.Fields[fieldsIndex1].StringField.Rules.Address.ValueBool()
+					} else {
+						address = nil
+					}
+					constVar2 := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Const.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Const.IsNull() {
+						*constVar2 = r.Fields[fieldsIndex1].StringField.Rules.Const.ValueString()
+					} else {
+						constVar2 = nil
+					}
+					contains := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Contains.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Contains.IsNull() {
+						*contains = r.Fields[fieldsIndex1].StringField.Rules.Contains.ValueString()
+					} else {
+						contains = nil
+					}
+					email := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Email.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Email.IsNull() {
+						*email = r.Fields[fieldsIndex1].StringField.Rules.Email.ValueBool()
+					} else {
+						email = nil
+					}
+					hostname := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Hostname.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Hostname.IsNull() {
+						*hostname = r.Fields[fieldsIndex1].StringField.Rules.Hostname.ValueBool()
+					} else {
+						hostname = nil
+					}
+					ignoreEmpty1 := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.Rules.IgnoreEmpty.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.IgnoreEmpty.IsNull() {
+						*ignoreEmpty1 = r.Fields[fieldsIndex1].StringField.Rules.IgnoreEmpty.ValueBool()
+					} else {
+						ignoreEmpty1 = nil
+					}
+					var in1 []string
+					if r.Fields[fieldsIndex1].StringField.Rules.In != nil {
+						in1 = make([]string, 0, len(r.Fields[fieldsIndex1].StringField.Rules.In))
+						for inIndex1 := range r.Fields[fieldsIndex1].StringField.Rules.In {
+							in1 = append(in1, r.Fields[fieldsIndex1].StringField.Rules.In[inIndex1].ValueString())
+						}
+					}
+					ip := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.Rules.IP.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.IP.IsNull() {
+						*ip = r.Fields[fieldsIndex1].StringField.Rules.IP.ValueBool()
+					} else {
+						ip = nil
+					}
+					ipv4 := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Ipv4.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Ipv4.IsNull() {
+						*ipv4 = r.Fields[fieldsIndex1].StringField.Rules.Ipv4.ValueBool()
+					} else {
+						ipv4 = nil
+					}
+					ipv6 := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Ipv6.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Ipv6.IsNull() {
+						*ipv6 = r.Fields[fieldsIndex1].StringField.Rules.Ipv6.ValueBool()
+					} else {
+						ipv6 = nil
+					}
+					length := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Length.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Length.IsNull() {
+						*length = r.Fields[fieldsIndex1].StringField.Rules.Length.ValueString()
+					} else {
+						length = nil
+					}
+					lenBytes := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.LenBytes.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.LenBytes.IsNull() {
+						*lenBytes = r.Fields[fieldsIndex1].StringField.Rules.LenBytes.ValueString()
+					} else {
+						lenBytes = nil
+					}
+					maxBytes := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.MaxBytes.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.MaxBytes.IsNull() {
+						*maxBytes = r.Fields[fieldsIndex1].StringField.Rules.MaxBytes.ValueString()
+					} else {
+						maxBytes = nil
+					}
+					maxLen := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.MaxLen.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.MaxLen.IsNull() {
+						*maxLen = r.Fields[fieldsIndex1].StringField.Rules.MaxLen.ValueString()
+					} else {
+						maxLen = nil
+					}
+					minBytes := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.MinBytes.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.MinBytes.IsNull() {
+						*minBytes = r.Fields[fieldsIndex1].StringField.Rules.MinBytes.ValueString()
+					} else {
+						minBytes = nil
+					}
+					minLen := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.MinLen.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.MinLen.IsNull() {
+						*minLen = r.Fields[fieldsIndex1].StringField.Rules.MinLen.ValueString()
+					} else {
+						minLen = nil
+					}
+					notContains := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.NotContains.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.NotContains.IsNull() {
+						*notContains = r.Fields[fieldsIndex1].StringField.Rules.NotContains.ValueString()
+					} else {
+						notContains = nil
+					}
+					var notIn1 []string
+					if r.Fields[fieldsIndex1].StringField.Rules.NotIn != nil {
+						notIn1 = make([]string, 0, len(r.Fields[fieldsIndex1].StringField.Rules.NotIn))
+						for notInIndex1 := range r.Fields[fieldsIndex1].StringField.Rules.NotIn {
+							notIn1 = append(notIn1, r.Fields[fieldsIndex1].StringField.Rules.NotIn[notInIndex1].ValueString())
+						}
+					}
+					pattern := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Pattern.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Pattern.IsNull() {
+						*pattern = r.Fields[fieldsIndex1].StringField.Rules.Pattern.ValueString()
+					} else {
+						pattern = nil
+					}
+					prefix := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Prefix.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Prefix.IsNull() {
+						*prefix = r.Fields[fieldsIndex1].StringField.Rules.Prefix.ValueString()
+					} else {
+						prefix = nil
+					}
+					strict := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Strict.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Strict.IsNull() {
+						*strict = r.Fields[fieldsIndex1].StringField.Rules.Strict.ValueBool()
+					} else {
+						strict = nil
+					}
+					suffix := new(string)
+					if !r.Fields[fieldsIndex1].StringField.Rules.Suffix.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.Suffix.IsNull() {
+						*suffix = r.Fields[fieldsIndex1].StringField.Rules.Suffix.ValueString()
+					} else {
+						suffix = nil
+					}
+					uri := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.Rules.URI.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.URI.IsNull() {
+						*uri = r.Fields[fieldsIndex1].StringField.Rules.URI.ValueBool()
+					} else {
+						uri = nil
+					}
+					uriRef := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.Rules.URIRef.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.URIRef.IsNull() {
+						*uriRef = r.Fields[fieldsIndex1].StringField.Rules.URIRef.ValueBool()
+					} else {
+						uriRef = nil
+					}
+					uuid := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.Rules.UUID.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.UUID.IsNull() {
+						*uuid = r.Fields[fieldsIndex1].StringField.Rules.UUID.ValueBool()
+					} else {
+						uuid = nil
+					}
+					wellKnownRegex := new(shared.WellKnownRegex)
+					if !r.Fields[fieldsIndex1].StringField.Rules.WellKnownRegex.IsUnknown() && !r.Fields[fieldsIndex1].StringField.Rules.WellKnownRegex.IsNull() {
+						*wellKnownRegex = shared.WellKnownRegex(r.Fields[fieldsIndex1].StringField.Rules.WellKnownRegex.ValueString())
+					} else {
+						wellKnownRegex = nil
+					}
+					rules2 = &shared.StringRules{
+						Address:        address,
+						Const:          constVar2,
+						Contains:       contains,
+						Email:          email,
+						Hostname:       hostname,
+						IgnoreEmpty:    ignoreEmpty1,
+						In:             in1,
+						IP:             ip,
+						Ipv4:           ipv4,
+						Ipv6:           ipv6,
+						Length:         length,
+						LenBytes:       lenBytes,
+						MaxBytes:       maxBytes,
+						MaxLen:         maxLen,
+						MinBytes:       minBytes,
+						MinLen:         minLen,
+						NotContains:    notContains,
+						NotIn:          notIn1,
+						Pattern:        pattern,
+						Prefix:         prefix,
+						Strict:         strict,
+						Suffix:         suffix,
+						URI:            uri,
+						URIRef:         uriRef,
+						UUID:           uuid,
+						WellKnownRegex: wellKnownRegex,
+					}
+				}
+				var selectField *shared.SelectField
+				if r.Fields[fieldsIndex1].StringField.SelectField != nil {
+					var optionsVar []shared.SelectOption
+					if r.Fields[fieldsIndex1].StringField.SelectField.Options != nil {
+						optionsVar = make([]shared.SelectOption, 0, len(r.Fields[fieldsIndex1].StringField.SelectField.Options))
+						for optionsIndex := range r.Fields[fieldsIndex1].StringField.SelectField.Options {
+							description2 := new(string)
+							if !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Description.IsUnknown() && !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Description.IsNull() {
+								*description2 = r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Description.ValueString()
+							} else {
+								description2 = nil
+							}
+							displayName2 := new(string)
+							if !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].DisplayName.IsUnknown() && !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].DisplayName.IsNull() {
+								*displayName2 = r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].DisplayName.ValueString()
+							} else {
+								displayName2 = nil
+							}
+							value := new(string)
+							if !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Value.IsUnknown() && !r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Value.IsNull() {
+								*value = r.Fields[fieldsIndex1].StringField.SelectField.Options[optionsIndex].Value.ValueString()
+							} else {
+								value = nil
+							}
+							optionsVar = append(optionsVar, shared.SelectOption{
+								Description: description2,
+								DisplayName: displayName2,
+								Value:       value,
+							})
+						}
+					}
+					typeVar := new(shared.SelectFieldType)
+					if !r.Fields[fieldsIndex1].StringField.SelectField.Type.IsUnknown() && !r.Fields[fieldsIndex1].StringField.SelectField.Type.IsNull() {
+						*typeVar = shared.SelectFieldType(r.Fields[fieldsIndex1].StringField.SelectField.Type.ValueString())
+					} else {
+						typeVar = nil
+					}
+					selectField = &shared.SelectField{
+						Options: optionsVar,
+						Type:    typeVar,
+					}
+				}
+				var textField *shared.TextField
+				if r.Fields[fieldsIndex1].StringField.TextField != nil {
+					multiline1 := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.TextField.Multiline.IsUnknown() && !r.Fields[fieldsIndex1].StringField.TextField.Multiline.IsNull() {
+						*multiline1 = r.Fields[fieldsIndex1].StringField.TextField.Multiline.ValueBool()
+					} else {
+						multiline1 = nil
+					}
+					suffix1 := new(string)
+					if !r.Fields[fieldsIndex1].StringField.TextField.Suffix.IsUnknown() && !r.Fields[fieldsIndex1].StringField.TextField.Suffix.IsNull() {
+						*suffix1 = r.Fields[fieldsIndex1].StringField.TextField.Suffix.ValueString()
+					} else {
+						suffix1 = nil
+					}
+					textField = &shared.TextField{
+						Multiline: multiline1,
+						Suffix:    suffix1,
+					}
+				}
+				stringField = &shared.FormStringField{
+					DateField:     dateField,
+					DefaultValue:  defaultValue2,
+					PasswordField: passwordField,
+					PickerField:   pickerField,
+					Placeholder:   placeholder1,
+					Rules:         rules2,
+					SelectField:   selectField,
+					TextField:     textField,
+				}
+			}
+			var stringMapField *shared.FormStringMapField
+			if r.Fields[fieldsIndex1].StringMapField != nil {
+				defaultValue3 := make(map[string]string)
+				for defaultValueKey := range r.Fields[fieldsIndex1].StringMapField.DefaultValue {
+					var defaultValueInst string
+					defaultValueInst = r.Fields[fieldsIndex1].StringMapField.DefaultValue[defaultValueKey].ValueString()
+
+					defaultValue3[defaultValueKey] = defaultValueInst
+				}
+				var rules3 *shared.StringMapRules
+				if r.Fields[fieldsIndex1].StringMapField.Rules != nil {
+					isRequired := new(bool)
+					if !r.Fields[fieldsIndex1].StringMapField.Rules.IsRequired.IsUnknown() && !r.Fields[fieldsIndex1].StringMapField.Rules.IsRequired.IsNull() {
+						*isRequired = r.Fields[fieldsIndex1].StringMapField.Rules.IsRequired.ValueBool()
+					} else {
+						isRequired = nil
+					}
+					validateEmpty := new(bool)
+					if !r.Fields[fieldsIndex1].StringMapField.Rules.ValidateEmpty.IsUnknown() && !r.Fields[fieldsIndex1].StringMapField.Rules.ValidateEmpty.IsNull() {
+						*validateEmpty = r.Fields[fieldsIndex1].StringMapField.Rules.ValidateEmpty.ValueBool()
+					} else {
+						validateEmpty = nil
+					}
+					rules3 = &shared.StringMapRules{
+						IsRequired:    isRequired,
+						ValidateEmpty: validateEmpty,
+					}
+				}
+				stringMapField = &shared.FormStringMapField{
+					DefaultValue: defaultValue3,
+					Rules:        rules3,
+				}
+			}
+			var userConfig *shared.UserProviderConfig
+			if r.Fields[fieldsIndex1].UserConfig != nil {
+				inputTransformationCel1 := new(string)
+				if !r.Fields[fieldsIndex1].UserConfig.InputTransformationCel.IsUnknown() && !r.Fields[fieldsIndex1].UserConfig.InputTransformationCel.IsNull() {
+					*inputTransformationCel1 = r.Fields[fieldsIndex1].UserConfig.InputTransformationCel.ValueString()
+				} else {
+					inputTransformationCel1 = nil
+				}
+				userConfig = &shared.UserProviderConfig{
+					InputTransformationCel: inputTransformationCel1,
+				}
+			}
+			fields1 = append(fields1, shared.FormField{
+				AdminConfig:    adminConfig,
+				BoolField:      boolField,
+				Description:    description1,
+				DisplayName:    displayName1,
+				FileField:      fileField,
+				Int64Field:     int64Field,
+				Name:           name1,
+				Oauth2Field:    oauth2Field,
+				ReadOnly:       readOnly,
+				Required:       required,
+				SharedConfig:   sharedConfig,
+				StringField:    stringField,
+				StringMapField: stringMapField,
+				UserConfig:     userConfig,
+			})
+		}
+	}
+	justificationVisibility := new(shared.JustificationVisibility)
+	if !r.JustificationVisibility.IsUnknown() && !r.JustificationVisibility.IsNull() {
+		*justificationVisibility = shared.JustificationVisibility(r.JustificationVisibility.ValueString())
+	} else {
+		justificationVisibility = nil
+	}
+	name2 := new(string)
+	if !r.Name.IsUnknown() && !r.Name.IsNull() {
+		*name2 = r.Name.ValueString()
+	} else {
+		name2 = nil
 	}
 	out := shared.RequestSchemaServiceCreateRequest{
-		Description: description,
-		Fields:      fields,
-		Name:        name1,
+		Description:             description,
+		FieldGroups:             fieldGroups,
+		FieldRelationships:      fieldRelationships,
+		Fields:                  fields1,
+		JustificationVisibility: justificationVisibility,
+		Name:                    name2,
 	}
+
+	return &out, diags
+}
+
+func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceDeleteRequest(ctx context.Context) (*shared.RequestSchemaServiceDeleteRequest, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	out := shared.RequestSchemaServiceDeleteRequest{}
 
 	return &out, diags
 }

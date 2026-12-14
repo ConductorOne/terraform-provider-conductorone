@@ -2,8 +2,8 @@ speakeasyVersion: 1.762.0
 sources:
     my-source:
         sourceNamespace: my-source
-        sourceRevisionDigest: sha256:8ab04438872bf95ab63981dd48b41465582c400c7ca2fbd7b852149c156a034a
-        sourceBlobDigest: sha256:b67bb00b272c192ca549b49dc608aa08f293866f9fb9d51f1873f19c1c73a67d
+        sourceRevisionDigest: sha256:e31b0f339bef61e1ef1941b34eb3d8919a612fcc0fad38d27e887e368bc3b92d
+        sourceBlobDigest: sha256:1e669b2f26554def898b4cdba767da22688aa46ab796097f2b055cddfeee9e48
         tags:
             - latest
             - 0.1.0-alpha
@@ -11,8 +11,8 @@ targets:
     conductorone-terraform:
         source: my-source
         sourceNamespace: my-source
-        sourceRevisionDigest: sha256:8ab04438872bf95ab63981dd48b41465582c400c7ca2fbd7b852149c156a034a
-        sourceBlobDigest: sha256:b67bb00b272c192ca549b49dc608aa08f293866f9fb9d51f1873f19c1c73a67d
+        sourceRevisionDigest: sha256:e31b0f339bef61e1ef1941b34eb3d8919a612fcc0fad38d27e887e368bc3b92d
+        sourceBlobDigest: sha256:1e669b2f26554def898b4cdba767da22688aa46ab796097f2b055cddfeee9e48
 workflow:
     workflowVersion: 1.0.0
     speakeasyVersion: 1.762.0
