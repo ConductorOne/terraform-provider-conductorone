@@ -206,10 +206,8 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromGetResponse(resp *shared.Conn
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["aws_external_id"]; ok {
-					if val, ok := getStringValue(values, "aws_external_id"); ok {
-						r.AwsExternalId = types.StringValue(val)
-					}
+				if val, ok := getStringValue(values, "aws_external_id"); ok {
+					r.AwsExternalId = types.StringValue(val)
 				}
 
 				if _, ok := configValues["aws_role_arn"]; ok {
@@ -310,10 +308,8 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromCreateResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["aws_external_id"]; ok {
-					if val, ok := getStringValue(values, "aws_external_id"); ok {
-						r.AwsExternalId = types.StringValue(val)
-					}
+				if val, ok := getStringValue(values, "aws_external_id"); ok {
+					r.AwsExternalId = types.StringValue(val)
 				}
 
 				if _, ok := configValues["aws_role_arn"]; ok {
