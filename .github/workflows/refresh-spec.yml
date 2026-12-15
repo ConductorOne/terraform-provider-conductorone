@@ -1,4 +1,4 @@
-name: Propose deployed OpenAPI inputs
+name: Refresh OpenAPI and regenerate provider
 
 on:
   schedule:
@@ -15,15 +15,18 @@ jobs:
   refresh:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@eef61447b9ff4aafe5dcd4e0bbf5d482be7e7871 # v4.2.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
         with:
           go-version-file: go.mod
       - name: Refresh from the matching Insulator deployment
         run: go run ./tools/specinputs refresh --if-available
-      - name: Open the input review PR
+      - name: Commit the refreshed inputs
+        id: inputs
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -36,16 +39,48 @@ jobs:
           revision=$(jq -er .c1_revision openapi-source.lock.json)
           digest=$(jq -er .openapi_sha256 openapi-source.lock.json)
           branch="automation/terraform-spec-$revision-${digest:0:12}"
-          if [[ -n "$(gh pr list --state all --head "$branch" --json number --jq '.[].number')" ]]; then
-            exit 0
-          fi
+          existing_pr=$(gh pr list --state all --head "$branch" --json number --jq '.[].number')
+          if [[ -n "$existing_pr" ]]; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m "Pin Terraform inputs from C1 ${revision:0:12}"
-          git push origin "HEAD:refs/heads/$branch"
+          printf 'branch=%s\nrevision=%s\n' "$branch" "$revision" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        if: steps.inputs.outputs.branch != ''
+        with:
+          terraform_version: '1.13.5'
+          terraform_wrapper: false
+      - name: Install pinned Speakeasy
+        if: steps.inputs.outputs.branch != ''
+        run: |
+          go run ./tools/specinputs install-speakeasy "$RUNNER_TEMP/speakeasy"
+          echo "$RUNNER_TEMP/speakeasy" >> "$GITHUB_PATH"
+      - name: Generate provider and docs
+        if: steps.inputs.outputs.branch != ''
+        env:
+          SPEAKEASY_API_KEY: ${{ secrets.SPEAKEASY_API_KEY }}
+        run: make gen
+      - name: Commit generation results and open the PR
+        if: steps.inputs.outputs.branch != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTPUT_BRANCH: ${{ steps.inputs.outputs.branch }}
+          C1_REVISION: ${{ steps.inputs.outputs.revision }}
+        run: |
+          set -euo pipefail
+          git diff --exit-code HEAD -- openapi.yaml openapi-source.lock.json overlay.yaml c1-overlays
+          bin/specinputs verify
+          report=$(mktemp)
+          ./bin/check -base origin/main unregistered > "$report"
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+
+          git add -A
+          git commit --allow-empty -m "Regenerate Terraform provider and docs"
+          git push origin "HEAD:refs/heads/$OUTPUT_BRANCH"
           body=$(mktemp)
           {
-            printf 'Insulator is serving C1 commit `%s`. This proposal pins its spec and companion overlays.\n\n' "$revision"
-            printf '%s\n' 'Approve the current input commit to start provider generation. The generated PR will contain these inputs and the provider and docs commits. Merge the generated PR.'
+            printf 'This PR pins the Insulator spec and companion overlays from C1 commit `%s` and regenerates the Terraform provider and docs in a separate commit.\n\n' "$C1_REVISION"
+            printf '%s\n\n' 'Speakeasy leaves registration to maintainers. Register any resources or data sources listed below before merging, then rerun `make generate-docs`. For integrations, update `getIntegrationResources()`.'
+            cat "$report"
           } > "$body"
-          gh pr create --base main --head "$branch" --title "Pin Terraform inputs from C1 ${revision:0:12}" --body-file "$body"
+          gh pr create --base main --head "$OUTPUT_BRANCH" --title "Regenerate Terraform provider from C1 ${C1_REVISION:0:12}" --body-file "$body"

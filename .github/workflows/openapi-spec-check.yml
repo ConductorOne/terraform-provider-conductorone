@@ -23,7 +23,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Verify the reviewed inputs are deployed to Insulator
-        if: "!(startsWith(github.head_ref, 'automation/terraform-gen-') && github.event.pull_request.user.login == 'github-actions[bot]')"
+        if: "!(startsWith(github.head_ref, 'automation/terraform-spec-') && github.event.pull_request.user.login == 'github-actions[bot]')"
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -34,6 +34,6 @@ jobs:
           else
             go run ./tools/specinputs verify-deployed
           fi
-      - name: Verify the generated PR retained the input pin
-        if: "startsWith(github.head_ref, 'automation/terraform-gen-') && github.event.pull_request.user.login == 'github-actions[bot]'"
+      - name: Verify the refresh PR retained the input pin
+        if: "startsWith(github.head_ref, 'automation/terraform-spec-') && github.event.pull_request.user.login == 'github-actions[bot]'"
         run: go run ./tools/specinputs verify

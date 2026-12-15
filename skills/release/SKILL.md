@@ -16,7 +16,7 @@ The provider is Speakeasy-generated from `openapi.yaml`. Most of the release is 
 | Step | Command | Manual? | Notes |
 |------|---------|---------|-------|
 | 1 | edit `gen.yaml` → `version: X.Y.Z` | **yes** | Drives Speakeasy versioning. Commit alone. |
-| 2 | `make gen` | no | Uses the reviewed Insulator spec and companion overlays. To change the pin, run `make refresh-spec` or review the bot's input proposal first. Commit the generated provider separately. |
+| 2 | `make gen` | no | Uses the pinned Insulator spec and companion overlays. Review the bot PR's input and generation commits, or run `make refresh-spec` and commit the input changes before generating locally. |
 | 3 | register new resources/data sources in `internal/provider/provider.go` | **yes** | See [Edge 1](#edge-1). Commit alone. |
 | 4 | audit any **new** `*_resource.go` files for entity-root nesting; extend `patches/02-*.patch` + tripwire if needed | **yes** | See [Edge 6](#edge-6). Skip if the regen added no new resource files. Commit alone. |
 | 5 | if release has breaking changes, prepend a `### X.Y.Z` block to `## Breaking changes` in `templates/index.md.tmpl` | **yes** | See [Edge 5](#edge-5). Commit alone. |
