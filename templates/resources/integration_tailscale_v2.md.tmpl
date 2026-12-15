@@ -1,0 +1,22 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+This resource allows you to configure an instance of the tailscale_v2 integration in ConductorOne.
+It is always associated with an application. Optionally you can specify the list of users who are owners of the integration.
+If owners are not specified, the integration will be owned by the user who created the resource.
+
+## Example Usage
+
+Configure one authentication group per connector. The example uses `api_key_flow_group`. For OAuth, replace that block with `oauth_client_credentials_flow_group` and set `tailscale_client_id`, `tailscale_client_secret`, and `tailnet`.
+
+{{ tffile "examples/resources/conductorone_integration_tailscale_v2/integration_tailscale_v2.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
