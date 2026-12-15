@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"strings"
 	"time"
@@ -179,6 +180,7 @@ func (r *IntegrationBitbucketResourceModel) RefreshFromGetResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["bitbucket_username"]; ok {
 					if val, ok := getStringValue(values, "bitbucket_username"); ok {
 						r.BitbucketUsername = types.StringValue(val)
@@ -243,6 +245,7 @@ func (r *IntegrationBitbucketResourceModel) RefreshFromCreateResponse(resp *shar
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["bitbucket_username"]; ok {
 					if val, ok := getStringValue(values, "bitbucket_username"); ok {
 						r.BitbucketUsername = types.StringValue(val)
@@ -266,4 +269,20 @@ func (r *IntegrationBitbucketResourceModel) RefreshFromCreateResponse(resp *shar
 			}
 		}
 	}
+}
+
+func (r *IntegrationBitbucketResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"bitbucket_username":       "username",
+		"bitbucket_workspace_list": "workspaces",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

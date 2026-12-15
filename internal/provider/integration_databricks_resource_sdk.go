@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -235,35 +236,34 @@ func (r *IntegrationDatabricksResourceModel) RefreshFromGetResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "databricks_group_oauth" {
+					if groupName == "databricks_group_oauth" || groupName == "client-secret" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["databricks_account_id"] = types.StringType
+						attributeValues["databricks_account_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_id"); ok {
-							attributeTypes["databricks_account_id"] = types.StringType
 							attributeValues["databricks_account_id"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_client_id"] = types.StringType
+						attributeValues["databricks_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_client_id"); ok {
-							attributeTypes["databricks_client_id"] = types.StringType
 							attributeValues["databricks_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["databricks_client_secret"] = types.StringType
+						attributeValues["databricks_client_secret"] = types.StringNull()
 						if sv, ok := configValues["databricks_client_secret"].(string); ok {
 							attributeValues["databricks_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["databricks_client_secret"] = types.StringNull()
 						}
-
+						attributeTypes["databricks_account_hostname"] = types.StringType
+						attributeValues["databricks_account_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_hostname"); ok {
-							attributeTypes["databricks_account_hostname"] = types.StringType
 							attributeValues["databricks_account_hostname"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_hostname"] = types.StringType
+						attributeValues["databricks_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_hostname"); ok {
-							attributeTypes["databricks_hostname"] = types.StringType
 							attributeValues["databricks_hostname"] = types.StringValue(val)
 						}
 						r.DatabricksGroupOauth = types.ObjectValueMust(attributeTypes, attributeValues)
@@ -271,34 +271,32 @@ func (r *IntegrationDatabricksResourceModel) RefreshFromGetResponse(resp *shared
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "databricks_group_token" {
+					if groupName == "databricks_group_token" || groupName == "personal-access-token-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["databricks_account_id"] = types.StringType
+						attributeValues["databricks_account_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_id"); ok {
-							attributeTypes["databricks_account_id"] = types.StringType
 							attributeValues["databricks_account_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["databricks_access_token"] = types.StringType
+						attributeValues["databricks_access_token"] = types.StringNull()
 						if sv, ok := configValues["databricks_access_token"].(string); ok {
 							attributeValues["databricks_access_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["databricks_access_token"] = types.StringNull()
 						}
-
+						attributeTypes["databricks_workspace"] = types.StringType
+						attributeValues["databricks_workspace"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_workspace"); ok {
-							attributeTypes["databricks_workspace"] = types.StringType
 							attributeValues["databricks_workspace"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_account_hostname"] = types.StringType
+						attributeValues["databricks_account_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_hostname"); ok {
-							attributeTypes["databricks_account_hostname"] = types.StringType
 							attributeValues["databricks_account_hostname"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_hostname"] = types.StringType
+						attributeValues["databricks_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_hostname"); ok {
-							attributeTypes["databricks_hostname"] = types.StringType
 							attributeValues["databricks_hostname"] = types.StringValue(val)
 						}
 						r.DatabricksGroupToken = types.ObjectValueMust(attributeTypes, attributeValues)
@@ -306,34 +304,32 @@ func (r *IntegrationDatabricksResourceModel) RefreshFromGetResponse(resp *shared
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "databricks_group_password" {
+					if groupName == "databricks_group_password" || groupName == "username-password-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["databricks_account_id"] = types.StringType
+						attributeValues["databricks_account_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_id"); ok {
-							attributeTypes["databricks_account_id"] = types.StringType
 							attributeValues["databricks_account_id"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_username"] = types.StringType
+						attributeValues["databricks_username"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_username"); ok {
-							attributeTypes["databricks_username"] = types.StringType
 							attributeValues["databricks_username"] = types.StringValue(val)
 						}
-
 						attributeTypes["databricks_password"] = types.StringType
+						attributeValues["databricks_password"] = types.StringNull()
 						if sv, ok := configValues["databricks_password"].(string); ok {
 							attributeValues["databricks_password"] = types.StringValue(sv)
-						} else {
-							attributeValues["databricks_password"] = types.StringNull()
 						}
-
+						attributeTypes["databricks_account_hostname"] = types.StringType
+						attributeValues["databricks_account_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_hostname"); ok {
-							attributeTypes["databricks_account_hostname"] = types.StringType
 							attributeValues["databricks_account_hostname"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_hostname"] = types.StringType
+						attributeValues["databricks_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_hostname"); ok {
-							attributeTypes["databricks_hostname"] = types.StringType
 							attributeValues["databricks_hostname"] = types.StringValue(val)
 						}
 						r.DatabricksGroupPassword = types.ObjectValueMust(attributeTypes, attributeValues)
@@ -384,35 +380,34 @@ func (r *IntegrationDatabricksResourceModel) RefreshFromCreateResponse(resp *sha
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "databricks_group_oauth" {
+					if groupName == "databricks_group_oauth" || groupName == "client-secret" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["databricks_account_id"] = types.StringType
+						attributeValues["databricks_account_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_id"); ok {
-							attributeTypes["databricks_account_id"] = types.StringType
 							attributeValues["databricks_account_id"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_client_id"] = types.StringType
+						attributeValues["databricks_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_client_id"); ok {
-							attributeTypes["databricks_client_id"] = types.StringType
 							attributeValues["databricks_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["databricks_client_secret"] = types.StringType
+						attributeValues["databricks_client_secret"] = types.StringNull()
 						if sv, ok := configValues["databricks_client_secret"].(string); ok {
 							attributeValues["databricks_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["databricks_client_secret"] = types.StringNull()
 						}
-
+						attributeTypes["databricks_account_hostname"] = types.StringType
+						attributeValues["databricks_account_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_hostname"); ok {
-							attributeTypes["databricks_account_hostname"] = types.StringType
 							attributeValues["databricks_account_hostname"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_hostname"] = types.StringType
+						attributeValues["databricks_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_hostname"); ok {
-							attributeTypes["databricks_hostname"] = types.StringType
 							attributeValues["databricks_hostname"] = types.StringValue(val)
 						}
 						r.DatabricksGroupOauth = types.ObjectValueMust(attributeTypes, attributeValues)
@@ -420,34 +415,32 @@ func (r *IntegrationDatabricksResourceModel) RefreshFromCreateResponse(resp *sha
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "databricks_group_token" {
+					if groupName == "databricks_group_token" || groupName == "personal-access-token-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["databricks_account_id"] = types.StringType
+						attributeValues["databricks_account_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_id"); ok {
-							attributeTypes["databricks_account_id"] = types.StringType
 							attributeValues["databricks_account_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["databricks_access_token"] = types.StringType
+						attributeValues["databricks_access_token"] = types.StringNull()
 						if sv, ok := configValues["databricks_access_token"].(string); ok {
 							attributeValues["databricks_access_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["databricks_access_token"] = types.StringNull()
 						}
-
+						attributeTypes["databricks_workspace"] = types.StringType
+						attributeValues["databricks_workspace"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_workspace"); ok {
-							attributeTypes["databricks_workspace"] = types.StringType
 							attributeValues["databricks_workspace"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_account_hostname"] = types.StringType
+						attributeValues["databricks_account_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_hostname"); ok {
-							attributeTypes["databricks_account_hostname"] = types.StringType
 							attributeValues["databricks_account_hostname"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_hostname"] = types.StringType
+						attributeValues["databricks_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_hostname"); ok {
-							attributeTypes["databricks_hostname"] = types.StringType
 							attributeValues["databricks_hostname"] = types.StringValue(val)
 						}
 						r.DatabricksGroupToken = types.ObjectValueMust(attributeTypes, attributeValues)
@@ -455,34 +448,32 @@ func (r *IntegrationDatabricksResourceModel) RefreshFromCreateResponse(resp *sha
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "databricks_group_password" {
+					if groupName == "databricks_group_password" || groupName == "username-password-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["databricks_account_id"] = types.StringType
+						attributeValues["databricks_account_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_id"); ok {
-							attributeTypes["databricks_account_id"] = types.StringType
 							attributeValues["databricks_account_id"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_username"] = types.StringType
+						attributeValues["databricks_username"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_username"); ok {
-							attributeTypes["databricks_username"] = types.StringType
 							attributeValues["databricks_username"] = types.StringValue(val)
 						}
-
 						attributeTypes["databricks_password"] = types.StringType
+						attributeValues["databricks_password"] = types.StringNull()
 						if sv, ok := configValues["databricks_password"].(string); ok {
 							attributeValues["databricks_password"] = types.StringValue(sv)
-						} else {
-							attributeValues["databricks_password"] = types.StringNull()
 						}
-
+						attributeTypes["databricks_account_hostname"] = types.StringType
+						attributeValues["databricks_account_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_account_hostname"); ok {
-							attributeTypes["databricks_account_hostname"] = types.StringType
 							attributeValues["databricks_account_hostname"] = types.StringValue(val)
 						}
-
+						attributeTypes["databricks_hostname"] = types.StringType
+						attributeValues["databricks_hostname"] = types.StringNull()
 						if val, ok := getStringValue(values, "databricks_hostname"); ok {
-							attributeTypes["databricks_hostname"] = types.StringType
 							attributeValues["databricks_hostname"] = types.StringValue(val)
 						}
 						r.DatabricksGroupPassword = types.ObjectValueMust(attributeTypes, attributeValues)
@@ -492,4 +483,24 @@ func (r *IntegrationDatabricksResourceModel) RefreshFromCreateResponse(resp *sha
 			}
 		}
 	}
+}
+
+func (r *IntegrationDatabricksResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"databricks_account_hostname": "account-hostname",
+		"databricks_account_id":       "account-id",
+		"databricks_client_id":        "databricks-client-id",
+		"databricks_hostname":         "hostname",
+		"databricks_username":         "username",
+		"databricks_workspace":        "workspaces",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

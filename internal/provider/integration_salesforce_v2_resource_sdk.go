@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -210,94 +211,79 @@ func (r *IntegrationSalesforceV2ResourceModel) RefreshFromGetResponse(resp *shar
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "salesforce_group_oauth" {
+					if groupName == "salesforce_group_oauth" || groupName == "oauth-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["salesforce_instance_url"] = types.StringType
+						attributeValues["salesforce_instance_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "salesforce_instance_url"); ok {
-							attributeTypes["salesforce_instance_url"] = types.StringType
 							attributeValues["salesforce_instance_url"] = types.StringValue(val)
 						}
+						attributeTypes["salesforce_username_for_email"] = types.BoolType
+						attributeValues["salesforce_username_for_email"] = types.BoolNull()
 						if _, ok := configValues["salesforce_username_for_email"]; ok {
 							if val, ok := getStringValue(values, "salesforce_username_for_email"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["salesforce_username_for_email"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["salesforce_username_for_email"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["salesforce_username_for_email"] = types.BoolType
-							attributeValues["salesforce_username_for_email"] = types.BoolNull()
 						}
+						attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
+						attributeValues["salesforce_sync_connected_apps"] = types.BoolNull()
 						if _, ok := configValues["salesforce_sync_connected_apps"]; ok {
 							if val, ok := getStringValue(values, "salesforce_sync_connected_apps"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["salesforce_sync_connected_apps"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
-							attributeValues["salesforce_sync_connected_apps"] = types.BoolNull()
 						}
 						r.SalesforceGroupOauth = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "salesforce_group_access_token" {
+					if groupName == "salesforce_group_access_token" || groupName == "username-password-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["salesforce_username"] = types.StringType
+						attributeValues["salesforce_username"] = types.StringNull()
 						if val, ok := getStringValue(values, "salesforce_username"); ok {
-							attributeTypes["salesforce_username"] = types.StringType
 							attributeValues["salesforce_username"] = types.StringValue(val)
 						}
-
 						attributeTypes["salesforce_password"] = types.StringType
+						attributeValues["salesforce_password"] = types.StringNull()
 						if sv, ok := configValues["salesforce_password"].(string); ok {
 							attributeValues["salesforce_password"] = types.StringValue(sv)
-						} else {
-							attributeValues["salesforce_password"] = types.StringNull()
 						}
-
 						attributeTypes["salesforce_security_token"] = types.StringType
+						attributeValues["salesforce_security_token"] = types.StringNull()
 						if sv, ok := configValues["salesforce_security_token"].(string); ok {
 							attributeValues["salesforce_security_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["salesforce_security_token"] = types.StringNull()
 						}
-
+						attributeTypes["salesforce_instance_url"] = types.StringType
+						attributeValues["salesforce_instance_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "salesforce_instance_url"); ok {
-							attributeTypes["salesforce_instance_url"] = types.StringType
 							attributeValues["salesforce_instance_url"] = types.StringValue(val)
 						}
+						attributeTypes["salesforce_username_for_email"] = types.BoolType
+						attributeValues["salesforce_username_for_email"] = types.BoolNull()
 						if _, ok := configValues["salesforce_username_for_email"]; ok {
 							if val, ok := getStringValue(values, "salesforce_username_for_email"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["salesforce_username_for_email"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["salesforce_username_for_email"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["salesforce_username_for_email"] = types.BoolType
-							attributeValues["salesforce_username_for_email"] = types.BoolNull()
 						}
+						attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
+						attributeValues["salesforce_sync_connected_apps"] = types.BoolNull()
 						if _, ok := configValues["salesforce_sync_connected_apps"]; ok {
 							if val, ok := getStringValue(values, "salesforce_sync_connected_apps"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["salesforce_sync_connected_apps"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
-							attributeValues["salesforce_sync_connected_apps"] = types.BoolNull()
 						}
 						r.SalesforceGroupAccessToken = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -347,94 +333,79 @@ func (r *IntegrationSalesforceV2ResourceModel) RefreshFromCreateResponse(resp *s
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "salesforce_group_oauth" {
+					if groupName == "salesforce_group_oauth" || groupName == "oauth-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["salesforce_instance_url"] = types.StringType
+						attributeValues["salesforce_instance_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "salesforce_instance_url"); ok {
-							attributeTypes["salesforce_instance_url"] = types.StringType
 							attributeValues["salesforce_instance_url"] = types.StringValue(val)
 						}
+						attributeTypes["salesforce_username_for_email"] = types.BoolType
+						attributeValues["salesforce_username_for_email"] = types.BoolNull()
 						if _, ok := configValues["salesforce_username_for_email"]; ok {
 							if val, ok := getStringValue(values, "salesforce_username_for_email"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["salesforce_username_for_email"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["salesforce_username_for_email"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["salesforce_username_for_email"] = types.BoolType
-							attributeValues["salesforce_username_for_email"] = types.BoolNull()
 						}
+						attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
+						attributeValues["salesforce_sync_connected_apps"] = types.BoolNull()
 						if _, ok := configValues["salesforce_sync_connected_apps"]; ok {
 							if val, ok := getStringValue(values, "salesforce_sync_connected_apps"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["salesforce_sync_connected_apps"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
-							attributeValues["salesforce_sync_connected_apps"] = types.BoolNull()
 						}
 						r.SalesforceGroupOauth = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "salesforce_group_access_token" {
+					if groupName == "salesforce_group_access_token" || groupName == "username-password-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["salesforce_username"] = types.StringType
+						attributeValues["salesforce_username"] = types.StringNull()
 						if val, ok := getStringValue(values, "salesforce_username"); ok {
-							attributeTypes["salesforce_username"] = types.StringType
 							attributeValues["salesforce_username"] = types.StringValue(val)
 						}
-
 						attributeTypes["salesforce_password"] = types.StringType
+						attributeValues["salesforce_password"] = types.StringNull()
 						if sv, ok := configValues["salesforce_password"].(string); ok {
 							attributeValues["salesforce_password"] = types.StringValue(sv)
-						} else {
-							attributeValues["salesforce_password"] = types.StringNull()
 						}
-
 						attributeTypes["salesforce_security_token"] = types.StringType
+						attributeValues["salesforce_security_token"] = types.StringNull()
 						if sv, ok := configValues["salesforce_security_token"].(string); ok {
 							attributeValues["salesforce_security_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["salesforce_security_token"] = types.StringNull()
 						}
-
+						attributeTypes["salesforce_instance_url"] = types.StringType
+						attributeValues["salesforce_instance_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "salesforce_instance_url"); ok {
-							attributeTypes["salesforce_instance_url"] = types.StringType
 							attributeValues["salesforce_instance_url"] = types.StringValue(val)
 						}
+						attributeTypes["salesforce_username_for_email"] = types.BoolType
+						attributeValues["salesforce_username_for_email"] = types.BoolNull()
 						if _, ok := configValues["salesforce_username_for_email"]; ok {
 							if val, ok := getStringValue(values, "salesforce_username_for_email"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["salesforce_username_for_email"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["salesforce_username_for_email"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["salesforce_username_for_email"] = types.BoolType
-							attributeValues["salesforce_username_for_email"] = types.BoolNull()
 						}
+						attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
+						attributeValues["salesforce_sync_connected_apps"] = types.BoolNull()
 						if _, ok := configValues["salesforce_sync_connected_apps"]; ok {
 							if val, ok := getStringValue(values, "salesforce_sync_connected_apps"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["salesforce_sync_connected_apps"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["salesforce_sync_connected_apps"] = types.BoolType
-							attributeValues["salesforce_sync_connected_apps"] = types.BoolNull()
 						}
 						r.SalesforceGroupAccessToken = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -443,4 +414,22 @@ func (r *IntegrationSalesforceV2ResourceModel) RefreshFromCreateResponse(resp *s
 			}
 		}
 	}
+}
+
+func (r *IntegrationSalesforceV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"salesforce_instance_url":        "instance-url",
+		"salesforce_sync_connected_apps": "sync-connected-apps",
+		"salesforce_username":            "salesforce-username",
+		"salesforce_username_for_email":  "user-username-for-email",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

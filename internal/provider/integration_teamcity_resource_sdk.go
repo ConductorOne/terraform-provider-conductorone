@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -170,6 +171,7 @@ func (r *IntegrationTeamcityResourceModel) RefreshFromGetResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
 				if _, ok := configValues["teamcity_instance_url"]; ok {
 					if val, ok := getStringValue(values, "teamcity_instance_url"); ok {
@@ -221,6 +223,7 @@ func (r *IntegrationTeamcityResourceModel) RefreshFromCreateResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
 				if _, ok := configValues["teamcity_instance_url"]; ok {
 					if val, ok := getStringValue(values, "teamcity_instance_url"); ok {
@@ -231,4 +234,19 @@ func (r *IntegrationTeamcityResourceModel) RefreshFromCreateResponse(resp *share
 			}
 		}
 	}
+}
+
+func (r *IntegrationTeamcityResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"teamcity_instance_url": "instance-url",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

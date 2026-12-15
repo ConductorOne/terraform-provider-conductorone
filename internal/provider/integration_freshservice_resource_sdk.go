@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
 
@@ -182,6 +183,7 @@ func (r *IntegrationFreshserviceResourceModel) RefreshFromGetResponse(resp *shar
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["domain"]; ok {
 					if val, ok := getStringValue(values, "domain"); ok {
 						r.Domain = types.StringValue(val)
@@ -247,6 +249,7 @@ func (r *IntegrationFreshserviceResourceModel) RefreshFromCreateResponse(resp *s
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["domain"]; ok {
 					if val, ok := getStringValue(values, "domain"); ok {
 						r.Domain = types.StringValue(val)
@@ -271,4 +274,20 @@ func (r *IntegrationFreshserviceResourceModel) RefreshFromCreateResponse(resp *s
 			}
 		}
 	}
+}
+
+func (r *IntegrationFreshserviceResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"category_id":                         "category-id",
+		"enable_external_ticket_provisioning": "ticketing",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

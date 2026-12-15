@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
 
@@ -182,6 +183,7 @@ func (r *IntegrationDatadogV2ResourceModel) RefreshFromGetResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["datadog_site"]; ok {
 					if val, ok := getStringValue(values, "datadog_site"); ok {
 						r.DatadogSite = types.StringValue(val)
@@ -241,6 +243,7 @@ func (r *IntegrationDatadogV2ResourceModel) RefreshFromCreateResponse(resp *shar
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["datadog_site"]; ok {
 					if val, ok := getStringValue(values, "datadog_site"); ok {
 						r.DatadogSite = types.StringValue(val)
@@ -259,4 +262,20 @@ func (r *IntegrationDatadogV2ResourceModel) RefreshFromCreateResponse(resp *shar
 			}
 		}
 	}
+}
+
+func (r *IntegrationDatadogV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"datadog_site": "site",
+		"sync_secrets": "sync-secrets",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

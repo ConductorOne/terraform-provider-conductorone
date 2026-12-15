@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -182,6 +183,7 @@ func (r *IntegrationZendeskV2ResourceModel) RefreshFromGetResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["zendesk_v2_subdomain"]; ok {
 					if val, ok := getStringValue(values, "zendesk_v2_subdomain"); ok {
 						r.ZendeskV2Subdomain = types.StringValue(val)
@@ -244,6 +246,7 @@ func (r *IntegrationZendeskV2ResourceModel) RefreshFromCreateResponse(resp *shar
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["zendesk_v2_subdomain"]; ok {
 					if val, ok := getStringValue(values, "zendesk_v2_subdomain"); ok {
 						r.ZendeskV2Subdomain = types.StringValue(val)
@@ -265,4 +268,20 @@ func (r *IntegrationZendeskV2ResourceModel) RefreshFromCreateResponse(resp *shar
 			}
 		}
 	}
+}
+
+func (r *IntegrationZendeskV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"zendesk_v2_email":     "email",
+		"zendesk_v2_subdomain": "subdomain",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

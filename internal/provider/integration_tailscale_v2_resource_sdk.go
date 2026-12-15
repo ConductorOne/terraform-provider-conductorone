@@ -241,29 +241,24 @@ func (r *IntegrationTailscaleV2ResourceModel) RefreshFromGetResponse(resp *share
 					if groupName == "api-key-flow-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
 						attributeTypes["api_key"] = types.StringType
+						attributeValues["api_key"] = types.StringNull()
 						if sv, ok := configValues["api-key"].(string); ok {
 							attributeValues["api_key"] = types.StringValue(sv)
-						} else {
-							attributeValues["api_key"] = types.StringNull()
 						}
-
+						attributeTypes["tailnet"] = types.StringType
+						attributeValues["tailnet"] = types.StringNull()
 						if val, ok := getStringValue(values, "tailnet"); ok {
-							attributeTypes["tailnet"] = types.StringType
 							attributeValues["tailnet"] = types.StringValue(val)
 						}
+						attributeTypes["ignore_ephemeral_devices"] = types.BoolType
+						attributeValues["ignore_ephemeral_devices"] = types.BoolNull()
 						if _, ok := configValues["ignore-ephemeral-devices"]; ok {
 							if val, ok := getStringValue(values, "ignore-ephemeral-devices"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["ignore_ephemeral_devices"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["ignore_ephemeral_devices"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["ignore_ephemeral_devices"] = types.BoolType
-							attributeValues["ignore_ephemeral_devices"] = types.BoolNull()
 						}
 						r.ApiKeyFlowGroup = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -273,34 +268,29 @@ func (r *IntegrationTailscaleV2ResourceModel) RefreshFromGetResponse(resp *share
 					if groupName == "oauth-client-credentials-flow-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["tailscale_client_id"] = types.StringType
+						attributeValues["tailscale_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "tailscale-client-id"); ok {
-							attributeTypes["tailscale_client_id"] = types.StringType
 							attributeValues["tailscale_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["tailscale_client_secret"] = types.StringType
+						attributeValues["tailscale_client_secret"] = types.StringNull()
 						if sv, ok := configValues["tailscale-client-secret"].(string); ok {
 							attributeValues["tailscale_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["tailscale_client_secret"] = types.StringNull()
 						}
-
+						attributeTypes["tailnet"] = types.StringType
+						attributeValues["tailnet"] = types.StringNull()
 						if val, ok := getStringValue(values, "tailnet"); ok {
-							attributeTypes["tailnet"] = types.StringType
 							attributeValues["tailnet"] = types.StringValue(val)
 						}
+						attributeTypes["ignore_ephemeral_devices"] = types.BoolType
+						attributeValues["ignore_ephemeral_devices"] = types.BoolNull()
 						if _, ok := configValues["ignore-ephemeral-devices"]; ok {
 							if val, ok := getStringValue(values, "ignore-ephemeral-devices"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["ignore_ephemeral_devices"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["ignore_ephemeral_devices"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["ignore_ephemeral_devices"] = types.BoolType
-							attributeValues["ignore_ephemeral_devices"] = types.BoolNull()
 						}
 						r.OauthClientCredentialsFlowGroup = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -354,29 +344,24 @@ func (r *IntegrationTailscaleV2ResourceModel) RefreshFromCreateResponse(resp *sh
 					if groupName == "api-key-flow-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
 						attributeTypes["api_key"] = types.StringType
+						attributeValues["api_key"] = types.StringNull()
 						if sv, ok := configValues["api-key"].(string); ok {
 							attributeValues["api_key"] = types.StringValue(sv)
-						} else {
-							attributeValues["api_key"] = types.StringNull()
 						}
-
+						attributeTypes["tailnet"] = types.StringType
+						attributeValues["tailnet"] = types.StringNull()
 						if val, ok := getStringValue(values, "tailnet"); ok {
-							attributeTypes["tailnet"] = types.StringType
 							attributeValues["tailnet"] = types.StringValue(val)
 						}
+						attributeTypes["ignore_ephemeral_devices"] = types.BoolType
+						attributeValues["ignore_ephemeral_devices"] = types.BoolNull()
 						if _, ok := configValues["ignore-ephemeral-devices"]; ok {
 							if val, ok := getStringValue(values, "ignore-ephemeral-devices"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["ignore_ephemeral_devices"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["ignore_ephemeral_devices"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["ignore_ephemeral_devices"] = types.BoolType
-							attributeValues["ignore_ephemeral_devices"] = types.BoolNull()
 						}
 						r.ApiKeyFlowGroup = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -386,34 +371,29 @@ func (r *IntegrationTailscaleV2ResourceModel) RefreshFromCreateResponse(resp *sh
 					if groupName == "oauth-client-credentials-flow-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["tailscale_client_id"] = types.StringType
+						attributeValues["tailscale_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "tailscale-client-id"); ok {
-							attributeTypes["tailscale_client_id"] = types.StringType
 							attributeValues["tailscale_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["tailscale_client_secret"] = types.StringType
+						attributeValues["tailscale_client_secret"] = types.StringNull()
 						if sv, ok := configValues["tailscale-client-secret"].(string); ok {
 							attributeValues["tailscale_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["tailscale_client_secret"] = types.StringNull()
 						}
-
+						attributeTypes["tailnet"] = types.StringType
+						attributeValues["tailnet"] = types.StringNull()
 						if val, ok := getStringValue(values, "tailnet"); ok {
-							attributeTypes["tailnet"] = types.StringType
 							attributeValues["tailnet"] = types.StringValue(val)
 						}
+						attributeTypes["ignore_ephemeral_devices"] = types.BoolType
+						attributeValues["ignore_ephemeral_devices"] = types.BoolNull()
 						if _, ok := configValues["ignore-ephemeral-devices"]; ok {
 							if val, ok := getStringValue(values, "ignore-ephemeral-devices"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["ignore_ephemeral_devices"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["ignore_ephemeral_devices"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["ignore_ephemeral_devices"] = types.BoolType
-							attributeValues["ignore_ephemeral_devices"] = types.BoolNull()
 						}
 						r.OauthClientCredentialsFlowGroup = types.ObjectValueMust(attributeTypes, attributeValues)
 					}

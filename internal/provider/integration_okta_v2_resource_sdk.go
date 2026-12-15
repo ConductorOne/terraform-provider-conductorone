@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
 
@@ -188,6 +189,7 @@ func (r *IntegrationOktaV2ResourceModel) RefreshFromGetResponse(resp *shared.Con
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["okta_v2_domain"]; ok {
 					if val, ok := getStringValue(values, "okta_v2_domain"); ok {
 						r.OktaV2Domain = types.StringValue(val)
@@ -265,6 +267,7 @@ func (r *IntegrationOktaV2ResourceModel) RefreshFromCreateResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["okta_v2_domain"]; ok {
 					if val, ok := getStringValue(values, "okta_v2_domain"); ok {
 						r.OktaV2Domain = types.StringValue(val)
@@ -301,4 +304,22 @@ func (r *IntegrationOktaV2ResourceModel) RefreshFromCreateResponse(resp *shared.
 			}
 		}
 	}
+}
+
+func (r *IntegrationOktaV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"okta_skip_secondary_emails": "skip-secondary-emails",
+		"okta_sync_custom_roles":     "sync-custom-roles",
+		"okta_sync_secrets":          "sync-secrets",
+		"okta_v2_domain":             "domain",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

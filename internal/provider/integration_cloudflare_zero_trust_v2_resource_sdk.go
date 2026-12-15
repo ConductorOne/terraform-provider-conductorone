@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -210,46 +211,43 @@ func (r *IntegrationCloudflareZeroTrustV2ResourceModel) RefreshFromGetResponse(r
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "group_token" {
+					if groupName == "group_token" || groupName == "api-token-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["account_id"] = types.StringType
+						attributeValues["account_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "account_id"); ok {
-							attributeTypes["account_id"] = types.StringType
 							attributeValues["account_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["api_token"] = types.StringType
+						attributeValues["api_token"] = types.StringNull()
 						if sv, ok := configValues["api_token"].(string); ok {
 							attributeValues["api_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["api_token"] = types.StringNull()
 						}
 						r.GroupToken = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "group_key" {
+					if groupName == "group_key" || groupName == "api-key-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["account_id"] = types.StringType
+						attributeValues["account_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "account_id"); ok {
-							attributeTypes["account_id"] = types.StringType
 							attributeValues["account_id"] = types.StringValue(val)
 						}
-
+						attributeTypes["email"] = types.StringType
+						attributeValues["email"] = types.StringNull()
 						if val, ok := getStringValue(values, "email"); ok {
-							attributeTypes["email"] = types.StringType
 							attributeValues["email"] = types.StringValue(val)
 						}
-
 						attributeTypes["api_key"] = types.StringType
+						attributeValues["api_key"] = types.StringNull()
 						if sv, ok := configValues["api_key"].(string); ok {
 							attributeValues["api_key"] = types.StringValue(sv)
-						} else {
-							attributeValues["api_key"] = types.StringNull()
 						}
 						r.GroupKey = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -299,46 +297,43 @@ func (r *IntegrationCloudflareZeroTrustV2ResourceModel) RefreshFromCreateRespons
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "group_token" {
+					if groupName == "group_token" || groupName == "api-token-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["account_id"] = types.StringType
+						attributeValues["account_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "account_id"); ok {
-							attributeTypes["account_id"] = types.StringType
 							attributeValues["account_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["api_token"] = types.StringType
+						attributeValues["api_token"] = types.StringNull()
 						if sv, ok := configValues["api_token"].(string); ok {
 							attributeValues["api_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["api_token"] = types.StringNull()
 						}
 						r.GroupToken = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "group_key" {
+					if groupName == "group_key" || groupName == "api-key-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["account_id"] = types.StringType
+						attributeValues["account_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "account_id"); ok {
-							attributeTypes["account_id"] = types.StringType
 							attributeValues["account_id"] = types.StringValue(val)
 						}
-
+						attributeTypes["email"] = types.StringType
+						attributeValues["email"] = types.StringNull()
 						if val, ok := getStringValue(values, "email"); ok {
-							attributeTypes["email"] = types.StringType
 							attributeValues["email"] = types.StringValue(val)
 						}
-
 						attributeTypes["api_key"] = types.StringType
+						attributeValues["api_key"] = types.StringNull()
 						if sv, ok := configValues["api_key"].(string); ok {
 							attributeValues["api_key"] = types.StringValue(sv)
-						} else {
-							attributeValues["api_key"] = types.StringNull()
 						}
 						r.GroupKey = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -347,4 +342,19 @@ func (r *IntegrationCloudflareZeroTrustV2ResourceModel) RefreshFromCreateRespons
 			}
 		}
 	}
+}
+
+func (r *IntegrationCloudflareZeroTrustV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"account_id": "account-id",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

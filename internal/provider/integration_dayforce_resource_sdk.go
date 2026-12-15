@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -188,6 +189,7 @@ func (r *IntegrationDayforceResourceModel) RefreshFromGetResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["dayforce_username"]; ok {
 					if val, ok := getStringValue(values, "dayforce_username"); ok {
 						r.DayforceUsername = types.StringValue(val)
@@ -256,6 +258,7 @@ func (r *IntegrationDayforceResourceModel) RefreshFromCreateResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["dayforce_username"]; ok {
 					if val, ok := getStringValue(values, "dayforce_username"); ok {
 						r.DayforceUsername = types.StringValue(val)
@@ -283,4 +286,22 @@ func (r *IntegrationDayforceResourceModel) RefreshFromCreateResponse(resp *share
 			}
 		}
 	}
+}
+
+func (r *IntegrationDayforceResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"dayforce_client_namespace": "client-namespace",
+		"dayforce_environment":      "environment",
+		"dayforce_url":              "url",
+		"dayforce_username":         "username",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -200,6 +201,7 @@ func (r *IntegrationSharepointResourceModel) RefreshFromGetResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["azure_client_id"]; ok {
 					if val, ok := getStringValue(values, "azure_client_id"); ok {
 						r.AzureClientId = types.StringValue(val)
@@ -268,6 +270,7 @@ func (r *IntegrationSharepointResourceModel) RefreshFromCreateResponse(resp *sha
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["azure_client_id"]; ok {
 					if val, ok := getStringValue(values, "azure_client_id"); ok {
 						r.AzureClientId = types.StringValue(val)
@@ -295,4 +298,22 @@ func (r *IntegrationSharepointResourceModel) RefreshFromCreateResponse(resp *sha
 			}
 		}
 	}
+}
+
+func (r *IntegrationSharepointResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"azure_client_id":    "azure-client-id",
+		"azure_graph_domain": "azure-graph-domain",
+		"azure_tenant_id":    "azure-tenant-id",
+		"sharepoint_domain":  "sharepoint-domain",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

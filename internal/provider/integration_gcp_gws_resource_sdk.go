@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -227,6 +228,7 @@ func (r *IntegrationGcpGwsResourceModel) RefreshFromGetResponse(resp *shared.Con
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["customer_id"]; ok {
 					if val, ok := getStringValue(values, "customer_id"); ok {
 						r.CustomerId = types.StringValue(val)
@@ -351,6 +353,7 @@ func (r *IntegrationGcpGwsResourceModel) RefreshFromCreateResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["customer_id"]; ok {
 					if val, ok := getStringValue(values, "customer_id"); ok {
 						r.CustomerId = types.StringValue(val)
@@ -434,4 +437,24 @@ func (r *IntegrationGcpGwsResourceModel) RefreshFromCreateResponse(resp *shared.
 			}
 		}
 	}
+}
+
+func (r *IntegrationGcpGwsResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"administrator_email":   "admin-email",
+		"customer_id":           "customer-id",
+		"project_ids":           "project-filter",
+		"skip_default_projects": "skip-default-projects",
+		"skip_system_accounts":  "skip-system-accounts",
+		"sync_secrets":          "sync-secrets",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }
