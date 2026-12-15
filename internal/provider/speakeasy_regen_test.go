@@ -42,8 +42,9 @@ func TestPaginationUsesAssignment(t *testing.T) {
 // fields, causing perpetual diffs. Upstream fix shipped in v1.678.1 via
 // speakeasy-api/speakeasy#1770, which switched the implementation to an
 // attribute-defined plan modifier (UseConfigValue) instead of `Computed: true`.
-// Either pattern is acceptable for our purposes — both prevent the perpetual
-// diff. The test fails only if neither is present.
+// UseConfigValue only avoids a perpetual diff when the API returns null for an
+// omitted field; fields the API always populates must stay Computed instead
+// (see TestAlwaysReturnedFieldsAreComputed). The test fails only if neither is present.
 func TestPlanOnlyFieldsAreComputed(t *testing.T) {
 	data, err := os.ReadFile("custom_app_entitlement_resource.go")
 	if err != nil {
@@ -55,7 +56,6 @@ func TestPlanOnlyFieldsAreComputed(t *testing.T) {
 	planOnlyFields := []string{
 		"provision_policy",
 		"duration_grant",
-		"duration_unset",
 	}
 
 	for _, field := range planOnlyFields {
@@ -73,6 +73,34 @@ func TestPlanOnlyFieldsAreComputed(t *testing.T) {
 		hasUseConfigValue := strings.Contains(window, "UseConfigValue()")
 		if !hasComputed && !hasUseConfigValue {
 			t.Errorf("field %q: schema block missing both Computed: true and UseConfigValue() plan modifier (perpetual diff regression)", field)
+		}
+	}
+}
+
+// TestAlwaysReturnedFieldsAreComputed guards fields the API returns even when
+// the config omits them (e.g. duration_unset comes back as {} whenever no grant
+// duration is set). They must be Computed with no UseConfigValue modifier;
+// otherwise every plan re-nulls the read-back value and the resource drifts forever.
+func TestAlwaysReturnedFieldsAreComputed(t *testing.T) {
+	data, err := os.ReadFile("custom_app_entitlement_resource.go")
+	if err != nil {
+		t.Fatalf("reading custom_app_entitlement_resource.go: %v", err)
+	}
+	content := string(data)
+
+	for _, field := range []string{"duration_unset"} {
+		schemaPattern := fmt.Sprintf(`"%s": schema.`, field)
+		idx := strings.Index(content, schemaPattern)
+		if idx == -1 {
+			t.Fatalf("field %q: schema block not found", field)
+		}
+		end := min(idx+300, len(content))
+		window := content[idx:end]
+		if !strings.Contains(window, "Computed: true") {
+			t.Errorf("field %q: schema block must be Computed: true", field)
+		}
+		if strings.Contains(window, "UseConfigValue()") {
+			t.Errorf("field %q: schema block must not use UseConfigValue(); drop x-speakeasy-terraform-plan-only for it in overlay.yaml", field)
 		}
 	}
 }
@@ -132,6 +160,8 @@ func TestNestedDeletedAtSchemaAttribute(t *testing.T) {
 		"app_owner_entitlement_resource.go",
 		"app_entitlement_owner_user_resource.go",
 		"app_owner_user_resource.go",
+		"app_resource_owner_entitlement_resource.go",
+		"app_resource_owner_user_resource.go",
 		"connector_owner_entitlement_resource.go",
 		"connector_owner_user_resource.go",
 		"directory_resource.go",
@@ -173,14 +203,14 @@ func TestAppEntitlementSDKMirrorsManualProvisionSchema(t *testing.T) {
 	}
 	content := string(data)
 
-	// Write side: Terraform plan -> *shared.ManualProvision. Both policies
-	// must read ProvisionerAssignment from the plan and wire it into the
-	// shared.ManualProvision{} struct literal sent to the API.
+	// Write side: Terraform plan -> *shared.ManualProvision. Both compatibility
+	// policies must read ProvisionerAssignment from the legacy HCL shape and
+	// wire it into the current shared.ManualProvision.Assignee field.
 	writeMarkers := map[string]string{
 		"r.ProvisionPolicy.ManualProvision.ProvisionerAssignment != nil":     "ProvisionPolicy write-side reads ProvisionerAssignment from plan",
 		"r.DeprovisionerPolicy.ManualProvision.ProvisionerAssignment != nil": "DeprovisionerPolicy write-side reads ProvisionerAssignment from plan",
-		"ProvisionerAssignment: provisionerAssignment,":                      "ProvisionPolicy ManualProvision struct literal wires ProvisionerAssignment",
-		"ProvisionerAssignment: provisionerAssignment1,":                     "DeprovisionerPolicy ManualProvision struct literal wires ProvisionerAssignment",
+		"Assignee:     provisionerAssignment,":                               "ProvisionPolicy ManualProvision literal wires Assignee",
+		"Assignee:     provisionerAssignment1,":                              "DeprovisionerPolicy ManualProvision literal wires Assignee",
 	}
 	for marker, what := range writeMarkers {
 		if !strings.Contains(content, marker) {
@@ -188,11 +218,11 @@ func TestAppEntitlementSDKMirrorsManualProvisionSchema(t *testing.T) {
 		}
 	}
 
-	// Read side: API response -> Terraform state. Both policies must
-	// hydrate the tfTypes.ProvisionerAssignment from the response.
+	// Read side: API response -> Terraform state. Both policies must hydrate
+	// the compatibility assignment from the current API Assignee field.
 	readMarkers := map[string]string{
-		"r.ProvisionPolicy.ManualProvision.ProvisionerAssignment = &tfTypes.ProvisionerAssignment{}":     "ProvisionPolicy read-side hydrates state from response",
-		"r.DeprovisionerPolicy.ManualProvision.ProvisionerAssignment = &tfTypes.ProvisionerAssignment{}": "DeprovisionerPolicy read-side hydrates state from response",
+		"r.ProvisionPolicy.ManualProvision.ProvisionerAssignment = &tfTypes.AppEntitlementProvisionerAssignment{}":     "ProvisionPolicy read-side hydrates compatibility state",
+		"r.DeprovisionerPolicy.ManualProvision.ProvisionerAssignment = &tfTypes.AppEntitlementProvisionerAssignment{}": "DeprovisionerPolicy read-side hydrates compatibility state",
 	}
 	for marker, what := range readMarkers {
 		if !strings.Contains(content, marker) {

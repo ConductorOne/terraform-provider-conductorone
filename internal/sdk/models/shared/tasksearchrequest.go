@@ -7,6 +7,30 @@ import (
 	"time"
 )
 
+type AccountStatuses string
+
+const (
+	AccountStatusesStatusUnspecified AccountStatuses = "STATUS_UNSPECIFIED"
+	AccountStatusesStatusEnabled     AccountStatuses = "STATUS_ENABLED"
+	AccountStatusesStatusDisabled    AccountStatuses = "STATUS_DISABLED"
+	AccountStatusesStatusDeleted     AccountStatuses = "STATUS_DELETED"
+)
+
+func (e AccountStatuses) ToPointer() *AccountStatuses {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *AccountStatuses) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "STATUS_UNSPECIFIED", "STATUS_ENABLED", "STATUS_DISABLED", "STATUS_DELETED":
+			return true
+		}
+	}
+	return false
+}
+
 type TaskSearchRequestAccountTypes string
 
 const (
@@ -133,8 +157,6 @@ func (e *GrantOutcomes) IsExact() bool {
 }
 
 // PendingActionFilter - Filter tasks by pending action status. Only applies when exactly one access_review_id is specified.
-//
-//	Requires the REVIEWS_PENDING_ACTIONS feature flag to be enabled.
 type PendingActionFilter string
 
 const (
@@ -217,17 +239,18 @@ func (e *TaskSearchRequestSortBy) IsExact() bool {
 type StepApprovalTypes string
 
 const (
-	StepApprovalTypesStepApprovalTypeUnspecified       StepApprovalTypes = "STEP_APPROVAL_TYPE_UNSPECIFIED"
-	StepApprovalTypesStepApprovalTypeUsers             StepApprovalTypes = "STEP_APPROVAL_TYPE_USERS"
-	StepApprovalTypesStepApprovalTypeManager           StepApprovalTypes = "STEP_APPROVAL_TYPE_MANAGER"
-	StepApprovalTypesStepApprovalTypeAppOwners         StepApprovalTypes = "STEP_APPROVAL_TYPE_APP_OWNERS"
-	StepApprovalTypesStepApprovalTypeGroup             StepApprovalTypes = "STEP_APPROVAL_TYPE_GROUP"
-	StepApprovalTypesStepApprovalTypeSelf              StepApprovalTypes = "STEP_APPROVAL_TYPE_SELF"
-	StepApprovalTypesStepApprovalTypeEntitlementOwners StepApprovalTypes = "STEP_APPROVAL_TYPE_ENTITLEMENT_OWNERS"
-	StepApprovalTypesStepApprovalTypeExpression        StepApprovalTypes = "STEP_APPROVAL_TYPE_EXPRESSION"
-	StepApprovalTypesStepApprovalTypeWebhook           StepApprovalTypes = "STEP_APPROVAL_TYPE_WEBHOOK"
-	StepApprovalTypesStepApprovalTypeResourceOwners    StepApprovalTypes = "STEP_APPROVAL_TYPE_RESOURCE_OWNERS"
-	StepApprovalTypesStepApprovalTypeAgent             StepApprovalTypes = "STEP_APPROVAL_TYPE_AGENT"
+	StepApprovalTypesStepApprovalTypeUnspecified         StepApprovalTypes = "STEP_APPROVAL_TYPE_UNSPECIFIED"
+	StepApprovalTypesStepApprovalTypeUsers               StepApprovalTypes = "STEP_APPROVAL_TYPE_USERS"
+	StepApprovalTypesStepApprovalTypeManager             StepApprovalTypes = "STEP_APPROVAL_TYPE_MANAGER"
+	StepApprovalTypesStepApprovalTypeAppOwners           StepApprovalTypes = "STEP_APPROVAL_TYPE_APP_OWNERS"
+	StepApprovalTypesStepApprovalTypeGroup               StepApprovalTypes = "STEP_APPROVAL_TYPE_GROUP"
+	StepApprovalTypesStepApprovalTypeSelf                StepApprovalTypes = "STEP_APPROVAL_TYPE_SELF"
+	StepApprovalTypesStepApprovalTypeEntitlementOwners   StepApprovalTypes = "STEP_APPROVAL_TYPE_ENTITLEMENT_OWNERS"
+	StepApprovalTypesStepApprovalTypeExpression          StepApprovalTypes = "STEP_APPROVAL_TYPE_EXPRESSION"
+	StepApprovalTypesStepApprovalTypeWebhook             StepApprovalTypes = "STEP_APPROVAL_TYPE_WEBHOOK"
+	StepApprovalTypesStepApprovalTypeResourceOwners      StepApprovalTypes = "STEP_APPROVAL_TYPE_RESOURCE_OWNERS"
+	StepApprovalTypesStepApprovalTypeAgent               StepApprovalTypes = "STEP_APPROVAL_TYPE_AGENT"
+	StepApprovalTypesStepApprovalTypeAccessProfileOwners StepApprovalTypes = "STEP_APPROVAL_TYPE_ACCESS_PROFILE_OWNERS"
 )
 
 func (e StepApprovalTypes) ToPointer() *StepApprovalTypes {
@@ -238,7 +261,7 @@ func (e StepApprovalTypes) ToPointer() *StepApprovalTypes {
 func (e *StepApprovalTypes) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "STEP_APPROVAL_TYPE_UNSPECIFIED", "STEP_APPROVAL_TYPE_USERS", "STEP_APPROVAL_TYPE_MANAGER", "STEP_APPROVAL_TYPE_APP_OWNERS", "STEP_APPROVAL_TYPE_GROUP", "STEP_APPROVAL_TYPE_SELF", "STEP_APPROVAL_TYPE_ENTITLEMENT_OWNERS", "STEP_APPROVAL_TYPE_EXPRESSION", "STEP_APPROVAL_TYPE_WEBHOOK", "STEP_APPROVAL_TYPE_RESOURCE_OWNERS", "STEP_APPROVAL_TYPE_AGENT":
+		case "STEP_APPROVAL_TYPE_UNSPECIFIED", "STEP_APPROVAL_TYPE_USERS", "STEP_APPROVAL_TYPE_MANAGER", "STEP_APPROVAL_TYPE_APP_OWNERS", "STEP_APPROVAL_TYPE_GROUP", "STEP_APPROVAL_TYPE_SELF", "STEP_APPROVAL_TYPE_ENTITLEMENT_OWNERS", "STEP_APPROVAL_TYPE_EXPRESSION", "STEP_APPROVAL_TYPE_WEBHOOK", "STEP_APPROVAL_TYPE_RESOURCE_OWNERS", "STEP_APPROVAL_TYPE_AGENT", "STEP_APPROVAL_TYPE_ACCESS_PROFILE_OWNERS":
 			return true
 		}
 	}
@@ -274,6 +297,8 @@ type TaskSearchRequest struct {
 	AccessReviewIds []string `json:"accessReviewIds,omitempty"`
 	// Search tasks that have any of these account owners.
 	AccountOwnerIds []string `json:"accountOwnerIds,omitempty"`
+	// Search tasks by the account status of the app user subject.
+	AccountStatuses []AccountStatuses `json:"accountStatuses,omitempty"`
 	// The accountTypes field.
 	AccountTypes []TaskSearchRequestAccountTypes `json:"accountTypes,omitempty"`
 	// Search tasks that have this actor ID.
@@ -327,7 +352,6 @@ type TaskSearchRequest struct {
 	// The pageToken field.
 	PageToken *string `json:"pageToken,omitempty"`
 	// Filter tasks by pending action status. Only applies when exactly one access_review_id is specified.
-	//  Requires the REVIEWS_PENDING_ACTIONS feature flag to be enabled.
 	PendingActionFilter *PendingActionFilter `json:"pendingActionFilter,omitempty"`
 	// Search tasks that were acted on by any of these users.
 	PreviouslyActedOnIds []string `json:"previouslyActedOnIds,omitempty"`
@@ -378,6 +402,13 @@ func (t *TaskSearchRequest) GetAccountOwnerIds() []string {
 		return nil
 	}
 	return t.AccountOwnerIds
+}
+
+func (t *TaskSearchRequest) GetAccountStatuses() []AccountStatuses {
+	if t == nil {
+		return nil
+	}
+	return t.AccountStatuses
 }
 
 func (t *TaskSearchRequest) GetAccountTypes() []TaskSearchRequestAccountTypes {

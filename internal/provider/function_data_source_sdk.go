@@ -13,6 +13,13 @@ import (
 func (r *FunctionDataSourceModel) RefreshFromSharedFunction(ctx context.Context, resp *shared.Function) diag.Diagnostics {
 	var diags diag.Diagnostics
 
+	r.BrowserEnabled = types.BoolPointerValue(resp.BrowserEnabled)
+	r.CompileError = types.StringPointerValue(resp.CompileError)
+	if resp.CompileStatus != nil {
+		r.CompileStatus = types.StringValue(string(*resp.CompileStatus))
+	} else {
+		r.CompileStatus = types.StringNull()
+	}
 	r.CreatedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.CreatedAt))
 	r.DeletedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.DeletedAt))
 	r.Description = types.StringPointerValue(resp.Description)
@@ -23,6 +30,14 @@ func (r *FunctionDataSourceModel) RefreshFromSharedFunction(ctx context.Context,
 		r.FunctionType = types.StringNull()
 	}
 	r.Head = types.StringPointerValue(resp.Head)
+	if resp.HookRefs != nil {
+		r.HookRefs = make([]types.String, 0, len(resp.HookRefs))
+		for _, v := range resp.HookRefs {
+			r.HookRefs = append(r.HookRefs, types.StringValue(v))
+		}
+	} else {
+		r.HookRefs = nil
+	}
 	r.ID = types.StringPointerValue(resp.ID)
 	r.IsDraft = types.BoolPointerValue(resp.IsDraft)
 	if resp.OutboundNetworkAllowlist != nil {
@@ -33,6 +48,7 @@ func (r *FunctionDataSourceModel) RefreshFromSharedFunction(ctx context.Context,
 	} else {
 		r.OutboundNetworkAllowlist = nil
 	}
+	r.ProvisionedConcurrency = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(resp.ProvisionedConcurrency))
 	r.PublishedCommitID = types.StringPointerValue(resp.PublishedCommitID)
 	if resp.ScopedRoleIds != nil {
 		r.ScopedRoleIds = make([]types.String, 0, len(resp.ScopedRoleIds))
@@ -50,6 +66,14 @@ func (r *FunctionDataSourceModel) RefreshFromSharedFunction(ctx context.Context,
 	}
 	r.UpdatedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.UpdatedAt))
 	r.UseSpn = types.BoolPointerValue(resp.UseSpn)
+	if resp.WorkflowTemplateRefs != nil {
+		r.WorkflowTemplateRefs = make([]types.String, 0, len(resp.WorkflowTemplateRefs))
+		for _, v := range resp.WorkflowTemplateRefs {
+			r.WorkflowTemplateRefs = append(r.WorkflowTemplateRefs, types.StringValue(v))
+		}
+	} else {
+		r.WorkflowTemplateRefs = nil
+	}
 
 	return diags
 }
@@ -103,11 +127,31 @@ func (r *FunctionDataSourceModel) ToSharedFunctionsSearchRequest(ctx context.Con
 	} else {
 		query = nil
 	}
+	var sortOptions *shared.SortOptions
+	if r.SortOptions != nil {
+		descending := new(bool)
+		if !r.SortOptions.Descending.IsUnknown() && !r.SortOptions.Descending.IsNull() {
+			*descending = r.SortOptions.Descending.ValueBool()
+		} else {
+			descending = nil
+		}
+		orderBy := new(string)
+		if !r.SortOptions.OrderBy.IsUnknown() && !r.SortOptions.OrderBy.IsNull() {
+			*orderBy = r.SortOptions.OrderBy.ValueString()
+		} else {
+			orderBy = nil
+		}
+		sortOptions = &shared.SortOptions{
+			Descending: descending,
+			OrderBy:    orderBy,
+		}
+	}
 	out := shared.FunctionsSearchRequest{
 		FunctionTypes: functionTypes,
 		PageSize:      pageSize,
 		PageToken:     pageToken,
 		Query:         query,
+		SortOptions:   sortOptions,
 	}
 
 	return &out, diags

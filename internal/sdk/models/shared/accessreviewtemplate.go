@@ -91,6 +91,8 @@ const (
 	AccessReviewTemplateScopeTypeAccessReviewScopeTypeByAccessConflicts AccessReviewTemplateScopeType = "ACCESS_REVIEW_SCOPE_TYPE_BY_ACCESS_CONFLICTS"
 	AccessReviewTemplateScopeTypeAccessReviewScopeTypeByResource        AccessReviewTemplateScopeType = "ACCESS_REVIEW_SCOPE_TYPE_BY_RESOURCE"
 	AccessReviewTemplateScopeTypeAccessReviewScopeTypeByInheritance     AccessReviewTemplateScopeType = "ACCESS_REVIEW_SCOPE_TYPE_BY_INHERITANCE"
+	AccessReviewTemplateScopeTypeAccessReviewScopeTypeByUsers           AccessReviewTemplateScopeType = "ACCESS_REVIEW_SCOPE_TYPE_BY_USERS"
+	AccessReviewTemplateScopeTypeAccessReviewScopeTypeByAccessProfiles  AccessReviewTemplateScopeType = "ACCESS_REVIEW_SCOPE_TYPE_BY_ACCESS_PROFILES"
 )
 
 func (e AccessReviewTemplateScopeType) ToPointer() *AccessReviewTemplateScopeType {
@@ -101,7 +103,7 @@ func (e AccessReviewTemplateScopeType) ToPointer() *AccessReviewTemplateScopeTyp
 func (e *AccessReviewTemplateScopeType) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "ACCESS_REVIEW_SCOPE_TYPE_UNSPECIFIED", "ACCESS_REVIEW_SCOPE_TYPE_BY_ENTITLEMENTS", "ACCESS_REVIEW_SCOPE_TYPE_BY_ACCESS_CONFLICTS", "ACCESS_REVIEW_SCOPE_TYPE_BY_RESOURCE", "ACCESS_REVIEW_SCOPE_TYPE_BY_INHERITANCE":
+		case "ACCESS_REVIEW_SCOPE_TYPE_UNSPECIFIED", "ACCESS_REVIEW_SCOPE_TYPE_BY_ENTITLEMENTS", "ACCESS_REVIEW_SCOPE_TYPE_BY_ACCESS_CONFLICTS", "ACCESS_REVIEW_SCOPE_TYPE_BY_RESOURCE", "ACCESS_REVIEW_SCOPE_TYPE_BY_INHERITANCE", "ACCESS_REVIEW_SCOPE_TYPE_BY_USERS", "ACCESS_REVIEW_SCOPE_TYPE_BY_ACCESS_PROFILES":
 			return true
 		}
 	}
@@ -114,6 +116,7 @@ func (e *AccessReviewTemplateScopeType) IsExact() bool {
 //
 // This message contains a oneof named slack_channel_details. Only a single field of the following list may be set at a time:
 //   - slackChannel
+//   - msTeamsChannel
 type AccessReviewTemplate struct {
 	AccessReviewDuration *string `json:"accessReviewDuration,omitempty"`
 	// The accuracyIssueAction field.
@@ -136,10 +139,10 @@ type AccessReviewTemplate struct {
 	AutoGenerateReport *bool `json:"autoGenerateReport,omitempty"`
 	// Auto-start configuration
 	//  next_scheduled_campaign_at will be used as the scheduled start date
-	AutoStartCampaign *bool `json:"autoStartCampaign,omitempty"`
-	// Configuration for which columns are visible in the reviewer task list.
-	AccessReviewColumnConfig *AccessReviewColumnConfig `json:"columnConfig,omitempty"`
-	CreatedAt                *time.Time                `json:"createdAt,omitempty"`
+	AutoStartCampaign *bool                     `json:"autoStartCampaign,omitempty"`
+	CampaignSchedule  *CampaignSchedule         `json:"campaignSchedule,omitempty"`
+	ColumnConfig      *AccessReviewColumnConfig `json:"columnConfig,omitempty"`
+	CreatedAt         *time.Time                `json:"createdAt,omitempty"`
 	// The defaultView field.
 	DefaultView *AccessReviewTemplateDefaultView `json:"defaultView,omitempty"`
 	DeletedAt   *time.Time                       `json:"deletedAt,omitempty"`
@@ -150,70 +153,27 @@ type AccessReviewTemplate struct {
 	// The exemptCertifiedAccessConflicts field.
 	ExemptCertifiedAccessConflicts *bool `json:"exemptCertifiedAccessConflicts,omitempty"`
 	// The unique identifier of this template.
-	ID *string `json:"id,omitempty"`
-	// The AccessReviewInclusionScope message.
-	AccessReviewInclusionScope *AccessReviewInclusionScope `json:"inclusionScope,omitempty"`
+	ID             *string                     `json:"id,omitempty"`
+	InclusionScope *AccessReviewInclusionScope `json:"inclusionScope,omitempty"`
 	// Whether automatic campaign creation on the recurrence schedule is enabled.
-	IsCampaignScheduleEnabled *bool      `json:"isCampaignScheduleEnabled,omitempty"`
-	NextScheduledCampaignAt   *time.Time `json:"nextScheduledCampaignAt,omitempty"`
-	// Controls which email notifications are sent during the access review lifecycle.
-	NotificationConfig *NotificationConfig `json:"notificationConfig,omitempty"`
+	IsCampaignScheduleEnabled *bool               `json:"isCampaignScheduleEnabled,omitempty"`
+	MsTeamsChannel            *MSTeamsChannel     `json:"msTeamsChannel,omitempty"`
+	NextScheduledCampaignAt   *time.Time          `json:"nextScheduledCampaignAt,omitempty"`
+	NotificationConfig        *NotificationConfig `json:"notificationConfig,omitempty"`
 	// The number of campaigns that have been created from this template.
 	Occurrences *int `json:"occurrences,omitempty"`
 	// The ID of the default review policy applied to campaigns created from this template.
-	PolicyID *string `json:"policyId,omitempty"`
-	// The RecurrenceRule message.
-	//
-	// This message contains a oneof named end_condition. Only a single field of the following list may be set at a time:
-	//   - endDate
-	//   - occurrences
-	//
+	PolicyID       *string         `json:"policyId,omitempty"`
 	RecurrenceRule *RecurrenceRule `json:"recurrenceRule,omitempty"`
 	// The reviewInstructions field.
-	ReviewInstructions *string `json:"reviewInstructions,omitempty"`
-	// The AccessReviewScopeV2 message.
-	//
-	// This message contains a oneof named apps_and_resources_scope. Only a single field of the following list may be set at a time:
-	//   - appAccess
-	//   - specificResources
-	//   - appSelectionCriteria
-	//   - resourceTypeSelections
-	//
-	//
-	// This message contains a oneof named users_scope. Only a single field of the following list may be set at a time:
-	//   - allUsers
-	//   - selectedUsers
-	//   - userCriteria
-	//   - celExpression
-	//
-	//
-	// This message contains a oneof named accounts_scope. Only a single field of the following list may be set at a time:
-	//   - allAccounts
-	//   - accountCriteria
-	//   - accountCelExpression
-	//
-	//
-	// This message contains a oneof named grants_scope. Only a single field of the following list may be set at a time:
-	//   - allGrants
-	//   - grantsByCriteria
-	//
-	//
-	// This message contains a oneof named access_conflicts_scope. Only a single field of the following list may be set at a time:
-	//   - allAccessConflicts
-	//   - specificAccessConflicts
-	//
-	//
-	// This message contains a oneof named resource_scope. Only a single field of the following list may be set at a time:
-	//   - resourceSelection
-	//
-	AccessReviewScopeV2 *AccessReviewScopeV2 `json:"scope,omitempty"`
+	ReviewInstructions      *string                  `json:"reviewInstructions,omitempty"`
+	ReviewerAttributeConfig *ReviewerAttributeConfig `json:"reviewerAttributeConfig,omitempty"`
+	Scope                   *AccessReviewScopeV2     `json:"scope,omitempty"`
 	// The scopeType field.
-	ScopeType *AccessReviewTemplateScopeType `json:"scopeType,omitempty"`
-	// Signature configuration for access review submissions
-	ReviewSignatureConfig *ReviewSignatureConfig `json:"signatureConfig,omitempty"`
-	// The SlackChannel message.
-	SlackChannel *SlackChannel `json:"slackChannel,omitempty"`
-	UpdatedAt    *time.Time    `json:"updatedAt,omitempty"`
+	ScopeType       *AccessReviewTemplateScopeType `json:"scopeType,omitempty"`
+	SignatureConfig *ReviewSignatureConfig         `json:"signatureConfig,omitempty"`
+	SlackChannel    *SlackChannel                  `json:"slackChannel,omitempty"`
+	UpdatedAt       *time.Time                     `json:"updatedAt,omitempty"`
 	// The usePolicyOverride field.
 	UsePolicyOverride *bool `json:"usePolicyOverride,omitempty"`
 }
@@ -278,11 +238,18 @@ func (a *AccessReviewTemplate) GetAutoStartCampaign() *bool {
 	return a.AutoStartCampaign
 }
 
-func (a *AccessReviewTemplate) GetAccessReviewColumnConfig() *AccessReviewColumnConfig {
+func (a *AccessReviewTemplate) GetCampaignSchedule() *CampaignSchedule {
 	if a == nil {
 		return nil
 	}
-	return a.AccessReviewColumnConfig
+	return a.CampaignSchedule
+}
+
+func (a *AccessReviewTemplate) GetColumnConfig() *AccessReviewColumnConfig {
+	if a == nil {
+		return nil
+	}
+	return a.ColumnConfig
 }
 
 func (a *AccessReviewTemplate) GetCreatedAt() *time.Time {
@@ -334,11 +301,11 @@ func (a *AccessReviewTemplate) GetID() *string {
 	return a.ID
 }
 
-func (a *AccessReviewTemplate) GetAccessReviewInclusionScope() *AccessReviewInclusionScope {
+func (a *AccessReviewTemplate) GetInclusionScope() *AccessReviewInclusionScope {
 	if a == nil {
 		return nil
 	}
-	return a.AccessReviewInclusionScope
+	return a.InclusionScope
 }
 
 func (a *AccessReviewTemplate) GetIsCampaignScheduleEnabled() *bool {
@@ -346,6 +313,13 @@ func (a *AccessReviewTemplate) GetIsCampaignScheduleEnabled() *bool {
 		return nil
 	}
 	return a.IsCampaignScheduleEnabled
+}
+
+func (a *AccessReviewTemplate) GetMsTeamsChannel() *MSTeamsChannel {
+	if a == nil {
+		return nil
+	}
+	return a.MsTeamsChannel
 }
 
 func (a *AccessReviewTemplate) GetNextScheduledCampaignAt() *time.Time {
@@ -390,11 +364,18 @@ func (a *AccessReviewTemplate) GetReviewInstructions() *string {
 	return a.ReviewInstructions
 }
 
-func (a *AccessReviewTemplate) GetAccessReviewScopeV2() *AccessReviewScopeV2 {
+func (a *AccessReviewTemplate) GetReviewerAttributeConfig() *ReviewerAttributeConfig {
 	if a == nil {
 		return nil
 	}
-	return a.AccessReviewScopeV2
+	return a.ReviewerAttributeConfig
+}
+
+func (a *AccessReviewTemplate) GetScope() *AccessReviewScopeV2 {
+	if a == nil {
+		return nil
+	}
+	return a.Scope
 }
 
 func (a *AccessReviewTemplate) GetScopeType() *AccessReviewTemplateScopeType {
@@ -404,11 +385,11 @@ func (a *AccessReviewTemplate) GetScopeType() *AccessReviewTemplateScopeType {
 	return a.ScopeType
 }
 
-func (a *AccessReviewTemplate) GetReviewSignatureConfig() *ReviewSignatureConfig {
+func (a *AccessReviewTemplate) GetSignatureConfig() *ReviewSignatureConfig {
 	if a == nil {
 		return nil
 	}
-	return a.ReviewSignatureConfig
+	return a.SignatureConfig
 }
 
 func (a *AccessReviewTemplate) GetSlackChannel() *SlackChannel {
@@ -438,6 +419,7 @@ func (a *AccessReviewTemplate) GetUsePolicyOverride() *bool {
 //
 // This message contains a oneof named slack_channel_details. Only a single field of the following list may be set at a time:
 //   - slackChannel
+//   - msTeamsChannel
 type AccessReviewTemplateInput struct {
 	AccessReviewDuration *string `json:"accessReviewDuration,omitempty"`
 	// The accuracyIssueAction field.
@@ -460,9 +442,9 @@ type AccessReviewTemplateInput struct {
 	AutoGenerateReport *bool `json:"autoGenerateReport,omitempty"`
 	// Auto-start configuration
 	//  next_scheduled_campaign_at will be used as the scheduled start date
-	AutoStartCampaign *bool `json:"autoStartCampaign,omitempty"`
-	// Configuration for which columns are visible in the reviewer task list.
-	AccessReviewColumnConfig *AccessReviewColumnConfig `json:"columnConfig,omitempty"`
+	AutoStartCampaign *bool                     `json:"autoStartCampaign,omitempty"`
+	CampaignSchedule  *CampaignSchedule         `json:"campaignSchedule,omitempty"`
+	ColumnConfig      *AccessReviewColumnConfig `json:"columnConfig,omitempty"`
 	// The defaultView field.
 	DefaultView *AccessReviewTemplateDefaultView `json:"defaultView,omitempty"`
 	// An optional description providing context about this template.
@@ -472,69 +454,26 @@ type AccessReviewTemplateInput struct {
 	// The exemptCertifiedAccessConflicts field.
 	ExemptCertifiedAccessConflicts *bool `json:"exemptCertifiedAccessConflicts,omitempty"`
 	// The unique identifier of this template.
-	ID *string `json:"id,omitempty"`
-	// The AccessReviewInclusionScope message.
-	AccessReviewInclusionScope *AccessReviewInclusionScope `json:"inclusionScope,omitempty"`
+	ID             *string                     `json:"id,omitempty"`
+	InclusionScope *AccessReviewInclusionScope `json:"inclusionScope,omitempty"`
 	// Whether automatic campaign creation on the recurrence schedule is enabled.
-	IsCampaignScheduleEnabled *bool      `json:"isCampaignScheduleEnabled,omitempty"`
-	NextScheduledCampaignAt   *time.Time `json:"nextScheduledCampaignAt,omitempty"`
-	// Controls which email notifications are sent during the access review lifecycle.
-	NotificationConfig *NotificationConfig `json:"notificationConfig,omitempty"`
+	IsCampaignScheduleEnabled *bool               `json:"isCampaignScheduleEnabled,omitempty"`
+	MsTeamsChannel            *MSTeamsChannel     `json:"msTeamsChannel,omitempty"`
+	NextScheduledCampaignAt   *time.Time          `json:"nextScheduledCampaignAt,omitempty"`
+	NotificationConfig        *NotificationConfig `json:"notificationConfig,omitempty"`
 	// The number of campaigns that have been created from this template.
 	Occurrences *int `json:"occurrences,omitempty"`
 	// The ID of the default review policy applied to campaigns created from this template.
-	PolicyID *string `json:"policyId,omitempty"`
-	// The RecurrenceRule message.
-	//
-	// This message contains a oneof named end_condition. Only a single field of the following list may be set at a time:
-	//   - endDate
-	//   - occurrences
-	//
+	PolicyID       *string         `json:"policyId,omitempty"`
 	RecurrenceRule *RecurrenceRule `json:"recurrenceRule,omitempty"`
 	// The reviewInstructions field.
-	ReviewInstructions *string `json:"reviewInstructions,omitempty"`
-	// The AccessReviewScopeV2 message.
-	//
-	// This message contains a oneof named apps_and_resources_scope. Only a single field of the following list may be set at a time:
-	//   - appAccess
-	//   - specificResources
-	//   - appSelectionCriteria
-	//   - resourceTypeSelections
-	//
-	//
-	// This message contains a oneof named users_scope. Only a single field of the following list may be set at a time:
-	//   - allUsers
-	//   - selectedUsers
-	//   - userCriteria
-	//   - celExpression
-	//
-	//
-	// This message contains a oneof named accounts_scope. Only a single field of the following list may be set at a time:
-	//   - allAccounts
-	//   - accountCriteria
-	//   - accountCelExpression
-	//
-	//
-	// This message contains a oneof named grants_scope. Only a single field of the following list may be set at a time:
-	//   - allGrants
-	//   - grantsByCriteria
-	//
-	//
-	// This message contains a oneof named access_conflicts_scope. Only a single field of the following list may be set at a time:
-	//   - allAccessConflicts
-	//   - specificAccessConflicts
-	//
-	//
-	// This message contains a oneof named resource_scope. Only a single field of the following list may be set at a time:
-	//   - resourceSelection
-	//
-	AccessReviewScopeV2 *AccessReviewScopeV2 `json:"scope,omitempty"`
+	ReviewInstructions      *string                  `json:"reviewInstructions,omitempty"`
+	ReviewerAttributeConfig *ReviewerAttributeConfig `json:"reviewerAttributeConfig,omitempty"`
+	Scope                   *AccessReviewScopeV2     `json:"scope,omitempty"`
 	// The scopeType field.
-	ScopeType *AccessReviewTemplateScopeType `json:"scopeType,omitempty"`
-	// Signature configuration for access review submissions
-	ReviewSignatureConfig *ReviewSignatureConfig `json:"signatureConfig,omitempty"`
-	// The SlackChannel message.
-	SlackChannel *SlackChannel `json:"slackChannel,omitempty"`
+	ScopeType       *AccessReviewTemplateScopeType `json:"scopeType,omitempty"`
+	SignatureConfig *ReviewSignatureConfig         `json:"signatureConfig,omitempty"`
+	SlackChannel    *SlackChannel                  `json:"slackChannel,omitempty"`
 	// The usePolicyOverride field.
 	UsePolicyOverride *bool `json:"usePolicyOverride,omitempty"`
 }
@@ -599,11 +538,18 @@ func (a *AccessReviewTemplateInput) GetAutoStartCampaign() *bool {
 	return a.AutoStartCampaign
 }
 
-func (a *AccessReviewTemplateInput) GetAccessReviewColumnConfig() *AccessReviewColumnConfig {
+func (a *AccessReviewTemplateInput) GetCampaignSchedule() *CampaignSchedule {
 	if a == nil {
 		return nil
 	}
-	return a.AccessReviewColumnConfig
+	return a.CampaignSchedule
+}
+
+func (a *AccessReviewTemplateInput) GetColumnConfig() *AccessReviewColumnConfig {
+	if a == nil {
+		return nil
+	}
+	return a.ColumnConfig
 }
 
 func (a *AccessReviewTemplateInput) GetDefaultView() *AccessReviewTemplateDefaultView {
@@ -641,11 +587,11 @@ func (a *AccessReviewTemplateInput) GetID() *string {
 	return a.ID
 }
 
-func (a *AccessReviewTemplateInput) GetAccessReviewInclusionScope() *AccessReviewInclusionScope {
+func (a *AccessReviewTemplateInput) GetInclusionScope() *AccessReviewInclusionScope {
 	if a == nil {
 		return nil
 	}
-	return a.AccessReviewInclusionScope
+	return a.InclusionScope
 }
 
 func (a *AccessReviewTemplateInput) GetIsCampaignScheduleEnabled() *bool {
@@ -653,6 +599,13 @@ func (a *AccessReviewTemplateInput) GetIsCampaignScheduleEnabled() *bool {
 		return nil
 	}
 	return a.IsCampaignScheduleEnabled
+}
+
+func (a *AccessReviewTemplateInput) GetMsTeamsChannel() *MSTeamsChannel {
+	if a == nil {
+		return nil
+	}
+	return a.MsTeamsChannel
 }
 
 func (a *AccessReviewTemplateInput) GetNextScheduledCampaignAt() *time.Time {
@@ -697,11 +650,18 @@ func (a *AccessReviewTemplateInput) GetReviewInstructions() *string {
 	return a.ReviewInstructions
 }
 
-func (a *AccessReviewTemplateInput) GetAccessReviewScopeV2() *AccessReviewScopeV2 {
+func (a *AccessReviewTemplateInput) GetReviewerAttributeConfig() *ReviewerAttributeConfig {
 	if a == nil {
 		return nil
 	}
-	return a.AccessReviewScopeV2
+	return a.ReviewerAttributeConfig
+}
+
+func (a *AccessReviewTemplateInput) GetScope() *AccessReviewScopeV2 {
+	if a == nil {
+		return nil
+	}
+	return a.Scope
 }
 
 func (a *AccessReviewTemplateInput) GetScopeType() *AccessReviewTemplateScopeType {
@@ -711,11 +671,11 @@ func (a *AccessReviewTemplateInput) GetScopeType() *AccessReviewTemplateScopeTyp
 	return a.ScopeType
 }
 
-func (a *AccessReviewTemplateInput) GetReviewSignatureConfig() *ReviewSignatureConfig {
+func (a *AccessReviewTemplateInput) GetSignatureConfig() *ReviewSignatureConfig {
 	if a == nil {
 		return nil
 	}
-	return a.ReviewSignatureConfig
+	return a.SignatureConfig
 }
 
 func (a *AccessReviewTemplateInput) GetSlackChannel() *SlackChannel {

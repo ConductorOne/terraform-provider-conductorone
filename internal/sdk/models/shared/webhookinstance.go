@@ -19,6 +19,7 @@ const (
 	WebhookInstanceStateWebhookStateProcessResponse WebhookInstanceState = "WEBHOOK_STATE_PROCESS_RESPONSE"
 	WebhookInstanceStateWebhookStateSuccess         WebhookInstanceState = "WEBHOOK_STATE_SUCCESS"
 	WebhookInstanceStateWebhookStateFatalError      WebhookInstanceState = "WEBHOOK_STATE_FATAL_ERROR"
+	WebhookInstanceStateWebhookStateCanceled        WebhookInstanceState = "WEBHOOK_STATE_CANCELED"
 )
 
 func (e WebhookInstanceState) ToPointer() *WebhookInstanceState {
@@ -29,7 +30,7 @@ func (e WebhookInstanceState) ToPointer() *WebhookInstanceState {
 func (e *WebhookInstanceState) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "WEBHOOK_STATE_UNSPECIFIED", "WEBHOOK_STATE_PENDING", "WEBHOOK_STATE_RUNNING", "WEBHOOK_STATE_ERROR", "WEBHOOK_STATE_WAITING_CALLBACK", "WEBHOOK_STATE_PROCESS_RESPONSE", "WEBHOOK_STATE_SUCCESS", "WEBHOOK_STATE_FATAL_ERROR":
+		case "WEBHOOK_STATE_UNSPECIFIED", "WEBHOOK_STATE_PENDING", "WEBHOOK_STATE_RUNNING", "WEBHOOK_STATE_ERROR", "WEBHOOK_STATE_WAITING_CALLBACK", "WEBHOOK_STATE_PROCESS_RESPONSE", "WEBHOOK_STATE_SUCCESS", "WEBHOOK_STATE_FATAL_ERROR", "WEBHOOK_STATE_CANCELED":
 			return true
 		}
 	}
@@ -44,23 +45,17 @@ type WebhookInstance struct {
 	CreatedAt   *time.Time `json:"createdAt,omitempty"`
 	ExpiresAt   *time.Time `json:"expiresAt,omitempty"`
 	// The id field.
-	ID              *string    `json:"id,omitempty"`
-	LastAttemptedAt *time.Time `json:"lastAttemptedAt,omitempty"`
-	// The WebhookSource message.
-	//
-	// This message contains a oneof named source. Only a single field of the following list may be set at a time:
-	//   - test
-	//   - policyPostAction
-	//   - approvalStep
-	//   - provisionStep
-	//   - workflowStep
-	//
-	WebhookSource *WebhookSource `json:"source,omitempty"`
-	// The WebhookSpec message.
-	WebhookSpec *WebhookSpec `json:"spec,omitempty"`
+	ID              *string        `json:"id,omitempty"`
+	LastAttemptedAt *time.Time     `json:"lastAttemptedAt,omitempty"`
+	Source          *WebhookSource `json:"source,omitempty"`
+	Spec            *WebhookSpec   `json:"spec,omitempty"`
 	// The state field.
-	State     *WebhookInstanceState `json:"state,omitempty"`
-	UpdatedAt *time.Time            `json:"updatedAt,omitempty"`
+	State *WebhookInstanceState `json:"state,omitempty"`
+	// Why the task step that triggered this webhook stopped owning it, if it did.
+	//  Set on any instance that was abandoned rather than run to its own
+	//  conclusion; empty otherwise.
+	SupersededReason *string    `json:"supersededReason,omitempty"`
+	UpdatedAt        *time.Time `json:"updatedAt,omitempty"`
 	// The webhookId field.
 	WebhookID *string `json:"webhookId,omitempty"`
 }
@@ -118,18 +113,18 @@ func (w *WebhookInstance) GetLastAttemptedAt() *time.Time {
 	return w.LastAttemptedAt
 }
 
-func (w *WebhookInstance) GetWebhookSource() *WebhookSource {
+func (w *WebhookInstance) GetSource() *WebhookSource {
 	if w == nil {
 		return nil
 	}
-	return w.WebhookSource
+	return w.Source
 }
 
-func (w *WebhookInstance) GetWebhookSpec() *WebhookSpec {
+func (w *WebhookInstance) GetSpec() *WebhookSpec {
 	if w == nil {
 		return nil
 	}
-	return w.WebhookSpec
+	return w.Spec
 }
 
 func (w *WebhookInstance) GetState() *WebhookInstanceState {
@@ -137,6 +132,13 @@ func (w *WebhookInstance) GetState() *WebhookInstanceState {
 		return nil
 	}
 	return w.State
+}
+
+func (w *WebhookInstance) GetSupersededReason() *string {
+	if w == nil {
+		return nil
+	}
+	return w.SupersededReason
 }
 
 func (w *WebhookInstance) GetUpdatedAt() *time.Time {
