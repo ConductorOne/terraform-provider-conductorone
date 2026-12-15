@@ -6,6 +6,7 @@ on:
       - openapi.yaml
       - openapi-source.lock.json
       - 'c1-overlays/**'
+      - .github/scripts/verify-deployed-spec.sh
       - .github/workflows/openapi-spec-check.yml
       - 'tools/specinputs/**'
 
@@ -26,14 +27,7 @@ jobs:
         if: "!(startsWith(github.head_ref, 'automation/terraform-spec-') && github.event.pull_request.user.login == 'github-actions[bot]')"
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if ! git cat-file -e "$BASE_SHA:openapi-source.lock.json" &&
-            git show "$BASE_SHA:openapi.yaml" | cmp -s - openapi.yaml &&
-            jq -e '(.c1_revision == null) and (.overlays == [])' openapi-source.lock.json > /dev/null; then
-            go run ./tools/specinputs verify
-          else
-            go run ./tools/specinputs verify-deployed
-          fi
+        run: .github/scripts/verify-deployed-spec.sh
       - name: Verify the refresh PR retained the input pin
         if: "startsWith(github.head_ref, 'automation/terraform-spec-') && github.event.pull_request.user.login == 'github-actions[bot]'"
         run: go run ./tools/specinputs verify

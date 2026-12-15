@@ -50,14 +50,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           REGISTRATION_BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          set -o pipefail
-          make check-new-unregistered | tee -a "$GITHUB_STEP_SUMMARY"
+        run: .github/scripts/check-new-unregistered.sh
 
       - name: Install pinned Speakeasy
-        run: |
-          go run ./tools/specinputs install-speakeasy "$RUNNER_TEMP/speakeasy"
-          echo "$RUNNER_TEMP/speakeasy" >> "$GITHUB_PATH"
+        run: .github/scripts/install-speakeasy.sh
 
       - name: Verify prepared OpenAPI
         run: make check-spec
@@ -66,9 +62,7 @@ jobs:
         run: make generate-docs
 
       - name: Confirm no diff
-        run: |
-          git diff --compact-summary --exit-code || \
-            (echo "*** Unexpected differences after code generation. Run 'make generate-docs' and commit."; exit 1)
+        run: .github/scripts/check-generated-docs.sh
 
       - name: Build
         run: make build
