@@ -6,7 +6,7 @@ on:
       - openapi.yaml
       - openapi-source.lock.json
       - 'c1-overlays/**'
-      - .github/scripts/verify-deployed-spec.sh
+      - scripts/verify-deployed-spec.sh
       - .github/workflows/openapi-spec-check.yml
       - 'tools/specinputs/**'
 
@@ -26,8 +26,8 @@ jobs:
       - name: Verify the reviewed inputs are deployed to Insulator
         if: "!(startsWith(github.head_ref, 'automation/terraform-spec-') && github.event.pull_request.user.login == 'github-actions[bot]')"
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: .github/scripts/verify-deployed-spec.sh
+          SPEC_BASE: ${{ github.event.pull_request.base.sha }}
+        run: make verify-deployed-spec
       - name: Verify the refresh PR retained the input pin
         if: "startsWith(github.head_ref, 'automation/terraform-spec-') && github.event.pull_request.user.login == 'github-actions[bot]'"
-        run: go run ./tools/specinputs verify
+        run: make verify-spec

@@ -16,6 +16,11 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
     steps:
       - uses: actions/checkout@eef61447b9ff4aafe5dcd4e0bbf5d482be7e7871 # v4.2.1
         with:
@@ -24,12 +29,12 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Refresh from the matching Insulator deployment
-        run: go run ./tools/specinputs refresh --if-available
+        run: make refresh-spec REFRESH_IF_AVAILABLE=1
       - name: Commit the refreshed inputs
         id: inputs
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/commit-refreshed-inputs.sh
+        run: make commit-refreshed-inputs PR_METADATA="$GITHUB_OUTPUT"
       - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
         if: steps.inputs.outputs.branch != ''
         with:
@@ -37,7 +42,7 @@ jobs:
           terraform_wrapper: false
       - name: Install pinned Speakeasy
         if: steps.inputs.outputs.branch != ''
-        run: .github/scripts/install-speakeasy.sh
+        run: make install-speakeasy
       - name: Generate provider and docs
         if: steps.inputs.outputs.branch != ''
         env:
@@ -49,4 +54,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           OUTPUT_BRANCH: ${{ steps.inputs.outputs.branch }}
           C1_REVISION: ${{ steps.inputs.outputs.revision }}
-        run: .github/scripts/open-regeneration-pr.sh
+        run: make open-regeneration-pr PR_SUMMARY="$GITHUB_STEP_SUMMARY"

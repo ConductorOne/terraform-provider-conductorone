@@ -1,9 +1,14 @@
 .PHONY: run
-run:
+run: ## Start the provider in debug mode.
 	go run main.go --debug
 
+.PHONY: help
+help: ## Show common development, regeneration, and automation commands.
+	@awk -F ':.*## ' 'BEGIN { print "Usage: make <target>\n" } /^[a-z][a-z0-9-]*:.*## / { printf "  %-27s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@printf '\n%s\n' 'Set SPEAKEASY_API_KEY for generation. Set C1_SHA=<sha> to require a particular deployed revision.'
+
 .PHONY: build
-build:
+build: ## Build the provider.
 	go build -v ./...
 
 .PHONY: install
@@ -29,10 +34,14 @@ vendor:
 
 APIGW_VERSION := v0.7.0
 C1_SHA ?=
+export PATH := $(CURDIR)/bin:$(PATH)
 
-.PHONY: refresh-spec prepare-spec check-spec check-speakeasy gen
-refresh-spec: bin/specinputs
-	bin/specinputs refresh $(if $(C1_SHA),--revision "$(C1_SHA)")
+.PHONY: refresh-spec refresh-and-gen prepare-spec check-spec check-speakeasy install-speakeasy gen verify-spec verify-deployed-spec
+refresh-spec: bin/specinputs ## Pin the OpenAPI spec and companion overlays served by Insulator.
+	bin/specinputs refresh $(if $(C1_SHA),--revision "$(C1_SHA)") $(if $(filter 1,$(REFRESH_IF_AVAILABLE)),--if-available)
+
+refresh-and-gen: refresh-spec ## Refresh the pin, then regenerate the provider and docs in this checkout.
+	$(MAKE) gen
 
 bin/tfoverlay: Makefile
 	GOBIN="$(CURDIR)/bin" go install github.com/ductone/protoc-gen-apigw/cmd/tfoverlay@$(APIGW_VERSION)
@@ -45,22 +54,39 @@ check-speakeasy:
 		exit 1; \
 	fi
 
+install-speakeasy: bin/specinputs ## Install the pinned Speakeasy CLI into bin/ on Linux.
+	bin/specinputs install-speakeasy "$(CURDIR)/bin"
+
 bin/specinputs: $(wildcard tools/specinputs/*.go)
 	go build -o $@ ./tools/specinputs
 
-prepare-spec: check-speakeasy bin/tfoverlay bin/specinputs
+verify-spec: bin/specinputs ## Verify the spec and companion checksums against the lock file.
+	bin/specinputs verify
+
+verify-deployed-spec: bin/specinputs ## Check the pin against Insulator using SPEC_BASE for the initial pin.
+	scripts/verify-deployed-spec.sh
+
+prepare-spec: check-speakeasy bin/tfoverlay bin/specinputs ## Apply the provider overlay and pinned C1 companions.
 	bin/specinputs prepare
 
-check-spec: check-speakeasy bin/tfoverlay bin/specinputs
+check-spec: check-speakeasy bin/tfoverlay bin/specinputs ## Verify the prepared OpenAPI is reproducible from the pin.
 	bin/specinputs check
 
-gen: prepare-spec
+gen: prepare-spec ## Regenerate the provider and docs from the current pin and overlay.yaml.
 	speakeasy generate sdk -s openapi-applied.yaml -o . -l terraform -d
 	$(MAKE) apply-patches
 	$(MAKE) vendor
 	$(MAKE) verify-pagination
 	$(MAKE) generate-docs
 	$(MAKE) check
+
+# These targets handle Git and GitHub operations for the scheduled refresh.
+.PHONY: commit-refreshed-inputs open-regeneration-pr
+commit-refreshed-inputs: ## Commit a refreshed pin and emit PR metadata to stdout or PR_METADATA.
+	scripts/commit-refreshed-inputs.sh
+
+open-regeneration-pr: bin/specinputs bin/check ## Commit generation output, push OUTPUT_BRANCH, and open the PR.
+	scripts/open-regeneration-pr.sh
 
 # bin/check: static-audit binary with subcommands that surface regen drift —
 # constructors generated but not registered, registered constructors missing
@@ -84,8 +110,8 @@ check-unregistered: bin/check
 	@./bin/check unregistered
 
 .PHONY: check-new-unregistered
-check-new-unregistered: bin/check
-	@./bin/check -base "$${REGISTRATION_BASE:-origin/main}" -strict unregistered
+check-new-unregistered: bin/check ## Fail on new unregistered resources or data sources relative to REGISTRATION_BASE.
+	@scripts/check-new-unregistered.sh
 
 .PHONY: check-docs-coverage
 check-docs-coverage: bin/check
@@ -116,7 +142,7 @@ apply-patches:
 	
 
 .PHONY: test
-test:
+test: ## Run the Go test suite.
 	go test -v -cover -timeout=120s -parallel=4 ./...
 
 # verify-pagination: Checks that pagination loops use assignment, not declaration.
@@ -157,7 +183,7 @@ verify-pagination:
 # CONDUCTORONE_CLIENT_ID, CONDUCTORONE_CLIENT_SECRET, and CONDUCTORONE_SERVER_URL
 # environment variables to be configured.
 .PHONY: pre-commit
-pre-commit: build lint test generate-docs verify-pagination
+pre-commit: build lint test generate-docs verify-pagination ## Run the provider's pre-commit checks.
 
 .PHONY: testacc
 testacc:
@@ -194,8 +220,12 @@ bin/tfplugindocs:
 
 # generate-docs: regenerate docs/ from the live provider schema + templates/ + examples/.
 .PHONY: generate-docs
-generate-docs: bin/tfplugindocs
+generate-docs: bin/tfplugindocs ## Regenerate the Terraform Registry docs from the registered schema.
 	./bin/tfplugindocs generate --provider-name terraform-provider-conductorone
+
+.PHONY: check-generated-docs
+check-generated-docs: generate-docs ## Regenerate docs and fail if the tracked checkout changes.
+	@git diff --compact-summary --exit-code || { echo "Unexpected differences after code generation. Run 'make generate-docs' and commit."; exit 1; }
 
 # validate-docs: lint the generated docs structure (frontmatter, schema, links).
 # Read-only; safe to run in CI alongside generate.

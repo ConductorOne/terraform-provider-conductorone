@@ -50,19 +50,16 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           REGISTRATION_BASE: ${{ github.event.pull_request.base.sha }}
-        run: .github/scripts/check-new-unregistered.sh
+        run: make check-new-unregistered REGISTRATION_REPORT="$GITHUB_STEP_SUMMARY"
 
       - name: Install pinned Speakeasy
-        run: .github/scripts/install-speakeasy.sh
+        run: make install-speakeasy
 
       - name: Verify prepared OpenAPI
         run: make check-spec
 
-      - name: Generate provider docs
-        run: make generate-docs
-
-      - name: Confirm no diff
-        run: .github/scripts/check-generated-docs.sh
+      - name: Verify generated provider docs
+        run: make check-generated-docs
 
       - name: Build
         run: make build

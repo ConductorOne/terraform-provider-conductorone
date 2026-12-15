@@ -4,6 +4,24 @@
 
 [See the docs for usage information](./docs)
 
+## Regenerate the provider locally
+
+From a checkout, run `make help` to see the available commands. Generation
+requires Go, Terraform, the Speakeasy version pinned in
+[`.speakeasy/workflow.yaml`](.speakeasy/workflow.yaml), and `SPEAKEASY_API_KEY`.
+On Linux, `make install-speakeasy` installs the pinned CLI into `bin/`.
+
+```sh
+make refresh-and-gen        # Refresh from Insulator and regenerate the provider and docs
+make gen                    # Use the existing pin, including any edits to overlay.yaml
+make generate-docs          # Update docs after registering a resource or data source
+```
+
+These commands leave the changes in your checkout for review. The scheduled
+GitHub Actions workflow uses the same refresh and generation targets, then
+opens a PR with separate commits for the inputs and generated output. See the
+[maintainer guide](CLAUDE.md#code-generation) for registration and review steps.
+
 <!-- Start SDK Example Usage -->
 ## Testing the provider locally
 
