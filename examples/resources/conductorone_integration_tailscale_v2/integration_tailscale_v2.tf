@@ -8,10 +8,4 @@ resource "conductorone_integration_tailscale_v2" "tailscale_v2" {
     tailnet                  = "..."
     ignore_ephemeral_devices = false
   }
-  oauth_client_credentials_flow_group = {
-    tailscale_client_id      = "..."
-    tailscale_client_secret  = "..."
-    tailnet                  = "..."
-    ignore_ephemeral_devices = false
-  }
 }
