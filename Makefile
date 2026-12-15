@@ -101,13 +101,17 @@ check-todo-markers: bin/check
 
 # apply-patches: applies every unified-diff patch in patches/ in filename order.
 # These are hand-fixes for Speakeasy regressions that the regen wipes on every
-# run. See patches/README.md.
+# run. Ignore alignment changes in generated Go and format patched files again.
+# See patches/README.md.
 .PHONY: apply-patches
 apply-patches:
 	@for patch in patches/*.patch; do \
 		[ -e "$$patch" ] || continue; \
 		echo "Applying $$patch"; \
-		git apply "$$patch" || { echo "ERROR: failed to apply $$patch"; exit 1; }; \
+		git apply --ignore-space-change "$$patch" || { echo "ERROR: failed to apply $$patch"; exit 1; }; \
+		git apply --numstat "$$patch" | cut -f3 | while IFS= read -r file; do \
+			case "$$file" in *.go) gofmt -w "$$file" || exit 1 ;; esac; \
+		done || exit 1; \
 	done
 	
 
