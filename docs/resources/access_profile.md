@@ -61,14 +61,9 @@ resource "conductorone_access_profile" "my_access_profile" {
 - `enrollment_behavior` (String) Defines how to handle the request policies of the entitlements in the catalog during enrollment. possible known values include one of ["REQUEST_CATALOG_ENROLLMENT_BEHAVIOR_UNSPECIFIED", "REQUEST_CATALOG_ENROLLMENT_BEHAVIOR_BYPASS_ENTITLEMENT_REQUEST_POLICY", "REQUEST_CATALOG_ENROLLMENT_BEHAVIOR_ENFORCE_ENTITLEMENT_REQUEST_POLICY"]
 - `published` (Boolean) Whether or not the new catalog should be created as published.
 - `request_bundle` (Boolean) Whether all the entitlements in the catalog can be requests at once. Your tenant must have the bundles feature to use this.
-- `type` (String) The type of access profile to create. Leave unset for
- REQUEST_CATALOG_TYPE_CATALOG_AND_BUNDLE, which is what every profile
- created before this field existed is. Setting it requires the
- ACCESS_PROFILE_TYPES feature.
-
- PROFILE is rejected rather than resolved: it is deprecated, has no stored
- counterpart, and shares wire number 2 with the stored BUNDLE, so honoring
- it would silently persist a type the caller did not ask for.
+- `type` (String) The type of access profile to create: CATALOG (shown as Catalog in the
+ UI), BUNDLE (Role), or CATALOG_AND_BUNDLE (Hybrid). Omit it or send
+ UNSPECIFIED to create a Hybrid profile.
 possible known values include one of ["REQUEST_CATALOG_TYPE_UNSPECIFIED", "REQUEST_CATALOG_TYPE_CATALOG", "REQUEST_CATALOG_TYPE_PROFILE", "REQUEST_CATALOG_TYPE_CATALOG_AND_BUNDLE", "REQUEST_CATALOG_TYPE_BUNDLE"]; Requires replacement if changed.
 - `unenrollment_behavior` (String) Defines how to handle the revocation of the entitlements in the catalog during unenrollment. possible known values include one of ["REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_UNSPECIFIED", "REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_LEAVE_ACCESS_AS_IS", "REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_REVOKE_ALL", "REQUEST_CATALOG_UNENROLLMENT_BEHAVIOR_REVOKE_UNJUSTIFIED"]
 - `unenrollment_entitlement_behavior` (String) Defines how to handle the revoke policies of the entitlements in the catalog during unenrollment. possible known values include one of ["REQUEST_CATALOG_UNENROLLMENT_ENTITLEMENT_BEHAVIOR_UNSPECIFIED", "REQUEST_CATALOG_UNENROLLMENT_ENTITLEMENT_BEHAVIOR_BYPASS", "REQUEST_CATALOG_UNENROLLMENT_ENTITLEMENT_BEHAVIOR_ENFORCE"]

@@ -26,9 +26,9 @@ type AppEntitlementRoutingRule struct {
 	ID *string `json:"id,omitempty"`
 	// Evaluation order: lower numbers evaluate first; rules are sorted by
 	//  (priority asc, id asc). On create, this is a 1-indexed insertion slot and
-	//  the server re-packs siblings densely; omit it to append last. Ignored on
-	//  update — use ReorderAppEntitlementRoutingRules (list order = priority order)
-	//  to change an existing rule's position.
+	//  the server re-packs siblings densely; omit it to append last. Not accepted
+	//  on update — use ReorderAppEntitlementRoutingRules (list order = priority
+	//  order) to change an existing rule's position.
 	Priority  *int                               `json:"priority,omitempty"`
 	Settings  *AppEntitlementRoutingRuleSettings `json:"settings,omitempty"`
 	UpdatedAt *time.Time                         `json:"updatedAt,omitempty"`

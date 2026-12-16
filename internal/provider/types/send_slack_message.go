@@ -7,11 +7,12 @@ import (
 )
 
 type SendSlackMessage struct {
-	Body           types.String `tfsdk:"body"`
-	ChannelIsID    types.Bool   `tfsdk:"channel_is_id"`
-	ChannelName    types.String `tfsdk:"channel_name"`
-	ChannelNameCel types.String `tfsdk:"channel_name_cel"`
-	UseSubjectUser types.Bool   `tfsdk:"use_subject_user"`
-	UserIdsCel     types.String `tfsdk:"user_ids_cel"`
-	UserRefs       []UserRef    `tfsdk:"user_refs"`
+	AllowPrivateChannelFallback types.Bool   `tfsdk:"allow_private_channel_fallback"`
+	Body                        types.String `tfsdk:"body"`
+	ChannelIsID                 types.Bool   `tfsdk:"channel_is_id"`
+	ChannelName                 types.String `tfsdk:"channel_name"`
+	ChannelNameCel              types.String `tfsdk:"channel_name_cel"`
+	UseSubjectUser              types.Bool   `tfsdk:"use_subject_user"`
+	UserIdsCel                  types.String `tfsdk:"user_ids_cel"`
+	UserRefs                    []UserRef    `tfsdk:"user_refs"`
 }

@@ -78,7 +78,8 @@ type MCPServerServiceRegisterRequest struct {
 	//  relaxes only the acknowledged findings. Empty preserves the strict path.
 	OauthDiagnosticID *string `json:"oauthDiagnosticId,omitempty"`
 	// The type of MCP server being registered.
-	ServerType *MCPServerServiceRegisterRequestServerType `json:"serverType,omitempty"`
+	ServerType     *MCPServerServiceRegisterRequestServerType `json:"serverType,omitempty"`
+	ToolEnablement *MCPToolEnablementConfig                   `json:"toolEnablement,omitempty"`
 	// Optional prefix for tool names in the C1 MCP server.
 	//  Tools are exposed as "<tool_prefix>_<tool_name>".
 	//  When empty, the system uses an auto-derived prefix (service name or hostname).
@@ -187,6 +188,13 @@ func (m *MCPServerServiceRegisterRequest) GetServerType() *MCPServerServiceRegis
 		return nil
 	}
 	return m.ServerType
+}
+
+func (m *MCPServerServiceRegisterRequest) GetToolEnablement() *MCPToolEnablementConfig {
+	if m == nil {
+		return nil
+	}
+	return m.ToolEnablement
 }
 
 func (m *MCPServerServiceRegisterRequest) GetToolPrefix() *string {

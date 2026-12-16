@@ -5,6 +5,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	speakeasy_listplanmodifier "github.com/conductorone/terraform-provider-conductorone/internal/planmodifiers/listplanmodifier"
 	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk"
 	"github.com/conductorone/terraform-provider-conductorone/internal/validators"
@@ -12,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
@@ -225,7 +227,7 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 			"default_view": schema.StringAttribute{
 				Computed:    true,
 				Optional:    true,
-				Description: `The defaultView field. possible known values include one of ["ACCESS_REVIEW_VIEW_TYPE_UNSPECIFIED", "ACCESS_REVIEW_VIEW_TYPE_BY_APP", "ACCESS_REVIEW_VIEW_TYPE_BY_USER", "ACCESS_REVIEW_VIEW_TYPE_UNSTRUCTURED", "ACCESS_REVIEW_VIEW_TYPE_BY_RESOURCE"]`,
+				Description: `The defaultView field. possible known values include one of ["ACCESS_REVIEW_VIEW_TYPE_UNSPECIFIED", "ACCESS_REVIEW_VIEW_TYPE_BY_APP", "ACCESS_REVIEW_VIEW_TYPE_BY_USER", "ACCESS_REVIEW_VIEW_TYPE_UNSTRUCTURED", "ACCESS_REVIEW_VIEW_TYPE_BY_RESOURCE", "ACCESS_REVIEW_VIEW_TYPE_BY_ACCESS_PROFILE"]`,
 			},
 			"description": schema.StringAttribute{
 				Computed:    true,
@@ -350,9 +352,12 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 				Description: `The number of campaigns that have been created from this template.`,
 			},
 			"owner_ids": schema.ListAttribute{
-				Optional:    true,
+				Optional: true,
+				PlanModifiers: []planmodifier.List{
+					speakeasy_listplanmodifier.UseConfigValue(),
+				},
 				ElementType: types.StringType,
-				Description: `The IDs of the users who own this template. At least one owner is required. Owners are only applied when the template is created: changing this list later, or changing owners in ConductorOne, is not applied or detected by Terraform.`,
+				Description: `The IDs of the users who own this template. At least one owner is required.`,
 			},
 			"policy_id": schema.StringAttribute{
 				Computed:    true,
@@ -534,6 +539,28 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 						Computed: true,
 						Optional: true,
 						Attributes: map[string]schema.Attribute{
+							"annotation_matches": schema.ListNestedAttribute{
+								Computed: true,
+								Optional: true,
+								NestedObject: schema.NestedAttributeObject{
+									Validators: []validator.Object{
+										speakeasy_objectvalidators.NotNull(),
+									},
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Optional:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Optional:    true,
+											Description: `The full value pattern is enforced server-side by pkg/annotations where criteria are saved.`,
+										},
+									},
+								},
+								Description: `Entitlements whose annotations match at least one entry (exact key and value). Requires app_ids; applies across every selected app.`,
+							},
 							"app_ids": schema.ListAttribute{
 								Computed:    true,
 								Optional:    true,
@@ -545,6 +572,28 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 								Optional:    true,
 								ElementType: types.StringType,
 								Description: `The complianceFrameworkAttributeValueIds field.`,
+							},
+							"resource_profile_matches": schema.ListNestedAttribute{
+								Computed: true,
+								Optional: true,
+								NestedObject: schema.NestedAttributeObject{
+									Validators: []validator.Object{
+										speakeasy_objectvalidators.NotNull(),
+									},
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Optional:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Optional:    true,
+											Description: `The value field.`,
+										},
+									},
+								},
+								Description: `Entitlements whose resource profile matches at least one entry. Requires app_ids; applies across every selected app.`,
 							},
 							"resource_type_refs": schema.ListNestedAttribute{
 								Computed: true,
@@ -589,6 +638,97 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 						},
 						Description: `The CelExpressionScope message.`,
 					},
+					"excluded_app_selection_criteria": schema.SingleNestedAttribute{
+						Computed: true,
+						Optional: true,
+						Attributes: map[string]schema.Attribute{
+							"annotation_matches": schema.ListNestedAttribute{
+								Computed: true,
+								Optional: true,
+								NestedObject: schema.NestedAttributeObject{
+									Validators: []validator.Object{
+										speakeasy_objectvalidators.NotNull(),
+									},
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Optional:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Optional:    true,
+											Description: `The full value pattern is enforced server-side by pkg/annotations where criteria are saved.`,
+										},
+									},
+								},
+								Description: `Entitlements whose annotations match at least one entry (exact key and value). Requires app_ids; applies across every selected app.`,
+							},
+							"app_ids": schema.ListAttribute{
+								Computed:    true,
+								Optional:    true,
+								ElementType: types.StringType,
+								Description: `The appIds field.`,
+							},
+							"compliance_framework_attribute_value_ids": schema.ListAttribute{
+								Computed:    true,
+								Optional:    true,
+								ElementType: types.StringType,
+								Description: `The complianceFrameworkAttributeValueIds field.`,
+							},
+							"resource_profile_matches": schema.ListNestedAttribute{
+								Computed: true,
+								Optional: true,
+								NestedObject: schema.NestedAttributeObject{
+									Validators: []validator.Object{
+										speakeasy_objectvalidators.NotNull(),
+									},
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Optional:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Optional:    true,
+											Description: `The value field.`,
+										},
+									},
+								},
+								Description: `Entitlements whose resource profile matches at least one entry. Requires app_ids; applies across every selected app.`,
+							},
+							"resource_type_refs": schema.ListNestedAttribute{
+								Computed: true,
+								Optional: true,
+								NestedObject: schema.NestedAttributeObject{
+									Validators: []validator.Object{
+										speakeasy_objectvalidators.NotNull(),
+									},
+									Attributes: map[string]schema.Attribute{
+										"app_id": schema.StringAttribute{
+											Computed:    true,
+											Optional:    true,
+											Description: `The appId field.`,
+										},
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Optional:    true,
+											Description: `The id field.`,
+										},
+									},
+								},
+								Description: `The resourceTypeRefs field.`,
+							},
+							"risk_level_attribute_value_ids": schema.ListAttribute{
+								Computed:    true,
+								Optional:    true,
+								ElementType: types.StringType,
+								Description: `The riskLevelAttributeValueIds field.`,
+							},
+						},
+						Description: `Selects entitlements matching every set field; values within a field are alternatives.`,
+					},
 					"excluded_resource_type_selections": schema.SingleNestedAttribute{
 						Computed:    true,
 						Optional:    true,
@@ -613,7 +753,7 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 										ElementType: types.StringType,
 										MarkdownDescription: `Access profile IDs to EXCLUDE from the campaign` + "\n" +
 											` Used when filter_type = EXCLUDE_SPECIFIC` + "\n" +
-											` Max 32 profile IDs`,
+											` Max 64 profile IDs`,
 									},
 									"filter_type": schema.StringAttribute{
 										Computed:    true,
@@ -626,7 +766,7 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 										ElementType: types.StringType,
 										MarkdownDescription: `Access profile IDs to INCLUDE in the campaign` + "\n" +
 											` Used when filter_type = INCLUDE_SPECIFIC` + "\n" +
-											` Max 32 profile IDs`,
+											` Max 64 profile IDs`,
 									},
 								},
 								Description: `The GrantAccessProfileFilter message.`,
@@ -674,6 +814,10 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 								Optional:    true,
 								Description: `The typeFilter field. possible known values include one of ["GRANT_FILTER_TYPE_UNSPECIFIED", "GRANT_FILTER_TYPE_PERMANENT", "GRANT_FILTER_TYPE_TEMPORARY"]`,
 							},
+							"used_within_last": schema.StringAttribute{
+								Computed: true,
+								Optional: true,
+							},
 						},
 						MarkdownDescription: `The GrantsByCriteriaScope message.` + "\n" +
 							`` + "\n" +
@@ -712,7 +856,8 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 								Computed:    true,
 								Optional:    true,
 								ElementType: types.StringType,
-								Description: `The userIds field.`,
+								MarkdownDescription: `The users in scope. Accepts at most 200 user IDs; requests with more are rejected.` + "\n" +
+									` To scope to a larger population, use user criteria or a CEL expression instead.`,
 							},
 						},
 						Description: `The SelectedUsersScope message.`,
@@ -757,13 +902,14 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 										},
 									},
 								},
-								Description: `The groupAppEntitlementsRef field.`,
+								MarkdownDescription: `Scopes to members of these group entitlements. Accepts at most 10 group entitlement` + "\n" +
+									` references; requests with more are rejected.`,
 							},
 							"manager_user_ids": schema.ListAttribute{
 								Computed:    true,
 								Optional:    true,
 								ElementType: types.StringType,
-								Description: `The managerUserIds field.`,
+								Description: `Scopes to the direct reports of these managers. Accepts at most 32 manager user IDs.`,
 							},
 							"multi_user_profile_attributes": schema.MapNestedAttribute{
 								Computed: true,
@@ -843,15 +989,19 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 					`This message contains a oneof named excluded_apps_and_resources_scope. Only a single field of the following list may be set at a time:` + "\n" +
 					`  - excludedSpecificResources` + "\n" +
 					`  - excludedResourceTypeSelections` + "\n" +
+					`  - excludedAppSelectionCriteria` + "\n" +
 					`` + "\n" +
 					`` + "\n" +
 					`This message contains a oneof named access_profiles_scope. Only a single field of the following list may be set at a time:` + "\n" +
 					`  - specificAccessProfiles`,
 			},
 			"scope_type": schema.StringAttribute{
-				Computed:    true,
-				Optional:    true,
-				Description: `The scopeType field. possible known values include one of ["ACCESS_REVIEW_SCOPE_TYPE_UNSPECIFIED", "ACCESS_REVIEW_SCOPE_TYPE_BY_ENTITLEMENTS", "ACCESS_REVIEW_SCOPE_TYPE_BY_ACCESS_CONFLICTS", "ACCESS_REVIEW_SCOPE_TYPE_BY_RESOURCE", "ACCESS_REVIEW_SCOPE_TYPE_BY_INHERITANCE", "ACCESS_REVIEW_SCOPE_TYPE_BY_USERS", "ACCESS_REVIEW_SCOPE_TYPE_BY_ACCESS_PROFILES"]`,
+				Computed: true,
+				Optional: true,
+				MarkdownDescription: `How the template's scope is defined, such as by entitlements or by users. Campaigns created` + "\n" +
+					` from the template use this scope type. Treated as ACCESS_REVIEW_SCOPE_TYPE_BY_ENTITLEMENTS` + "\n" +
+					` when unset. See AccessReviewScopeType for the available values.` + "\n" +
+					`possible known values include one of ["ACCESS_REVIEW_SCOPE_TYPE_UNSPECIFIED", "ACCESS_REVIEW_SCOPE_TYPE_BY_ENTITLEMENTS", "ACCESS_REVIEW_SCOPE_TYPE_BY_ACCESS_CONFLICTS", "ACCESS_REVIEW_SCOPE_TYPE_BY_RESOURCE", "ACCESS_REVIEW_SCOPE_TYPE_BY_INHERITANCE", "ACCESS_REVIEW_SCOPE_TYPE_BY_USERS", "ACCESS_REVIEW_SCOPE_TYPE_BY_ACCESS_PROFILES"]`,
 			},
 			"signature_config": schema.SingleNestedAttribute{
 				Computed: true,
@@ -883,6 +1033,10 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 			"slack_channel": schema.SingleNestedAttribute{
 				Computed: true,
 				Attributes: map[string]schema.Attribute{
+					"allow_private_channel_fallback": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Allow a private channel retry if Slack restricts public channel creation. Defaults to false.`,
+					},
 					"channel_id": schema.StringAttribute{
 						Computed: true,
 						MarkdownDescription: `Existing Slack channel ID (e.g. "C0123ABCD"). Set with is_channel_id=true to` + "\n" +

@@ -34,21 +34,21 @@ func (e *XAAScopeClassification) IsExact() bool {
 	return false
 }
 
-// Source - How C1 learned of the scope.
-type Source string
+// XAAScopeSource - How C1 learned of the scope.
+type XAAScopeSource string
 
 const (
-	SourceXaaScopeSourceUnspecified   Source = "XAA_SCOPE_SOURCE_UNSPECIFIED"
-	SourceXaaScopeSourceAdminDeclared Source = "XAA_SCOPE_SOURCE_ADMIN_DECLARED"
-	SourceXaaScopeSourceDiscovered    Source = "XAA_SCOPE_SOURCE_DISCOVERED"
+	XAAScopeSourceXaaScopeSourceUnspecified   XAAScopeSource = "XAA_SCOPE_SOURCE_UNSPECIFIED"
+	XAAScopeSourceXaaScopeSourceAdminDeclared XAAScopeSource = "XAA_SCOPE_SOURCE_ADMIN_DECLARED"
+	XAAScopeSourceXaaScopeSourceDiscovered    XAAScopeSource = "XAA_SCOPE_SOURCE_DISCOVERED"
 )
 
-func (e Source) ToPointer() *Source {
+func (e XAAScopeSource) ToPointer() *XAAScopeSource {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Source) IsExact() bool {
+func (e *XAAScopeSource) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "XAA_SCOPE_SOURCE_UNSPECIFIED", "XAA_SCOPE_SOURCE_ADMIN_DECLARED", "XAA_SCOPE_SOURCE_DISCOVERED":
@@ -107,7 +107,7 @@ type XAAScope struct {
 	//  creation (RFC 6749 charset, max 256 bytes).
 	ScopeValue *string `json:"scopeValue,omitempty"`
 	// How C1 learned of the scope.
-	Source *Source `json:"source,omitempty"`
+	Source *XAAScopeSource `json:"source,omitempty"`
 	// Approval/lifecycle state.
 	State     *XAAScopeState `json:"state,omitempty"`
 	UpdatedAt *time.Time     `json:"updatedAt,omitempty"`
@@ -196,7 +196,7 @@ func (x *XAAScope) GetScopeValue() *string {
 	return x.ScopeValue
 }
 
-func (x *XAAScope) GetSource() *Source {
+func (x *XAAScope) GetSource() *XAAScopeSource {
 	if x == nil {
 		return nil
 	}

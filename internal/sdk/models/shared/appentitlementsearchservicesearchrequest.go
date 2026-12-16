@@ -33,6 +33,12 @@ type AppEntitlementSearchServiceSearchRequest struct {
 	AccessReviewID *string `json:"accessReviewId,omitempty"`
 	// Search for app entitlements that have this alias (exact match).
 	Alias *string `json:"alias,omitempty"`
+	// With exclude_automation_enabled, keep ConductorOne group membership entitlements, which are always
+	//  automation-enabled. Group exclusion entitlements stay excluded.
+	AllowAutomationEnabledC1Groups *bool `json:"allowAutomationEnabledC1Groups,omitempty"`
+	// Return entitlements whose annotations match at least one entry (exact key and value).
+	//  Honored by Search and SearchCount; ignored by GetSearchTerms and data export.
+	AnnotationMatches []AnnotationMatch `json:"annotationMatches,omitempty"`
 	// Search for app entitlements contained in any of these apps.
 	AppIds []string `json:"appIds,omitempty"`
 	// Search for app entitlements whose resource type matches any of these real
@@ -57,6 +63,9 @@ type AppEntitlementSearchServiceSearchRequest struct {
 	ExcludeAutomationEnabled *bool `json:"excludeAutomationEnabled,omitempty"`
 	// If true, exclude immutable entitlements (e.g., system-managed entitlements that cannot be modified).
 	ExcludeImmutable *bool `json:"excludeImmutable,omitempty"`
+	// Exclude access profile membership entitlements that cannot be added to a Catalog access profile
+	//  (Catalog and Hybrid profile memberships). Role profile memberships and all other entitlements are kept.
+	ExcludeNonRoleProfileMemberships *bool `json:"excludeNonRoleProfileMemberships,omitempty"`
 	// Exclude entitlements with any of these resource type IDs from results.
 	ExcludeResourceTypeIds []string `json:"excludeResourceTypeIds,omitempty"`
 	// Exclude these specific entitlements from results.
@@ -86,6 +95,9 @@ type AppEntitlementSearchServiceSearchRequest struct {
 	RequestSchemaIds []string `json:"requestSchemaIds,omitempty"`
 	// Search for app entitlements that belongs to these resources.
 	ResourceIds []string `json:"resourceIds,omitempty"`
+	// Return entitlements whose resource profile matches at least one entry using ResourceProfileMatch semantics.
+	//  Honored by Search and SearchCount; ignored by GetSearchTerms and data export.
+	ResourceProfileMatches []ResourceProfileMatch `json:"resourceProfileMatches,omitempty"`
 	// Filter results to entitlements whose resource types have any of these trait IDs.
 	ResourceTraitIds []string `json:"resourceTraitIds,omitempty"`
 	// Search for app entitlements that are for items with resources types that have matching names. Example names are "group", "role", and "app".
@@ -108,6 +120,20 @@ func (a *AppEntitlementSearchServiceSearchRequest) GetAlias() *string {
 		return nil
 	}
 	return a.Alias
+}
+
+func (a *AppEntitlementSearchServiceSearchRequest) GetAllowAutomationEnabledC1Groups() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.AllowAutomationEnabledC1Groups
+}
+
+func (a *AppEntitlementSearchServiceSearchRequest) GetAnnotationMatches() []AnnotationMatch {
+	if a == nil {
+		return nil
+	}
+	return a.AnnotationMatches
 }
 
 func (a *AppEntitlementSearchServiceSearchRequest) GetAppIds() []string {
@@ -178,6 +204,13 @@ func (a *AppEntitlementSearchServiceSearchRequest) GetExcludeImmutable() *bool {
 		return nil
 	}
 	return a.ExcludeImmutable
+}
+
+func (a *AppEntitlementSearchServiceSearchRequest) GetExcludeNonRoleProfileMemberships() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.ExcludeNonRoleProfileMemberships
 }
 
 func (a *AppEntitlementSearchServiceSearchRequest) GetExcludeResourceTypeIds() []string {
@@ -276,6 +309,13 @@ func (a *AppEntitlementSearchServiceSearchRequest) GetResourceIds() []string {
 		return nil
 	}
 	return a.ResourceIds
+}
+
+func (a *AppEntitlementSearchServiceSearchRequest) GetResourceProfileMatches() []ResourceProfileMatch {
+	if a == nil {
+		return nil
+	}
+	return a.ResourceProfileMatches
 }
 
 func (a *AppEntitlementSearchServiceSearchRequest) GetResourceTraitIds() []string {

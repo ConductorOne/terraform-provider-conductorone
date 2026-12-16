@@ -45,10 +45,14 @@ data "conductorone_access_profile" "my_access_profile" {
 - `expanded` (Attributes List) List of serialized related objects. (see [below for nested schema](#nestedatt--expanded))
 - `published` (Boolean) Whether or not this catalog is published.
 - `request_bundle` (Boolean) Whether all the entitlements in the catalog can be requests at once. Your tenant must have the bundles feature to use this.
-- `type` (String) The type of this access profile. Reports CATALOG_AND_BUNDLE for a profile
- created before the type was recorded; UNSPECIFIED only for a tenant whose
- backfill has not been run. Updates require the access profile types feature
- and an update mask containing "type".
+- `type` (String) The type of this access profile: CATALOG (shown as Catalog in the UI),
+ BUNDLE (Role), or CATALOG_AND_BUNDLE (Hybrid). UNSPECIFIED means the
+ profile has not been assigned a type yet; it behaves as Hybrid.
+
+ To change the type, call Update with "type" in the update mask and send
+ CATALOG, BUNDLE, or CATALOG_AND_BUNDLE. Settings the new type doesn't
+ support must be turned off first; PlanTypeChange lists them. Changing the
+ type requires access profile types to be enabled for your tenant.
 - `unenrollment_behavior` (String) Defines how to handle the revocation of the entitlements in the catalog during unenrollment.
 - `unenrollment_entitlement_behavior` (String) Defines how to handle the revoke policies of the entitlements in the catalog during unenrollment.
 - `updated_at` (String)

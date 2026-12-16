@@ -32,6 +32,10 @@ func (e *EnrollmentRequiredCredentialTypes) IsExact() bool {
 }
 
 // EnrollmentRequired tells the user to enroll a credential before continuing.
+//
+//	Deprecated: Sign-in policies use Allow with a floor_level or Deny.
+//
+// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 type EnrollmentRequired struct {
 	// The credential types the user may enroll. Empty means "complete identity
 	//  verification first".

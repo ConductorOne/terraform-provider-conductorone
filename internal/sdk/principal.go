@@ -32,7 +32,7 @@ func newPrincipal(rootSDK *ConductoroneAPI, sdkConfig config.SDKConfiguration, h
 
 // List
 // List lists service principals for the tenant.
-func (s *Principal) List(ctx context.Context, opts ...operations.Option) (*operations.C1APIServicePrincipalV1ServicePrincipalServiceListResponse, error) {
+func (s *Principal) List(ctx context.Context, request operations.C1APIServicePrincipalV1ServicePrincipalServiceListRequest, opts ...operations.Option) (*operations.C1APIServicePrincipalV1ServicePrincipalServiceListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -82,6 +82,10 @@ func (s *Principal) List(ctx context.Context, opts ...operations.Option) (*opera
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
+
+	if err := utils.PopulateQueryParams(ctx, req, request, nil, nil); err != nil {
+		return nil, fmt.Errorf("error populating query params: %w", err)
+	}
 
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err
@@ -753,6 +757,10 @@ func (s *Principal) ListCredentials(ctx context.Context, request operations.C1AP
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
+
+	if err := utils.PopulateQueryParams(ctx, req, request, nil, nil); err != nil {
+		return nil, fmt.Errorf("error populating query params: %w", err)
+	}
 
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err

@@ -4,9 +4,9 @@ package shared
 
 // The EdgeServiceGetInferenceUsageAttributionResponse message.
 type EdgeServiceGetInferenceUsageAttributionResponse struct {
-	// Ordered by (input_tokens + output_tokens) descending, limited to
-	//  page_size.
-	Rows []TBUsageAttributionRow `json:"rows,omitempty"`
+	// Highest estimated costs first, breaking ties by token usage and then by attribution ID.
+	Rows   []TBUsageAttributionRow `json:"rows,omitempty"`
+	Totals *TBUsageAttributionRow  `json:"totals,omitempty"`
 }
 
 func (e *EdgeServiceGetInferenceUsageAttributionResponse) GetRows() []TBUsageAttributionRow {
@@ -14,4 +14,11 @@ func (e *EdgeServiceGetInferenceUsageAttributionResponse) GetRows() []TBUsageAtt
 		return nil
 	}
 	return e.Rows
+}
+
+func (e *EdgeServiceGetInferenceUsageAttributionResponse) GetTotals() *TBUsageAttributionRow {
+	if e == nil {
+		return nil
+	}
+	return e.Totals
 }

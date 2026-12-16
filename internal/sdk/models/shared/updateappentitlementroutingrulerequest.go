@@ -9,11 +9,12 @@ type UpdateAppEntitlementRoutingRuleRequest struct {
 	Condition *string `json:"condition,omitempty"`
 	// The description field.
 	Description *string `json:"description,omitempty"`
-	// The displayName field.
+	// Required when update_mask is unset or includes display_name.
 	DisplayName *string `json:"displayName,omitempty"`
 	// The enabled field.
-	Enabled  *bool                              `json:"enabled,omitempty"`
-	Settings *AppEntitlementRoutingRuleSettings `json:"settings,omitempty"`
+	Enabled    *bool                              `json:"enabled,omitempty"`
+	Settings   *AppEntitlementRoutingRuleSettings `json:"settings,omitempty"`
+	UpdateMask *string                            `json:"updateMask,omitempty"`
 }
 
 func (u *UpdateAppEntitlementRoutingRuleRequest) GetCondition() *string {
@@ -49,4 +50,11 @@ func (u *UpdateAppEntitlementRoutingRuleRequest) GetSettings() *AppEntitlementRo
 		return nil
 	}
 	return u.Settings
+}
+
+func (u *UpdateAppEntitlementRoutingRuleRequest) GetUpdateMask() *string {
+	if u == nil {
+		return nil
+	}
+	return u.UpdateMask
 }

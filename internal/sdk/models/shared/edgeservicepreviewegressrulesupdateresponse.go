@@ -9,8 +9,8 @@ type EdgeServicePreviewEgressRulesUpdateResponse struct {
 	Check *EdgeEgressRuleListCheck `json:"check,omitempty"`
 	// One result per requested host, in request order.
 	Results []EdgeEgressHostChange `json:"results,omitempty"`
-	// The Edge never configured egress rules, so saving any list, even an
-	//  empty one, switches it to denying every host no rule allows.
+	// Saving starts a configured policy with an unmatched deny on an Edge that
+	//  never configured rules. False when the proposed unmatched rule is ALLOW.
 	StartsDefaultDeny *bool `json:"startsDefaultDeny,omitempty"`
 }
 

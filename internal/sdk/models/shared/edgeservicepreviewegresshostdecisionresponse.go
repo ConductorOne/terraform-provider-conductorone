@@ -75,8 +75,8 @@ type EdgeServicePreviewEgressHostDecisionResponse struct {
 	//  replaced, or unspecified when none was.
 	ReplacedEffect *ReplacedEffect     `json:"replacedEffect,omitempty"`
 	ResultingRules *EdgeEgressRuleList `json:"resultingRules,omitempty"`
-	// The Edge never configured egress rules, so saving resulting_rules switches
-	//  it to denying every host no rule allows.
+	// Saving starts a configured policy with an unmatched deny on an Edge that
+	//  never configured rules. False when the proposed unmatched rule is ALLOW.
 	StartsDefaultDeny *bool `json:"startsDefaultDeny,omitempty"`
 	// The status field.
 	Status *EdgeServicePreviewEgressHostDecisionResponseStatus `json:"status,omitempty"`

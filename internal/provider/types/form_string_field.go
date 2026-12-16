@@ -7,12 +7,13 @@ import (
 )
 
 type FormStringField struct {
-	DateField     *DateField     `tfsdk:"date_field"`
-	DefaultValue  types.String   `tfsdk:"default_value"`
-	PasswordField *PasswordField `tfsdk:"password_field"`
-	PickerField   *PickerField   `tfsdk:"picker_field"`
-	Placeholder   types.String   `tfsdk:"placeholder"`
-	Rules         *StringRules   `tfsdk:"rules"`
-	SelectField   *SelectField   `tfsdk:"select_field"`
-	TextField     *TextField     `tfsdk:"text_field"`
+	DateField         *DateField     `tfsdk:"date_field"`
+	DefaultValue      types.String   `tfsdk:"default_value"`
+	PasswordField     *PasswordField `tfsdk:"password_field"`
+	PickerField       *PickerField   `tfsdk:"picker_field"`
+	Placeholder       types.String   `tfsdk:"placeholder"`
+	RegexErrorMessage types.String   `tfsdk:"regex_error_message"`
+	Rules             *StringRules   `tfsdk:"rules"`
+	SelectField       *SelectField   `tfsdk:"select_field"`
+	TextField         *TextField     `tfsdk:"text_field"`
 }

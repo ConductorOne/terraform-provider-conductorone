@@ -29,32 +29,32 @@ type FunctionDataSource struct {
 
 // FunctionDataSourceModel describes the data model.
 type FunctionDataSourceModel struct {
-	BrowserEnabled           types.Bool              `tfsdk:"browser_enabled"`
-	CompileError             types.String            `tfsdk:"compile_error"`
-	CompileStatus            types.String            `tfsdk:"compile_status"`
-	CreatedAt                types.String            `tfsdk:"created_at"`
-	DeletedAt                types.String            `tfsdk:"deleted_at"`
-	Description              types.String            `tfsdk:"description"`
-	DisplayName              types.String            `tfsdk:"display_name"`
-	FunctionType             types.String            `tfsdk:"function_type"`
-	FunctionTypes            []types.String          `tfsdk:"function_types"`
-	Head                     types.String            `tfsdk:"head"`
-	HookRefs                 []types.String          `tfsdk:"hook_refs"`
-	ID                       types.String            `tfsdk:"id"`
-	IsDraft                  types.Bool              `tfsdk:"is_draft"`
-	NextPageToken            types.String            `tfsdk:"next_page_token"`
-	OutboundNetworkAllowlist []types.String          `tfsdk:"outbound_network_allowlist"`
-	PageSize                 types.Int32             `tfsdk:"page_size"`
-	PageToken                types.String            `tfsdk:"page_token"`
-	ProvisionedConcurrency   types.Int32             `tfsdk:"provisioned_concurrency"`
-	PublishedCommitID        types.String            `tfsdk:"published_commit_id"`
-	Query                    types.String            `tfsdk:"query"`
-	ScopedRoleIds            []types.String          `tfsdk:"scoped_role_ids"`
-	Secret                   map[string]types.String `tfsdk:"secret"`
-	SortOptions              *tfTypes.SortOptions    `tfsdk:"sort_options"`
-	UpdatedAt                types.String            `tfsdk:"updated_at"`
-	UseSpn                   types.Bool              `tfsdk:"use_spn"`
-	WorkflowTemplateRefs     []types.String          `tfsdk:"workflow_template_refs"`
+	CompileError             types.String                   `tfsdk:"compile_error"`
+	CompileStatus            types.String                   `tfsdk:"compile_status"`
+	CreatedAt                types.String                   `tfsdk:"created_at"`
+	DeletedAt                types.String                   `tfsdk:"deleted_at"`
+	Description              types.String                   `tfsdk:"description"`
+	DisplayName              types.String                   `tfsdk:"display_name"`
+	FunctionType             types.String                   `tfsdk:"function_type"`
+	FunctionTypes            []types.String                 `tfsdk:"function_types"`
+	Head                     types.String                   `tfsdk:"head"`
+	HookRefs                 []types.String                 `tfsdk:"hook_refs"`
+	ID                       types.String                   `tfsdk:"id"`
+	IsDraft                  types.Bool                     `tfsdk:"is_draft"`
+	NetworkConfig            *tfTypes.FunctionNetworkConfig `tfsdk:"network_config"`
+	NextPageToken            types.String                   `tfsdk:"next_page_token"`
+	OutboundNetworkAllowlist []types.String                 `tfsdk:"outbound_network_allowlist"`
+	PageSize                 types.Int32                    `tfsdk:"page_size"`
+	PageToken                types.String                   `tfsdk:"page_token"`
+	ProvisionedConcurrency   types.Int32                    `tfsdk:"provisioned_concurrency"`
+	PublishedCommitID        types.String                   `tfsdk:"published_commit_id"`
+	Query                    types.String                   `tfsdk:"query"`
+	ScopedRoleIds            []types.String                 `tfsdk:"scoped_role_ids"`
+	Secret                   map[string]types.String        `tfsdk:"secret"`
+	SortOptions              *tfTypes.SortOptions           `tfsdk:"sort_options"`
+	UpdatedAt                types.String                   `tfsdk:"updated_at"`
+	UseSpn                   types.Bool                     `tfsdk:"use_spn"`
+	WorkflowTemplateRefs     []types.String                 `tfsdk:"workflow_template_refs"`
 }
 
 // Metadata returns the data source type name.
@@ -68,20 +68,6 @@ func (r *FunctionDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 		MarkdownDescription: "Function DataSource",
 
 		Attributes: map[string]schema.Attribute{
-			"browser_enabled": schema.BoolAttribute{
-				Computed: true,
-				MarkdownDescription: `browser_enabled marks the function as browser-capable: the executor` + "\n" +
-					` supervises a headless Chromium plus a default-deny egress proxy and` + "\n" +
-					` exposes CDP on loopback to the function's sandbox. Toggling it changes` + "\n" +
-					` the deployed image contents and executor arguments, so an update that` + "\n" +
-					` touches it triggers a redeployment, same as secrets or the outbound` + "\n" +
-					` network allowlist.` + "\n" +
-					`` + "\n" +
-					` Scope today: code-mode functions only. Regular (ANY) functions run` + "\n" +
-					` pre-compiled binaries and the executor's compiled path has no browser` + "\n" +
-					` support; setting this on FUNCTION_TYPE_ANY is rejected. Connector-type` + "\n" +
-					` functions may join code-mode in the future.`,
-			},
 			"compile_error": schema.StringAttribute{
 				Computed:    true,
 				Description: `Compiler output when compile_status is FUNCTION_COMPILE_STATUS_FAILED.`,
@@ -133,6 +119,24 @@ func (r *FunctionDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 			"is_draft": schema.BoolAttribute{
 				Computed:    true,
 				Description: `The isDraft field.`,
+			},
+			"network_config": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"app_id": schema.StringAttribute{
+						Computed:    true,
+						Description: `The appId field.`,
+					},
+					"edge_id": schema.StringAttribute{
+						Computed:    true,
+						Description: `The edgeId field.`,
+					},
+					"mode": schema.StringAttribute{
+						Computed:    true,
+						Description: `The mode field.`,
+					},
+				},
+				Description: `The FunctionNetworkConfig message.`,
 			},
 			"next_page_token": schema.StringAttribute{
 				Computed:    true,

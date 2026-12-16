@@ -5,8 +5,12 @@ package shared
 // The EdgeInferenceJudge message.
 type EdgeInferenceJudge struct {
 	// The baseThreshold field.
-	BaseThreshold *float64 `json:"baseThreshold,omitempty"`
-	// Maximum tokens available to classify a stage result (1 to 16,384).
+	BaseThreshold *float64                    `json:"baseThreshold,omitempty"`
+	Decision      *EdgeInferenceDecisionJudge `json:"decision,omitempty"`
+	// Whether a judge failure serves the stage result unjudged. Unset means true.
+	FailOpen *bool `json:"failOpen,omitempty"`
+	// Maximum tokens available to classify a stage result (1 to 16,384). Required for an LLM judge; must be unset
+	//  when decision is set.
 	MaxOutputTokens *int64 `json:"maxOutputTokens,omitempty"`
 	// The prompt field.
 	Prompt *string `json:"prompt,omitempty"`
@@ -21,6 +25,20 @@ func (e *EdgeInferenceJudge) GetBaseThreshold() *float64 {
 		return nil
 	}
 	return e.BaseThreshold
+}
+
+func (e *EdgeInferenceJudge) GetDecision() *EdgeInferenceDecisionJudge {
+	if e == nil {
+		return nil
+	}
+	return e.Decision
+}
+
+func (e *EdgeInferenceJudge) GetFailOpen() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.FailOpen
 }
 
 func (e *EdgeInferenceJudge) GetMaxOutputTokens() *int64 {

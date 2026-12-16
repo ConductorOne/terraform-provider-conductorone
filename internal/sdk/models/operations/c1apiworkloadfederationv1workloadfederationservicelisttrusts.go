@@ -8,7 +8,9 @@ import (
 )
 
 type C1APIWorkloadFederationV1WorkloadFederationServiceListTrustsRequest struct {
-	ServicePrincipalID string `pathParam:"style=simple,explode=false,name=service_principal_id"`
+	ServicePrincipalID string  `pathParam:"style=simple,explode=false,name=service_principal_id"`
+	PageSize           *int    `queryParam:"style=form,explode=true,name=page_size"`
+	PageToken          *string `queryParam:"style=form,explode=true,name=page_token"`
 }
 
 func (c *C1APIWorkloadFederationV1WorkloadFederationServiceListTrustsRequest) GetServicePrincipalID() string {
@@ -16,6 +18,20 @@ func (c *C1APIWorkloadFederationV1WorkloadFederationServiceListTrustsRequest) Ge
 		return ""
 	}
 	return c.ServicePrincipalID
+}
+
+func (c *C1APIWorkloadFederationV1WorkloadFederationServiceListTrustsRequest) GetPageSize() *int {
+	if c == nil {
+		return nil
+	}
+	return c.PageSize
+}
+
+func (c *C1APIWorkloadFederationV1WorkloadFederationServiceListTrustsRequest) GetPageToken() *string {
+	if c == nil {
+		return nil
+	}
+	return c.PageToken
 }
 
 // #region class-body-c1apiworkloadfederationv1workloadfederationservicelisttrustsrequest

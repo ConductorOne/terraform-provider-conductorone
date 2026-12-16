@@ -80,6 +80,27 @@ func (r *RequestSchemaResourceModel) RefreshFromSharedRequestSchemaForm(ctx cont
 					fieldRelationships.DependentOn = nil
 				} else {
 					fieldRelationships.DependentOn = &tfTypes.DependentOn{}
+					if fieldRelationshipsItem.DependentOn.Dependencies != nil {
+						fieldRelationships.DependentOn.Dependencies = []tfTypes.Dependency{}
+
+						for _, dependenciesItem := range fieldRelationshipsItem.DependentOn.Dependencies {
+							var dependencies tfTypes.Dependency
+
+							dependencies.FieldName = types.StringPointerValue(dependenciesItem.FieldName)
+							if dependenciesItem.Values != nil {
+								dependencies.Values = make([]types.String, 0, len(dependenciesItem.Values))
+								for _, v := range dependenciesItem.Values {
+									dependencies.Values = append(dependencies.Values, types.StringValue(v))
+								}
+							} else {
+								dependencies.Values = nil
+							}
+
+							fieldRelationships.DependentOn.Dependencies = append(fieldRelationships.DependentOn.Dependencies, dependencies)
+						}
+					} else {
+						fieldRelationships.DependentOn.Dependencies = nil
+					}
 					if fieldRelationshipsItem.DependentOn.DependencyFieldNames != nil {
 						fieldRelationships.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem.DependentOn.DependencyFieldNames))
 						for _, v := range fieldRelationshipsItem.DependentOn.DependencyFieldNames {
@@ -294,6 +315,7 @@ func (r *RequestSchemaResourceModel) RefreshFromSharedRequestSchemaForm(ctx cont
 						}
 					}
 					fields.StringField.Placeholder = types.StringPointerValue(fieldsItem.StringField.Placeholder)
+					fields.StringField.RegexErrorMessage = types.StringPointerValue(fieldsItem.StringField.RegexErrorMessage)
 					if fieldsItem.StringField.Rules == nil {
 						fields.StringField.Rules = nil
 					} else {
@@ -393,6 +415,7 @@ func (r *RequestSchemaResourceModel) RefreshFromSharedRequestSchemaForm(ctx cont
 						fields.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem.StringMapField.Rules.IsRequired)
 						fields.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem.StringMapField.Rules.ValidateEmpty)
 					}
+					fields.StringMapField.Secret = types.BoolPointerValue(fieldsItem.StringMapField.Secret)
 				}
 				if fieldsItem.UserConfig == nil {
 					fields.UserConfig = nil
@@ -618,6 +641,29 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaForm(ctx context.Conte
 			}
 			var dependentOn *shared.DependentOn
 			if r.FieldRelationships[fieldRelationshipsIndex].DependentOn != nil {
+				var dependencies []shared.Dependency
+				if r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies != nil {
+					dependencies = make([]shared.Dependency, 0, len(r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies))
+					for dependenciesIndex := range r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies {
+						fieldName := new(string)
+						if !r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].FieldName.IsUnknown() && !r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].FieldName.IsNull() {
+							*fieldName = r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].FieldName.ValueString()
+						} else {
+							fieldName = nil
+						}
+						var values []string
+						if r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].Values != nil {
+							values = make([]string, 0, len(r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].Values))
+							for valuesIndex := range r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].Values {
+								values = append(values, r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].Values[valuesIndex].ValueString())
+							}
+						}
+						dependencies = append(dependencies, shared.Dependency{
+							FieldName: fieldName,
+							Values:    values,
+						})
+					}
+				}
 				var dependencyFieldNames []string
 				if r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames != nil {
 					dependencyFieldNames = make([]string, 0, len(r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames))
@@ -626,6 +672,7 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaForm(ctx context.Conte
 					}
 				}
 				dependentOn = &shared.DependentOn{
+					Dependencies:         dependencies,
 					DependencyFieldNames: dependencyFieldNames,
 				}
 			}
@@ -1045,6 +1092,12 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaForm(ctx context.Conte
 				} else {
 					placeholder1 = nil
 				}
+				regexErrorMessage := new(string)
+				if !r.Fields[fieldsIndex1].StringField.RegexErrorMessage.IsUnknown() && !r.Fields[fieldsIndex1].StringField.RegexErrorMessage.IsNull() {
+					*regexErrorMessage = r.Fields[fieldsIndex1].StringField.RegexErrorMessage.ValueString()
+				} else {
+					regexErrorMessage = nil
+				}
 				var rules2 *shared.StringRules
 				if r.Fields[fieldsIndex1].StringField.Rules != nil {
 					address := new(bool)
@@ -1296,14 +1349,15 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaForm(ctx context.Conte
 					}
 				}
 				stringField = &shared.FormStringField{
-					DateField:     dateField,
-					DefaultValue:  defaultValue2,
-					PasswordField: passwordField,
-					PickerField:   pickerField,
-					Placeholder:   placeholder1,
-					Rules:         rules2,
-					SelectField:   selectField,
-					TextField:     textField,
+					DateField:         dateField,
+					DefaultValue:      defaultValue2,
+					PasswordField:     passwordField,
+					PickerField:       pickerField,
+					Placeholder:       placeholder1,
+					RegexErrorMessage: regexErrorMessage,
+					Rules:             rules2,
+					SelectField:       selectField,
+					TextField:         textField,
 				}
 			}
 			var stringMapField *shared.FormStringMapField
@@ -1334,9 +1388,16 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaForm(ctx context.Conte
 						ValidateEmpty: validateEmpty,
 					}
 				}
+				secret := new(bool)
+				if !r.Fields[fieldsIndex1].StringMapField.Secret.IsUnknown() && !r.Fields[fieldsIndex1].StringMapField.Secret.IsNull() {
+					*secret = r.Fields[fieldsIndex1].StringMapField.Secret.ValueBool()
+				} else {
+					secret = nil
+				}
 				stringMapField = &shared.FormStringMapField{
 					DefaultValue: defaultValue3,
 					Rules:        rules3,
+					Secret:       secret,
 				}
 			}
 			var userConfig *shared.UserProviderConfig
@@ -1443,6 +1504,29 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(c
 			}
 			var dependentOn *shared.DependentOn
 			if r.FieldRelationships[fieldRelationshipsIndex].DependentOn != nil {
+				var dependencies []shared.Dependency
+				if r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies != nil {
+					dependencies = make([]shared.Dependency, 0, len(r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies))
+					for dependenciesIndex := range r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies {
+						fieldName := new(string)
+						if !r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].FieldName.IsUnknown() && !r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].FieldName.IsNull() {
+							*fieldName = r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].FieldName.ValueString()
+						} else {
+							fieldName = nil
+						}
+						var values []string
+						if r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].Values != nil {
+							values = make([]string, 0, len(r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].Values))
+							for valuesIndex := range r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].Values {
+								values = append(values, r.FieldRelationships[fieldRelationshipsIndex].DependentOn.Dependencies[dependenciesIndex].Values[valuesIndex].ValueString())
+							}
+						}
+						dependencies = append(dependencies, shared.Dependency{
+							FieldName: fieldName,
+							Values:    values,
+						})
+					}
+				}
 				var dependencyFieldNames []string
 				if r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames != nil {
 					dependencyFieldNames = make([]string, 0, len(r.FieldRelationships[fieldRelationshipsIndex].DependentOn.DependencyFieldNames))
@@ -1451,6 +1535,7 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(c
 					}
 				}
 				dependentOn = &shared.DependentOn{
+					Dependencies:         dependencies,
 					DependencyFieldNames: dependencyFieldNames,
 				}
 			}
@@ -1870,6 +1955,12 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(c
 				} else {
 					placeholder1 = nil
 				}
+				regexErrorMessage := new(string)
+				if !r.Fields[fieldsIndex1].StringField.RegexErrorMessage.IsUnknown() && !r.Fields[fieldsIndex1].StringField.RegexErrorMessage.IsNull() {
+					*regexErrorMessage = r.Fields[fieldsIndex1].StringField.RegexErrorMessage.ValueString()
+				} else {
+					regexErrorMessage = nil
+				}
 				var rules2 *shared.StringRules
 				if r.Fields[fieldsIndex1].StringField.Rules != nil {
 					address := new(bool)
@@ -2121,14 +2212,15 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(c
 					}
 				}
 				stringField = &shared.FormStringField{
-					DateField:     dateField,
-					DefaultValue:  defaultValue2,
-					PasswordField: passwordField,
-					PickerField:   pickerField,
-					Placeholder:   placeholder1,
-					Rules:         rules2,
-					SelectField:   selectField,
-					TextField:     textField,
+					DateField:         dateField,
+					DefaultValue:      defaultValue2,
+					PasswordField:     passwordField,
+					PickerField:       pickerField,
+					Placeholder:       placeholder1,
+					RegexErrorMessage: regexErrorMessage,
+					Rules:             rules2,
+					SelectField:       selectField,
+					TextField:         textField,
 				}
 			}
 			var stringMapField *shared.FormStringMapField
@@ -2159,9 +2251,16 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(c
 						ValidateEmpty: validateEmpty,
 					}
 				}
+				secret := new(bool)
+				if !r.Fields[fieldsIndex1].StringMapField.Secret.IsUnknown() && !r.Fields[fieldsIndex1].StringMapField.Secret.IsNull() {
+					*secret = r.Fields[fieldsIndex1].StringMapField.Secret.ValueBool()
+				} else {
+					secret = nil
+				}
 				stringMapField = &shared.FormStringMapField{
 					DefaultValue: defaultValue3,
 					Rules:        rules3,
+					Secret:       secret,
 				}
 			}
 			var userConfig *shared.UserProviderConfig

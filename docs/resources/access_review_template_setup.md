@@ -61,11 +61,23 @@ resource "conductorone_access_review_template_setup" "my_access_review_template_
       # ...
     }
     app_selection_criteria = {
+      annotation_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
+      ]
       app_ids = [
         "..."
       ]
       compliance_framework_attribute_value_ids = [
         "..."
+      ]
+      resource_profile_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
       ]
       resource_type_refs = [
         {
@@ -79,6 +91,35 @@ resource "conductorone_access_review_template_setup" "my_access_review_template_
     }
     cel_expression = {
       expression = "...my_expression..."
+    }
+    excluded_app_selection_criteria = {
+      annotation_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
+      ]
+      app_ids = [
+        "..."
+      ]
+      compliance_framework_attribute_value_ids = [
+        "..."
+      ]
+      resource_profile_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
+      ]
+      resource_type_refs = [
+        {
+          app_id = "...my_app_id..."
+          id     = "...my_id..."
+        }
+      ]
+      risk_level_attribute_value_ids = [
+        "..."
+      ]
     }
     excluded_resource_type_selections = {
       # ...
@@ -103,8 +144,9 @@ resource "conductorone_access_review_template_setup" "my_access_review_template_
         end_date   = "2022-06-23T01:33:37.560Z"
         start_date = "2022-03-29T16:24:34.562Z"
       }
-      source_filter = "GRANT_SOURCE_FILTER_DIRECT"
-      type_filter   = "GRANT_FILTER_TYPE_PERMANENT"
+      source_filter    = "GRANT_SOURCE_FILTER_DIRECT"
+      type_filter      = "GRANT_FILTER_TYPE_PERMANENT"
+      used_within_last = "...my_used_within_last..."
     }
     principal_type_filter = "PRINCIPAL_TYPE_FILTER_UNSPECIFIED"
     resource_selection = {
@@ -207,6 +249,7 @@ This message contains a oneof named resource_scope. Only a single field of the f
 This message contains a oneof named excluded_apps_and_resources_scope. Only a single field of the following list may be set at a time:
   - excludedSpecificResources
   - excludedResourceTypeSelections
+  - excludedAppSelectionCriteria
 
 
 This message contains a oneof named access_profiles_scope. Only a single field of the following list may be set at a time:
@@ -214,6 +257,10 @@ This message contains a oneof named access_profiles_scope. Only a single field o
 
 ### Read-Only
 
+- `excluded_entitlements` (Attributes List) The entitlements excluded from the template's scope. Only returned by
+ GetScopeAndEntitlements, and only when scope sets excluded_specific_resources. (see [below for nested schema](#nestedatt--excluded_entitlements))
+- `excluded_resource_types` (Attributes List) The resource types excluded from a user-first template's scope. Only returned by
+ GetScopeAndEntitlements, and only when scope sets excluded_resource_type_selections. (see [below for nested schema](#nestedatt--excluded_resource_types))
 - `expanded` (Attributes List) Related objects requested via the expand mask. (see [below for nested schema](#nestedatt--expanded))
 - `list` (Attributes List) The current list of setup entitlements for the template. (see [below for nested schema](#nestedatt--list))
 
@@ -249,6 +296,7 @@ Optional:
 - `app_access` (Attributes) The ApplicationAccessScope message. (see [below for nested schema](#nestedatt--scope--app_access))
 - `app_selection_criteria` (Attributes) Selects entitlements matching every set field; values within a field are alternatives. (see [below for nested schema](#nestedatt--scope--app_selection_criteria))
 - `cel_expression` (Attributes) The CelExpressionScope message. (see [below for nested schema](#nestedatt--scope--cel_expression))
+- `excluded_app_selection_criteria` (Attributes) Selects entitlements matching every set field; values within a field are alternatives. (see [below for nested schema](#nestedatt--scope--excluded_app_selection_criteria))
 - `excluded_resource_type_selections` (Attributes) The ResourceTypeSelectionScope message. (see [below for nested schema](#nestedatt--scope--excluded_resource_type_selections))
 - `excluded_specific_resources` (Attributes) The SpecificResourcesScope message. (see [below for nested schema](#nestedatt--scope--excluded_specific_resources))
 - `grants_by_criteria` (Attributes) The GrantsByCriteriaScope message.
@@ -324,10 +372,30 @@ Optional:
 
 Optional:
 
+- `annotation_matches` (Attributes List) Entitlements whose annotations match at least one entry (exact key and value). Requires app_ids; applies across every selected app. (see [below for nested schema](#nestedatt--scope--app_selection_criteria--annotation_matches))
 - `app_ids` (List of String) The appIds field.
 - `compliance_framework_attribute_value_ids` (List of String) The complianceFrameworkAttributeValueIds field.
+- `resource_profile_matches` (Attributes List) Entitlements whose resource profile matches at least one entry. Requires app_ids; applies across every selected app. (see [below for nested schema](#nestedatt--scope--app_selection_criteria--resource_profile_matches))
 - `resource_type_refs` (Attributes List) The resourceTypeRefs field. (see [below for nested schema](#nestedatt--scope--app_selection_criteria--resource_type_refs))
 - `risk_level_attribute_value_ids` (List of String) The riskLevelAttributeValueIds field.
+
+<a id="nestedatt--scope--app_selection_criteria--annotation_matches"></a>
+### Nested Schema for `scope.app_selection_criteria.annotation_matches`
+
+Optional:
+
+- `key` (String) The key field.
+- `value` (String) The full value pattern is enforced server-side by pkg/annotations where criteria are saved.
+
+
+<a id="nestedatt--scope--app_selection_criteria--resource_profile_matches"></a>
+### Nested Schema for `scope.app_selection_criteria.resource_profile_matches`
+
+Optional:
+
+- `key` (String) The key field.
+- `value` (String) The value field.
+
 
 <a id="nestedatt--scope--app_selection_criteria--resource_type_refs"></a>
 ### Nested Schema for `scope.app_selection_criteria.resource_type_refs`
@@ -345,6 +413,46 @@ Optional:
 Optional:
 
 - `expression` (String) The expression field.
+
+
+<a id="nestedatt--scope--excluded_app_selection_criteria"></a>
+### Nested Schema for `scope.excluded_app_selection_criteria`
+
+Optional:
+
+- `annotation_matches` (Attributes List) Entitlements whose annotations match at least one entry (exact key and value). Requires app_ids; applies across every selected app. (see [below for nested schema](#nestedatt--scope--excluded_app_selection_criteria--annotation_matches))
+- `app_ids` (List of String) The appIds field.
+- `compliance_framework_attribute_value_ids` (List of String) The complianceFrameworkAttributeValueIds field.
+- `resource_profile_matches` (Attributes List) Entitlements whose resource profile matches at least one entry. Requires app_ids; applies across every selected app. (see [below for nested schema](#nestedatt--scope--excluded_app_selection_criteria--resource_profile_matches))
+- `resource_type_refs` (Attributes List) The resourceTypeRefs field. (see [below for nested schema](#nestedatt--scope--excluded_app_selection_criteria--resource_type_refs))
+- `risk_level_attribute_value_ids` (List of String) The riskLevelAttributeValueIds field.
+
+<a id="nestedatt--scope--excluded_app_selection_criteria--annotation_matches"></a>
+### Nested Schema for `scope.excluded_app_selection_criteria.annotation_matches`
+
+Optional:
+
+- `key` (String) The key field.
+- `value` (String) The full value pattern is enforced server-side by pkg/annotations where criteria are saved.
+
+
+<a id="nestedatt--scope--excluded_app_selection_criteria--resource_profile_matches"></a>
+### Nested Schema for `scope.excluded_app_selection_criteria.resource_profile_matches`
+
+Optional:
+
+- `key` (String) The key field.
+- `value` (String) The value field.
+
+
+<a id="nestedatt--scope--excluded_app_selection_criteria--resource_type_refs"></a>
+### Nested Schema for `scope.excluded_app_selection_criteria.resource_type_refs`
+
+Optional:
+
+- `app_id` (String) The appId field.
+- `id` (String) The id field.
+
 
 
 <a id="nestedatt--scope--excluded_resource_type_selections"></a>
@@ -367,6 +475,7 @@ Optional:
 - `grants_added_between` (Attributes) The GrantsAddedBetween message. (see [below for nested schema](#nestedatt--scope--grants_by_criteria--grants_added_between))
 - `source_filter` (String) The sourceFilter field. possible known values include one of ["GRANT_SOURCE_FILTER_UNSPECIFIED", "GRANT_SOURCE_FILTER_DIRECT", "GRANT_SOURCE_FILTER_INHERITED"]
 - `type_filter` (String) The typeFilter field. possible known values include one of ["GRANT_FILTER_TYPE_UNSPECIFIED", "GRANT_FILTER_TYPE_PERMANENT", "GRANT_FILTER_TYPE_TEMPORARY"]
+- `used_within_last` (String)
 
 <a id="nestedatt--scope--grants_by_criteria--access_profile_filter"></a>
 ### Nested Schema for `scope.grants_by_criteria.access_profile_filter`
@@ -375,11 +484,11 @@ Optional:
 
 - `excluded_access_profile_ids` (List of String) Access profile IDs to EXCLUDE from the campaign
  Used when filter_type = EXCLUDE_SPECIFIC
- Max 32 profile IDs
+ Max 64 profile IDs
 - `filter_type` (String) The filterType field. possible known values include one of ["ACCESS_PROFILE_FILTER_TYPE_UNSPECIFIED", "ACCESS_PROFILE_FILTER_TYPE_INCLUDE_ALL", "ACCESS_PROFILE_FILTER_TYPE_EXCLUDE_ALL", "ACCESS_PROFILE_FILTER_TYPE_EXCLUDE_SPECIFIC", "ACCESS_PROFILE_FILTER_TYPE_INCLUDE_SPECIFIC"]
 - `included_access_profile_ids` (List of String) Access profile IDs to INCLUDE in the campaign
  Used when filter_type = INCLUDE_SPECIFIC
- Max 32 profile IDs
+ Max 64 profile IDs
 
 
 <a id="nestedatt--scope--grants_by_criteria--grants_added_between"></a>
@@ -409,7 +518,8 @@ Optional:
 
 Optional:
 
-- `user_ids` (List of String) The userIds field.
+- `user_ids` (List of String) The users in scope. Accepts at most 200 user IDs; requests with more are rejected.
+ To scope to a larger population, use user criteria or a CEL expression instead.
 
 
 <a id="nestedatt--scope--specific_access_conflicts"></a>
@@ -429,8 +539,9 @@ Optional:
 
 Optional:
 
-- `group_app_entitlements_ref` (Attributes List) The groupAppEntitlementsRef field. (see [below for nested schema](#nestedatt--scope--user_criteria--group_app_entitlements_ref))
-- `manager_user_ids` (List of String) The managerUserIds field.
+- `group_app_entitlements_ref` (Attributes List) Scopes to members of these group entitlements. Accepts at most 10 group entitlement
+ references; requests with more are rejected. (see [below for nested schema](#nestedatt--scope--user_criteria--group_app_entitlements_ref))
+- `manager_user_ids` (List of String) Scopes to the direct reports of these managers. Accepts at most 32 manager user IDs.
 - `multi_user_profile_attributes` (Attributes Map) The multiUserProfileAttributes field. (see [below for nested schema](#nestedatt--scope--user_criteria--multi_user_profile_attributes))
 - `user_status` (List of String) The userStatus field.
 
@@ -459,6 +570,34 @@ Optional:
 
 
 
+
+
+<a id="nestedatt--excluded_entitlements"></a>
+### Nested Schema for `excluded_entitlements`
+
+Read-Only:
+
+- `access_review_template_id` (String) The ID of the access review template this exclusion belongs to.
+- `app_entitlement_id` (String) The ID of the entitlement excluded from scope.
+- `app_id` (String) The ID of the application that owns the entitlement.
+- `app_resource_id` (String) The ID of the specific resource associated with this entitlement, if applicable.
+- `app_resource_type_id` (String) The ID of the resource type associated with this entitlement, if applicable.
+- `created_at` (String)
+- `tenant_id` (String) The tenant that owns this exclusion.
+- `updated_at` (String)
+
+
+<a id="nestedatt--excluded_resource_types"></a>
+### Nested Schema for `excluded_resource_types`
+
+Read-Only:
+
+- `access_review_template_id` (String) The ID of the access review template this exclusion belongs to.
+- `app_id` (String) The ID of the application that owns the resource type.
+- `created_at` (String)
+- `resource_type_id` (String) The ID of the resource type excluded from scope.
+- `tenant_id` (String) The tenant that owns this exclusion.
+- `updated_at` (String)
 
 
 <a id="nestedatt--expanded"></a>

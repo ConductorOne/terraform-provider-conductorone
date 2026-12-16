@@ -152,6 +152,146 @@ func (r *AppEntitlementUsersDataSource) Schema(ctx context.Context, req datasour
 										"profile": schema.SingleNestedAttribute{
 											Computed: true,
 										},
+										"sources": schema.ListNestedAttribute{
+											Computed: true,
+											NestedObject: schema.NestedAttributeObject{
+												Attributes: map[string]schema.Attribute{
+													"kind": schema.StringAttribute{
+														Computed:    true,
+														Description: `Where the record came from.`,
+													},
+													"reason": schema.SingleNestedAttribute{
+														Computed: true,
+														Attributes: map[string]schema.Attribute{
+															"created": schema.SingleNestedAttribute{
+																Computed:    true,
+																Description: `The AppUserSourceReasonCreated message is empty: the account was created from the record.`,
+															},
+															"legacy": schema.SingleNestedAttribute{
+																Computed:    true,
+																Description: `The AppUserSourceReasonLegacy message is empty: no reason was recorded when the record was placed.`,
+															},
+															"merged": schema.SingleNestedAttribute{
+																Computed: true,
+																Attributes: map[string]schema.Attribute{
+																	"actor_user_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The ID of the user who confirmed the merge.`,
+																	},
+																	"merge_record_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The ID of the merge's record in the merge history.`,
+																	},
+																	"plan_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The ID of the merge batch the merge belonged to.`,
+																	},
+																	"previous_app_user_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The ID of the account the record was moved off.`,
+																	},
+																},
+																Description: `The merge that moved a record onto its account.`,
+															},
+															"placed_at": schema.StringAttribute{
+																Computed: true,
+															},
+															"resource_id_match": schema.SingleNestedAttribute{
+																Computed: true,
+																Attributes: map[string]schema.Attribute{
+																	"resource_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The connector resource ID shared with a record already on the account.`,
+																	},
+																},
+																Description: `The connector resource ID that joined a record to its account.`,
+															},
+															"rule_match": schema.SingleNestedAttribute{
+																Computed: true,
+																Attributes: map[string]schema.Attribute{
+																	"builtin": schema.StringAttribute{
+																		Computed: true,
+																		MarkdownDescription: `The built-in rule that matched.` + "\n" +
+																			`This field is part of the ` + "`" + `rule` + "`" + ` oneof.` + "\n" +
+																			`See the documentation for ` + "`" + `c1.api.app.v1.AppUserSourceReasonRuleMatch` + "`" + ` for more details.`,
+																	},
+																	"cel": schema.SingleNestedAttribute{
+																		Computed: true,
+																		Attributes: map[string]schema.Attribute{
+																			"description": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `Optional. What the rule is for. Empty in AppUserSourceReasonRuleMatch.`,
+																			},
+																			"display_name": schema.StringAttribute{
+																				Computed: true,
+																				MarkdownDescription: `The rule's name, shown in the rules list. Unique among the app's rules, ignoring case.` + "\n" +
+																					` Empty for rules saved before names existed. In AppUserSourceReasonRuleMatch, the name` + "\n" +
+																					` the rule had when it matched; empty for matches recorded before names were recorded.`,
+																			},
+																			"existing_app_user_key_cel": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The expression evaluated against each existing account. Required.`,
+																			},
+																			"incoming_key_cel": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The expression evaluated against the incoming account record.`,
+																			},
+																		},
+																		MarkdownDescription: `A rule that matches when both CEL expressions produce the same key. Each expression` + "\n" +
+																			` reads the variable ` + "`" + `account` + "`" + ` and returns a string or a list of strings; an empty key` + "\n" +
+																			` never matches.`,
+																	},
+																	"matched_field": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The field of the incoming record that produced the value, when known.`,
+																	},
+																	"matched_key": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The value both sides produced.`,
+																	},
+																	"rule_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The ID of the rule that matched.`,
+																	},
+																	"rule_set_version": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The rule_set_version in force when the record was matched.`,
+																	},
+																},
+																MarkdownDescription: `The account merge rule that matched a record to its account.` + "\n" +
+																	`` + "\n" +
+																	`This message contains a oneof named rule. Only a single field of the following list may be set at a time:` + "\n" +
+																	`  - builtin` + "\n" +
+																	`  - cel`,
+															},
+														},
+														MarkdownDescription: `Why a record is on its account.` + "\n" +
+															`` + "\n" +
+															`This message contains a oneof named reason. Only a single field of the following list may be set at a time:` + "\n" +
+															`  - created` + "\n" +
+															`  - ruleMatch` + "\n" +
+															`  - merged` + "\n" +
+															`  - legacy` + "\n" +
+															`  - resourceIdMatch`,
+													},
+													"record_id": schema.StringAttribute{
+														Computed:    true,
+														Description: `The record's ID in its source. For a connector record, this is the connector's resource ID without its resource type.`,
+													},
+													"resource_type_id": schema.StringAttribute{
+														Computed:    true,
+														Description: `For a connector record, the connector resource type of the record, such as "user". Empty for an external record.`,
+													},
+													"source_id": schema.StringAttribute{
+														Computed:    true,
+														Description: `For a connector record, the ID of the connector. For an external record, the ID of the application the record came from.`,
+													},
+												},
+											},
+											MarkdownDescription: `The connectors and other applications this account has records from, with each record's ID: the` + "\n" +
+												` application's connectors first, then other applications, each sorted by ID. Reasons aren't included here;` + "\n" +
+												` ListSources returns each record with the reason it's on the account.`,
+										},
 										"status": schema.SingleNestedAttribute{
 											Computed: true,
 											Attributes: map[string]schema.Attribute{

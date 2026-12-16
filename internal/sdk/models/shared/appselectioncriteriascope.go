@@ -4,14 +4,25 @@ package shared
 
 // AppSelectionCriteriaScope - Selects entitlements matching every set field; values within a field are alternatives.
 type AppSelectionCriteriaScope struct {
+	// Entitlements whose annotations match at least one entry (exact key and value). Requires app_ids; applies across every selected app.
+	AnnotationMatches []AnnotationMatch `json:"annotationMatches,omitempty"`
 	// The appIds field.
 	AppIds []string `json:"appIds,omitempty"`
 	// The complianceFrameworkAttributeValueIds field.
 	ComplianceFrameworkAttributeValueIds []string `json:"complianceFrameworkAttributeValueIds,omitempty"`
+	// Entitlements whose resource profile matches at least one entry. Requires app_ids; applies across every selected app.
+	ResourceProfileMatches []ResourceProfileMatch `json:"resourceProfileMatches,omitempty"`
 	// The resourceTypeRefs field.
 	ResourceTypeRefs []ResourceTypeRef `json:"resourceTypeRefs,omitempty"`
 	// The riskLevelAttributeValueIds field.
 	RiskLevelAttributeValueIds []string `json:"riskLevelAttributeValueIds,omitempty"`
+}
+
+func (a *AppSelectionCriteriaScope) GetAnnotationMatches() []AnnotationMatch {
+	if a == nil {
+		return nil
+	}
+	return a.AnnotationMatches
 }
 
 func (a *AppSelectionCriteriaScope) GetAppIds() []string {
@@ -26,6 +37,13 @@ func (a *AppSelectionCriteriaScope) GetComplianceFrameworkAttributeValueIds() []
 		return nil
 	}
 	return a.ComplianceFrameworkAttributeValueIds
+}
+
+func (a *AppSelectionCriteriaScope) GetResourceProfileMatches() []ResourceProfileMatch {
+	if a == nil {
+		return nil
+	}
+	return a.ResourceProfileMatches
 }
 
 func (a *AppSelectionCriteriaScope) GetResourceTypeRefs() []ResourceTypeRef {

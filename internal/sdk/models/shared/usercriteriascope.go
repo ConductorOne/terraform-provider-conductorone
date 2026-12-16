@@ -28,9 +28,10 @@ func (e *UserStatus) IsExact() bool {
 
 // The UserCriteriaScope message.
 type UserCriteriaScope struct {
-	// The groupAppEntitlementsRef field.
+	// Scopes to members of these group entitlements. Accepts at most 10 group entitlement
+	//  references; requests with more are rejected.
 	GroupAppEntitlementsRef []AppEntitlementRef `json:"groupAppEntitlementsRef,omitempty"`
-	// The managerUserIds field.
+	// Scopes to the direct reports of these managers. Accepts at most 32 manager user IDs.
 	ManagerUserIds []string `json:"managerUserIds,omitempty"`
 	// The multiUserProfileAttributes field.
 	MultiUserProfileAttributes map[string]IncludedUserAttributeValues `json:"multiUserProfileAttributes,omitempty"`

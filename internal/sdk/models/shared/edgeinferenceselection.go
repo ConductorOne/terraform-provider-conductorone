@@ -57,6 +57,7 @@ type EdgeInferenceSelection struct {
 	AttemptTimeoutMs *int64 `json:"attemptTimeoutMs,omitempty"`
 	// The confidenceThreshold field.
 	ConfidenceThreshold *float64                   `json:"confidenceThreshold,omitempty"`
+	DeadlineOnly        *EdgeInferenceDeadlineOnly `json:"deadlineOnly,omitempty"`
 	HandoffNotes        *EdgeInferenceHandoffNotes `json:"handoffNotes,omitempty"`
 	// The maxAttempts field.
 	MaxAttempts *int64 `json:"maxAttempts,omitempty"`
@@ -87,6 +88,13 @@ func (e *EdgeInferenceSelection) GetConfidenceThreshold() *float64 {
 		return nil
 	}
 	return e.ConfidenceThreshold
+}
+
+func (e *EdgeInferenceSelection) GetDeadlineOnly() *EdgeInferenceDeadlineOnly {
+	if e == nil {
+		return nil
+	}
+	return e.DeadlineOnly
 }
 
 func (e *EdgeInferenceSelection) GetHandoffNotes() *EdgeInferenceHandoffNotes {

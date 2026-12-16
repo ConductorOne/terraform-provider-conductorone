@@ -16,4 +16,5 @@ type TaskTypeCertify struct {
 	Outcome               types.String    `tfsdk:"outcome"`
 	OutcomeTime           types.String    `tfsdk:"outcome_time"`
 	Resource              *AppResourceRef `tfsdk:"resource"`
+	ReviewSubject         *ReviewSubject  `tfsdk:"review_subject"`
 }

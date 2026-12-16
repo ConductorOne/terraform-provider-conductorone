@@ -35,9 +35,18 @@ func (e *SystemLogServiceListEventsRequestSortDirection) IsExact() bool {
 type SystemLogServiceListEventsRequest struct {
 	// The pageSize field.
 	PageSize *int `json:"pageSize,omitempty"`
-	// The pageToken field.
-	PageToken *string    `json:"pageToken,omitempty"`
-	Since     *time.Time `json:"since,omitempty"`
+	// The next_page_token from a previous page, or a polling_checkpoint from
+	//  a previous response when resuming polling. Treat this value as opaque.
+	PageToken *string `json:"pageToken,omitempty"`
+	// Resume the stored checkpoint for the requested direction. Omit page_token,
+	//  since, until, since_event_uid, and until_event_uid when using this option.
+	//  For eligible unfiltered polling, the server saves a checkpoint when it is
+	//  sent back as page_token. Saved checkpoints are scoped to the authenticated
+	//  principal and direction and stored on a best-effort basis. Resuming may
+	//  replay events if a save failed or was delayed. Retain the returned
+	//  checkpoint for reliable continuation.
+	ResumeStoredCheckpoint *bool      `json:"resumeStoredCheckpoint,omitempty"`
+	Since                  *time.Time `json:"since,omitempty"`
 	// The sinceEventUid field.
 	SinceEventUID *string `json:"sinceEventUid,omitempty"`
 	// The sortDirection field.
@@ -70,6 +79,13 @@ func (s *SystemLogServiceListEventsRequest) GetPageToken() *string {
 		return nil
 	}
 	return s.PageToken
+}
+
+func (s *SystemLogServiceListEventsRequest) GetResumeStoredCheckpoint() *bool {
+	if s == nil {
+		return nil
+	}
+	return s.ResumeStoredCheckpoint
 }
 
 func (s *SystemLogServiceListEventsRequest) GetSince() *time.Time {

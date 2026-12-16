@@ -43,6 +43,7 @@ type AppDataSourceModel struct {
 	Description                         types.String              `tfsdk:"description"`
 	DisplayName                         types.String              `tfsdk:"display_name"`
 	EnableConnectorSourcedOwnership     types.Bool                `tfsdk:"enable_connector_sourced_ownership"`
+	EntitlementsUseResourceDescription  types.Bool                `tfsdk:"entitlements_use_resource_description"`
 	ExcludeAppIds                       []types.String            `tfsdk:"exclude_app_ids"`
 	GrantPolicyID                       types.String              `tfsdk:"grant_policy_id"`
 	ID                                  types.String              `tfsdk:"id"`
@@ -50,6 +51,8 @@ type AppDataSourceModel struct {
 	Instructions                        types.String              `tfsdk:"instructions"`
 	IsDirectory                         types.Bool                `tfsdk:"is_directory"`
 	IsManuallyManaged                   types.Bool                `tfsdk:"is_manually_managed"`
+	LoginURL                            types.String              `tfsdk:"login_url"`
+	LoginURLVisible                     types.Bool                `tfsdk:"login_url_visible"`
 	MatchBatonRef                       *tfTypes.AppMatchBatonRef `tfsdk:"match_baton_ref"`
 	MonthlyCostUsd                      types.Int32               `tfsdk:"monthly_cost_usd"`
 	NextPageToken                       types.String              `tfsdk:"next_page_token"`
@@ -172,6 +175,11 @@ func (r *AppDataSource) Schema(ctx context.Context, req datasource.SchemaRequest
 				Computed:    true,
 				Description: `When enabled, resource ownership is sourced from the connector.`,
 			},
+			"entitlements_use_resource_description": schema.BoolAttribute{
+				Computed: true,
+				MarkdownDescription: `When true, entitlements in this app default their description to their resource's description from the` + "\n" +
+					` connector. Entitlements whose description was manually edited keep that text.`,
+			},
 			"exclude_app_ids": schema.ListAttribute{
 				Optional:    true,
 				ElementType: types.StringType,
@@ -201,6 +209,16 @@ func (r *AppDataSource) Schema(ctx context.Context, req datasource.SchemaRequest
 				Computed:    true,
 				Description: `The isManuallyManaged field.`,
 			},
+			"login_url": schema.StringAttribute{
+				Computed: true,
+				MarkdownDescription: `An HTTPS URL that users with access to the app can open from the app catalog to sign in to the app.` + "\n" +
+					` Returned only to app owners and system owners.`,
+			},
+			"login_url_visible": schema.BoolAttribute{
+				Computed: true,
+				MarkdownDescription: `When true, the app catalog shows login_url to users who currently have access to the app. Defaults to false.` + "\n" +
+					` Returned only to app owners and system owners.`,
+			},
 			"match_baton_ref": schema.SingleNestedAttribute{
 				Computed: true,
 				Attributes: map[string]schema.Attribute{
@@ -221,8 +239,9 @@ func (r *AppDataSource) Schema(ctx context.Context, req datasource.SchemaRequest
 				Description: `AppMatchBatonRef identifies the connector application that should adopt a manually-created application during uplift.`,
 			},
 			"monthly_cost_usd": schema.Int32Attribute{
-				Computed:    true,
-				Description: `The cost of an app per-seat, so that total cost can be calculated by the grant count.`,
+				Computed: true,
+				MarkdownDescription: `The cost of an app per-seat, so that total cost can be calculated by the grant count.` + "\n" +
+					` Must be between 0 and 1,000,000 (USD per seat per month). On update, -1 resets the cost to its default.`,
 			},
 			"next_page_token": schema.StringAttribute{
 				Computed: true,

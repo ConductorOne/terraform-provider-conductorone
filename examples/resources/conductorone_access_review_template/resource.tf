@@ -84,11 +84,23 @@ resource "conductorone_access_review_template" "my_access_review_template" {
       # ...
     }
     app_selection_criteria = {
+      annotation_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
+      ]
       app_ids = [
         "..."
       ]
       compliance_framework_attribute_value_ids = [
         "..."
+      ]
+      resource_profile_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
       ]
       resource_type_refs = [
         {
@@ -102,6 +114,35 @@ resource "conductorone_access_review_template" "my_access_review_template" {
     }
     cel_expression = {
       expression = "...my_expression..."
+    }
+    excluded_app_selection_criteria = {
+      annotation_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
+      ]
+      app_ids = [
+        "..."
+      ]
+      compliance_framework_attribute_value_ids = [
+        "..."
+      ]
+      resource_profile_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
+      ]
+      resource_type_refs = [
+        {
+          app_id = "...my_app_id..."
+          id     = "...my_id..."
+        }
+      ]
+      risk_level_attribute_value_ids = [
+        "..."
+      ]
     }
     excluded_resource_type_selections = {
       # ...
@@ -126,8 +167,9 @@ resource "conductorone_access_review_template" "my_access_review_template" {
         end_date   = "2020-06-03T02:04:33.937Z"
         start_date = "2022-05-12T19:26:17.592Z"
       }
-      source_filter = "GRANT_SOURCE_FILTER_INHERITED"
-      type_filter   = "GRANT_FILTER_TYPE_PERMANENT"
+      source_filter    = "GRANT_SOURCE_FILTER_INHERITED"
+      type_filter      = "GRANT_FILTER_TYPE_PERMANENT"
+      used_within_last = "...my_used_within_last..."
     }
     principal_type_filter = "PRINCIPAL_TYPE_FILTER_USERS"
     resource_selection = {

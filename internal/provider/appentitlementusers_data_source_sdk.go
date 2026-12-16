@@ -84,6 +84,80 @@ func (r *AppEntitlementUsersDataSourceModel) RefreshFromSharedListAppEntitlement
 						} else {
 							list.AppUser.AppUser.Profile = &tfTypes.Profile{}
 						}
+						if listItem.AppUser.AppUser.Sources != nil {
+							list.AppUser.AppUser.Sources = []tfTypes.AppUserSource{}
+
+							for _, sourcesItem := range listItem.AppUser.AppUser.Sources {
+								var sources tfTypes.AppUserSource
+
+								if sourcesItem.Kind != nil {
+									sources.Kind = types.StringValue(string(*sourcesItem.Kind))
+								} else {
+									sources.Kind = types.StringNull()
+								}
+								if sourcesItem.Reason == nil {
+									sources.Reason = nil
+								} else {
+									sources.Reason = &tfTypes.AppUserSourceReason{}
+									if sourcesItem.Reason.Created == nil {
+										sources.Reason.Created = nil
+									} else {
+										sources.Reason.Created = &tfTypes.AppUserSourceReasonCreated{}
+									}
+									if sourcesItem.Reason.Legacy == nil {
+										sources.Reason.Legacy = nil
+									} else {
+										sources.Reason.Legacy = &tfTypes.AppUserSourceReasonLegacy{}
+									}
+									if sourcesItem.Reason.Merged == nil {
+										sources.Reason.Merged = nil
+									} else {
+										sources.Reason.Merged = &tfTypes.AppUserSourceReasonMerged{}
+										sources.Reason.Merged.ActorUserID = types.StringPointerValue(sourcesItem.Reason.Merged.ActorUserID)
+										sources.Reason.Merged.MergeRecordID = types.StringPointerValue(sourcesItem.Reason.Merged.MergeRecordID)
+										sources.Reason.Merged.PlanID = types.StringPointerValue(sourcesItem.Reason.Merged.PlanID)
+										sources.Reason.Merged.PreviousAppUserID = types.StringPointerValue(sourcesItem.Reason.Merged.PreviousAppUserID)
+									}
+									sources.Reason.PlacedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(sourcesItem.Reason.PlacedAt))
+									if sourcesItem.Reason.ResourceIDMatch == nil {
+										sources.Reason.ResourceIDMatch = nil
+									} else {
+										sources.Reason.ResourceIDMatch = &tfTypes.AppUserSourceReasonResourceIDMatch{}
+										sources.Reason.ResourceIDMatch.ResourceID = types.StringPointerValue(sourcesItem.Reason.ResourceIDMatch.ResourceID)
+									}
+									if sourcesItem.Reason.RuleMatch == nil {
+										sources.Reason.RuleMatch = nil
+									} else {
+										sources.Reason.RuleMatch = &tfTypes.AppUserSourceReasonRuleMatch{}
+										if sourcesItem.Reason.RuleMatch.Builtin != nil {
+											sources.Reason.RuleMatch.Builtin = types.StringValue(string(*sourcesItem.Reason.RuleMatch.Builtin))
+										} else {
+											sources.Reason.RuleMatch.Builtin = types.StringNull()
+										}
+										if sourcesItem.Reason.RuleMatch.Cel == nil {
+											sources.Reason.RuleMatch.Cel = nil
+										} else {
+											sources.Reason.RuleMatch.Cel = &tfTypes.AppUserMergeCelRule{}
+											sources.Reason.RuleMatch.Cel.Description = types.StringPointerValue(sourcesItem.Reason.RuleMatch.Cel.Description)
+											sources.Reason.RuleMatch.Cel.DisplayName = types.StringPointerValue(sourcesItem.Reason.RuleMatch.Cel.DisplayName)
+											sources.Reason.RuleMatch.Cel.ExistingAppUserKeyCel = types.StringPointerValue(sourcesItem.Reason.RuleMatch.Cel.ExistingAppUserKeyCel)
+											sources.Reason.RuleMatch.Cel.IncomingKeyCel = types.StringPointerValue(sourcesItem.Reason.RuleMatch.Cel.IncomingKeyCel)
+										}
+										sources.Reason.RuleMatch.MatchedField = types.StringPointerValue(sourcesItem.Reason.RuleMatch.MatchedField)
+										sources.Reason.RuleMatch.MatchedKey = types.StringPointerValue(sourcesItem.Reason.RuleMatch.MatchedKey)
+										sources.Reason.RuleMatch.RuleID = types.StringPointerValue(sourcesItem.Reason.RuleMatch.RuleID)
+										sources.Reason.RuleMatch.RuleSetVersion = types.StringPointerValue(sourcesItem.Reason.RuleMatch.RuleSetVersion)
+									}
+								}
+								sources.RecordID = types.StringPointerValue(sourcesItem.RecordID)
+								sources.ResourceTypeID = types.StringPointerValue(sourcesItem.ResourceTypeID)
+								sources.SourceID = types.StringPointerValue(sourcesItem.SourceID)
+
+								list.AppUser.AppUser.Sources = append(list.AppUser.AppUser.Sources, sources)
+							}
+						} else {
+							list.AppUser.AppUser.Sources = nil
+						}
 						if listItem.AppUser.AppUser.Status == nil {
 							list.AppUser.AppUser.Status = nil
 						} else {

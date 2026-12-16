@@ -94,9 +94,27 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 						Computed:    true,
 						Description: `JSONPATH expression indicating the location of the ApproverUsers objects in the expanded array. These are the users who have approved or denied this task.`,
 					},
+					"attention": schema.SingleNestedAttribute{
+						Computed: true,
+						Attributes: map[string]schema.Attribute{
+							"attention_at": schema.StringAttribute{
+								Computed: true,
+							},
+							"cause": schema.StringAttribute{
+								Computed:    true,
+								Description: `Why the task cannot progress.`,
+							},
+						},
+						Description: `Why an open task cannot progress without intervention.`,
+					},
 					"created_by_user_path": schema.StringAttribute{
 						Computed:    true,
 						Description: `JSONPATH expression indicating the location of the object of the User that created the ticket in the expanded array`,
+					},
+					"credential_issue_path": schema.StringAttribute{
+						Computed: true,
+						MarkdownDescription: `JSONPath locating the CredentialIssueView in the response's expanded array.` + "\n" +
+							` Present when credential_issue expansion is requested for a credential-issuance task.`,
 					},
 					"entitlements_path": schema.StringAttribute{
 						Computed:    true,
@@ -303,17 +321,47 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 														speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
 													},
 													Attributes: map[string]schema.Attribute{
+														"dependencies": schema.ListNestedAttribute{
+															Computed: true,
+															PlanModifiers: []planmodifier.List{
+																speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+															},
+															NestedObject: schema.NestedAttributeObject{
+																PlanModifiers: []planmodifier.Object{
+																	speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																},
+																Attributes: map[string]schema.Attribute{
+																	"field_name": schema.StringAttribute{
+																		Computed: true,
+																		PlanModifiers: []planmodifier.String{
+																			speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																		},
+																		Description: `The fieldName field.`,
+																	},
+																	"values": schema.ListAttribute{
+																		Computed: true,
+																		PlanModifiers: []planmodifier.List{
+																			speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																		},
+																		ElementType: types.StringType,
+																		Description: `Empty means the field only needs to be filled`,
+																	},
+																},
+															},
+															Description: `The fields that must all be satisfied for the primary field_names to be valid`,
+														},
 														"dependency_field_names": schema.ListAttribute{
 															Computed: true,
 															PlanModifiers: []planmodifier.List{
 																speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
 															},
-															ElementType: types.StringType,
-															Description: `The fields that must be present for the primary field_names to be valid`,
+															ElementType:        types.StringType,
+															DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+															Description:        `Deprecated: use dependencies. Each name is read as a presence-only dependency.`,
 														},
 													},
-													MarkdownDescription: `DependentOn means the fields in field_names are only valid if all fields` + "\n" +
-														` in dependency_field_names are also present`,
+													MarkdownDescription: `DependentOn means the fields in field_names are only valid if every` + "\n" +
+														` dependency is satisfied`,
 												},
 												"field_names": schema.ListAttribute{
 													Computed: true,
@@ -665,6 +713,10 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 															Computed:    true,
 															Description: `The placeholder field.`,
 														},
+														"regex_error_message": schema.StringAttribute{
+															Computed:    true,
+															Description: `Shown when the value does not match rules.pattern. Empty uses the default message.`,
+														},
 														"rules": schema.SingleNestedAttribute{
 															Computed: true,
 															Attributes: map[string]schema.Attribute{
@@ -916,6 +968,11 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 																},
 															},
 															Description: `The StringMapRules message.`,
+														},
+														"secret": schema.BoolAttribute{
+															Computed: true,
+															MarkdownDescription: `If secret, the map's values are write-only and rendered masked. Keys stay` + "\n" +
+																` readable.`,
 														},
 													},
 													Description: `The StringMapField message.`,
@@ -1878,17 +1935,47 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 																				speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
 																			},
 																			Attributes: map[string]schema.Attribute{
+																				"dependencies": schema.ListNestedAttribute{
+																					Computed: true,
+																					PlanModifiers: []planmodifier.List{
+																						speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																					},
+																					NestedObject: schema.NestedAttributeObject{
+																						PlanModifiers: []planmodifier.Object{
+																							speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																						},
+																						Attributes: map[string]schema.Attribute{
+																							"field_name": schema.StringAttribute{
+																								Computed: true,
+																								PlanModifiers: []planmodifier.String{
+																									speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																								},
+																								Description: `The fieldName field.`,
+																							},
+																							"values": schema.ListAttribute{
+																								Computed: true,
+																								PlanModifiers: []planmodifier.List{
+																									speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																								},
+																								ElementType: types.StringType,
+																								Description: `Empty means the field only needs to be filled`,
+																							},
+																						},
+																					},
+																					Description: `The fields that must all be satisfied for the primary field_names to be valid`,
+																				},
 																				"dependency_field_names": schema.ListAttribute{
 																					Computed: true,
 																					PlanModifiers: []planmodifier.List{
 																						speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
 																					},
-																					ElementType: types.StringType,
-																					Description: `The fields that must be present for the primary field_names to be valid`,
+																					ElementType:        types.StringType,
+																					DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+																					Description:        `Deprecated: use dependencies. Each name is read as a presence-only dependency.`,
 																				},
 																			},
-																			MarkdownDescription: `DependentOn means the fields in field_names are only valid if all fields` + "\n" +
-																				` in dependency_field_names are also present`,
+																			MarkdownDescription: `DependentOn means the fields in field_names are only valid if every` + "\n" +
+																				` dependency is satisfied`,
 																		},
 																		"field_names": schema.ListAttribute{
 																			Computed: true,
@@ -2240,6 +2327,10 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 																					Computed:    true,
 																					Description: `The placeholder field.`,
 																				},
+																				"regex_error_message": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `Shown when the value does not match rules.pattern. Empty uses the default message.`,
+																				},
 																				"rules": schema.SingleNestedAttribute{
 																					Computed: true,
 																					Attributes: map[string]schema.Attribute{
@@ -2491,6 +2582,11 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 																						},
 																					},
 																					Description: `The StringMapRules message.`,
+																				},
+																				"secret": schema.BoolAttribute{
+																					Computed: true,
+																					MarkdownDescription: `If secret, the map's values are write-only and rendered masked. Keys stay` + "\n" +
+																						` readable.`,
 																				},
 																			},
 																			Description: `The StringMapField message.`,
@@ -4158,17 +4254,47 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 																					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
 																				},
 																				Attributes: map[string]schema.Attribute{
+																					"dependencies": schema.ListNestedAttribute{
+																						Computed: true,
+																						PlanModifiers: []planmodifier.List{
+																							speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																						},
+																						NestedObject: schema.NestedAttributeObject{
+																							PlanModifiers: []planmodifier.Object{
+																								speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																							},
+																							Attributes: map[string]schema.Attribute{
+																								"field_name": schema.StringAttribute{
+																									Computed: true,
+																									PlanModifiers: []planmodifier.String{
+																										speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																									},
+																									Description: `The fieldName field.`,
+																								},
+																								"values": schema.ListAttribute{
+																									Computed: true,
+																									PlanModifiers: []planmodifier.List{
+																										speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																									},
+																									ElementType: types.StringType,
+																									Description: `Empty means the field only needs to be filled`,
+																								},
+																							},
+																						},
+																						Description: `The fields that must all be satisfied for the primary field_names to be valid`,
+																					},
 																					"dependency_field_names": schema.ListAttribute{
 																						Computed: true,
 																						PlanModifiers: []planmodifier.List{
 																							speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
 																						},
-																						ElementType: types.StringType,
-																						Description: `The fields that must be present for the primary field_names to be valid`,
+																						ElementType:        types.StringType,
+																						DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+																						Description:        `Deprecated: use dependencies. Each name is read as a presence-only dependency.`,
 																					},
 																				},
-																				MarkdownDescription: `DependentOn means the fields in field_names are only valid if all fields` + "\n" +
-																					` in dependency_field_names are also present`,
+																				MarkdownDescription: `DependentOn means the fields in field_names are only valid if every` + "\n" +
+																					` dependency is satisfied`,
 																			},
 																			"field_names": schema.ListAttribute{
 																				Computed: true,
@@ -4520,6 +4646,10 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 																						Computed:    true,
 																						Description: `The placeholder field.`,
 																					},
+																					"regex_error_message": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `Shown when the value does not match rules.pattern. Empty uses the default message.`,
+																					},
 																					"rules": schema.SingleNestedAttribute{
 																						Computed: true,
 																						Attributes: map[string]schema.Attribute{
@@ -4771,6 +4901,11 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 																							},
 																						},
 																						Description: `The StringMapRules message.`,
+																					},
+																					"secret": schema.BoolAttribute{
+																						Computed: true,
+																						MarkdownDescription: `If secret, the map's values are write-only and rendered masked. Keys stay` + "\n" +
+																							` readable.`,
 																					},
 																				},
 																				Description: `The StringMapField message.`,
@@ -7497,7 +7632,11 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 												},
 												MarkdownDescription: `Ordered conditional routing rules. Evaluated top-to-bottom; the first` + "\n" +
 													` matching rule selects a step sequence from policy_steps. If no rule matches` + "\n" +
-													` (or if this array is empty), the baseline entry in policy_steps is used.`,
+													` (or if this array is empty), the baseline entry in policy_steps is used.` + "\n" +
+													` The public Create and Update APIs enforce the tenant's conditional-rules-per-policy quota` + "\n" +
+													` (default 16), excluding the baseline. Through the public Update API, an existing` + "\n" +
+													` above-quota policy may keep or reduce its rule count, but cannot increase it.` + "\n" +
+													` Contact support to adjust this tenant quota. The rule-count quota is not a policy-size limit.`,
 											},
 											"scope": schema.SingleNestedAttribute{
 												Computed: true,
@@ -7585,6 +7724,65 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 									"action": schema.SingleNestedAttribute{
 										Computed: true,
 										Attributes: map[string]schema.Attribute{
+											"access_profile_component": schema.SingleNestedAttribute{
+												Computed: true,
+												Attributes: map[string]schema.Attribute{
+													"access_profile": schema.SingleNestedAttribute{
+														Computed: true,
+														Attributes: map[string]schema.Attribute{
+															"id": schema.StringAttribute{
+																Computed:    true,
+																Description: `The id field.`,
+															},
+														},
+														Description: `References an access profile (request catalog) by ID.`,
+													},
+													"composition_entitlement": schema.SingleNestedAttribute{
+														Computed: true,
+														Attributes: map[string]schema.Attribute{
+															"app_id": schema.StringAttribute{
+																Computed:    true,
+																Description: `The appId field.`,
+															},
+															"id": schema.StringAttribute{
+																Computed:    true,
+																Description: `The id field.`,
+															},
+														},
+														Description: `The AppEntitlementRef message.`,
+													},
+													"membership_entitlement": schema.SingleNestedAttribute{
+														Computed: true,
+														Attributes: map[string]schema.Attribute{
+															"app_id": schema.StringAttribute{
+																Computed:    true,
+																Description: `The appId field.`,
+															},
+															"id": schema.StringAttribute{
+																Computed:    true,
+																Description: `The id field.`,
+															},
+														},
+														Description: `The AppEntitlementRef message.`,
+													},
+													"membership_rule": schema.SingleNestedAttribute{
+														Computed: true,
+														Attributes: map[string]schema.Attribute{
+															"cel": schema.StringAttribute{
+																Computed:    true,
+																Description: `The expression as of task creation; may be empty.`,
+															},
+														},
+														Description: `The AccessProfileMembershipRule message.`,
+													},
+												},
+												MarkdownDescription: `One component of an access profile's definition that an action task changes.` + "\n" +
+													`` + "\n" +
+													`This message contains a oneof named component. Only a single field of the following list may be set at a time:` + "\n" +
+													`  - compositionEntitlement` + "\n" +
+													`  - membershipRule` + "\n" +
+													`  - membershipEntitlement`,
+											},
 											"action_id": schema.StringAttribute{
 												Computed: true,
 												MarkdownDescription: `The ID of the admin-authored action to execute. Empty for synthesized` + "\n" +
@@ -7648,6 +7846,11 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 															` TaskTypeAction.display_name; repeated here so clients that walk the` + "\n" +
 															` instance see a self-contained view.`,
 													},
+													"request_instructions": schema.StringAttribute{
+														Computed: true,
+														MarkdownDescription: `Instructions for completing the action manually, captured at` + "\n" +
+															` ticket-creation time.`,
+													},
 												},
 												MarkdownDescription: `ActionInstance is the API mirror of the internal immutable snapshot of an` + "\n" +
 													` Action captured on a TaskTypeAction at ticket-creation time.` + "\n" +
@@ -7679,6 +7882,9 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 												Computed: true,
 												Attributes: map[string]schema.Attribute{
 													"duration": schema.StringAttribute{
+														Computed: true,
+													},
+													"fixed_args": schema.SingleNestedAttribute{
 														Computed: true,
 													},
 													"identity_app_user_id": schema.StringAttribute{
@@ -7780,6 +7986,29 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 													` embedded identifiers to build links and title strings without a separate` + "\n" +
 													` Action fetch.`,
 											},
+											"source": schema.SingleNestedAttribute{
+												Computed: true,
+												Attributes: map[string]schema.Attribute{
+													"review": schema.SingleNestedAttribute{
+														Computed: true,
+														Attributes: map[string]schema.Attribute{
+															"access_review_id": schema.StringAttribute{
+																Computed:    true,
+																Description: `The ID of the access review associated with the action task.`,
+															},
+															"cert_ticket_id": schema.StringAttribute{
+																Computed:    true,
+																Description: `The ID of the certify ticket that was denied and created this action task.`,
+															},
+														},
+														Description: `The TaskActionSourceReview message tracks which access review decision created the action task.`,
+													},
+												},
+												MarkdownDescription: `The TaskActionSource message indicates what created an action task.` + "\n" +
+													`` + "\n" +
+													`This message contains a oneof named origin. Only a single field of the following list may be set at a time:` + "\n" +
+													`  - review`,
+											},
 											"tool_call": schema.SingleNestedAttribute{
 												Computed: true,
 												Attributes: map[string]schema.Attribute{
@@ -7866,7 +8095,8 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 											`  - scopeRole` + "\n" +
 											`  - toolCall` + "\n" +
 											`  - finding` + "\n" +
-											`  - credentialIssue`,
+											`  - credentialIssue` + "\n" +
+											`  - accessProfileComponent`,
 									},
 									"certify": schema.SingleNestedAttribute{
 										Computed: true,
@@ -7919,6 +8149,145 @@ func (r *TaskOffboardingResource) Schema(ctx context.Context, req resource.Schem
 													},
 												},
 												Description: `A reference to a specific app resource by its composite key.`,
+											},
+											"review_subject": schema.SingleNestedAttribute{
+												Computed: true,
+												Attributes: map[string]schema.Attribute{
+													"entitlement_access": schema.SingleNestedAttribute{
+														Computed: true,
+														Attributes: map[string]schema.Attribute{
+															"app_user": schema.SingleNestedAttribute{
+																Computed: true,
+																Attributes: map[string]schema.Attribute{
+																	"app_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The ID of the application.`,
+																	},
+																	"id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The ID of the app user.`,
+																	},
+																},
+																Description: `The AppUserRef message.`,
+															},
+															"entitlement": schema.SingleNestedAttribute{
+																Computed: true,
+																Attributes: map[string]schema.Attribute{
+																	"app_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The appId field.`,
+																	},
+																	"id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The id field.`,
+																	},
+																},
+																Description: `The AppEntitlementRef message.`,
+															},
+															"resource": schema.SingleNestedAttribute{
+																Computed: true,
+																Attributes: map[string]schema.Attribute{
+																	"app_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The ID of the app that owns the resource.`,
+																	},
+																	"app_resource_type_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The ID of the resource type that classifies this resource.`,
+																	},
+																	"id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The unique ID of the app resource.`,
+																	},
+																},
+																Description: `A reference to a specific app resource by its composite key.`,
+															},
+														},
+														MarkdownDescription: `Access held by an account or resource principal.` + "\n" +
+															`` + "\n" +
+															`This message contains a oneof named principal. Only a single field of the following list may be set at a time:` + "\n" +
+															`  - appUser` + "\n" +
+															`  - resource`,
+													},
+													"profile_component": schema.SingleNestedAttribute{
+														Computed: true,
+														Attributes: map[string]schema.Attribute{
+															"composition": schema.SingleNestedAttribute{
+																Computed: true,
+																Attributes: map[string]schema.Attribute{
+																	"entitlement": schema.SingleNestedAttribute{
+																		Computed: true,
+																		Attributes: map[string]schema.Attribute{
+																			"app_id": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The appId field.`,
+																			},
+																			"id": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The id field.`,
+																			},
+																		},
+																		Description: `The AppEntitlementRef message.`,
+																	},
+																},
+																MarkdownDescription: `The AccessProfileCompositionReviewItem message.` + "\n" +
+																	`` + "\n" +
+																	`This message contains a oneof named component. Only a single field of the following list may be set at a time:` + "\n" +
+																	`  - entitlement`,
+															},
+															"membership_criteria": schema.SingleNestedAttribute{
+																Computed: true,
+																Attributes: map[string]schema.Attribute{
+																	"membership_cel": schema.StringAttribute{
+																		Computed: true,
+																		MarkdownDescription: `The whole expression under review, without evaluation.` + "\n" +
+																			`This field is part of the ` + "`" + `criterion` + "`" + ` oneof.` + "\n" +
+																			`See the documentation for ` + "`" + `c1.api.task.v1.AccessProfileMembershipCriteriaReviewItem` + "`" + ` for more details.`,
+																	},
+																	"membership_entitlement": schema.SingleNestedAttribute{
+																		Computed: true,
+																		Attributes: map[string]schema.Attribute{
+																			"app_id": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The appId field.`,
+																			},
+																			"id": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The id field.`,
+																			},
+																		},
+																		Description: `The AppEntitlementRef message.`,
+																	},
+																},
+																MarkdownDescription: `The AccessProfileMembershipCriteriaReviewItem message.` + "\n" +
+																	`` + "\n" +
+																	`This message contains a oneof named criterion. Only a single field of the following list may be set at a time:` + "\n" +
+																	`  - membershipCel` + "\n" +
+																	`  - membershipEntitlement`,
+															},
+															"profile": schema.SingleNestedAttribute{
+																Computed: true,
+																Attributes: map[string]schema.Attribute{
+																	"id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The id field.`,
+																	},
+																},
+																Description: `References an access profile (request catalog) by ID.`,
+															},
+														},
+														MarkdownDescription: `A component of the profile's definition.` + "\n" +
+															`` + "\n" +
+															`This message contains a oneof named detail. Only a single field of the following list may be set at a time:` + "\n" +
+															`  - composition` + "\n" +
+															`  - membershipCriteria`,
+													},
+												},
+												MarkdownDescription: `The explicitly stored item under review. Legacy tasks may have no subject.` + "\n" +
+													`` + "\n" +
+													`This message contains a oneof named kind. Only a single field of the following list may be set at a time:` + "\n" +
+													`  - entitlementAccess` + "\n" +
+													`  - profileComponent`,
 											},
 										},
 										MarkdownDescription: `The TaskTypeCertify message indicates that a task is a certify task and all related details.` + "\n" +

@@ -101,14 +101,32 @@ func (r *RequestSchemaDataSource) Schema(ctx context.Context, req datasource.Sch
 						"dependent_on": schema.SingleNestedAttribute{
 							Computed: true,
 							Attributes: map[string]schema.Attribute{
+								"dependencies": schema.ListNestedAttribute{
+									Computed: true,
+									NestedObject: schema.NestedAttributeObject{
+										Attributes: map[string]schema.Attribute{
+											"field_name": schema.StringAttribute{
+												Computed:    true,
+												Description: `The fieldName field.`,
+											},
+											"values": schema.ListAttribute{
+												Computed:    true,
+												ElementType: types.StringType,
+												Description: `Empty means the field only needs to be filled`,
+											},
+										},
+									},
+									Description: `The fields that must all be satisfied for the primary field_names to be valid`,
+								},
 								"dependency_field_names": schema.ListAttribute{
-									Computed:    true,
-									ElementType: types.StringType,
-									Description: `The fields that must be present for the primary field_names to be valid`,
+									Computed:           true,
+									ElementType:        types.StringType,
+									DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+									Description:        `Deprecated: use dependencies. Each name is read as a presence-only dependency.`,
 								},
 							},
-							MarkdownDescription: `DependentOn means the fields in field_names are only valid if all fields` + "\n" +
-								` in dependency_field_names are also present`,
+							MarkdownDescription: `DependentOn means the fields in field_names are only valid if every` + "\n" +
+								` dependency is satisfied`,
 						},
 						"field_names": schema.ListAttribute{
 							Computed:    true,
@@ -448,6 +466,10 @@ func (r *RequestSchemaDataSource) Schema(ctx context.Context, req datasource.Sch
 									Computed:    true,
 									Description: `The placeholder field.`,
 								},
+								"regex_error_message": schema.StringAttribute{
+									Computed:    true,
+									Description: `Shown when the value does not match rules.pattern. Empty uses the default message.`,
+								},
 								"rules": schema.SingleNestedAttribute{
 									Computed: true,
 									Attributes: map[string]schema.Attribute{
@@ -699,6 +721,11 @@ func (r *RequestSchemaDataSource) Schema(ctx context.Context, req datasource.Sch
 										},
 									},
 									Description: `The StringMapRules message.`,
+								},
+								"secret": schema.BoolAttribute{
+									Computed: true,
+									MarkdownDescription: `If secret, the map's values are write-only and rendered masked. Keys stay` + "\n" +
+										` readable.`,
 								},
 							},
 							Description: `The StringMapField message.`,

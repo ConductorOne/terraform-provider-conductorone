@@ -401,6 +401,20 @@ func (r *AccessReviewsDataSourceModel) RefreshFromSharedAccessReviewServiceListR
 							list.AccessReview.ScopeV2.AppSelectionCriteria = nil
 						} else {
 							list.AccessReview.ScopeV2.AppSelectionCriteria = &tfTypes.AppSelectionCriteriaScope{}
+							if listItem.AccessReview.ScopeV2.AppSelectionCriteria.AnnotationMatches != nil {
+								list.AccessReview.ScopeV2.AppSelectionCriteria.AnnotationMatches = []tfTypes.AnnotationMatch{}
+
+								for _, annotationMatchesItem := range listItem.AccessReview.ScopeV2.AppSelectionCriteria.AnnotationMatches {
+									var annotationMatches tfTypes.AnnotationMatch
+
+									annotationMatches.Key = types.StringPointerValue(annotationMatchesItem.Key)
+									annotationMatches.Value = types.StringPointerValue(annotationMatchesItem.Value)
+
+									list.AccessReview.ScopeV2.AppSelectionCriteria.AnnotationMatches = append(list.AccessReview.ScopeV2.AppSelectionCriteria.AnnotationMatches, annotationMatches)
+								}
+							} else {
+								list.AccessReview.ScopeV2.AppSelectionCriteria.AnnotationMatches = nil
+							}
 							if listItem.AccessReview.ScopeV2.AppSelectionCriteria.AppIds != nil {
 								list.AccessReview.ScopeV2.AppSelectionCriteria.AppIds = make([]types.String, 0, len(listItem.AccessReview.ScopeV2.AppSelectionCriteria.AppIds))
 								for _, v := range listItem.AccessReview.ScopeV2.AppSelectionCriteria.AppIds {
@@ -416,6 +430,20 @@ func (r *AccessReviewsDataSourceModel) RefreshFromSharedAccessReviewServiceListR
 								}
 							} else {
 								list.AccessReview.ScopeV2.AppSelectionCriteria.ComplianceFrameworkAttributeValueIds = nil
+							}
+							if listItem.AccessReview.ScopeV2.AppSelectionCriteria.ResourceProfileMatches != nil {
+								list.AccessReview.ScopeV2.AppSelectionCriteria.ResourceProfileMatches = []tfTypes.ResourceProfileMatch{}
+
+								for _, resourceProfileMatchesItem := range listItem.AccessReview.ScopeV2.AppSelectionCriteria.ResourceProfileMatches {
+									var resourceProfileMatches tfTypes.ResourceProfileMatch
+
+									resourceProfileMatches.Key = types.StringPointerValue(resourceProfileMatchesItem.Key)
+									resourceProfileMatches.Value = types.StringPointerValue(resourceProfileMatchesItem.Value)
+
+									list.AccessReview.ScopeV2.AppSelectionCriteria.ResourceProfileMatches = append(list.AccessReview.ScopeV2.AppSelectionCriteria.ResourceProfileMatches, resourceProfileMatches)
+								}
+							} else {
+								list.AccessReview.ScopeV2.AppSelectionCriteria.ResourceProfileMatches = nil
 							}
 							if listItem.AccessReview.ScopeV2.AppSelectionCriteria.ResourceTypeRefs != nil {
 								list.AccessReview.ScopeV2.AppSelectionCriteria.ResourceTypeRefs = []tfTypes.ResourceTypeRef{}
@@ -445,6 +473,77 @@ func (r *AccessReviewsDataSourceModel) RefreshFromSharedAccessReviewServiceListR
 						} else {
 							list.AccessReview.ScopeV2.CelExpression = &tfTypes.CelExpressionScope{}
 							list.AccessReview.ScopeV2.CelExpression.Expression = types.StringPointerValue(listItem.AccessReview.ScopeV2.CelExpression.Expression)
+						}
+						if listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria == nil {
+							list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria = nil
+						} else {
+							list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria = &tfTypes.AppSelectionCriteriaScope{}
+							if listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AnnotationMatches != nil {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AnnotationMatches = []tfTypes.AnnotationMatch{}
+
+								for _, annotationMatchesItem1 := range listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AnnotationMatches {
+									var annotationMatches1 tfTypes.AnnotationMatch
+
+									annotationMatches1.Key = types.StringPointerValue(annotationMatchesItem1.Key)
+									annotationMatches1.Value = types.StringPointerValue(annotationMatchesItem1.Value)
+
+									list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AnnotationMatches = append(list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AnnotationMatches, annotationMatches1)
+								}
+							} else {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AnnotationMatches = nil
+							}
+							if listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AppIds != nil {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AppIds = make([]types.String, 0, len(listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AppIds))
+								for _, v := range listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AppIds {
+									list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AppIds = append(list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AppIds, types.StringValue(v))
+								}
+							} else {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.AppIds = nil
+							}
+							if listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds != nil {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds = make([]types.String, 0, len(listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds))
+								for _, v := range listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds {
+									list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds = append(list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds, types.StringValue(v))
+								}
+							} else {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds = nil
+							}
+							if listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceProfileMatches != nil {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceProfileMatches = []tfTypes.ResourceProfileMatch{}
+
+								for _, resourceProfileMatchesItem1 := range listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceProfileMatches {
+									var resourceProfileMatches1 tfTypes.ResourceProfileMatch
+
+									resourceProfileMatches1.Key = types.StringPointerValue(resourceProfileMatchesItem1.Key)
+									resourceProfileMatches1.Value = types.StringPointerValue(resourceProfileMatchesItem1.Value)
+
+									list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceProfileMatches = append(list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceProfileMatches, resourceProfileMatches1)
+								}
+							} else {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceProfileMatches = nil
+							}
+							if listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceTypeRefs != nil {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceTypeRefs = []tfTypes.ResourceTypeRef{}
+
+								for _, resourceTypeRefsItem1 := range listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceTypeRefs {
+									var resourceTypeRefs1 tfTypes.ResourceTypeRef
+
+									resourceTypeRefs1.AppID = types.StringPointerValue(resourceTypeRefsItem1.AppID)
+									resourceTypeRefs1.ID = types.StringPointerValue(resourceTypeRefsItem1.ID)
+
+									list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceTypeRefs = append(list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceTypeRefs, resourceTypeRefs1)
+								}
+							} else {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.ResourceTypeRefs = nil
+							}
+							if listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds != nil {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds = make([]types.String, 0, len(listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds))
+								for _, v := range listItem.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds {
+									list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds = append(list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds, types.StringValue(v))
+								}
+							} else {
+								list.AccessReview.ScopeV2.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds = nil
+							}
 						}
 						if listItem.AccessReview.ScopeV2.ExcludedResourceTypeSelections == nil {
 							list.AccessReview.ScopeV2.ExcludedResourceTypeSelections = nil
@@ -506,6 +605,7 @@ func (r *AccessReviewsDataSourceModel) RefreshFromSharedAccessReviewServiceListR
 							} else {
 								list.AccessReview.ScopeV2.GrantsByCriteria.TypeFilter = types.StringNull()
 							}
+							list.AccessReview.ScopeV2.GrantsByCriteria.UsedWithinLast = types.StringPointerValue(listItem.AccessReview.ScopeV2.GrantsByCriteria.UsedWithinLast)
 						}
 						if listItem.AccessReview.ScopeV2.PrincipalTypeFilter != nil {
 							list.AccessReview.ScopeV2.PrincipalTypeFilter = types.StringValue(string(*listItem.AccessReview.ScopeV2.PrincipalTypeFilter))

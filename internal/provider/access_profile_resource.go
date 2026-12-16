@@ -121,14 +121,9 @@ func (r *AccessProfileResource) Schema(ctx context.Context, req resource.SchemaR
 					stringplanmodifier.RequiresReplaceIfConfigured(),
 					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
 				},
-				MarkdownDescription: `The type of access profile to create. Leave unset for` + "\n" +
-					` REQUEST_CATALOG_TYPE_CATALOG_AND_BUNDLE, which is what every profile` + "\n" +
-					` created before this field existed is. Setting it requires the` + "\n" +
-					` ACCESS_PROFILE_TYPES feature.` + "\n" +
-					`` + "\n" +
-					` PROFILE is rejected rather than resolved: it is deprecated, has no stored` + "\n" +
-					` counterpart, and shares wire number 2 with the stored BUNDLE, so honoring` + "\n" +
-					` it would silently persist a type the caller did not ask for.` + "\n" +
+				MarkdownDescription: `The type of access profile to create: CATALOG (shown as Catalog in the` + "\n" +
+					` UI), BUNDLE (Role), or CATALOG_AND_BUNDLE (Hybrid). Omit it or send` + "\n" +
+					` UNSPECIFIED to create a Hybrid profile.` + "\n" +
 					`possible known values include one of ["REQUEST_CATALOG_TYPE_UNSPECIFIED", "REQUEST_CATALOG_TYPE_CATALOG", "REQUEST_CATALOG_TYPE_PROFILE", "REQUEST_CATALOG_TYPE_CATALOG_AND_BUNDLE", "REQUEST_CATALOG_TYPE_BUNDLE"]; Requires replacement if changed.`,
 			},
 			"unenrollment_behavior": schema.StringAttribute{

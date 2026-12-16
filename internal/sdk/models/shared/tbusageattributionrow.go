@@ -13,6 +13,8 @@ type TBUsageAttributionRow struct {
 	CacheReadTokens *string `json:"cacheReadTokens,omitempty"`
 	// The cacheWriteTokens field.
 	CacheWriteTokens *string `json:"cacheWriteTokens,omitempty"`
+	// Logical requests cancelled by the client.
+	CancelledRequestCount *string `json:"cancelledRequestCount,omitempty"`
 	// List-price estimate for observed usage in this group, in nano-USD.
 	//  Provider/model usage is priced per served model; long-context rates use
 	//  average input per observed attempt. Missing usage or an unpriced model
@@ -21,6 +23,8 @@ type TBUsageAttributionRow struct {
 	// Logical requests denied by policy, counted in request_count. Set for the
 	//  logical-request dimensions (not PROVIDER, MODEL or CALL_ROLE).
 	DeniedRequestCount *string `json:"deniedRequestCount,omitempty"`
+	// Logical requests that failed without a policy denial or client cancellation.
+	FailedRequestCount *string `json:"failedRequestCount,omitempty"`
 	// PROVIDER and MODEL values include only provider-reported per-attempt usage.
 	InputTokens *string `json:"inputTokens,omitempty"`
 	// Judge (call_role auxiliary) provider attempts that reached a provider on
@@ -38,12 +42,17 @@ type TBUsageAttributionRow struct {
 	JudgeMissingUsageCount *string `json:"judgeMissingUsageCount,omitempty"`
 	// The judgeOutputTokens field.
 	JudgeOutputTokens *string `json:"judgeOutputTokens,omitempty"`
+	// Judge attempts with observed usage but no list price for the served model.
+	JudgeUnpricedAttemptCount *string `json:"judgeUnpricedAttemptCount,omitempty"`
 	// Provider attempts with contact started but no observed token usage.
 	//  Their cost is unknown even when the model has a list price.
 	MissingUsageCallCount *string `json:"missingUsageCallCount,omitempty"`
 	// Complete breakdown of this provider's included models, only for PROVIDER.
 	//  Parent counters include these children; do not sum both for scope totals.
 	ModelBreakdown []TBUsageAttributionModelRow `json:"modelBreakdown,omitempty"`
+	// Recorded root inference flows by outcome class for this group. On model
+	//  rows this is separate from request_count, which counts provider attempts.
+	OutcomeCounts map[string]string `json:"outcomeCounts,omitempty"`
 	// The outputTokens field.
 	OutputTokens *string `json:"outputTokens,omitempty"`
 	// Logical root requests except for PROVIDER and MODEL, where this counts
@@ -79,6 +88,13 @@ func (t *TBUsageAttributionRow) GetCacheWriteTokens() *string {
 	return t.CacheWriteTokens
 }
 
+func (t *TBUsageAttributionRow) GetCancelledRequestCount() *string {
+	if t == nil {
+		return nil
+	}
+	return t.CancelledRequestCount
+}
+
 func (t *TBUsageAttributionRow) GetCostNanoUsd() *string {
 	if t == nil {
 		return nil
@@ -91,6 +107,13 @@ func (t *TBUsageAttributionRow) GetDeniedRequestCount() *string {
 		return nil
 	}
 	return t.DeniedRequestCount
+}
+
+func (t *TBUsageAttributionRow) GetFailedRequestCount() *string {
+	if t == nil {
+		return nil
+	}
+	return t.FailedRequestCount
 }
 
 func (t *TBUsageAttributionRow) GetInputTokens() *string {
@@ -135,6 +158,13 @@ func (t *TBUsageAttributionRow) GetJudgeOutputTokens() *string {
 	return t.JudgeOutputTokens
 }
 
+func (t *TBUsageAttributionRow) GetJudgeUnpricedAttemptCount() *string {
+	if t == nil {
+		return nil
+	}
+	return t.JudgeUnpricedAttemptCount
+}
+
 func (t *TBUsageAttributionRow) GetMissingUsageCallCount() *string {
 	if t == nil {
 		return nil
@@ -147,6 +177,13 @@ func (t *TBUsageAttributionRow) GetModelBreakdown() []TBUsageAttributionModelRow
 		return nil
 	}
 	return t.ModelBreakdown
+}
+
+func (t *TBUsageAttributionRow) GetOutcomeCounts() map[string]string {
+	if t == nil {
+		return nil
+	}
+	return t.OutcomeCounts
 }
 
 func (t *TBUsageAttributionRow) GetOutputTokens() *string {

@@ -2,29 +2,31 @@
 
 package shared
 
-// Outcome - The outcome field.
-type Outcome string
+// EdgeEgressHostVerdictOutcome - The outcome field.
+type EdgeEgressHostVerdictOutcome string
 
 const (
-	OutcomeEdgeEgressEvaluationOutcomeUnspecified        Outcome = "EDGE_EGRESS_EVALUATION_OUTCOME_UNSPECIFIED"
-	OutcomeEdgeEgressEvaluationOutcomeNotRestricted      Outcome = "EDGE_EGRESS_EVALUATION_OUTCOME_NOT_RESTRICTED"
-	OutcomeEdgeEgressEvaluationOutcomeMatchedRule        Outcome = "EDGE_EGRESS_EVALUATION_OUTCOME_MATCHED_RULE"
-	OutcomeEdgeEgressEvaluationOutcomeDefaultDeny        Outcome = "EDGE_EGRESS_EVALUATION_OUTCOME_DEFAULT_DENY"
-	OutcomeEdgeEgressEvaluationOutcomeInvalidHost        Outcome = "EDGE_EGRESS_EVALUATION_OUTCOME_INVALID_HOST"
-	OutcomeEdgeEgressEvaluationOutcomeUnresolvedDenyRule Outcome = "EDGE_EGRESS_EVALUATION_OUTCOME_UNRESOLVED_DENY_RULE"
-	OutcomeEdgeEgressEvaluationOutcomeSsrfBlocked        Outcome = "EDGE_EGRESS_EVALUATION_OUTCOME_SSRF_BLOCKED"
-	OutcomeEdgeEgressEvaluationOutcomeDelegatedToAuthzen Outcome = "EDGE_EGRESS_EVALUATION_OUTCOME_DELEGATED_TO_AUTHZEN"
+	EdgeEgressHostVerdictOutcomeEdgeEgressEvaluationOutcomeUnspecified        EdgeEgressHostVerdictOutcome = "EDGE_EGRESS_EVALUATION_OUTCOME_UNSPECIFIED"
+	EdgeEgressHostVerdictOutcomeEdgeEgressEvaluationOutcomeNotRestricted      EdgeEgressHostVerdictOutcome = "EDGE_EGRESS_EVALUATION_OUTCOME_NOT_RESTRICTED"
+	EdgeEgressHostVerdictOutcomeEdgeEgressEvaluationOutcomeMatchedRule        EdgeEgressHostVerdictOutcome = "EDGE_EGRESS_EVALUATION_OUTCOME_MATCHED_RULE"
+	EdgeEgressHostVerdictOutcomeEdgeEgressEvaluationOutcomeDefaultDeny        EdgeEgressHostVerdictOutcome = "EDGE_EGRESS_EVALUATION_OUTCOME_DEFAULT_DENY"
+	EdgeEgressHostVerdictOutcomeEdgeEgressEvaluationOutcomeInvalidHost        EdgeEgressHostVerdictOutcome = "EDGE_EGRESS_EVALUATION_OUTCOME_INVALID_HOST"
+	EdgeEgressHostVerdictOutcomeEdgeEgressEvaluationOutcomeUnresolvedDenyRule EdgeEgressHostVerdictOutcome = "EDGE_EGRESS_EVALUATION_OUTCOME_UNRESOLVED_DENY_RULE"
+	EdgeEgressHostVerdictOutcomeEdgeEgressEvaluationOutcomeSsrfBlocked        EdgeEgressHostVerdictOutcome = "EDGE_EGRESS_EVALUATION_OUTCOME_SSRF_BLOCKED"
+	EdgeEgressHostVerdictOutcomeEdgeEgressEvaluationOutcomeDelegatedToAuthzen EdgeEgressHostVerdictOutcome = "EDGE_EGRESS_EVALUATION_OUTCOME_DELEGATED_TO_AUTHZEN"
+	EdgeEgressHostVerdictOutcomeEdgeEgressEvaluationOutcomeRequestGated       EdgeEgressHostVerdictOutcome = "EDGE_EGRESS_EVALUATION_OUTCOME_REQUEST_GATED"
+	EdgeEgressHostVerdictOutcomeEdgeEgressEvaluationOutcomeDefaultAllow       EdgeEgressHostVerdictOutcome = "EDGE_EGRESS_EVALUATION_OUTCOME_DEFAULT_ALLOW"
 )
 
-func (e Outcome) ToPointer() *Outcome {
+func (e EdgeEgressHostVerdictOutcome) ToPointer() *EdgeEgressHostVerdictOutcome {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Outcome) IsExact() bool {
+func (e *EdgeEgressHostVerdictOutcome) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "EDGE_EGRESS_EVALUATION_OUTCOME_UNSPECIFIED", "EDGE_EGRESS_EVALUATION_OUTCOME_NOT_RESTRICTED", "EDGE_EGRESS_EVALUATION_OUTCOME_MATCHED_RULE", "EDGE_EGRESS_EVALUATION_OUTCOME_DEFAULT_DENY", "EDGE_EGRESS_EVALUATION_OUTCOME_INVALID_HOST", "EDGE_EGRESS_EVALUATION_OUTCOME_UNRESOLVED_DENY_RULE", "EDGE_EGRESS_EVALUATION_OUTCOME_SSRF_BLOCKED", "EDGE_EGRESS_EVALUATION_OUTCOME_DELEGATED_TO_AUTHZEN":
+		case "EDGE_EGRESS_EVALUATION_OUTCOME_UNSPECIFIED", "EDGE_EGRESS_EVALUATION_OUTCOME_NOT_RESTRICTED", "EDGE_EGRESS_EVALUATION_OUTCOME_MATCHED_RULE", "EDGE_EGRESS_EVALUATION_OUTCOME_DEFAULT_DENY", "EDGE_EGRESS_EVALUATION_OUTCOME_INVALID_HOST", "EDGE_EGRESS_EVALUATION_OUTCOME_UNRESOLVED_DENY_RULE", "EDGE_EGRESS_EVALUATION_OUTCOME_SSRF_BLOCKED", "EDGE_EGRESS_EVALUATION_OUTCOME_DELEGATED_TO_AUTHZEN", "EDGE_EGRESS_EVALUATION_OUTCOME_REQUEST_GATED", "EDGE_EGRESS_EVALUATION_OUTCOME_DEFAULT_ALLOW":
 			return true
 		}
 	}
@@ -52,9 +54,11 @@ type EdgeEgressHostVerdict struct {
 	// Zero-based index of the deciding rule, or -1 when no rule decided.
 	MatchedRuleIndex *int `json:"matchedRuleIndex,omitempty"`
 	// The outcome field.
-	Outcome *Outcome `json:"outcome,omitempty"`
+	Outcome *EdgeEgressHostVerdictOutcome `json:"outcome,omitempty"`
 	// Every rule whose pattern matches the host, in rule order.
 	RuleMatches []EdgeEgressRuleMatch `json:"ruleMatches,omitempty"`
+	// True when no ordered rule decides and the unmatched default applies.
+	UnmatchedRuleApplied *bool `json:"unmatchedRuleApplied,omitempty"`
 }
 
 func (e *EdgeEgressHostVerdict) GetAllowed() *bool {
@@ -99,7 +103,7 @@ func (e *EdgeEgressHostVerdict) GetMatchedRuleIndex() *int {
 	return e.MatchedRuleIndex
 }
 
-func (e *EdgeEgressHostVerdict) GetOutcome() *Outcome {
+func (e *EdgeEgressHostVerdict) GetOutcome() *EdgeEgressHostVerdictOutcome {
 	if e == nil {
 		return nil
 	}
@@ -111,4 +115,11 @@ func (e *EdgeEgressHostVerdict) GetRuleMatches() []EdgeEgressRuleMatch {
 		return nil
 	}
 	return e.RuleMatches
+}
+
+func (e *EdgeEgressHostVerdict) GetUnmatchedRuleApplied() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.UnmatchedRuleApplied
 }

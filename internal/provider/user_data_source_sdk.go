@@ -255,6 +255,7 @@ func (r *UserDataSourceModel) RefreshFromSharedUser(ctx context.Context, resp *s
 		} else {
 			r.ManagerSources = nil
 		}
+		r.MergedIntoUserID = types.StringPointerValue(resp.MergedIntoUserID)
 		if resp.Origin != nil {
 			r.Origin = types.StringValue(string(*resp.Origin))
 		} else {

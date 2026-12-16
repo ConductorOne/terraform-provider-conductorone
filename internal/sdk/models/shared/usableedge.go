@@ -4,7 +4,7 @@ package shared
 
 // UsableEdge is the secret-free connection target authorized for the calling person.
 //
-//	It excludes policy, routes, credential configuration, and administrative identities.
+//	It excludes policy, upstream targets, credential configuration, and administrative identities.
 type UsableEdge struct {
 	// Whether short-lived inference Bearer credentials are enabled. False when
 	//  no authorized inference resource is returned.
@@ -17,6 +17,10 @@ type UsableEdge struct {
 	GrantedScopes []string `json:"grantedScopes,omitempty"`
 	// Identifier of this Edge.
 	ID *string `json:"id,omitempty"`
+	// Inference routes (models) the caller can name on this Edge, in the Edge's
+	//  route order. Set only when an inference resource is returned, and only while
+	//  every route of the Edge is live; empty otherwise.
+	InferenceRoutes []UsableEdgeInferenceRoute `json:"inferenceRoutes,omitempty"`
 	// Audience to use when exchanging a token for this Edge.
 	TokenAudience  *string             `json:"tokenAudience,omitempty"`
 	TokenResources *EdgeTokenResources `json:"tokenResources,omitempty"`
@@ -55,6 +59,13 @@ func (u *UsableEdge) GetID() *string {
 		return nil
 	}
 	return u.ID
+}
+
+func (u *UsableEdge) GetInferenceRoutes() []UsableEdgeInferenceRoute {
+	if u == nil {
+		return nil
+	}
+	return u.InferenceRoutes
 }
 
 func (u *UsableEdge) GetTokenAudience() *string {

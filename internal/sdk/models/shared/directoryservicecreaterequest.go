@@ -13,6 +13,7 @@ type DirectoryServiceCreateRequest struct {
 	AppID         *string                    `json:"appId,omitempty"`
 	CelExpression *DirectoryAccountFilterCel `json:"celExpression,omitempty"`
 	MergeConfig   *DirectoryMergeConfig      `json:"mergeConfig,omitempty"`
+	MergeRules    *DirectoryMergeRuleList    `json:"mergeRules,omitempty"`
 }
 
 func (d *DirectoryServiceCreateRequest) GetAll() *DirectoryAccountFilterAll {
@@ -41,4 +42,11 @@ func (d *DirectoryServiceCreateRequest) GetMergeConfig() *DirectoryMergeConfig {
 		return nil
 	}
 	return d.MergeConfig
+}
+
+func (d *DirectoryServiceCreateRequest) GetMergeRules() *DirectoryMergeRuleList {
+	if d == nil {
+		return nil
+	}
+	return d.MergeRules
 }

@@ -5,6 +5,7 @@ package provider
 import (
 	"context"
 	"github.com/conductorone/terraform-provider-conductorone/internal/provider/typeconvert"
+	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/operations"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/shared"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -15,7 +16,6 @@ func (r *FunctionResourceModel) RefreshFromSharedFunction(ctx context.Context, r
 	var diags diag.Diagnostics
 
 	if resp != nil {
-		r.BrowserEnabled = types.BoolPointerValue(resp.BrowserEnabled)
 		r.CompileError = types.StringPointerValue(resp.CompileError)
 		if resp.CompileStatus != nil {
 			r.CompileStatus = types.StringValue(string(*resp.CompileStatus))
@@ -42,6 +42,18 @@ func (r *FunctionResourceModel) RefreshFromSharedFunction(ctx context.Context, r
 		}
 		r.ID = types.StringPointerValue(resp.ID)
 		r.IsDraft = types.BoolPointerValue(resp.IsDraft)
+		if resp.NetworkConfig == nil {
+			r.NetworkConfig = nil
+		} else {
+			r.NetworkConfig = &tfTypes.FunctionNetworkConfig{}
+			r.NetworkConfig.AppID = types.StringPointerValue(resp.NetworkConfig.AppID)
+			r.NetworkConfig.EdgeID = types.StringPointerValue(resp.NetworkConfig.EdgeID)
+			if resp.NetworkConfig.Mode != nil {
+				r.NetworkConfig.Mode = types.StringValue(string(*resp.NetworkConfig.Mode))
+			} else {
+				r.NetworkConfig.Mode = types.StringNull()
+			}
+		}
 		if resp.OutboundNetworkAllowlist != nil {
 			r.OutboundNetworkAllowlist = make([]types.String, 0, len(resp.OutboundNetworkAllowlist))
 			for _, v := range resp.OutboundNetworkAllowlist {
@@ -174,12 +186,6 @@ func (r *FunctionResourceModel) ToOperationsC1APIFunctionsV1FunctionsServiceGetF
 func (r *FunctionResourceModel) ToSharedFunctionInput(ctx context.Context) (*shared.FunctionInput, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	browserEnabled := new(bool)
-	if !r.BrowserEnabled.IsUnknown() && !r.BrowserEnabled.IsNull() {
-		*browserEnabled = r.BrowserEnabled.ValueBool()
-	} else {
-		browserEnabled = nil
-	}
 	description := new(string)
 	if !r.Description.IsUnknown() && !r.Description.IsNull() {
 		*description = r.Description.ValueString()
@@ -216,6 +222,32 @@ func (r *FunctionResourceModel) ToSharedFunctionInput(ctx context.Context) (*sha
 	} else {
 		isDraft = nil
 	}
+	var networkConfig *shared.FunctionNetworkConfig
+	if r.NetworkConfig != nil {
+		appID := new(string)
+		if !r.NetworkConfig.AppID.IsUnknown() && !r.NetworkConfig.AppID.IsNull() {
+			*appID = r.NetworkConfig.AppID.ValueString()
+		} else {
+			appID = nil
+		}
+		edgeID := new(string)
+		if !r.NetworkConfig.EdgeID.IsUnknown() && !r.NetworkConfig.EdgeID.IsNull() {
+			*edgeID = r.NetworkConfig.EdgeID.ValueString()
+		} else {
+			edgeID = nil
+		}
+		mode := new(shared.FunctionNetworkConfigMode)
+		if !r.NetworkConfig.Mode.IsUnknown() && !r.NetworkConfig.Mode.IsNull() {
+			*mode = shared.FunctionNetworkConfigMode(r.NetworkConfig.Mode.ValueString())
+		} else {
+			mode = nil
+		}
+		networkConfig = &shared.FunctionNetworkConfig{
+			AppID:  appID,
+			EdgeID: edgeID,
+			Mode:   mode,
+		}
+	}
 	var outboundNetworkAllowlist []string
 	if r.OutboundNetworkAllowlist != nil {
 		outboundNetworkAllowlist = make([]string, 0, len(r.OutboundNetworkAllowlist))
@@ -250,13 +282,13 @@ func (r *FunctionResourceModel) ToSharedFunctionInput(ctx context.Context) (*sha
 		secret[secretKey] = secretInst
 	}
 	out := shared.FunctionInput{
-		BrowserEnabled:           browserEnabled,
 		Description:              description,
 		DisplayName:              displayName,
 		FunctionType:             functionType,
 		Head:                     head,
 		ID:                       id,
 		IsDraft:                  isDraft,
+		NetworkConfig:            networkConfig,
 		OutboundNetworkAllowlist: outboundNetworkAllowlist,
 		ProvisionedConcurrency:   provisionedConcurrency,
 		PublishedCommitID:        publishedCommitID,
@@ -270,12 +302,6 @@ func (r *FunctionResourceModel) ToSharedFunctionInput(ctx context.Context) (*sha
 func (r *FunctionResourceModel) ToSharedFunctionsServiceCreateFunctionRequest(ctx context.Context) (*shared.FunctionsServiceCreateFunctionRequest, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	browserEnabled := new(bool)
-	if !r.BrowserEnabled.IsUnknown() && !r.BrowserEnabled.IsNull() {
-		*browserEnabled = r.BrowserEnabled.ValueBool()
-	} else {
-		browserEnabled = nil
-	}
 	commitMessage := new(string)
 	if !r.CommitMessage.IsUnknown() && !r.CommitMessage.IsNull() {
 		*commitMessage = r.CommitMessage.ValueString()
@@ -308,7 +334,6 @@ func (r *FunctionResourceModel) ToSharedFunctionsServiceCreateFunctionRequest(ct
 		initialContent[initialContentKey] = initialContentInst
 	}
 	out := shared.FunctionsServiceCreateFunctionRequest{
-		BrowserEnabled: browserEnabled,
 		CommitMessage:  commitMessage,
 		Description:    description,
 		DisplayName:    displayName,

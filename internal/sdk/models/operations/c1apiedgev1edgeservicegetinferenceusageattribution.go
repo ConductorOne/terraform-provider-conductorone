@@ -11,9 +11,11 @@ import (
 type C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket string
 
 const (
-	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucketTbTimeBucketUnspecified C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket = "TB_TIME_BUCKET_UNSPECIFIED"
-	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucketTbTimeBucketHour        C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket = "TB_TIME_BUCKET_HOUR"
-	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucketTbTimeBucketDay         C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket = "TB_TIME_BUCKET_DAY"
+	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucketTbTimeBucketUnspecified    C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket = "TB_TIME_BUCKET_UNSPECIFIED"
+	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucketTbTimeBucketHour           C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket = "TB_TIME_BUCKET_HOUR"
+	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucketTbTimeBucketDay            C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket = "TB_TIME_BUCKET_DAY"
+	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucketTbTimeBucketFiveMinutes    C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket = "TB_TIME_BUCKET_FIVE_MINUTES"
+	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucketTbTimeBucketFifteenMinutes C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket = "TB_TIME_BUCKET_FIFTEEN_MINUTES"
 )
 
 func (e C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket) ToPointer() *C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket {
@@ -24,7 +26,7 @@ func (e C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket) ToPo
 func (e *C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionQueryParamBucket) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "TB_TIME_BUCKET_UNSPECIFIED", "TB_TIME_BUCKET_HOUR", "TB_TIME_BUCKET_DAY":
+		case "TB_TIME_BUCKET_UNSPECIFIED", "TB_TIME_BUCKET_HOUR", "TB_TIME_BUCKET_DAY", "TB_TIME_BUCKET_FIVE_MINUTES", "TB_TIME_BUCKET_FIFTEEN_MINUTES":
 			return true
 		}
 	}

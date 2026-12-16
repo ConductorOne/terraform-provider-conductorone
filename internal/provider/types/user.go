@@ -30,6 +30,7 @@ type User struct {
 	JobTitleSources         []UserAttributeMappingSource `tfsdk:"job_title_sources"`
 	ManagerIds              []types.String               `tfsdk:"manager_ids"`
 	ManagerSources          []UserAttributeMappingSource `tfsdk:"manager_sources"`
+	MergedIntoUserID        types.String                 `tfsdk:"merged_into_user_id"`
 	Origin                  types.String                 `tfsdk:"origin"`
 	Profile                 *UserProfile                 `tfsdk:"profile"`
 	RoleIds                 []types.String               `tfsdk:"role_ids"`

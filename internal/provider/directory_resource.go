@@ -36,6 +36,7 @@ type DirectoryResourceModel struct {
 	DirectoryView *tfTypes.DirectoryView                        `tfsdk:"directory_view"`
 	Expanded      []tfTypes.DirectoryServiceGetResponseExpanded `tfsdk:"expanded"`
 	MergeConfig   *tfTypes.DirectoryMergeConfig                 `tfsdk:"merge_config"`
+	MergeRules    *tfTypes.DirectoryMergeRuleList               `tfsdk:"merge_rules"`
 }
 
 func (r *DirectoryResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -161,6 +162,65 @@ func (r *DirectoryResource) Schema(ctx context.Context, req resource.SchemaReque
 					},
 				},
 				Description: `DirectoryMergeConfig configures how AppUsers from this directory are matched to C1 Users.`,
+			},
+			"merge_rules": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"rules": schema.ListNestedAttribute{
+						Optional: true,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"builtin": schema.SingleNestedAttribute{
+									Optional: true,
+									Attributes: map[string]schema.Attribute{
+										"kind": schema.StringAttribute{
+											Optional:    true,
+											Description: `Which built-in rule this is. possible known values include one of ["DIRECTORY_MERGE_BUILTIN_KIND_UNSPECIFIED", "DIRECTORY_MERGE_BUILTIN_KIND_PRIMARY_EMAIL", "DIRECTORY_MERGE_BUILTIN_KIND_ADDITIONAL_EMAILS", "DIRECTORY_MERGE_BUILTIN_KIND_PRIMARY_EMAIL_NORMALIZED"]`,
+										},
+									},
+									Description: `DirectoryMergeBuiltinRule is a built-in rule. Matching is done natively.`,
+								},
+								"custom": schema.SingleNestedAttribute{
+									Optional: true,
+									Attributes: map[string]schema.Attribute{
+										"app_user_key_cel": schema.StringAttribute{
+											Optional:    true,
+											Description: `A CEL expression over ` + "`" + `account` + "`" + ` returning a string or list of strings. Required.`,
+										},
+										"description": schema.StringAttribute{
+											Optional:    true,
+											Description: `Optional.`,
+										},
+										"display_name": schema.StringAttribute{
+											Optional:    true,
+											Description: `Required. Unique among the directory's rules, ignoring case.`,
+										},
+										"user_key_cel": schema.StringAttribute{
+											Optional:    true,
+											Description: `A CEL expression over ` + "`" + `subject` + "`" + ` returning a string or list of strings. Required.`,
+										},
+									},
+									MarkdownDescription: `DirectoryMergeCustomRule is a custom rule defined by a pair of CEL expressions whose keys are compared` + "\n" +
+										` exactly as returned.`,
+								},
+								"enabled": schema.BoolAttribute{
+									Optional: true,
+									MarkdownDescription: `Whether the rule runs. SetDirectoryMergeRules replaces the whole list, so send it for every rule; an` + "\n" +
+										` omitted value turns the rule off.`,
+								},
+								"id": schema.StringAttribute{
+									Optional: true,
+									MarkdownDescription: `The rule ID. Built-in rules use the fixed IDs "builtin_primary_email",` + "\n" +
+										` "builtin_additional_emails" and "builtin_primary_email_normalized"; they may omit it in requests.` + "\n" +
+										` Leave empty to create a custom rule.`,
+								},
+							},
+						},
+						MarkdownDescription: `Every rule in the desired evaluation order, built-in rules included. Same rules and limits as` + "\n" +
+							` SetDirectoryMergeRulesRequest.rules.`,
+					},
+				},
+				Description: `DirectoryMergeRuleList wraps a full rule list so a request can tell "unchanged" (absent) from a new list.`,
 			},
 		},
 	}

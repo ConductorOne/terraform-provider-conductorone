@@ -9,9 +9,19 @@ resource "conductorone_access_conflict" "my_access_conflict" {
       ]
     }
     slack_notifications = {
-      channel_id   = "...my_channel_id..."
-      channel_name = "...my_channel_name..."
-      enabled      = true
+      allow_private_channel_fallback = true
+      channel_id                     = "...my_channel_id..."
+      channel_name                   = "...my_channel_name..."
+      enabled                        = true
     }
   }
+  rule = {
+    holds_a_without_b = {
+      # ...
+    }
+    holds_both = {
+      # ...
+    }
+  }
+  severity = "FINDING_SEVERITY_UNSPECIFIED"
 }

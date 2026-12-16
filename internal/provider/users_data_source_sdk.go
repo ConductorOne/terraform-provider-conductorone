@@ -264,6 +264,7 @@ func (r *UsersDataSourceModel) RefreshFromSharedSearchUsersResponse(ctx context.
 					} else {
 						list.User.ManagerSources = nil
 					}
+					list.User.MergedIntoUserID = types.StringPointerValue(listItem.User.MergedIntoUserID)
 					if listItem.User.Origin != nil {
 						list.User.Origin = types.StringValue(string(*listItem.User.Origin))
 					} else {

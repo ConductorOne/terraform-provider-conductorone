@@ -11,9 +11,11 @@ import (
 type C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket string
 
 const (
-	C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucketTbTimeBucketUnspecified C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket = "TB_TIME_BUCKET_UNSPECIFIED"
-	C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucketTbTimeBucketHour        C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket = "TB_TIME_BUCKET_HOUR"
-	C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucketTbTimeBucketDay         C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket = "TB_TIME_BUCKET_DAY"
+	C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucketTbTimeBucketUnspecified    C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket = "TB_TIME_BUCKET_UNSPECIFIED"
+	C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucketTbTimeBucketHour           C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket = "TB_TIME_BUCKET_HOUR"
+	C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucketTbTimeBucketDay            C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket = "TB_TIME_BUCKET_DAY"
+	C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucketTbTimeBucketFiveMinutes    C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket = "TB_TIME_BUCKET_FIVE_MINUTES"
+	C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucketTbTimeBucketFifteenMinutes C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket = "TB_TIME_BUCKET_FIFTEEN_MINUTES"
 )
 
 func (e C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket) ToPointer() *C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket {
@@ -24,7 +26,7 @@ func (e C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket) To
 func (e *C1APIEdgeV1EdgeServiceGetInferenceUsageSummaryRollupQueryParamBucket) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "TB_TIME_BUCKET_UNSPECIFIED", "TB_TIME_BUCKET_HOUR", "TB_TIME_BUCKET_DAY":
+		case "TB_TIME_BUCKET_UNSPECIFIED", "TB_TIME_BUCKET_HOUR", "TB_TIME_BUCKET_DAY", "TB_TIME_BUCKET_FIVE_MINUTES", "TB_TIME_BUCKET_FIFTEEN_MINUTES":
 			return true
 		}
 	}

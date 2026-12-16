@@ -30,7 +30,19 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 			r.TaskView.ApproversPath = types.StringPointerValue(resp.TaskView.ApproversPath)
 			r.TaskView.AppUserLastUsagePath = types.StringPointerValue(resp.TaskView.AppUserLastUsagePath)
 			r.TaskView.AppUserPath = types.StringPointerValue(resp.TaskView.AppUserPath)
+			if resp.TaskView.Attention == nil {
+				r.TaskView.Attention = nil
+			} else {
+				r.TaskView.Attention = &tfTypes.TaskAttention{}
+				r.TaskView.Attention.AttentionAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Attention.AttentionAt))
+				if resp.TaskView.Attention.Cause != nil {
+					r.TaskView.Attention.Cause = types.StringValue(string(*resp.TaskView.Attention.Cause))
+				} else {
+					r.TaskView.Attention.Cause = types.StringNull()
+				}
+			}
 			r.TaskView.CreatedByUserPath = types.StringPointerValue(resp.TaskView.CreatedByUserPath)
+			r.TaskView.CredentialIssuePath = types.StringPointerValue(resp.TaskView.CredentialIssuePath)
 			r.TaskView.EntitlementsPath = types.StringPointerValue(resp.TaskView.EntitlementsPath)
 			r.TaskView.IdentityUserPath = types.StringPointerValue(resp.TaskView.IdentityUserPath)
 			r.TaskView.InsightsPath = types.StringPointerValue(resp.TaskView.InsightsPath)
@@ -153,6 +165,27 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 								fieldRelationships.DependentOn = nil
 							} else {
 								fieldRelationships.DependentOn = &tfTypes.DependentOn{}
+								if fieldRelationshipsItem.DependentOn.Dependencies != nil {
+									fieldRelationships.DependentOn.Dependencies = []tfTypes.Dependency{}
+
+									for _, dependenciesItem := range fieldRelationshipsItem.DependentOn.Dependencies {
+										var dependencies tfTypes.Dependency
+
+										dependencies.FieldName = types.StringPointerValue(dependenciesItem.FieldName)
+										if dependenciesItem.Values != nil {
+											dependencies.Values = make([]types.String, 0, len(dependenciesItem.Values))
+											for _, v := range dependenciesItem.Values {
+												dependencies.Values = append(dependencies.Values, types.StringValue(v))
+											}
+										} else {
+											dependencies.Values = nil
+										}
+
+										fieldRelationships.DependentOn.Dependencies = append(fieldRelationships.DependentOn.Dependencies, dependencies)
+									}
+								} else {
+									fieldRelationships.DependentOn.Dependencies = nil
+								}
 								if fieldRelationshipsItem.DependentOn.DependencyFieldNames != nil {
 									fieldRelationships.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem.DependentOn.DependencyFieldNames))
 									for _, v := range fieldRelationshipsItem.DependentOn.DependencyFieldNames {
@@ -367,6 +400,7 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 									}
 								}
 								fields.StringField.Placeholder = types.StringPointerValue(fieldsItem.StringField.Placeholder)
+								fields.StringField.RegexErrorMessage = types.StringPointerValue(fieldsItem.StringField.RegexErrorMessage)
 								if fieldsItem.StringField.Rules == nil {
 									fields.StringField.Rules = nil
 								} else {
@@ -466,6 +500,7 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 									fields.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem.StringMapField.Rules.IsRequired)
 									fields.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem.StringMapField.Rules.ValidateEmpty)
 								}
+								fields.StringMapField.Secret = types.BoolPointerValue(fieldsItem.StringMapField.Secret)
 							}
 							if fieldsItem.UserConfig == nil {
 								fields.UserConfig = nil
@@ -1101,6 +1136,27 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 											fieldRelationships1.DependentOn = nil
 										} else {
 											fieldRelationships1.DependentOn = &tfTypes.DependentOn{}
+											if fieldRelationshipsItem1.DependentOn.Dependencies != nil {
+												fieldRelationships1.DependentOn.Dependencies = []tfTypes.Dependency{}
+
+												for _, dependenciesItem1 := range fieldRelationshipsItem1.DependentOn.Dependencies {
+													var dependencies1 tfTypes.Dependency
+
+													dependencies1.FieldName = types.StringPointerValue(dependenciesItem1.FieldName)
+													if dependenciesItem1.Values != nil {
+														dependencies1.Values = make([]types.String, 0, len(dependenciesItem1.Values))
+														for _, v := range dependenciesItem1.Values {
+															dependencies1.Values = append(dependencies1.Values, types.StringValue(v))
+														}
+													} else {
+														dependencies1.Values = nil
+													}
+
+													fieldRelationships1.DependentOn.Dependencies = append(fieldRelationships1.DependentOn.Dependencies, dependencies1)
+												}
+											} else {
+												fieldRelationships1.DependentOn.Dependencies = nil
+											}
 											if fieldRelationshipsItem1.DependentOn.DependencyFieldNames != nil {
 												fieldRelationships1.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem1.DependentOn.DependencyFieldNames))
 												for _, v := range fieldRelationshipsItem1.DependentOn.DependencyFieldNames {
@@ -1315,6 +1371,7 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 												}
 											}
 											fields1.StringField.Placeholder = types.StringPointerValue(fieldsItem1.StringField.Placeholder)
+											fields1.StringField.RegexErrorMessage = types.StringPointerValue(fieldsItem1.StringField.RegexErrorMessage)
 											if fieldsItem1.StringField.Rules == nil {
 												fields1.StringField.Rules = nil
 											} else {
@@ -1414,6 +1471,7 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 												fields1.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem1.StringMapField.Rules.IsRequired)
 												fields1.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem1.StringMapField.Rules.ValidateEmpty)
 											}
+											fields1.StringMapField.Secret = types.BoolPointerValue(fieldsItem1.StringMapField.Secret)
 										}
 										if fieldsItem1.UserConfig == nil {
 											fields1.UserConfig = nil
@@ -2446,6 +2504,27 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 												fieldRelationships2.DependentOn = nil
 											} else {
 												fieldRelationships2.DependentOn = &tfTypes.DependentOn{}
+												if fieldRelationshipsItem2.DependentOn.Dependencies != nil {
+													fieldRelationships2.DependentOn.Dependencies = []tfTypes.Dependency{}
+
+													for _, dependenciesItem2 := range fieldRelationshipsItem2.DependentOn.Dependencies {
+														var dependencies2 tfTypes.Dependency
+
+														dependencies2.FieldName = types.StringPointerValue(dependenciesItem2.FieldName)
+														if dependenciesItem2.Values != nil {
+															dependencies2.Values = make([]types.String, 0, len(dependenciesItem2.Values))
+															for _, v := range dependenciesItem2.Values {
+																dependencies2.Values = append(dependencies2.Values, types.StringValue(v))
+															}
+														} else {
+															dependencies2.Values = nil
+														}
+
+														fieldRelationships2.DependentOn.Dependencies = append(fieldRelationships2.DependentOn.Dependencies, dependencies2)
+													}
+												} else {
+													fieldRelationships2.DependentOn.Dependencies = nil
+												}
 												if fieldRelationshipsItem2.DependentOn.DependencyFieldNames != nil {
 													fieldRelationships2.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem2.DependentOn.DependencyFieldNames))
 													for _, v := range fieldRelationshipsItem2.DependentOn.DependencyFieldNames {
@@ -2660,6 +2739,7 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 													}
 												}
 												fields2.StringField.Placeholder = types.StringPointerValue(fieldsItem2.StringField.Placeholder)
+												fields2.StringField.RegexErrorMessage = types.StringPointerValue(fieldsItem2.StringField.RegexErrorMessage)
 												if fieldsItem2.StringField.Rules == nil {
 													fields2.StringField.Rules = nil
 												} else {
@@ -2759,6 +2839,7 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 													fields2.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem2.StringMapField.Rules.IsRequired)
 													fields2.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem2.StringMapField.Rules.ValidateEmpty)
 												}
+												fields2.StringMapField.Secret = types.BoolPointerValue(fieldsItem2.StringMapField.Secret)
 											}
 											if fieldsItem2.UserConfig == nil {
 												fields2.UserConfig = nil
@@ -4621,6 +4702,37 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 						r.TaskView.Task.Type.Action = nil
 					} else {
 						r.TaskView.Task.Type.Action = &tfTypes.TaskTypeAction{}
+						if resp.TaskView.Task.Type.Action.AccessProfileComponent == nil {
+							r.TaskView.Task.Type.Action.AccessProfileComponent = nil
+						} else {
+							r.TaskView.Task.Type.Action.AccessProfileComponent = &tfTypes.AccessProfileComponentTarget{}
+							if resp.TaskView.Task.Type.Action.AccessProfileComponent.AccessProfile == nil {
+								r.TaskView.Task.Type.Action.AccessProfileComponent.AccessProfile = nil
+							} else {
+								r.TaskView.Task.Type.Action.AccessProfileComponent.AccessProfile = &tfTypes.AccessProfileRef{}
+								r.TaskView.Task.Type.Action.AccessProfileComponent.AccessProfile.ID = types.StringPointerValue(resp.TaskView.Task.Type.Action.AccessProfileComponent.AccessProfile.ID)
+							}
+							if resp.TaskView.Task.Type.Action.AccessProfileComponent.CompositionEntitlement == nil {
+								r.TaskView.Task.Type.Action.AccessProfileComponent.CompositionEntitlement = nil
+							} else {
+								r.TaskView.Task.Type.Action.AccessProfileComponent.CompositionEntitlement = &tfTypes.AppEntitlementRef{}
+								r.TaskView.Task.Type.Action.AccessProfileComponent.CompositionEntitlement.AppID = types.StringPointerValue(resp.TaskView.Task.Type.Action.AccessProfileComponent.CompositionEntitlement.AppID)
+								r.TaskView.Task.Type.Action.AccessProfileComponent.CompositionEntitlement.ID = types.StringPointerValue(resp.TaskView.Task.Type.Action.AccessProfileComponent.CompositionEntitlement.ID)
+							}
+							if resp.TaskView.Task.Type.Action.AccessProfileComponent.MembershipEntitlement == nil {
+								r.TaskView.Task.Type.Action.AccessProfileComponent.MembershipEntitlement = nil
+							} else {
+								r.TaskView.Task.Type.Action.AccessProfileComponent.MembershipEntitlement = &tfTypes.AppEntitlementRef{}
+								r.TaskView.Task.Type.Action.AccessProfileComponent.MembershipEntitlement.AppID = types.StringPointerValue(resp.TaskView.Task.Type.Action.AccessProfileComponent.MembershipEntitlement.AppID)
+								r.TaskView.Task.Type.Action.AccessProfileComponent.MembershipEntitlement.ID = types.StringPointerValue(resp.TaskView.Task.Type.Action.AccessProfileComponent.MembershipEntitlement.ID)
+							}
+							if resp.TaskView.Task.Type.Action.AccessProfileComponent.MembershipRule == nil {
+								r.TaskView.Task.Type.Action.AccessProfileComponent.MembershipRule = nil
+							} else {
+								r.TaskView.Task.Type.Action.AccessProfileComponent.MembershipRule = &tfTypes.AccessProfileMembershipRule{}
+								r.TaskView.Task.Type.Action.AccessProfileComponent.MembershipRule.Cel = types.StringPointerValue(resp.TaskView.Task.Type.Action.AccessProfileComponent.MembershipRule.Cel)
+							}
+						}
 						r.TaskView.Task.Type.Action.ActionID = types.StringPointerValue(resp.TaskView.Task.Type.Action.ActionID)
 						if resp.TaskView.Task.Type.Action.ActionInstance == nil {
 							r.TaskView.Task.Type.Action.ActionInstance = nil
@@ -4649,6 +4761,7 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 								}
 							}
 							r.TaskView.Task.Type.Action.ActionInstance.DisplayName = types.StringPointerValue(resp.TaskView.Task.Type.Action.ActionInstance.DisplayName)
+							r.TaskView.Task.Type.Action.ActionInstance.RequestInstructions = types.StringPointerValue(resp.TaskView.Task.Type.Action.ActionInstance.RequestInstructions)
 						}
 						if resp.TaskView.Task.Type.Action.CreatedAppEntitlementIds != nil {
 							r.TaskView.Task.Type.Action.CreatedAppEntitlementIds = make([]types.String, 0, len(resp.TaskView.Task.Type.Action.CreatedAppEntitlementIds))
@@ -4665,6 +4778,11 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 						} else {
 							r.TaskView.Task.Type.Action.CredentialIssue = &tfTypes.CredentialIssueTarget{}
 							r.TaskView.Task.Type.Action.CredentialIssue.Duration = types.StringPointerValue(resp.TaskView.Task.Type.Action.CredentialIssue.Duration)
+							if resp.TaskView.Task.Type.Action.CredentialIssue.FixedArgs == nil {
+								r.TaskView.Task.Type.Action.CredentialIssue.FixedArgs = nil
+							} else {
+								r.TaskView.Task.Type.Action.CredentialIssue.FixedArgs = &tfTypes.CredentialIssueTargetFixedArgs{}
+							}
 							r.TaskView.Task.Type.Action.CredentialIssue.IdentityAppUserID = types.StringPointerValue(resp.TaskView.Task.Type.Action.CredentialIssue.IdentityAppUserID)
 							r.TaskView.Task.Type.Action.CredentialIssue.IdentityResourceID = types.StringPointerValue(resp.TaskView.Task.Type.Action.CredentialIssue.IdentityResourceID)
 							r.TaskView.Task.Type.Action.CredentialIssue.IdentityUserID = types.StringPointerValue(resp.TaskView.Task.Type.Action.CredentialIssue.IdentityUserID)
@@ -4711,6 +4829,18 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 							r.TaskView.Task.Type.Action.ScopeRole.ScopeResourceID = types.StringPointerValue(resp.TaskView.Task.Type.Action.ScopeRole.ScopeResourceID)
 							r.TaskView.Task.Type.Action.ScopeRole.ScopeResourceTypeID = types.StringPointerValue(resp.TaskView.Task.Type.Action.ScopeRole.ScopeResourceTypeID)
 						}
+						if resp.TaskView.Task.Type.Action.Source == nil {
+							r.TaskView.Task.Type.Action.Source = nil
+						} else {
+							r.TaskView.Task.Type.Action.Source = &tfTypes.TaskActionSource{}
+							if resp.TaskView.Task.Type.Action.Source.Review == nil {
+								r.TaskView.Task.Type.Action.Source.Review = nil
+							} else {
+								r.TaskView.Task.Type.Action.Source.Review = &tfTypes.TaskActionSourceReview{}
+								r.TaskView.Task.Type.Action.Source.Review.AccessReviewID = types.StringPointerValue(resp.TaskView.Task.Type.Action.Source.Review.AccessReviewID)
+								r.TaskView.Task.Type.Action.Source.Review.CertTicketID = types.StringPointerValue(resp.TaskView.Task.Type.Action.Source.Review.CertTicketID)
+							}
+						}
 						if resp.TaskView.Task.Type.Action.ToolCall == nil {
 							r.TaskView.Task.Type.Action.ToolCall = nil
 						} else {
@@ -4752,8 +4882,8 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 								if resp.TaskView.Task.Type.Action.ToolCall.ToolOutput.Boolean != nil {
 									r.TaskView.Task.Type.Action.ToolCall.ToolOutput.Boolean = types.BoolPointerValue(resp.TaskView.Task.Type.Action.ToolCall.ToolOutput.Boolean)
 								}
-								if resp.TaskView.Task.Type.Action.ToolCall.ToolOutput.Three != nil {
-									r.TaskView.Task.Type.Action.ToolCall.ToolOutput.Three = &tfTypes.Three{}
+								if resp.TaskView.Task.Type.Action.ToolCall.ToolOutput.ToolOutput3 != nil {
+									r.TaskView.Task.Type.Action.ToolCall.ToolOutput.Three = &tfTypes.ToolOutput3{}
 								}
 							}
 						}
@@ -4787,6 +4917,74 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 							r.TaskView.Task.Type.Certify.Resource.AppID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.Resource.AppID)
 							r.TaskView.Task.Type.Certify.Resource.AppResourceTypeID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.Resource.AppResourceTypeID)
 							r.TaskView.Task.Type.Certify.Resource.ID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.Resource.ID)
+						}
+						if resp.TaskView.Task.Type.Certify.ReviewSubject == nil {
+							r.TaskView.Task.Type.Certify.ReviewSubject = nil
+						} else {
+							r.TaskView.Task.Type.Certify.ReviewSubject = &tfTypes.ReviewSubject{}
+							if resp.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess == nil {
+								r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess = nil
+							} else {
+								r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess = &tfTypes.EntitlementAccessReviewSubject{}
+								if resp.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.AppUser == nil {
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.AppUser = nil
+								} else {
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.AppUser = &tfTypes.AppUserRef{}
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.AppUser.AppID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.AppUser.AppID)
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.AppUser.ID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.AppUser.ID)
+								}
+								if resp.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Entitlement == nil {
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Entitlement = nil
+								} else {
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Entitlement = &tfTypes.AppEntitlementRef{}
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Entitlement.AppID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Entitlement.AppID)
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Entitlement.ID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Entitlement.ID)
+								}
+								if resp.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Resource == nil {
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Resource = nil
+								} else {
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Resource = &tfTypes.AppResourceRef{}
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Resource.AppID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Resource.AppID)
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Resource.AppResourceTypeID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Resource.AppResourceTypeID)
+									r.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Resource.ID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.EntitlementAccess.Resource.ID)
+								}
+							}
+							if resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent == nil {
+								r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent = nil
+							} else {
+								r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent = &tfTypes.AccessProfileComponentReviewSubject{}
+								if resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Composition == nil {
+									r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Composition = nil
+								} else {
+									r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Composition = &tfTypes.AccessProfileCompositionReviewItem{}
+									if resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Composition.Entitlement == nil {
+										r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Composition.Entitlement = nil
+									} else {
+										r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Composition.Entitlement = &tfTypes.AppEntitlementRef{}
+										r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Composition.Entitlement.AppID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Composition.Entitlement.AppID)
+										r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Composition.Entitlement.ID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Composition.Entitlement.ID)
+									}
+								}
+								if resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria == nil {
+									r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria = nil
+								} else {
+									r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria = &tfTypes.AccessProfileMembershipCriteriaReviewItem{}
+									r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria.MembershipCel = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria.MembershipCel)
+									if resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria.MembershipEntitlement == nil {
+										r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria.MembershipEntitlement = nil
+									} else {
+										r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria.MembershipEntitlement = &tfTypes.AppEntitlementRef{}
+										r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria.MembershipEntitlement.AppID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria.MembershipEntitlement.AppID)
+										r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria.MembershipEntitlement.ID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.MembershipCriteria.MembershipEntitlement.ID)
+									}
+								}
+								if resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Profile == nil {
+									r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Profile = nil
+								} else {
+									r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Profile = &tfTypes.AccessProfileRef{}
+									r.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Profile.ID = types.StringPointerValue(resp.TaskView.Task.Type.Certify.ReviewSubject.ProfileComponent.Profile.ID)
+								}
+							}
 						}
 					}
 					if resp.TaskView.Task.Type.Finding == nil {

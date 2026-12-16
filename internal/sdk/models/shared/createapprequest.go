@@ -51,9 +51,13 @@ type CreateAppRequest struct {
 	// Define the app user identity matching strategy for this app.
 	IdentityMatching *CreateAppRequestIdentityMatching `json:"identityMatching,omitempty"`
 	// Instructions shown to users in the access request form when requesting access for this app.
-	Instructions  *string           `json:"instructions,omitempty"`
-	MatchBatonRef *AppMatchBatonRef `json:"matchBatonRef,omitempty"`
-	// Creates the app with this monthly cost per seat.
+	Instructions *string `json:"instructions,omitempty"`
+	// An HTTPS URL that users with access to the app can open from the app catalog to sign in to the app.
+	LoginURL *string `json:"loginUrl,omitempty"`
+	// When true, the app catalog shows login_url to users who currently have access to the app. Defaults to false.
+	LoginURLVisible *bool             `json:"loginUrlVisible,omitempty"`
+	MatchBatonRef   *AppMatchBatonRef `json:"matchBatonRef,omitempty"`
+	// Creates the app with this monthly cost per seat. Must be between 0 and 1,000,000 (USD).
 	MonthlyCostUsd *int `json:"monthlyCostUsd,omitempty"`
 	// Initial user owners for ordinary API creation. Requests with `match_baton_ref` must leave this empty; Terraform manages owners with `conductorone_app_owner_user`.
 	Owners []string `json:"owners,omitempty"`
@@ -117,6 +121,20 @@ func (c *CreateAppRequest) GetInstructions() *string {
 		return nil
 	}
 	return c.Instructions
+}
+
+func (c *CreateAppRequest) GetLoginURL() *string {
+	if c == nil {
+		return nil
+	}
+	return c.LoginURL
+}
+
+func (c *CreateAppRequest) GetLoginURLVisible() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.LoginURLVisible
 }
 
 func (c *CreateAppRequest) GetMatchBatonRef() *AppMatchBatonRef {

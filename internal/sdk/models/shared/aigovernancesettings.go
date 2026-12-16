@@ -86,6 +86,55 @@ func (e *DefaultToolClassification) IsExact() bool {
 	return false
 }
 
+// AIGovernanceSettingsLocalMcpDirectMode - Default for local agent harnesses calling registered MCP sources. Unspecified requires the C1 gateway.
+type AIGovernanceSettingsLocalMcpDirectMode string
+
+const (
+	AIGovernanceSettingsLocalMcpDirectModeLocalMcpDirectModeUnspecified     AIGovernanceSettingsLocalMcpDirectMode = "LOCAL_MCP_DIRECT_MODE_UNSPECIFIED"
+	AIGovernanceSettingsLocalMcpDirectModeLocalMcpDirectModeGatewayRequired AIGovernanceSettingsLocalMcpDirectMode = "LOCAL_MCP_DIRECT_MODE_GATEWAY_REQUIRED"
+	AIGovernanceSettingsLocalMcpDirectModeLocalMcpDirectModeDirectWithHooks AIGovernanceSettingsLocalMcpDirectMode = "LOCAL_MCP_DIRECT_MODE_DIRECT_WITH_HOOKS"
+	AIGovernanceSettingsLocalMcpDirectModeLocalMcpDirectModeBlocked         AIGovernanceSettingsLocalMcpDirectMode = "LOCAL_MCP_DIRECT_MODE_BLOCKED"
+)
+
+func (e AIGovernanceSettingsLocalMcpDirectMode) ToPointer() *AIGovernanceSettingsLocalMcpDirectMode {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *AIGovernanceSettingsLocalMcpDirectMode) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "LOCAL_MCP_DIRECT_MODE_UNSPECIFIED", "LOCAL_MCP_DIRECT_MODE_GATEWAY_REQUIRED", "LOCAL_MCP_DIRECT_MODE_DIRECT_WITH_HOOKS", "LOCAL_MCP_DIRECT_MODE_BLOCKED":
+			return true
+		}
+	}
+	return false
+}
+
+// LocalMcpUnknownMode - Behavior for local agent harnesses calling unregistered MCP servers. Unspecified observes calls.
+type LocalMcpUnknownMode string
+
+const (
+	LocalMcpUnknownModeLocalMcpUnknownModeUnspecified LocalMcpUnknownMode = "LOCAL_MCP_UNKNOWN_MODE_UNSPECIFIED"
+	LocalMcpUnknownModeLocalMcpUnknownModeObserve     LocalMcpUnknownMode = "LOCAL_MCP_UNKNOWN_MODE_OBSERVE"
+	LocalMcpUnknownModeLocalMcpUnknownModeBlocked     LocalMcpUnknownMode = "LOCAL_MCP_UNKNOWN_MODE_BLOCKED"
+)
+
+func (e LocalMcpUnknownMode) ToPointer() *LocalMcpUnknownMode {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *LocalMcpUnknownMode) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "LOCAL_MCP_UNKNOWN_MODE_UNSPECIFIED", "LOCAL_MCP_UNKNOWN_MODE_OBSERVE", "LOCAL_MCP_UNKNOWN_MODE_BLOCKED":
+			return true
+		}
+	}
+	return false
+}
+
 // AIGovernanceSettings holds the tenant-wide AI governance policy that controls
 //
 //	MCP client access, tool approval, classification defaults, audit detail, and
@@ -123,6 +172,10 @@ type AIGovernanceSettings struct {
 	//
 	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	Enabled *bool `json:"enabled,omitempty"`
+	// Default for local agent harnesses calling registered MCP sources. Unspecified requires the C1 gateway.
+	LocalMcpDirectMode *AIGovernanceSettingsLocalMcpDirectMode `json:"localMcpDirectMode,omitempty"`
+	// Behavior for local agent harnesses calling unregistered MCP servers. Unspecified observes calls.
+	LocalMcpUnknownMode *LocalMcpUnknownMode `json:"localMcpUnknownMode,omitempty"`
 	// When true, the MCP server hides direct tool listings from capable clients
 	//  whenever the code-mode entrypoints (describe + execute) are registered, so
 	//  agents discover and invoke MCP tools through TypeScript code mode instead
@@ -243,6 +296,20 @@ func (a *AIGovernanceSettings) GetEnabled() *bool {
 		return nil
 	}
 	return a.Enabled
+}
+
+func (a *AIGovernanceSettings) GetLocalMcpDirectMode() *AIGovernanceSettingsLocalMcpDirectMode {
+	if a == nil {
+		return nil
+	}
+	return a.LocalMcpDirectMode
+}
+
+func (a *AIGovernanceSettings) GetLocalMcpUnknownMode() *LocalMcpUnknownMode {
+	if a == nil {
+		return nil
+	}
+	return a.LocalMcpUnknownMode
 }
 
 func (a *AIGovernanceSettings) GetPreferCodeModeOverDirectTools() *bool {

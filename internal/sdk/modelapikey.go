@@ -32,7 +32,7 @@ func newModelAPIKey(rootSDK *ConductoroneAPI, sdkConfig config.SDKConfiguration,
 
 // List
 // List returns all model API keys owned by the calling user.
-func (s *ModelAPIKey) List(ctx context.Context, opts ...operations.Option) (*operations.C1APIIamV1ModelAPIKeyServiceListResponse, error) {
+func (s *ModelAPIKey) List(ctx context.Context, request operations.C1APIIamV1ModelAPIKeyServiceListRequest, opts ...operations.Option) (*operations.C1APIIamV1ModelAPIKeyServiceListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -82,6 +82,10 @@ func (s *ModelAPIKey) List(ctx context.Context, opts ...operations.Option) (*ope
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
+
+	if err := utils.PopulateQueryParams(ctx, req, request, nil, nil); err != nil {
+		return nil, fmt.Errorf("error populating query params: %w", err)
+	}
 
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err

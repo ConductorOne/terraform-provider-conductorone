@@ -12,6 +12,8 @@ type TBUsageSummaryBucket struct {
 	BucketStart *time.Time `json:"bucketStart,omitempty"`
 	// The inputTokens field.
 	InputTokens *string `json:"inputTokens,omitempty"`
+	// Recorded root inference flows counted by outcome class in this bucket.
+	OutcomeCounts map[string]string `json:"outcomeCounts,omitempty"`
 	// The outputTokens field.
 	OutputTokens *string `json:"outputTokens,omitempty"`
 }
@@ -39,6 +41,13 @@ func (t *TBUsageSummaryBucket) GetInputTokens() *string {
 		return nil
 	}
 	return t.InputTokens
+}
+
+func (t *TBUsageSummaryBucket) GetOutcomeCounts() map[string]string {
+	if t == nil {
+		return nil
+	}
+	return t.OutcomeCounts
 }
 
 func (t *TBUsageSummaryBucket) GetOutputTokens() *string {

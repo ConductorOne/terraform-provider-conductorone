@@ -9,4 +9,5 @@ import (
 type FormStringMapField struct {
 	DefaultValue map[string]types.String `tfsdk:"default_value"`
 	Rules        *StringMapRules         `tfsdk:"rules"`
+	Secret       types.Bool              `tfsdk:"secret"`
 }

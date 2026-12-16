@@ -30,6 +30,8 @@ type AccessReviewTemplateSetupDataSource struct {
 // AccessReviewTemplateSetupDataSourceModel describes the data model.
 type AccessReviewTemplateSetupDataSourceModel struct {
 	AccessReviewTemplateID types.String                                                             `tfsdk:"access_review_template_id"`
+	ExcludedEntitlements   []tfTypes.AccessReviewTemplateExcludedEntitlement                        `tfsdk:"excluded_entitlements"`
+	ExcludedResourceTypes  []tfTypes.AccessReviewTemplateExcludedResourceType                       `tfsdk:"excluded_resource_types"`
 	Expanded               []tfTypes.AccessReviewTemplateSetupEntitlementServiceSetResponseExpanded `tfsdk:"expanded"`
 	List                   []tfTypes.AccessReviewTemplateSetupEntitlementView                       `tfsdk:"list"`
 	Scope                  *tfTypes.AccessReviewScopeV2                                             `tfsdk:"scope"`
@@ -48,6 +50,82 @@ func (r *AccessReviewTemplateSetupDataSource) Schema(ctx context.Context, req da
 		Attributes: map[string]schema.Attribute{
 			"access_review_template_id": schema.StringAttribute{
 				Required: true,
+			},
+			"excluded_entitlements": schema.ListNestedAttribute{
+				Computed: true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"access_review_template_id": schema.StringAttribute{
+							Computed:    true,
+							Description: `The ID of the access review template this exclusion belongs to.`,
+						},
+						"app_entitlement_id": schema.StringAttribute{
+							Computed:    true,
+							Description: `The ID of the entitlement excluded from scope.`,
+						},
+						"app_id": schema.StringAttribute{
+							Computed:    true,
+							Description: `The ID of the application that owns the entitlement.`,
+						},
+						"app_resource_id": schema.StringAttribute{
+							Computed:    true,
+							Description: `The ID of the specific resource associated with this entitlement, if applicable.`,
+						},
+						"app_resource_type_id": schema.StringAttribute{
+							Computed:    true,
+							Description: `The ID of the resource type associated with this entitlement, if applicable.`,
+						},
+						"created_at": schema.StringAttribute{
+							Computed: true,
+						},
+						"deleted_at": schema.StringAttribute{
+							Computed: true,
+						},
+						"tenant_id": schema.StringAttribute{
+							Computed:    true,
+							Description: `The tenant that owns this exclusion.`,
+						},
+						"updated_at": schema.StringAttribute{
+							Computed: true,
+						},
+					},
+				},
+				MarkdownDescription: `The entitlements excluded from the template's scope. Only returned by` + "\n" +
+					` GetScopeAndEntitlements, and only when scope sets excluded_specific_resources.`,
+			},
+			"excluded_resource_types": schema.ListNestedAttribute{
+				Computed: true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"access_review_template_id": schema.StringAttribute{
+							Computed:    true,
+							Description: `The ID of the access review template this exclusion belongs to.`,
+						},
+						"app_id": schema.StringAttribute{
+							Computed:    true,
+							Description: `The ID of the application that owns the resource type.`,
+						},
+						"created_at": schema.StringAttribute{
+							Computed: true,
+						},
+						"deleted_at": schema.StringAttribute{
+							Computed: true,
+						},
+						"resource_type_id": schema.StringAttribute{
+							Computed:    true,
+							Description: `The ID of the resource type excluded from scope.`,
+						},
+						"tenant_id": schema.StringAttribute{
+							Computed:    true,
+							Description: `The tenant that owns this exclusion.`,
+						},
+						"updated_at": schema.StringAttribute{
+							Computed: true,
+						},
+					},
+				},
+				MarkdownDescription: `The resource types excluded from a user-first template's scope. Only returned by` + "\n" +
+					` GetScopeAndEntitlements, and only when scope sets excluded_resource_type_selections.`,
 			},
 			"expanded": schema.ListNestedAttribute{
 				Computed: true,
@@ -198,6 +276,22 @@ func (r *AccessReviewTemplateSetupDataSource) Schema(ctx context.Context, req da
 					"app_selection_criteria": schema.SingleNestedAttribute{
 						Computed: true,
 						Attributes: map[string]schema.Attribute{
+							"annotation_matches": schema.ListNestedAttribute{
+								Computed: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Description: `The full value pattern is enforced server-side by pkg/annotations where criteria are saved.`,
+										},
+									},
+								},
+								Description: `Entitlements whose annotations match at least one entry (exact key and value). Requires app_ids; applies across every selected app.`,
+							},
 							"app_ids": schema.ListAttribute{
 								Computed:    true,
 								ElementType: types.StringType,
@@ -207,6 +301,22 @@ func (r *AccessReviewTemplateSetupDataSource) Schema(ctx context.Context, req da
 								Computed:    true,
 								ElementType: types.StringType,
 								Description: `The complianceFrameworkAttributeValueIds field.`,
+							},
+							"resource_profile_matches": schema.ListNestedAttribute{
+								Computed: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Description: `The value field.`,
+										},
+									},
+								},
+								Description: `Entitlements whose resource profile matches at least one entry. Requires app_ids; applies across every selected app.`,
 							},
 							"resource_type_refs": schema.ListNestedAttribute{
 								Computed: true,
@@ -242,6 +352,75 @@ func (r *AccessReviewTemplateSetupDataSource) Schema(ctx context.Context, req da
 						},
 						Description: `The CelExpressionScope message.`,
 					},
+					"excluded_app_selection_criteria": schema.SingleNestedAttribute{
+						Computed: true,
+						Attributes: map[string]schema.Attribute{
+							"annotation_matches": schema.ListNestedAttribute{
+								Computed: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Description: `The full value pattern is enforced server-side by pkg/annotations where criteria are saved.`,
+										},
+									},
+								},
+								Description: `Entitlements whose annotations match at least one entry (exact key and value). Requires app_ids; applies across every selected app.`,
+							},
+							"app_ids": schema.ListAttribute{
+								Computed:    true,
+								ElementType: types.StringType,
+								Description: `The appIds field.`,
+							},
+							"compliance_framework_attribute_value_ids": schema.ListAttribute{
+								Computed:    true,
+								ElementType: types.StringType,
+								Description: `The complianceFrameworkAttributeValueIds field.`,
+							},
+							"resource_profile_matches": schema.ListNestedAttribute{
+								Computed: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Description: `The value field.`,
+										},
+									},
+								},
+								Description: `Entitlements whose resource profile matches at least one entry. Requires app_ids; applies across every selected app.`,
+							},
+							"resource_type_refs": schema.ListNestedAttribute{
+								Computed: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"app_id": schema.StringAttribute{
+											Computed:    true,
+											Description: `The appId field.`,
+										},
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `The id field.`,
+										},
+									},
+								},
+								Description: `The resourceTypeRefs field.`,
+							},
+							"risk_level_attribute_value_ids": schema.ListAttribute{
+								Computed:    true,
+								ElementType: types.StringType,
+								Description: `The riskLevelAttributeValueIds field.`,
+							},
+						},
+						Description: `Selects entitlements matching every set field; values within a field are alternatives.`,
+					},
 					"excluded_resource_type_selections": schema.SingleNestedAttribute{
 						Computed:    true,
 						Description: `The ResourceTypeSelectionScope message.`,
@@ -261,7 +440,7 @@ func (r *AccessReviewTemplateSetupDataSource) Schema(ctx context.Context, req da
 										ElementType: types.StringType,
 										MarkdownDescription: `Access profile IDs to EXCLUDE from the campaign` + "\n" +
 											` Used when filter_type = EXCLUDE_SPECIFIC` + "\n" +
-											` Max 32 profile IDs`,
+											` Max 64 profile IDs`,
 									},
 									"filter_type": schema.StringAttribute{
 										Computed:    true,
@@ -272,7 +451,7 @@ func (r *AccessReviewTemplateSetupDataSource) Schema(ctx context.Context, req da
 										ElementType: types.StringType,
 										MarkdownDescription: `Access profile IDs to INCLUDE in the campaign` + "\n" +
 											` Used when filter_type = INCLUDE_SPECIFIC` + "\n" +
-											` Max 32 profile IDs`,
+											` Max 64 profile IDs`,
 									},
 								},
 								Description: `The GrantAccessProfileFilter message.`,
@@ -306,6 +485,9 @@ func (r *AccessReviewTemplateSetupDataSource) Schema(ctx context.Context, req da
 								Computed:    true,
 								Description: `The typeFilter field.`,
 							},
+							"used_within_last": schema.StringAttribute{
+								Computed: true,
+							},
 						},
 						MarkdownDescription: `The GrantsByCriteriaScope message.` + "\n" +
 							`` + "\n" +
@@ -338,7 +520,8 @@ func (r *AccessReviewTemplateSetupDataSource) Schema(ctx context.Context, req da
 							"user_ids": schema.ListAttribute{
 								Computed:    true,
 								ElementType: types.StringType,
-								Description: `The userIds field.`,
+								MarkdownDescription: `The users in scope. Accepts at most 200 user IDs; requests with more are rejected.` + "\n" +
+									` To scope to a larger population, use user criteria or a CEL expression instead.`,
 							},
 						},
 						Description: `The SelectedUsersScope message.`,
@@ -373,12 +556,13 @@ func (r *AccessReviewTemplateSetupDataSource) Schema(ctx context.Context, req da
 										},
 									},
 								},
-								Description: `The groupAppEntitlementsRef field.`,
+								MarkdownDescription: `Scopes to members of these group entitlements. Accepts at most 10 group entitlement` + "\n" +
+									` references; requests with more are rejected.`,
 							},
 							"manager_user_ids": schema.ListAttribute{
 								Computed:    true,
 								ElementType: types.StringType,
-								Description: `The managerUserIds field.`,
+								Description: `Scopes to the direct reports of these managers. Accepts at most 32 manager user IDs.`,
 							},
 							"multi_user_profile_attributes": schema.MapNestedAttribute{
 								Computed: true,
@@ -448,6 +632,7 @@ func (r *AccessReviewTemplateSetupDataSource) Schema(ctx context.Context, req da
 					`This message contains a oneof named excluded_apps_and_resources_scope. Only a single field of the following list may be set at a time:` + "\n" +
 					`  - excludedSpecificResources` + "\n" +
 					`  - excludedResourceTypeSelections` + "\n" +
+					`  - excludedAppSelectionCriteria` + "\n" +
 					`` + "\n" +
 					`` + "\n" +
 					`This message contains a oneof named access_profiles_scope. Only a single field of the following list may be set at a time:` + "\n" +

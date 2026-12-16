@@ -192,6 +192,7 @@ func (r *SignInPolicyResourceModel) RefreshFromSharedSignInPolicy(ctx context.Co
 		} else {
 			r.Rules = nil
 		}
+		r.SelfEnrollmentWindow = types.StringPointerValue(resp.SelfEnrollmentWindow)
 		r.UpdatedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.UpdatedAt))
 	}
 
@@ -549,13 +550,20 @@ func (r *SignInPolicyResourceModel) ToSharedSignInPolicyInput(ctx context.Contex
 			})
 		}
 	}
+	selfEnrollmentWindow := new(string)
+	if !r.SelfEnrollmentWindow.IsUnknown() && !r.SelfEnrollmentWindow.IsNull() {
+		*selfEnrollmentWindow = r.SelfEnrollmentWindow.ValueString()
+	} else {
+		selfEnrollmentWindow = nil
+	}
 	out := shared.SignInPolicyInput{
-		AllowedMfaTypes:     allowedMfaTypes,
-		AllowedPrimaryTypes: allowedPrimaryTypes,
-		DefaultOutcome:      defaultOutcome,
-		DisplayName:         displayName,
-		Priority:            priority,
-		Rules:               rules,
+		AllowedMfaTypes:      allowedMfaTypes,
+		AllowedPrimaryTypes:  allowedPrimaryTypes,
+		DefaultOutcome:       defaultOutcome,
+		DisplayName:          displayName,
+		Priority:             priority,
+		Rules:                rules,
+		SelfEnrollmentWindow: selfEnrollmentWindow,
 	}
 
 	return &out, diags
@@ -812,13 +820,20 @@ func (r *SignInPolicyResourceModel) ToSharedSignInPolicyServiceCreateRequest(ctx
 			})
 		}
 	}
+	selfEnrollmentWindow := new(string)
+	if !r.SelfEnrollmentWindow.IsUnknown() && !r.SelfEnrollmentWindow.IsNull() {
+		*selfEnrollmentWindow = r.SelfEnrollmentWindow.ValueString()
+	} else {
+		selfEnrollmentWindow = nil
+	}
 	out := shared.SignInPolicyServiceCreateRequest{
-		AllowedMfaTypes:     allowedMfaTypes,
-		AllowedPrimaryTypes: allowedPrimaryTypes,
-		DefaultOutcome:      defaultOutcome,
-		DisplayName:         displayName,
-		Priority:            priority,
-		Rules:               rules,
+		AllowedMfaTypes:      allowedMfaTypes,
+		AllowedPrimaryTypes:  allowedPrimaryTypes,
+		DefaultOutcome:       defaultOutcome,
+		DisplayName:          displayName,
+		Priority:             priority,
+		Rules:                rules,
+		SelfEnrollmentWindow: selfEnrollmentWindow,
 	}
 
 	return &out, diags

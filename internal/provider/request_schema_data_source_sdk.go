@@ -79,6 +79,27 @@ func (r *RequestSchemaDataSourceModel) RefreshFromSharedRequestSchemaForm(ctx co
 					fieldRelationships.DependentOn = nil
 				} else {
 					fieldRelationships.DependentOn = &tfTypes.DependentOn{}
+					if fieldRelationshipsItem.DependentOn.Dependencies != nil {
+						fieldRelationships.DependentOn.Dependencies = []tfTypes.Dependency{}
+
+						for _, dependenciesItem := range fieldRelationshipsItem.DependentOn.Dependencies {
+							var dependencies tfTypes.Dependency
+
+							dependencies.FieldName = types.StringPointerValue(dependenciesItem.FieldName)
+							if dependenciesItem.Values != nil {
+								dependencies.Values = make([]types.String, 0, len(dependenciesItem.Values))
+								for _, v := range dependenciesItem.Values {
+									dependencies.Values = append(dependencies.Values, types.StringValue(v))
+								}
+							} else {
+								dependencies.Values = nil
+							}
+
+							fieldRelationships.DependentOn.Dependencies = append(fieldRelationships.DependentOn.Dependencies, dependencies)
+						}
+					} else {
+						fieldRelationships.DependentOn.Dependencies = nil
+					}
 					if fieldRelationshipsItem.DependentOn.DependencyFieldNames != nil {
 						fieldRelationships.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem.DependentOn.DependencyFieldNames))
 						for _, v := range fieldRelationshipsItem.DependentOn.DependencyFieldNames {
@@ -293,6 +314,7 @@ func (r *RequestSchemaDataSourceModel) RefreshFromSharedRequestSchemaForm(ctx co
 						}
 					}
 					fields.StringField.Placeholder = types.StringPointerValue(fieldsItem.StringField.Placeholder)
+					fields.StringField.RegexErrorMessage = types.StringPointerValue(fieldsItem.StringField.RegexErrorMessage)
 					if fieldsItem.StringField.Rules == nil {
 						fields.StringField.Rules = nil
 					} else {
@@ -392,6 +414,7 @@ func (r *RequestSchemaDataSourceModel) RefreshFromSharedRequestSchemaForm(ctx co
 						fields.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem.StringMapField.Rules.IsRequired)
 						fields.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem.StringMapField.Rules.ValidateEmpty)
 					}
+					fields.StringMapField.Secret = types.BoolPointerValue(fieldsItem.StringMapField.Secret)
 				}
 				if fieldsItem.UserConfig == nil {
 					fields.UserConfig = nil

@@ -11,9 +11,11 @@ import (
 type C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket string
 
 const (
-	C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucketTbTimeBucketUnspecified C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket = "TB_TIME_BUCKET_UNSPECIFIED"
-	C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucketTbTimeBucketHour        C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket = "TB_TIME_BUCKET_HOUR"
-	C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucketTbTimeBucketDay         C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket = "TB_TIME_BUCKET_DAY"
+	C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucketTbTimeBucketUnspecified    C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket = "TB_TIME_BUCKET_UNSPECIFIED"
+	C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucketTbTimeBucketHour           C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket = "TB_TIME_BUCKET_HOUR"
+	C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucketTbTimeBucketDay            C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket = "TB_TIME_BUCKET_DAY"
+	C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucketTbTimeBucketFiveMinutes    C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket = "TB_TIME_BUCKET_FIVE_MINUTES"
+	C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucketTbTimeBucketFifteenMinutes C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket = "TB_TIME_BUCKET_FIFTEEN_MINUTES"
 )
 
 func (e C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket) ToPointer() *C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket {
@@ -24,7 +26,7 @@ func (e C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket) ToPointer
 func (e *C1APIEdgeV1EdgeServiceGetEgressTrafficSummaryQueryParamBucket) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "TB_TIME_BUCKET_UNSPECIFIED", "TB_TIME_BUCKET_HOUR", "TB_TIME_BUCKET_DAY":
+		case "TB_TIME_BUCKET_UNSPECIFIED", "TB_TIME_BUCKET_HOUR", "TB_TIME_BUCKET_DAY", "TB_TIME_BUCKET_FIVE_MINUTES", "TB_TIME_BUCKET_FIFTEEN_MINUTES":
 			return true
 		}
 	}

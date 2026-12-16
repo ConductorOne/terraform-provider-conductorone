@@ -34,8 +34,15 @@ This data source enables you to retrieve ConductorOne app entitlements using the
 
 ```terraform
 data "conductorone_app_entitlement" "my_app_entitlement" {
-  access_review_id = "...my_access_review_id..."
-  alias            = "...my_alias..."
+  access_review_id                   = "...my_access_review_id..."
+  alias                              = "...my_alias..."
+  allow_automation_enabled_c1_groups = true
+  annotation_matches = [
+    {
+      key   = "...my_key..."
+      value = "...my_value..."
+    }
+  ]
   app_ids = [
     "..."
   ]
@@ -61,8 +68,9 @@ data "conductorone_app_entitlement" "my_app_entitlement" {
   exclude_app_user_ids = [
     "..."
   ]
-  exclude_automation_enabled = false
-  exclude_immutable          = true
+  exclude_automation_enabled           = false
+  exclude_immutable                    = true
+  exclude_non_role_profile_memberships = false
   exclude_resource_type_ids = [
     "..."
   ]
@@ -101,6 +109,12 @@ data "conductorone_app_entitlement" "my_app_entitlement" {
   resource_ids = [
     "..."
   ]
+  resource_profile_matches = [
+    {
+      key   = "...my_key..."
+      value = "...my_value..."
+    }
+  ]
   resource_trait_ids = [
     "..."
   ]
@@ -121,6 +135,10 @@ data "conductorone_app_entitlement" "my_app_entitlement" {
 
 - `access_review_id` (String) Search for app entitlements that are being reviewed as part of this access review campaign.
 - `alias` (String) The alias of the app entitlement used by Cone. Also exact-match queryable.
+- `allow_automation_enabled_c1_groups` (Boolean) With exclude_automation_enabled, keep ConductorOne group membership entitlements, which are always
+ automation-enabled. Group exclusion entitlements stay excluded.
+- `annotation_matches` (Attributes List) Return entitlements whose annotations match at least one entry (exact key and value).
+ Honored by Search and SearchCount; ignored by GetSearchTerms and data export. (see [below for nested schema](#nestedatt--annotation_matches))
 - `app_ids` (List of String) Search for app entitlements contained in any of these apps.
 - `app_resource_type_refs` (Attributes List) Search for app entitlements whose resource type matches any of these real
  (app_id, id) AppResourceType pairs — unlike resource_type_ids, which
@@ -135,6 +153,8 @@ data "conductorone_app_entitlement" "my_app_entitlement" {
 - `exclude_app_user_ids` (List of String) Exclude entitlements from results that are granted to any of these app users.
 - `exclude_automation_enabled` (Boolean) Exclude app entitlements that have automation enabled.
 - `exclude_immutable` (Boolean) If true, exclude immutable entitlements (e.g., system-managed entitlements that cannot be modified).
+- `exclude_non_role_profile_memberships` (Boolean) Exclude access profile membership entitlements that cannot be added to a Catalog access profile
+ (Catalog and Hybrid profile memberships). Role profile memberships and all other entitlements are kept.
 - `exclude_resource_type_ids` (List of String) Exclude entitlements with any of these resource type IDs from results.
 - `excluded_entitlement_refs` (Attributes List) Exclude these specific entitlements from results. (see [below for nested schema](#nestedatt--excluded_entitlement_refs))
 - `include_deleted` (Boolean) Include deleted app entitlements, this includes app entitlements that have a deleted parent object (app, app resource, app resource type)
@@ -150,6 +170,8 @@ data "conductorone_app_entitlement" "my_app_entitlement" {
 - `refs` (Attributes List) Filter results to only these specific entitlements. (see [below for nested schema](#nestedatt--refs))
 - `request_schema_ids` (List of String) Search for app entitlements that are bound to any of these request schemas.
 - `resource_ids` (List of String) Search for app entitlements that belongs to these resources.
+- `resource_profile_matches` (Attributes List) Return entitlements whose resource profile matches at least one entry using ResourceProfileMatch semantics.
+ Honored by Search and SearchCount; ignored by GetSearchTerms and data export. (see [below for nested schema](#nestedatt--resource_profile_matches))
 - `resource_trait_ids` (List of String) Filter results to entitlements whose resource types have any of these trait IDs.
 - `resource_type_ids` (List of String) Search for app entitlements that are for items with resources types that have matching names. Example names are "group", "role", and "app".
 - `risk_level_ids` (List of String) Search for app entitlements with these risk levels.
@@ -231,6 +253,15 @@ This message contains a oneof named typ. Only a single field of the following li
 - `updated_at` (String)
 - `value` (String) The value of this facet.
 
+<a id="nestedatt--annotation_matches"></a>
+### Nested Schema for `annotation_matches`
+
+Optional:
+
+- `key` (String) The key field.
+- `value` (String) The full value pattern is enforced server-side by pkg/annotations where criteria are saved.
+
+
 <a id="nestedatt--app_resource_type_refs"></a>
 ### Nested Schema for `app_resource_type_refs`
 
@@ -264,6 +295,15 @@ Optional:
 
 - `app_id` (String) The appId field.
 - `id` (String) The id field.
+
+
+<a id="nestedatt--resource_profile_matches"></a>
+### Nested Schema for `resource_profile_matches`
+
+Optional:
+
+- `key` (String) The key field.
+- `value` (String) The value field.
 
 
 <a id="nestedatt--deprovisioner_policy"></a>

@@ -7,21 +7,21 @@ import (
 	"time"
 )
 
-// Kind - Whether this is a static resource or a URI template.
-type Kind string
+// MCPResourceKind - Whether this is a static resource or a URI template.
+type MCPResourceKind string
 
 const (
-	KindMcpResourceKindUnspecified Kind = "MCP_RESOURCE_KIND_UNSPECIFIED"
-	KindMcpResourceKindStatic      Kind = "MCP_RESOURCE_KIND_STATIC"
-	KindMcpResourceKindTemplate    Kind = "MCP_RESOURCE_KIND_TEMPLATE"
+	MCPResourceKindMcpResourceKindUnspecified MCPResourceKind = "MCP_RESOURCE_KIND_UNSPECIFIED"
+	MCPResourceKindMcpResourceKindStatic      MCPResourceKind = "MCP_RESOURCE_KIND_STATIC"
+	MCPResourceKindMcpResourceKindTemplate    MCPResourceKind = "MCP_RESOURCE_KIND_TEMPLATE"
 )
 
-func (e Kind) ToPointer() *Kind {
+func (e MCPResourceKind) ToPointer() *MCPResourceKind {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Kind) IsExact() bool {
+func (e *MCPResourceKind) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "MCP_RESOURCE_KIND_UNSPECIFIED", "MCP_RESOURCE_KIND_STATIC", "MCP_RESOURCE_KIND_TEMPLATE":
@@ -82,8 +82,8 @@ type MCPResource struct {
 	// Unique identifier for this MCP resource record.
 	ID *string `json:"id,omitempty"`
 	// Whether this is a static resource or a URI template.
-	Kind             *Kind      `json:"kind,omitempty"`
-	LastDiscoveredAt *time.Time `json:"lastDiscoveredAt,omitempty"`
+	Kind             *MCPResourceKind `json:"kind,omitempty"`
+	LastDiscoveredAt *time.Time       `json:"lastDiscoveredAt,omitempty"`
 	// MIME type of the resource content, when known.
 	MimeType *string `json:"mimeType,omitempty"`
 	// Native MCP resource name (unique within an MCP server).
@@ -180,7 +180,7 @@ func (m *MCPResource) GetID() *string {
 	return m.ID
 }
 
-func (m *MCPResource) GetKind() *Kind {
+func (m *MCPResource) GetKind() *MCPResourceKind {
 	if m == nil {
 		return nil
 	}
@@ -260,8 +260,8 @@ type MCPResourceInput struct {
 	// Unique identifier for this MCP resource record.
 	ID *string `json:"id,omitempty"`
 	// Whether this is a static resource or a URI template.
-	Kind             *Kind      `json:"kind,omitempty"`
-	LastDiscoveredAt *time.Time `json:"lastDiscoveredAt,omitempty"`
+	Kind             *MCPResourceKind `json:"kind,omitempty"`
+	LastDiscoveredAt *time.Time       `json:"lastDiscoveredAt,omitempty"`
 	// MIME type of the resource content, when known.
 	MimeType *string `json:"mimeType,omitempty"`
 	// Native MCP resource name (unique within an MCP server).
@@ -344,7 +344,7 @@ func (m *MCPResourceInput) GetID() *string {
 	return m.ID
 }
 
-func (m *MCPResourceInput) GetKind() *Kind {
+func (m *MCPResourceInput) GetKind() *MCPResourceKind {
 	if m == nil {
 		return nil
 	}

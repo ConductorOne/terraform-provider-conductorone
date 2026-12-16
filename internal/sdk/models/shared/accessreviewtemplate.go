@@ -60,11 +60,12 @@ func (e *AccessReviewTemplateAutoCloseDecision) IsExact() bool {
 type AccessReviewTemplateDefaultView string
 
 const (
-	AccessReviewTemplateDefaultViewAccessReviewViewTypeUnspecified  AccessReviewTemplateDefaultView = "ACCESS_REVIEW_VIEW_TYPE_UNSPECIFIED"
-	AccessReviewTemplateDefaultViewAccessReviewViewTypeByApp        AccessReviewTemplateDefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_APP"
-	AccessReviewTemplateDefaultViewAccessReviewViewTypeByUser       AccessReviewTemplateDefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_USER"
-	AccessReviewTemplateDefaultViewAccessReviewViewTypeUnstructured AccessReviewTemplateDefaultView = "ACCESS_REVIEW_VIEW_TYPE_UNSTRUCTURED"
-	AccessReviewTemplateDefaultViewAccessReviewViewTypeByResource   AccessReviewTemplateDefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_RESOURCE"
+	AccessReviewTemplateDefaultViewAccessReviewViewTypeUnspecified     AccessReviewTemplateDefaultView = "ACCESS_REVIEW_VIEW_TYPE_UNSPECIFIED"
+	AccessReviewTemplateDefaultViewAccessReviewViewTypeByApp           AccessReviewTemplateDefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_APP"
+	AccessReviewTemplateDefaultViewAccessReviewViewTypeByUser          AccessReviewTemplateDefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_USER"
+	AccessReviewTemplateDefaultViewAccessReviewViewTypeUnstructured    AccessReviewTemplateDefaultView = "ACCESS_REVIEW_VIEW_TYPE_UNSTRUCTURED"
+	AccessReviewTemplateDefaultViewAccessReviewViewTypeByResource      AccessReviewTemplateDefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_RESOURCE"
+	AccessReviewTemplateDefaultViewAccessReviewViewTypeByAccessProfile AccessReviewTemplateDefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_ACCESS_PROFILE"
 )
 
 func (e AccessReviewTemplateDefaultView) ToPointer() *AccessReviewTemplateDefaultView {
@@ -75,7 +76,7 @@ func (e AccessReviewTemplateDefaultView) ToPointer() *AccessReviewTemplateDefaul
 func (e *AccessReviewTemplateDefaultView) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "ACCESS_REVIEW_VIEW_TYPE_UNSPECIFIED", "ACCESS_REVIEW_VIEW_TYPE_BY_APP", "ACCESS_REVIEW_VIEW_TYPE_BY_USER", "ACCESS_REVIEW_VIEW_TYPE_UNSTRUCTURED", "ACCESS_REVIEW_VIEW_TYPE_BY_RESOURCE":
+		case "ACCESS_REVIEW_VIEW_TYPE_UNSPECIFIED", "ACCESS_REVIEW_VIEW_TYPE_BY_APP", "ACCESS_REVIEW_VIEW_TYPE_BY_USER", "ACCESS_REVIEW_VIEW_TYPE_UNSTRUCTURED", "ACCESS_REVIEW_VIEW_TYPE_BY_RESOURCE", "ACCESS_REVIEW_VIEW_TYPE_BY_ACCESS_PROFILE":
 			return true
 		}
 	}
@@ -176,6 +177,8 @@ type AccessReviewTemplate struct {
 	UpdatedAt       *time.Time                     `json:"updatedAt,omitempty"`
 	// The usePolicyOverride field.
 	UsePolicyOverride *bool `json:"usePolicyOverride,omitempty"`
+	// The IDs of the users who own this template. At least one owner is required. Owners are only applied when the template is created: changing this list later, or changing owners in ConductorOne, is not applied or detected by Terraform.
+	OwnerIds []string `json:"ownerIds,omitempty"`
 }
 
 func (a AccessReviewTemplate) MarshalJSON() ([]byte, error) {
@@ -413,6 +416,13 @@ func (a *AccessReviewTemplate) GetUsePolicyOverride() *bool {
 	return a.UsePolicyOverride
 }
 
+func (a *AccessReviewTemplate) GetOwnerIds() []string {
+	if a == nil {
+		return nil
+	}
+	return a.OwnerIds
+}
+
 // AccessReviewTemplateInput - A reusable template that defines the configuration for creating access review campaigns.
 //
 //	Templates can optionally be scheduled to automatically create campaigns on a recurring basis.
@@ -476,6 +486,8 @@ type AccessReviewTemplateInput struct {
 	SlackChannel    *SlackChannel                  `json:"slackChannel,omitempty"`
 	// The usePolicyOverride field.
 	UsePolicyOverride *bool `json:"usePolicyOverride,omitempty"`
+	// The IDs of the users who own this template. At least one owner is required. Owners are only applied when the template is created: changing this list later, or changing owners in ConductorOne, is not applied or detected by Terraform.
+	OwnerIds []string `json:"ownerIds,omitempty"`
 }
 
 func (a AccessReviewTemplateInput) MarshalJSON() ([]byte, error) {
@@ -690,4 +702,11 @@ func (a *AccessReviewTemplateInput) GetUsePolicyOverride() *bool {
 		return nil
 	}
 	return a.UsePolicyOverride
+}
+
+func (a *AccessReviewTemplateInput) GetOwnerIds() []string {
+	if a == nil {
+		return nil
+	}
+	return a.OwnerIds
 }

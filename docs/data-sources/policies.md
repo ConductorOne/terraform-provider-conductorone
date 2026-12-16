@@ -18,9 +18,10 @@ data "conductorone_policies" "my_policies" {
   exclude_policy_ids = [
     "..."
   ]
-  include_deleted = false
-  page_size       = 8
-  page_token      = "...my_page_token..."
+  include_access_profile_owner_policy = false
+  include_deleted                     = false
+  page_size                           = 8
+  page_token                          = "...my_page_token..."
   policy_types = [
     "POLICY_TYPE_CERTIFY"
   ]
@@ -45,6 +46,8 @@ data "conductorone_policies" "my_policies" {
 
 - `display_name` (String) Search for policies with a case insensitive match on the display name.
 - `exclude_policy_ids` (List of String) The policy IDs to exclude from the search.
+- `include_access_profile_owner_policy` (Boolean) Include the builtin access profile owner certify policy, which is otherwise
+ hidden because it can only be used by access profile campaigns.
 - `include_deleted` (Boolean) The includeDeleted field.
 - `page_size` (Number) The pageSize where 0 <= pageSize <= 100. Values < 10 will be set to 10. A value of 0 returns the default page size (currently 25)
 - `page_token` (String) The pageToken field.
@@ -116,7 +119,11 @@ Read-Only:
 - `reassign_tasks_to_delegates` (Boolean, Deprecated) This field is no longer used. Configure delegate reassignment in the policy step instead.
 - `rules` (Attributes List) Ordered conditional routing rules. Evaluated top-to-bottom; the first
  matching rule selects a step sequence from policy_steps. If no rule matches
- (or if this array is empty), the baseline entry in policy_steps is used. (see [below for nested schema](#nestedatt--list--rules))
+ (or if this array is empty), the baseline entry in policy_steps is used.
+ The public Create and Update APIs enforce the tenant's conditional-rules-per-policy quota
+ (default 16), excluding the baseline. Through the public Update API, an existing
+ above-quota policy may keep or reduce its rule count, but cannot increase it.
+ Contact support to adjust this tenant quota. The rule-count quota is not a policy-size limit. (see [below for nested schema](#nestedatt--list--rules))
 - `scope` (Attributes) Scopes a policy to an app or to a single entitlement within an app. (see [below for nested schema](#nestedatt--list--scope))
 - `system_builtin` (Boolean) Whether this policy is a builtin system policy. Builtin system policies cannot be edited.
 - `updated_at` (String)

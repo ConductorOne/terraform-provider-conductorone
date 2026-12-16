@@ -215,6 +215,7 @@ func (r *AppResourceOwnerUserDataSourceModel) RefreshFromSharedAppResourceOwnerU
 		} else {
 			r.User.ManagerSources = nil
 		}
+		r.User.MergedIntoUserID = types.StringPointerValue(resp.User.MergedIntoUserID)
 		if resp.User.Origin != nil {
 			r.User.Origin = types.StringValue(string(*resp.User.Origin))
 		} else {
