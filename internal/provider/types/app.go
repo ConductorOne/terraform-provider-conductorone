@@ -20,12 +20,15 @@ type App struct {
 	Description                         types.String            `tfsdk:"description"`
 	DisplayName                         types.String            `tfsdk:"display_name"`
 	EnableConnectorSourcedOwnership     types.Bool              `tfsdk:"enable_connector_sourced_ownership"`
+	EntitlementsUseResourceDescription  types.Bool              `tfsdk:"entitlements_use_resource_description"`
 	GrantPolicyID                       types.String            `tfsdk:"grant_policy_id"`
 	ID                                  types.String            `tfsdk:"id"`
 	IdentityMatching                    types.String            `tfsdk:"identity_matching"`
 	Instructions                        types.String            `tfsdk:"instructions"`
 	IsDirectory                         types.Bool              `tfsdk:"is_directory"`
 	IsManuallyManaged                   types.Bool              `tfsdk:"is_manually_managed"`
+	LoginURL                            types.String            `tfsdk:"login_url"`
+	LoginURLVisible                     types.Bool              `tfsdk:"login_url_visible"`
 	MatchBatonRef                       *AppMatchBatonRef       `tfsdk:"match_baton_ref"`
 	MonthlyCostUsd                      types.Int32             `tfsdk:"monthly_cost_usd"`
 	ParentAppID                         types.String            `tfsdk:"parent_app_id"`

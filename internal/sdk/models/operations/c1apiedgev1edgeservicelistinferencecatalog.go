@@ -7,6 +7,20 @@ import (
 	"net/http"
 )
 
+type C1APIEdgeV1EdgeServiceListInferenceCatalogRequest struct {
+	IncludeDecisionOnly *bool `queryParam:"style=form,explode=true,name=include_decision_only"`
+}
+
+func (c *C1APIEdgeV1EdgeServiceListInferenceCatalogRequest) GetIncludeDecisionOnly() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.IncludeDecisionOnly
+}
+
+// #region class-body-c1apiedgev1edgeservicelistinferencecatalogrequest
+// #endregion class-body-c1apiedgev1edgeservicelistinferencecatalogrequest
+
 type C1APIEdgeV1EdgeServiceListInferenceCatalogResponse struct {
 	// HTTP response content type for this operation
 	ContentType string

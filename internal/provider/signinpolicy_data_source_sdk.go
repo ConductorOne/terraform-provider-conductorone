@@ -190,6 +190,7 @@ func (r *SignInPolicyDataSourceModel) RefreshFromSharedSignInPolicy(ctx context.
 	} else {
 		r.Rules = nil
 	}
+	r.SelfEnrollmentWindow = types.StringPointerValue(resp.SelfEnrollmentWindow)
 	r.UpdatedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.UpdatedAt))
 
 	return diags

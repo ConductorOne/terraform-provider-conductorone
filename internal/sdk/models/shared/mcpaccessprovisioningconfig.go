@@ -2,7 +2,11 @@
 
 package shared
 
-// AccessLevel - Unspecified defaults to read-only access.
+// AccessLevel - Deprecated: set the automatic and request access levels and tool_enablement instead.
+//
+//	Ignored on write; returned for registrations saved before it was deprecated.
+//
+// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 type AccessLevel string
 
 const (
@@ -10,6 +14,7 @@ const (
 	AccessLevelMcpSystemToolsetRead        AccessLevel = "MCP_SYSTEM_TOOLSET_READ"
 	AccessLevelMcpSystemToolsetAllApproved AccessLevel = "MCP_SYSTEM_TOOLSET_ALL_APPROVED"
 	AccessLevelMcpSystemToolsetCustom      AccessLevel = "MCP_SYSTEM_TOOLSET_CUSTOM"
+	AccessLevelMcpSystemToolsetWrite       AccessLevel = "MCP_SYSTEM_TOOLSET_WRITE"
 )
 
 func (e AccessLevel) ToPointer() *AccessLevel {
@@ -20,16 +25,19 @@ func (e AccessLevel) ToPointer() *AccessLevel {
 func (e *AccessLevel) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "MCP_SYSTEM_TOOLSET_UNSPECIFIED", "MCP_SYSTEM_TOOLSET_READ", "MCP_SYSTEM_TOOLSET_ALL_APPROVED", "MCP_SYSTEM_TOOLSET_CUSTOM":
+		case "MCP_SYSTEM_TOOLSET_UNSPECIFIED", "MCP_SYSTEM_TOOLSET_READ", "MCP_SYSTEM_TOOLSET_ALL_APPROVED", "MCP_SYSTEM_TOOLSET_CUSTOM", "MCP_SYSTEM_TOOLSET_WRITE":
 			return true
 		}
 	}
 	return false
 }
 
-// MCPAccessProvisioningConfig selects a shared toolset and how users receive access.
+// MCPAccessProvisioningConfig selects toolsets and how users receive access.
 type MCPAccessProvisioningConfig struct {
-	// Unspecified defaults to read-only access.
+	// Deprecated: set the automatic and request access levels and tool_enablement instead.
+	//  Ignored on write; returned for registrations saved before it was deprecated.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	AccessLevel *AccessLevel                    `json:"accessLevel,omitempty"`
 	Automatic   *MCPAutomaticAccessProvisioning `json:"automatic,omitempty"`
 	Request     *MCPRequestAccessProvisioning   `json:"request,omitempty"`

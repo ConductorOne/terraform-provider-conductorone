@@ -128,11 +128,11 @@ func reportNewUnregistered(base string) (int, error) {
 		pln(os.Stdout, "No newly unregistered provider constructors.")
 		return 0, nil
 	}
-	pln(os.Stdout, "### Maintainer action: register generated constructors")
+	pln(os.Stdout, "### Review new unregistered constructors")
 	pln(os.Stdout)
-	pln(os.Stdout, "Add the constructors below to the registration methods in `internal/provider/provider.go`.")
-	pln(os.Stdout, "For integrations, add them to `getIntegrationResources()` in `internal/provider/integrations.go`.")
-	pln(os.Stdout, "Then run `make generate-docs` and commit the updated docs.")
+	pln(os.Stdout, "Register the resources and data sources intended for this release in `internal/provider/provider.go`.")
+	pln(os.Stdout, "For integrations, use `getIntegrationResources()` in `internal/provider/integrations.go`.")
+	pln(os.Stdout, "Run `make generate-docs` after registration and commit the updated docs.")
 	pln(os.Stdout)
 	for _, name := range names {
 		pf(os.Stdout, "- `%s`\n", name)

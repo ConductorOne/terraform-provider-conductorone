@@ -18,6 +18,8 @@ type ConnectorAuthoringServiceActivateRevisionRequest struct {
 	InstanceConnectorID *string `json:"instanceConnectorId,omitempty"`
 	// The revisionId field.
 	RevisionID *string `json:"revisionId,omitempty"`
+	// Write-test evidence for the same revision and installation.
+	WriteEvidenceTestRunID *string `json:"writeEvidenceTestRunId,omitempty"`
 }
 
 func (c *ConnectorAuthoringServiceActivateRevisionRequest) GetApprovalTokenID() *string {
@@ -60,4 +62,11 @@ func (c *ConnectorAuthoringServiceActivateRevisionRequest) GetRevisionID() *stri
 		return nil
 	}
 	return c.RevisionID
+}
+
+func (c *ConnectorAuthoringServiceActivateRevisionRequest) GetWriteEvidenceTestRunID() *string {
+	if c == nil {
+		return nil
+	}
+	return c.WriteEvidenceTestRunID
 }

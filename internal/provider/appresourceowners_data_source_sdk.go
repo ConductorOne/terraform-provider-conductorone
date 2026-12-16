@@ -221,6 +221,7 @@ func (r *AppResourceOwnersDataSourceModel) RefreshFromSharedListAppResourceOwner
 				} else {
 					list.ManagerSources = nil
 				}
+				list.MergedIntoUserID = types.StringPointerValue(listItem.MergedIntoUserID)
 				if listItem.Origin != nil {
 					list.Origin = types.StringValue(string(*listItem.Origin))
 				} else {

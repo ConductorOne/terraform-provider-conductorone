@@ -4,16 +4,27 @@ package shared
 
 // TBUsageModelBreakdown is one (logical_model, model_target) group.
 type TBUsageModelBreakdown struct {
+	FirstByte *TBUsageFirstByte `json:"firstByte,omitempty"`
 	// The inputTokens field.
 	InputTokens *string `json:"inputTokens,omitempty"`
 	// The logicalModel field.
 	LogicalModel *string `json:"logicalModel,omitempty"`
 	// The modelTarget field.
-	ModelTarget *string `json:"modelTarget,omitempty"`
+	ModelTarget               *string                `json:"modelTarget,omitempty"`
+	ObservedCachedInputTokens *TBObservedModelTokens `json:"observedCachedInputTokens,omitempty"`
+	ObservedInputTokens       *TBObservedModelTokens `json:"observedInputTokens,omitempty"`
+	ObservedOutputTokens      *TBObservedModelTokens `json:"observedOutputTokens,omitempty"`
 	// The outputTokens field.
 	OutputTokens *string `json:"outputTokens,omitempty"`
 	// The requestCount field.
 	RequestCount *string `json:"requestCount,omitempty"`
+}
+
+func (t *TBUsageModelBreakdown) GetFirstByte() *TBUsageFirstByte {
+	if t == nil {
+		return nil
+	}
+	return t.FirstByte
 }
 
 func (t *TBUsageModelBreakdown) GetInputTokens() *string {
@@ -35,6 +46,27 @@ func (t *TBUsageModelBreakdown) GetModelTarget() *string {
 		return nil
 	}
 	return t.ModelTarget
+}
+
+func (t *TBUsageModelBreakdown) GetObservedCachedInputTokens() *TBObservedModelTokens {
+	if t == nil {
+		return nil
+	}
+	return t.ObservedCachedInputTokens
+}
+
+func (t *TBUsageModelBreakdown) GetObservedInputTokens() *TBObservedModelTokens {
+	if t == nil {
+		return nil
+	}
+	return t.ObservedInputTokens
+}
+
+func (t *TBUsageModelBreakdown) GetObservedOutputTokens() *TBObservedModelTokens {
+	if t == nil {
+		return nil
+	}
+	return t.ObservedOutputTokens
 }
 
 func (t *TBUsageModelBreakdown) GetOutputTokens() *string {

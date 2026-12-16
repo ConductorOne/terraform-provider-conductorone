@@ -68,6 +68,7 @@ type UserDataSourceModel struct {
 	ManagerIds              []types.String                        `tfsdk:"manager_ids"`
 	ManagerSources          []tfTypes.UserAttributeMappingSource  `tfsdk:"manager_sources"`
 	ManagersPath            types.String                          `tfsdk:"managers_path"`
+	MergedIntoUserID        types.String                          `tfsdk:"merged_into_user_id"`
 	NextPageToken           types.String                          `tfsdk:"next_page_token"`
 	Origin                  types.String                          `tfsdk:"origin"`
 	Origins                 []types.String                        `tfsdk:"origins"`
@@ -495,6 +496,10 @@ func (r *UserDataSource) Schema(ctx context.Context, req datasource.SchemaReques
 			"managers_path": schema.StringAttribute{
 				Computed:    true,
 				Description: `JSONPATH expression indicating the location of the user objects that managed the current user in the expanded array.`,
+			},
+			"merged_into_user_id": schema.StringAttribute{
+				Computed:    true,
+				Description: `The ID of the user this user was merged into. Set only on a deleted user that was merged into another user.`,
 			},
 			"next_page_token": schema.StringAttribute{
 				Computed:    true,

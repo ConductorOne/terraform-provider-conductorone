@@ -276,12 +276,13 @@ resource "conductorone_automation" "my_automation" {
         ]
       }
       send_slack_message = {
-        body             = "...my_body..."
-        channel_is_id    = true
-        channel_name     = "...my_channel_name..."
-        channel_name_cel = "...my_channel_name_cel..."
-        use_subject_user = false
-        user_ids_cel     = "...my_user_ids_cel..."
+        allow_private_channel_fallback = true
+        body                           = "...my_body..."
+        channel_is_id                  = true
+        channel_name                   = "...my_channel_name..."
+        channel_name_cel               = "...my_channel_name_cel..."
+        use_subject_user               = false
+        user_ids_cel                   = "...my_user_ids_cel..."
         user_refs = [
           {
             id = "...my_id..."
@@ -654,12 +655,13 @@ resource "conductorone_automation" "my_automation" {
         ]
       }
       send_slack_message = {
-        body             = "...my_body..."
-        channel_is_id    = true
-        channel_name     = "...my_channel_name..."
-        channel_name_cel = "...my_channel_name_cel..."
-        use_subject_user = true
-        user_ids_cel     = "...my_user_ids_cel..."
+        allow_private_channel_fallback = true
+        body                           = "...my_body..."
+        channel_is_id                  = true
+        channel_name                   = "...my_channel_name..."
+        channel_name_cel               = "...my_channel_name_cel..."
+        use_subject_user               = true
+        user_ids_cel                   = "...my_user_ids_cel..."
         user_refs = [
           {
             id = "...my_id..."

@@ -1041,6 +1041,10 @@ func (s *AppEntitlements) ListAutomationExclusions(ctx context.Context, request 
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
 
+	if err := utils.PopulateQueryParams(ctx, req, request, nil, nil); err != nil {
+		return nil, fmt.Errorf("error populating query params: %w", err)
+	}
+
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err
 	}
@@ -1673,7 +1677,10 @@ func (s *AppEntitlements) ListUsers(ctx context.Context, request operations.C1AP
 }
 
 // Delete
-// Delete an app entitlement by ID.
+// Delete an app entitlement by ID. Returns 404 Not Found when the app has no
+//
+//	entitlement with that ID. Deleting an entitlement that is already deleted
+//	succeeds and changes nothing.
 func (s *AppEntitlements) Delete(ctx context.Context, request operations.C1APIAppV1AppEntitlementsDeleteRequest, opts ...operations.Option) (*operations.C1APIAppV1AppEntitlementsDeleteResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
@@ -1944,7 +1951,7 @@ func (s *AppEntitlements) Get(ctx context.Context, request operations.C1APIAppV1
 }
 
 // Update
-// Update an app entitlement by ID.
+// Update an app entitlement by ID. Returns NOT_FOUND if the entitlement has been deleted.
 func (s *AppEntitlements) Update(ctx context.Context, request operations.C1APIAppV1AppEntitlementsUpdateRequest, opts ...operations.Option) (*operations.C1APIAppV1AppEntitlementsUpdateResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

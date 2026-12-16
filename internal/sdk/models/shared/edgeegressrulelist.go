@@ -5,7 +5,8 @@ package shared
 // EdgeEgressRuleList wraps a rule list so an empty list is distinct from none.
 type EdgeEgressRuleList struct {
 	// The rules field.
-	Rules []EdgeEgressRule `json:"rules,omitempty"`
+	Rules         []EdgeEgressRule `json:"rules,omitempty"`
+	UnmatchedRule *EdgeEgressRule  `json:"unmatchedRule,omitempty"`
 }
 
 func (e *EdgeEgressRuleList) GetRules() []EdgeEgressRule {
@@ -13,4 +14,11 @@ func (e *EdgeEgressRuleList) GetRules() []EdgeEgressRule {
 		return nil
 	}
 	return e.Rules
+}
+
+func (e *EdgeEgressRuleList) GetUnmatchedRule() *EdgeEgressRule {
+	if e == nil {
+		return nil
+	}
+	return e.UnmatchedRule
 }

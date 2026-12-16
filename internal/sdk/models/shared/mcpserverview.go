@@ -61,6 +61,31 @@ func (e *DataSensitivity) IsExact() bool {
 	return false
 }
 
+// LocalMcpDirectMode - Override for direct calls from local agent harnesses. Unspecified inherits the tenant setting.
+type LocalMcpDirectMode string
+
+const (
+	LocalMcpDirectModeLocalMcpDirectModeUnspecified     LocalMcpDirectMode = "LOCAL_MCP_DIRECT_MODE_UNSPECIFIED"
+	LocalMcpDirectModeLocalMcpDirectModeGatewayRequired LocalMcpDirectMode = "LOCAL_MCP_DIRECT_MODE_GATEWAY_REQUIRED"
+	LocalMcpDirectModeLocalMcpDirectModeDirectWithHooks LocalMcpDirectMode = "LOCAL_MCP_DIRECT_MODE_DIRECT_WITH_HOOKS"
+	LocalMcpDirectModeLocalMcpDirectModeBlocked         LocalMcpDirectMode = "LOCAL_MCP_DIRECT_MODE_BLOCKED"
+)
+
+func (e LocalMcpDirectMode) ToPointer() *LocalMcpDirectMode {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *LocalMcpDirectMode) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "LOCAL_MCP_DIRECT_MODE_UNSPECIFIED", "LOCAL_MCP_DIRECT_MODE_GATEWAY_REQUIRED", "LOCAL_MCP_DIRECT_MODE_DIRECT_WITH_HOOKS", "LOCAL_MCP_DIRECT_MODE_BLOCKED":
+			return true
+		}
+	}
+	return false
+}
+
 // Oauth2ClientIDMode - How the OAuth2 client_id was acquired (manual / DCR / CIMD). Read-only;
 //
 //	derived from stored config. Empty for non-authorization_code servers.
@@ -115,9 +140,11 @@ func (e *Oauth2Mode) IsExact() bool {
 	return false
 }
 
-// RequireToolApproval - Per-server override for tool approval on MCP servers without a saved
+// RequireToolApproval - Deprecated and ignored: set tool_enablement on the MCP registration config instead.
 //
-//	registration access level. UNSPECIFIED inherits the tenant setting.
+//	Always UNSPECIFIED in responses.
+//
+// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 type RequireToolApproval string
 
 const (
@@ -222,6 +249,9 @@ type MCPServerView struct {
 	AppID *string `json:"appId,omitempty"`
 	// Authentication method in use. Read-only; derived from stored config.
 	AuthMethod *AuthMethod `json:"authMethod,omitempty"`
+	// ID of the access profile that holds this MCP server's automatic (birthright) access.
+	//  Read-only. The profile exists only after automatic access is set up for this server.
+	AutomaticAccessProfileID *string `json:"automaticAccessProfileId,omitempty"`
 	// AWS SigV4 access key ID (the public half of the credential pair).
 	//  Read-only; derived from stored config. Surfaced so the edit form can
 	//  pre-fill the field on load without exposing the sealed secret.
@@ -279,6 +309,8 @@ type MCPServerView struct {
 	//  that point. Read-only.
 	EndpointURLLocked *bool      `json:"endpointUrlLocked,omitempty"`
 	LastCalledAt      *time.Time `json:"lastCalledAt,omitempty"`
+	// Override for direct calls from local agent harnesses. Unspecified inherits the tenant setting.
+	LocalMcpDirectMode *LocalMcpDirectMode `json:"localMcpDirectMode,omitempty"`
 	// Opaque catalog entry ID for hosted MCP servers (27-character KSUID).
 	//  Obtain valid IDs from the ListCatalog or GetCatalog RPCs.
 	McpServerCatalogID *string `json:"mcpServerCatalogId,omitempty"`
@@ -348,8 +380,10 @@ type MCPServerView struct {
 	Oauth2TokenEndpointAuthMethod *string `json:"oauth2TokenEndpointAuthMethod,omitempty"`
 	// OAuth2 token URL. Read-only; derived from stored config.
 	Oauth2TokenURL *string `json:"oauth2TokenUrl,omitempty"`
-	// Per-server override for tool approval on MCP servers without a saved
-	//  registration access level. UNSPECIFIED inherits the tenant setting.
+	// Deprecated and ignored: set tool_enablement on the MCP registration config instead.
+	//  Always UNSPECIFIED in responses.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	RequireToolApproval *RequireToolApproval `json:"requireToolApproval,omitempty"`
 	// Whether this is a hosted MCP server.
 	ServerType *ServerType `json:"serverType,omitempty"`
@@ -403,6 +437,13 @@ func (m *MCPServerView) GetAuthMethod() *AuthMethod {
 		return nil
 	}
 	return m.AuthMethod
+}
+
+func (m *MCPServerView) GetAutomaticAccessProfileID() *string {
+	if m == nil {
+		return nil
+	}
+	return m.AutomaticAccessProfileID
 }
 
 func (m *MCPServerView) GetAwsAccessKeyID() *string {
@@ -536,6 +577,13 @@ func (m *MCPServerView) GetLastCalledAt() *time.Time {
 		return nil
 	}
 	return m.LastCalledAt
+}
+
+func (m *MCPServerView) GetLocalMcpDirectMode() *LocalMcpDirectMode {
+	if m == nil {
+		return nil
+	}
+	return m.LocalMcpDirectMode
 }
 
 func (m *MCPServerView) GetMcpServerCatalogID() *string {
@@ -804,11 +852,15 @@ type MCPServerViewInput struct {
 	Description *string `json:"description,omitempty"`
 	// Admin-provided display name.
 	DisplayName *string `json:"displayName,omitempty"`
+	// Override for direct calls from local agent harnesses. Unspecified inherits the tenant setting.
+	LocalMcpDirectMode *LocalMcpDirectMode `json:"localMcpDirectMode,omitempty"`
 	// Opaque catalog entry ID for hosted MCP servers (27-character KSUID).
 	//  Obtain valid IDs from the ListCatalog or GetCatalog RPCs.
 	McpServerCatalogID *string `json:"mcpServerCatalogId,omitempty"`
-	// Per-server override for tool approval on MCP servers without a saved
-	//  registration access level. UNSPECIFIED inherits the tenant setting.
+	// Deprecated and ignored: set tool_enablement on the MCP registration config instead.
+	//  Always UNSPECIFIED in responses.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 	RequireToolApproval *RequireToolApproval `json:"requireToolApproval,omitempty"`
 	// Whether this is a hosted MCP server.
 	ServerType *ServerType `json:"serverType,omitempty"`
@@ -860,6 +912,13 @@ func (m *MCPServerViewInput) GetDisplayName() *string {
 		return nil
 	}
 	return m.DisplayName
+}
+
+func (m *MCPServerViewInput) GetLocalMcpDirectMode() *LocalMcpDirectMode {
+	if m == nil {
+		return nil
+	}
+	return m.LocalMcpDirectMode
 }
 
 func (m *MCPServerViewInput) GetMcpServerCatalogID() *string {

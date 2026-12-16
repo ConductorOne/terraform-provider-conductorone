@@ -93,8 +93,11 @@ type App struct {
 	// The app's display name.
 	DisplayName *string `json:"displayName,omitempty"`
 	// When enabled, resource ownership is sourced from the connector.
-	EnableConnectorSourcedOwnership *bool   `json:"enableConnectorSourcedOwnership,omitempty"`
-	FieldMask                       *string `json:"fieldMask,omitempty"`
+	EnableConnectorSourcedOwnership *bool `json:"enableConnectorSourcedOwnership,omitempty"`
+	// When true, entitlements in this app default their description to their resource's description from the
+	//  connector. Entitlements whose description was manually edited keep that text.
+	EntitlementsUseResourceDescription *bool   `json:"entitlementsUseResourceDescription,omitempty"`
+	FieldMask                          *string `json:"fieldMask,omitempty"`
 	// The ID of the Grant Policy associated with this App.
 	GrantPolicyID *string `json:"grantPolicyId,omitempty"`
 	// The URL of an icon to display for the app.
@@ -109,10 +112,17 @@ type App struct {
 	IsDirectory *bool `json:"isDirectory,omitempty"`
 	// The isManuallyManaged field.
 	IsManuallyManaged *bool `json:"isManuallyManaged,omitempty"`
+	// An HTTPS URL that users with access to the app can open from the app catalog to sign in to the app.
+	//  Returned only to app owners and system owners.
+	LoginURL *string `json:"loginUrl,omitempty"`
+	// When true, the app catalog shows login_url to users who currently have access to the app. Defaults to false.
+	//  Returned only to app owners and system owners.
+	LoginURLVisible *bool `json:"loginUrlVisible,omitempty"`
 	// The URL of a logo to display for the app.
 	LogoURI       *string           `json:"logoUri,omitempty"`
 	MatchBatonRef *AppMatchBatonRef `json:"matchBatonRef,omitempty"`
 	// The cost of an app per-seat, so that total cost can be calculated by the grant count.
+	//  Must be between 0 and 1,000,000 (USD per seat per month). On update, -1 resets the cost to its default.
 	MonthlyCostUsd *int `json:"monthlyCostUsd,omitempty"`
 	// The ID of the app that created this app, if any.
 	ParentAppID *string `json:"parentAppId,omitempty"`
@@ -236,6 +246,13 @@ func (a *App) GetEnableConnectorSourcedOwnership() *bool {
 	return a.EnableConnectorSourcedOwnership
 }
 
+func (a *App) GetEntitlementsUseResourceDescription() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.EntitlementsUseResourceDescription
+}
+
 func (a *App) GetFieldMask() *string {
 	if a == nil {
 		return nil
@@ -290,6 +307,20 @@ func (a *App) GetIsManuallyManaged() *bool {
 		return nil
 	}
 	return a.IsManuallyManaged
+}
+
+func (a *App) GetLoginURL() *string {
+	if a == nil {
+		return nil
+	}
+	return a.LoginURL
+}
+
+func (a *App) GetLoginURLVisible() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.LoginURLVisible
 }
 
 func (a *App) GetLogoURI() *string {
@@ -382,6 +413,9 @@ type AppInput struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	// When enabled, resource ownership is sourced from the connector.
 	EnableConnectorSourcedOwnership *bool `json:"enableConnectorSourcedOwnership,omitempty"`
+	// When true, entitlements in this app default their description to their resource's description from the
+	//  connector. Entitlements whose description was manually edited keep that text.
+	EntitlementsUseResourceDescription *bool `json:"entitlementsUseResourceDescription,omitempty"`
 	// The ID of the Grant Policy associated with this App.
 	GrantPolicyID *string `json:"grantPolicyId,omitempty"`
 	// The URL of an icon to display for the app.
@@ -391,9 +425,16 @@ type AppInput struct {
 	// If you add instructions here, they will be shown to users in the access request form when requesting access for this app.
 	Instructions *string `json:"instructions,omitempty"`
 	// The isManuallyManaged field.
-	IsManuallyManaged *bool             `json:"isManuallyManaged,omitempty"`
-	MatchBatonRef     *AppMatchBatonRef `json:"matchBatonRef,omitempty"`
+	IsManuallyManaged *bool `json:"isManuallyManaged,omitempty"`
+	// An HTTPS URL that users with access to the app can open from the app catalog to sign in to the app.
+	//  Returned only to app owners and system owners.
+	LoginURL *string `json:"loginUrl,omitempty"`
+	// When true, the app catalog shows login_url to users who currently have access to the app. Defaults to false.
+	//  Returned only to app owners and system owners.
+	LoginURLVisible *bool             `json:"loginUrlVisible,omitempty"`
+	MatchBatonRef   *AppMatchBatonRef `json:"matchBatonRef,omitempty"`
 	// The cost of an app per-seat, so that total cost can be calculated by the grant count.
+	//  Must be between 0 and 1,000,000 (USD per seat per month). On update, -1 resets the cost to its default.
 	MonthlyCostUsd *int `json:"monthlyCostUsd,omitempty"`
 	// When enabled, revoking a grant also revokes the grants that source it.
 	RevokeGrantSources *bool `json:"revokeGrantSources,omitempty"`
@@ -466,6 +507,13 @@ func (a *AppInput) GetEnableConnectorSourcedOwnership() *bool {
 	return a.EnableConnectorSourcedOwnership
 }
 
+func (a *AppInput) GetEntitlementsUseResourceDescription() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.EntitlementsUseResourceDescription
+}
+
 func (a *AppInput) GetGrantPolicyID() *string {
 	if a == nil {
 		return nil
@@ -499,6 +547,20 @@ func (a *AppInput) GetIsManuallyManaged() *bool {
 		return nil
 	}
 	return a.IsManuallyManaged
+}
+
+func (a *AppInput) GetLoginURL() *string {
+	if a == nil {
+		return nil
+	}
+	return a.LoginURL
+}
+
+func (a *AppInput) GetLoginURLVisible() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.LoginURLVisible
 }
 
 func (a *AppInput) GetMatchBatonRef() *AppMatchBatonRef {

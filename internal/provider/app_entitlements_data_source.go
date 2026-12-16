@@ -30,39 +30,43 @@ type AppEntitlementsDataSource struct {
 
 // AppEntitlementsDataSourceModel describes the data model.
 type AppEntitlementsDataSourceModel struct {
-	AccessReviewID           types.String                 `tfsdk:"access_review_id"`
-	Alias                    types.String                 `tfsdk:"alias"`
-	AppIds                   []types.String               `tfsdk:"app_ids"`
-	AppResourceTypeRefs      []tfTypes.ResourceTypeRef    `tfsdk:"app_resource_type_refs"`
-	AppUserIds               []types.String               `tfsdk:"app_user_ids"`
-	ComplianceFrameworkIds   []types.String               `tfsdk:"compliance_framework_ids"`
-	DisplayName              types.String                 `tfsdk:"display_name"`
-	EntitlementSlugs         []types.String               `tfsdk:"entitlement_slugs"`
-	ExcludeAppIds            []types.String               `tfsdk:"exclude_app_ids"`
-	ExcludeAppUserIds        []types.String               `tfsdk:"exclude_app_user_ids"`
-	ExcludeAutomationEnabled types.Bool                   `tfsdk:"exclude_automation_enabled"`
-	ExcludedEntitlementRefs  []tfTypes.AppEntitlementRef  `tfsdk:"excluded_entitlement_refs"`
-	ExcludeImmutable         types.Bool                   `tfsdk:"exclude_immutable"`
-	ExcludeResourceTypeIds   []types.String               `tfsdk:"exclude_resource_type_ids"`
-	Facets                   *tfTypes.Facets              `tfsdk:"facets"`
-	IncludeDeleted           types.Bool                   `tfsdk:"include_deleted"`
-	IsAutomated              types.Bool                   `tfsdk:"is_automated"`
-	List                     []tfTypes.AppEntitlementView `tfsdk:"list"`
-	MembershipType           []types.String               `tfsdk:"membership_type"`
-	NextPageToken            types.String                 `tfsdk:"next_page_token"`
-	OnlyGetExpiring          types.Bool                   `tfsdk:"only_get_expiring"`
-	OwnerUserIds             []types.String               `tfsdk:"owner_user_ids"`
-	PageSize                 types.Int32                  `tfsdk:"page_size"`
-	PageToken                types.String                 `tfsdk:"page_token"`
-	PolicyRefs               []tfTypes.PolicyRef          `tfsdk:"policy_refs"`
-	Query                    types.String                 `tfsdk:"query"`
-	Refs                     []tfTypes.AppEntitlementRef  `tfsdk:"refs"`
-	RequestSchemaIds         []types.String               `tfsdk:"request_schema_ids"`
-	ResourceIds              []types.String               `tfsdk:"resource_ids"`
-	ResourceTraitIds         []types.String               `tfsdk:"resource_trait_ids"`
-	ResourceTypeIds          []types.String               `tfsdk:"resource_type_ids"`
-	RiskLevelIds             []types.String               `tfsdk:"risk_level_ids"`
-	SourceConnectorID        types.String                 `tfsdk:"source_connector_id"`
+	AccessReviewID                   types.String                   `tfsdk:"access_review_id"`
+	Alias                            types.String                   `tfsdk:"alias"`
+	AllowAutomationEnabledC1Groups   types.Bool                     `tfsdk:"allow_automation_enabled_c1_groups"`
+	AnnotationMatches                []tfTypes.AnnotationMatch      `tfsdk:"annotation_matches"`
+	AppIds                           []types.String                 `tfsdk:"app_ids"`
+	AppResourceTypeRefs              []tfTypes.ResourceTypeRef      `tfsdk:"app_resource_type_refs"`
+	AppUserIds                       []types.String                 `tfsdk:"app_user_ids"`
+	ComplianceFrameworkIds           []types.String                 `tfsdk:"compliance_framework_ids"`
+	DisplayName                      types.String                   `tfsdk:"display_name"`
+	EntitlementSlugs                 []types.String                 `tfsdk:"entitlement_slugs"`
+	ExcludeAppIds                    []types.String                 `tfsdk:"exclude_app_ids"`
+	ExcludeAppUserIds                []types.String                 `tfsdk:"exclude_app_user_ids"`
+	ExcludeAutomationEnabled         types.Bool                     `tfsdk:"exclude_automation_enabled"`
+	ExcludedEntitlementRefs          []tfTypes.AppEntitlementRef    `tfsdk:"excluded_entitlement_refs"`
+	ExcludeImmutable                 types.Bool                     `tfsdk:"exclude_immutable"`
+	ExcludeNonRoleProfileMemberships types.Bool                     `tfsdk:"exclude_non_role_profile_memberships"`
+	ExcludeResourceTypeIds           []types.String                 `tfsdk:"exclude_resource_type_ids"`
+	Facets                           *tfTypes.Facets                `tfsdk:"facets"`
+	IncludeDeleted                   types.Bool                     `tfsdk:"include_deleted"`
+	IsAutomated                      types.Bool                     `tfsdk:"is_automated"`
+	List                             []tfTypes.AppEntitlementView   `tfsdk:"list"`
+	MembershipType                   []types.String                 `tfsdk:"membership_type"`
+	NextPageToken                    types.String                   `tfsdk:"next_page_token"`
+	OnlyGetExpiring                  types.Bool                     `tfsdk:"only_get_expiring"`
+	OwnerUserIds                     []types.String                 `tfsdk:"owner_user_ids"`
+	PageSize                         types.Int32                    `tfsdk:"page_size"`
+	PageToken                        types.String                   `tfsdk:"page_token"`
+	PolicyRefs                       []tfTypes.PolicyRef            `tfsdk:"policy_refs"`
+	Query                            types.String                   `tfsdk:"query"`
+	Refs                             []tfTypes.AppEntitlementRef    `tfsdk:"refs"`
+	RequestSchemaIds                 []types.String                 `tfsdk:"request_schema_ids"`
+	ResourceIds                      []types.String                 `tfsdk:"resource_ids"`
+	ResourceProfileMatches           []tfTypes.ResourceProfileMatch `tfsdk:"resource_profile_matches"`
+	ResourceTraitIds                 []types.String                 `tfsdk:"resource_trait_ids"`
+	ResourceTypeIds                  []types.String                 `tfsdk:"resource_type_ids"`
+	RiskLevelIds                     []types.String                 `tfsdk:"risk_level_ids"`
+	SourceConnectorID                types.String                   `tfsdk:"source_connector_id"`
 }
 
 // Metadata returns the data source type name.
@@ -83,6 +87,28 @@ func (r *AppEntitlementsDataSource) Schema(ctx context.Context, req datasource.S
 			"alias": schema.StringAttribute{
 				Optional:    true,
 				Description: `Search for app entitlements that have this alias (exact match).`,
+			},
+			"allow_automation_enabled_c1_groups": schema.BoolAttribute{
+				Optional: true,
+				MarkdownDescription: `With exclude_automation_enabled, keep ConductorOne group membership entitlements, which are always` + "\n" +
+					` automation-enabled. Group exclusion entitlements stay excluded.`,
+			},
+			"annotation_matches": schema.ListNestedAttribute{
+				Optional: true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"key": schema.StringAttribute{
+							Optional:    true,
+							Description: `The key field.`,
+						},
+						"value": schema.StringAttribute{
+							Optional:    true,
+							Description: `The full value pattern is enforced server-side by pkg/annotations where criteria are saved.`,
+						},
+					},
+				},
+				MarkdownDescription: `Return entitlements whose annotations match at least one entry (exact key and value).` + "\n" +
+					` Honored by Search and SearchCount; ignored by GetSearchTerms and data export.`,
 			},
 			"app_ids": schema.ListAttribute{
 				Optional:    true,
@@ -145,6 +171,11 @@ func (r *AppEntitlementsDataSource) Schema(ctx context.Context, req datasource.S
 			"exclude_immutable": schema.BoolAttribute{
 				Optional:    true,
 				Description: `If true, exclude immutable entitlements (e.g., system-managed entitlements that cannot be modified).`,
+			},
+			"exclude_non_role_profile_memberships": schema.BoolAttribute{
+				Optional: true,
+				MarkdownDescription: `Exclude access profile membership entitlements that cannot be added to a Catalog access profile` + "\n" +
+					` (Catalog and Hybrid profile memberships). Role profile memberships and all other entitlements are kept.`,
 			},
 			"exclude_resource_type_ids": schema.ListAttribute{
 				Optional:    true,
@@ -1129,6 +1160,23 @@ func (r *AppEntitlementsDataSource) Schema(ctx context.Context, req datasource.S
 				Optional:    true,
 				ElementType: types.StringType,
 				Description: `Search for app entitlements that belongs to these resources.`,
+			},
+			"resource_profile_matches": schema.ListNestedAttribute{
+				Optional: true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"key": schema.StringAttribute{
+							Optional:    true,
+							Description: `The key field.`,
+						},
+						"value": schema.StringAttribute{
+							Optional:    true,
+							Description: `The value field.`,
+						},
+					},
+				},
+				MarkdownDescription: `Return entitlements whose resource profile matches at least one entry using ResourceProfileMatch semantics.` + "\n" +
+					` Honored by Search and SearchCount; ignored by GetSearchTerms and data export.`,
 			},
 			"resource_trait_ids": schema.ListAttribute{
 				Optional:    true,

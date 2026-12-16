@@ -10,6 +10,7 @@ package shared
 // This message contains a oneof named scope. Only a single field of the following list may be set at a time:
 //   - appId
 //   - entitlement
+//   - groups
 type AccessScope struct {
 	// Cohort is every user holding a grant to this app's built-in Access
 	//  entitlement, which is how "everyone with access to the app" is stored.
@@ -17,6 +18,7 @@ type AccessScope struct {
 	// See the documentation for `c1.mcp.role_mining.v1.AccessScope` for more details.
 	AppID       *string                 `json:"appId,omitempty"`
 	Entitlement *AppEntitlementScopeRef `json:"entitlement,omitempty"`
+	Groups      *AccessScopeGroups      `json:"groups,omitempty"`
 }
 
 func (a *AccessScope) GetAppID() *string {
@@ -31,4 +33,11 @@ func (a *AccessScope) GetEntitlement() *AppEntitlementScopeRef {
 		return nil
 	}
 	return a.Entitlement
+}
+
+func (a *AccessScope) GetGroups() *AccessScopeGroups {
+	if a == nil {
+		return nil
+	}
+	return a.Groups
 }

@@ -46,11 +46,23 @@ resource "conductorone_access_review_template_setup" "my_access_review_template_
       # ...
     }
     app_selection_criteria = {
+      annotation_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
+      ]
       app_ids = [
         "..."
       ]
       compliance_framework_attribute_value_ids = [
         "..."
+      ]
+      resource_profile_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
       ]
       resource_type_refs = [
         {
@@ -64,6 +76,35 @@ resource "conductorone_access_review_template_setup" "my_access_review_template_
     }
     cel_expression = {
       expression = "...my_expression..."
+    }
+    excluded_app_selection_criteria = {
+      annotation_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
+      ]
+      app_ids = [
+        "..."
+      ]
+      compliance_framework_attribute_value_ids = [
+        "..."
+      ]
+      resource_profile_matches = [
+        {
+          key   = "...my_key..."
+          value = "...my_value..."
+        }
+      ]
+      resource_type_refs = [
+        {
+          app_id = "...my_app_id..."
+          id     = "...my_id..."
+        }
+      ]
+      risk_level_attribute_value_ids = [
+        "..."
+      ]
     }
     excluded_resource_type_selections = {
       # ...
@@ -88,8 +129,9 @@ resource "conductorone_access_review_template_setup" "my_access_review_template_
         end_date   = "2022-06-23T01:33:37.560Z"
         start_date = "2022-03-29T16:24:34.562Z"
       }
-      source_filter = "GRANT_SOURCE_FILTER_DIRECT"
-      type_filter   = "GRANT_FILTER_TYPE_PERMANENT"
+      source_filter    = "GRANT_SOURCE_FILTER_DIRECT"
+      type_filter      = "GRANT_FILTER_TYPE_PERMANENT"
+      used_within_last = "...my_used_within_last..."
     }
     principal_type_filter = "PRINCIPAL_TYPE_FILTER_UNSPECIFIED"
     resource_selection = {

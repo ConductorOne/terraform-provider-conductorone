@@ -35,7 +35,7 @@ The provider is Speakeasy-generated from `openapi.yaml`. Most of the release is 
 
 ### Edge 1 — `internal/provider/provider.go` is outside Speakeasy
 
-Speakeasy can emit new resource and data-source constructors. Maintainers add the intended constructors to `provider.go` or `getIntegrationResources()`, then rerun `make generate-docs`. The regenerated PR body and CI summary report new registration gaps, and `make check-new-unregistered` fails until they are fixed.
+Speakeasy can emit new resource and data-source constructors. Maintainers add the intended constructors to `provider.go` or `getIntegrationResources()`, then rerun `make generate-docs`. The regenerated PR body and CI summary report new registration gaps for review. Resources that the release defers can stay unregistered.
 
 **Detect missing registrations** after step 2:
 

@@ -2,11 +2,15 @@
 
 package shared
 
+type CredentialIssueTargetFixedArgs struct {
+}
+
 // CredentialIssueTarget describes one approved credential request: who receives
 //
 //	the credential, the terms asked for, and the offering it came from.
 type CredentialIssueTarget struct {
-	Duration *string `json:"duration,omitempty"`
+	Duration  *string                         `json:"duration,omitempty"`
+	FixedArgs *CredentialIssueTargetFixedArgs `json:"fixedArgs,omitempty"`
 	// The app user tying the recipient to the connector identity.
 	IdentityAppUserID *string `json:"identityAppUserId,omitempty"`
 	// The connector-side identity the credential is minted against.
@@ -26,6 +30,13 @@ func (c *CredentialIssueTarget) GetDuration() *string {
 		return nil
 	}
 	return c.Duration
+}
+
+func (c *CredentialIssueTarget) GetFixedArgs() *CredentialIssueTargetFixedArgs {
+	if c == nil {
+		return nil
+	}
+	return c.FixedArgs
 }
 
 func (c *CredentialIssueTarget) GetIdentityAppUserID() *string {

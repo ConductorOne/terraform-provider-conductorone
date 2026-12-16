@@ -12,7 +12,9 @@ type TaskView struct {
 	AppUserLastUsagePath  types.String                `tfsdk:"app_user_last_usage_path"`
 	AppUserPath           types.String                `tfsdk:"app_user_path"`
 	ApproversPath         types.String                `tfsdk:"approvers_path"`
+	Attention             *TaskAttention              `tfsdk:"attention"`
 	CreatedByUserPath     types.String                `tfsdk:"created_by_user_path"`
+	CredentialIssuePath   types.String                `tfsdk:"credential_issue_path"`
 	EntitlementsPath      types.String                `tfsdk:"entitlements_path"`
 	IdentityUserPath      types.String                `tfsdk:"identity_user_path"`
 	InsightsPath          types.String                `tfsdk:"insights_path"`

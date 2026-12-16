@@ -17,6 +17,7 @@ type AccessReviewScopeV2 struct {
 	AppAccess                      *ApplicationAccessScope        `tfsdk:"app_access"`
 	AppSelectionCriteria           *AppSelectionCriteriaScope     `tfsdk:"app_selection_criteria"`
 	CelExpression                  *CelExpressionScope            `tfsdk:"cel_expression"`
+	ExcludedAppSelectionCriteria   *AppSelectionCriteriaScope     `tfsdk:"excluded_app_selection_criteria"`
 	ExcludedResourceTypeSelections *ResourceTypeSelectionScope    `tfsdk:"excluded_resource_type_selections"`
 	ExcludedSpecificResources      *SpecificResourcesScope        `tfsdk:"excluded_specific_resources"`
 	GrantsByCriteria               *GrantsByCriteriaScope         `tfsdk:"grants_by_criteria"`

@@ -11,9 +11,11 @@ import (
 type Bucket string
 
 const (
-	BucketTbTimeBucketUnspecified Bucket = "TB_TIME_BUCKET_UNSPECIFIED"
-	BucketTbTimeBucketHour        Bucket = "TB_TIME_BUCKET_HOUR"
-	BucketTbTimeBucketDay         Bucket = "TB_TIME_BUCKET_DAY"
+	BucketTbTimeBucketUnspecified    Bucket = "TB_TIME_BUCKET_UNSPECIFIED"
+	BucketTbTimeBucketHour           Bucket = "TB_TIME_BUCKET_HOUR"
+	BucketTbTimeBucketDay            Bucket = "TB_TIME_BUCKET_DAY"
+	BucketTbTimeBucketFiveMinutes    Bucket = "TB_TIME_BUCKET_FIVE_MINUTES"
+	BucketTbTimeBucketFifteenMinutes Bucket = "TB_TIME_BUCKET_FIFTEEN_MINUTES"
 )
 
 func (e Bucket) ToPointer() *Bucket {
@@ -24,7 +26,7 @@ func (e Bucket) ToPointer() *Bucket {
 func (e *Bucket) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "TB_TIME_BUCKET_UNSPECIFIED", "TB_TIME_BUCKET_HOUR", "TB_TIME_BUCKET_DAY":
+		case "TB_TIME_BUCKET_UNSPECIFIED", "TB_TIME_BUCKET_HOUR", "TB_TIME_BUCKET_DAY", "TB_TIME_BUCKET_FIVE_MINUTES", "TB_TIME_BUCKET_FIFTEEN_MINUTES":
 			return true
 		}
 	}

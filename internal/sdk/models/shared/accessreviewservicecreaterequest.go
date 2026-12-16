@@ -7,7 +7,10 @@ import (
 	"time"
 )
 
-// ScopeType - The type of scoping method for the campaign (e.g., by entitlements, by access conflicts, or by resource).
+// ScopeType - How the campaign's scope is defined, such as by entitlements or by users. Treated as
+//
+//	ACCESS_REVIEW_SCOPE_TYPE_BY_ENTITLEMENTS when unset. Some scope types require a feature to be
+//	enabled for your tenant. See AccessReviewScopeType for the available values.
 type ScopeType string
 
 const (
@@ -50,7 +53,9 @@ type AccessReviewServiceCreateRequest struct {
 	OwnerIds []string `json:"ownerIds,omitempty"`
 	// The ID of the review policy that governs task assignment and resolution.
 	PolicyID *string `json:"policyId,omitempty"`
-	// The type of scoping method for the campaign (e.g., by entitlements, by access conflicts, or by resource).
+	// How the campaign's scope is defined, such as by entitlements or by users. Treated as
+	//  ACCESS_REVIEW_SCOPE_TYPE_BY_ENTITLEMENTS when unset. Some scope types require a feature to be
+	//  enabled for your tenant. See AccessReviewScopeType for the available values.
 	ScopeType *ScopeType           `json:"scopeType,omitempty"`
 	ScopeV2   *AccessReviewScopeV2 `json:"scopeV2,omitempty"`
 }

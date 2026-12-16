@@ -613,6 +613,34 @@ func (r *AppEntitlementDataSourceModel) ToSharedAppEntitlementSearchServiceSearc
 	} else {
 		alias = nil
 	}
+	allowAutomationEnabledC1Groups := new(bool)
+	if !r.AllowAutomationEnabledC1Groups.IsUnknown() && !r.AllowAutomationEnabledC1Groups.IsNull() {
+		*allowAutomationEnabledC1Groups = r.AllowAutomationEnabledC1Groups.ValueBool()
+	} else {
+		allowAutomationEnabledC1Groups = nil
+	}
+	var annotationMatches []shared.AnnotationMatch
+	if r.AnnotationMatches != nil {
+		annotationMatches = make([]shared.AnnotationMatch, 0, len(r.AnnotationMatches))
+		for annotationMatchesIndex := range r.AnnotationMatches {
+			key := new(string)
+			if !r.AnnotationMatches[annotationMatchesIndex].Key.IsUnknown() && !r.AnnotationMatches[annotationMatchesIndex].Key.IsNull() {
+				*key = r.AnnotationMatches[annotationMatchesIndex].Key.ValueString()
+			} else {
+				key = nil
+			}
+			value := new(string)
+			if !r.AnnotationMatches[annotationMatchesIndex].Value.IsUnknown() && !r.AnnotationMatches[annotationMatchesIndex].Value.IsNull() {
+				*value = r.AnnotationMatches[annotationMatchesIndex].Value.ValueString()
+			} else {
+				value = nil
+			}
+			annotationMatches = append(annotationMatches, shared.AnnotationMatch{
+				Key:   key,
+				Value: value,
+			})
+		}
+	}
 	var appIds []string
 	if r.AppIds != nil {
 		appIds = make([]string, 0, len(r.AppIds))
@@ -694,6 +722,12 @@ func (r *AppEntitlementDataSourceModel) ToSharedAppEntitlementSearchServiceSearc
 		*excludeImmutable = r.ExcludeImmutable.ValueBool()
 	} else {
 		excludeImmutable = nil
+	}
+	excludeNonRoleProfileMemberships := new(bool)
+	if !r.ExcludeNonRoleProfileMemberships.IsUnknown() && !r.ExcludeNonRoleProfileMemberships.IsNull() {
+		*excludeNonRoleProfileMemberships = r.ExcludeNonRoleProfileMemberships.ValueBool()
+	} else {
+		excludeNonRoleProfileMemberships = nil
 	}
 	var excludeResourceTypeIds []string
 	if r.ExcludeResourceTypeIds != nil {
@@ -819,6 +853,28 @@ func (r *AppEntitlementDataSourceModel) ToSharedAppEntitlementSearchServiceSearc
 			resourceIds = append(resourceIds, r.ResourceIds[resourceIdsIndex].ValueString())
 		}
 	}
+	var resourceProfileMatches []shared.ResourceProfileMatch
+	if r.ResourceProfileMatches != nil {
+		resourceProfileMatches = make([]shared.ResourceProfileMatch, 0, len(r.ResourceProfileMatches))
+		for resourceProfileMatchesIndex := range r.ResourceProfileMatches {
+			key1 := new(string)
+			if !r.ResourceProfileMatches[resourceProfileMatchesIndex].Key.IsUnknown() && !r.ResourceProfileMatches[resourceProfileMatchesIndex].Key.IsNull() {
+				*key1 = r.ResourceProfileMatches[resourceProfileMatchesIndex].Key.ValueString()
+			} else {
+				key1 = nil
+			}
+			value1 := new(string)
+			if !r.ResourceProfileMatches[resourceProfileMatchesIndex].Value.IsUnknown() && !r.ResourceProfileMatches[resourceProfileMatchesIndex].Value.IsNull() {
+				*value1 = r.ResourceProfileMatches[resourceProfileMatchesIndex].Value.ValueString()
+			} else {
+				value1 = nil
+			}
+			resourceProfileMatches = append(resourceProfileMatches, shared.ResourceProfileMatch{
+				Key:   key1,
+				Value: value1,
+			})
+		}
+	}
 	var resourceTraitIds []string
 	if r.ResourceTraitIds != nil {
 		resourceTraitIds = make([]string, 0, len(r.ResourceTraitIds))
@@ -847,35 +903,39 @@ func (r *AppEntitlementDataSourceModel) ToSharedAppEntitlementSearchServiceSearc
 		sourceConnectorID = nil
 	}
 	out := shared.AppEntitlementSearchServiceSearchRequest{
-		AccessReviewID:           accessReviewID,
-		Alias:                    alias,
-		AppIds:                   appIds,
-		AppResourceTypeRefs:      appResourceTypeRefs,
-		AppUserIds:               appUserIds,
-		ComplianceFrameworkIds:   complianceFrameworkIds,
-		DisplayName:              displayName,
-		EntitlementSlugs:         entitlementSlugs,
-		ExcludeAppIds:            excludeAppIds,
-		ExcludeAppUserIds:        excludeAppUserIds,
-		ExcludeAutomationEnabled: excludeAutomationEnabled,
-		ExcludeImmutable:         excludeImmutable,
-		ExcludeResourceTypeIds:   excludeResourceTypeIds,
-		ExcludedEntitlementRefs:  excludedEntitlementRefs,
-		IncludeDeleted:           includeDeleted,
-		IsAutomated:              isAutomated,
-		MembershipType:           membershipType,
-		OnlyGetExpiring:          onlyGetExpiring,
-		OwnerUserIds:             ownerUserIds,
-		PageSize:                 pageSize,
-		PolicyRefs:               policyRefs,
-		Query:                    query,
-		Refs:                     refs,
-		RequestSchemaIds:         requestSchemaIds,
-		ResourceIds:              resourceIds,
-		ResourceTraitIds:         resourceTraitIds,
-		ResourceTypeIds:          resourceTypeIds,
-		RiskLevelIds:             riskLevelIds,
-		SourceConnectorID:        sourceConnectorID,
+		AccessReviewID:                   accessReviewID,
+		Alias:                            alias,
+		AllowAutomationEnabledC1Groups:   allowAutomationEnabledC1Groups,
+		AnnotationMatches:                annotationMatches,
+		AppIds:                           appIds,
+		AppResourceTypeRefs:              appResourceTypeRefs,
+		AppUserIds:                       appUserIds,
+		ComplianceFrameworkIds:           complianceFrameworkIds,
+		DisplayName:                      displayName,
+		EntitlementSlugs:                 entitlementSlugs,
+		ExcludeAppIds:                    excludeAppIds,
+		ExcludeAppUserIds:                excludeAppUserIds,
+		ExcludeAutomationEnabled:         excludeAutomationEnabled,
+		ExcludeImmutable:                 excludeImmutable,
+		ExcludeNonRoleProfileMemberships: excludeNonRoleProfileMemberships,
+		ExcludeResourceTypeIds:           excludeResourceTypeIds,
+		ExcludedEntitlementRefs:          excludedEntitlementRefs,
+		IncludeDeleted:                   includeDeleted,
+		IsAutomated:                      isAutomated,
+		MembershipType:                   membershipType,
+		OnlyGetExpiring:                  onlyGetExpiring,
+		OwnerUserIds:                     ownerUserIds,
+		PageSize:                         pageSize,
+		PolicyRefs:                       policyRefs,
+		Query:                            query,
+		Refs:                             refs,
+		RequestSchemaIds:                 requestSchemaIds,
+		ResourceIds:                      resourceIds,
+		ResourceProfileMatches:           resourceProfileMatches,
+		ResourceTraitIds:                 resourceTraitIds,
+		ResourceTypeIds:                  resourceTypeIds,
+		RiskLevelIds:                     riskLevelIds,
+		SourceConnectorID:                sourceConnectorID,
 	}
 
 	return &out, diags

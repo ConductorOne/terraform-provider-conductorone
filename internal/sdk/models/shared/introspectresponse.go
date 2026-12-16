@@ -26,6 +26,9 @@ func (e *DisabledModules) IsExact() bool {
 
 // IntrospectResponse contains information about the current user who is authenticated.
 type IntrospectResponse struct {
+	// The custom-role actions the caller holds, as "<resource_type>.<action>" (for example "app.search").
+	//  Empty when the caller holds no custom role or custom roles are off for the tenant.
+	CustomRoleActions []string `json:"customRoleActions,omitempty"`
 	// The OAuth client_id of the device client registered for this token. Present
 	//  only on tokens issued by the device registration grant; the client reads it
 	//  once and presents it on the subsequent token exchange. Empty for all other
@@ -48,6 +51,13 @@ type IntrospectResponse struct {
 	TenantID *string `json:"tenantId,omitempty"`
 	// The userID of the current logged in user.
 	UserID *string `json:"userId,omitempty"`
+}
+
+func (i *IntrospectResponse) GetCustomRoleActions() []string {
+	if i == nil {
+		return nil
+	}
+	return i.CustomRoleActions
 }
 
 func (i *IntrospectResponse) GetDeviceClientID() *string {

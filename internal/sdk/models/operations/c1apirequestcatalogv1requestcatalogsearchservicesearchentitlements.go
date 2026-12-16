@@ -14,7 +14,7 @@ type C1APIRequestcatalogV1RequestCatalogSearchServiceSearchEntitlementsResponse 
 	StatusCode int
 	// Raw HTTP response; suitable for custom response parsing
 	RawResponse *http.Response
-	// The RequestCatalogSearchServiceSearchEntitlementsResponse message contains a list of results and a nextPageToken if applicable.
+	// A page of matching entitlements and a continuation token when more candidates remain.
 	RequestCatalogSearchServiceSearchEntitlementsResponse *shared.RequestCatalogSearchServiceSearchEntitlementsResponse
 }
 

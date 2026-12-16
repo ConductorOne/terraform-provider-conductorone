@@ -155,18 +155,54 @@ func (r *RequestSchemaResource) Schema(ctx context.Context, req resource.SchemaR
 								speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
 							},
 							Attributes: map[string]schema.Attribute{
+								"dependencies": schema.ListNestedAttribute{
+									Computed: true,
+									Optional: true,
+									PlanModifiers: []planmodifier.List{
+										speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+									},
+									NestedObject: schema.NestedAttributeObject{
+										Validators: []validator.Object{
+											speakeasy_objectvalidators.NotNull(),
+										},
+										PlanModifiers: []planmodifier.Object{
+											speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+										},
+										Attributes: map[string]schema.Attribute{
+											"field_name": schema.StringAttribute{
+												Computed: true,
+												Optional: true,
+												PlanModifiers: []planmodifier.String{
+													speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+												},
+												Description: `The fieldName field.`,
+											},
+											"values": schema.ListAttribute{
+												Computed: true,
+												Optional: true,
+												PlanModifiers: []planmodifier.List{
+													speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+												},
+												ElementType: types.StringType,
+												Description: `Empty means the field only needs to be filled`,
+											},
+										},
+									},
+									Description: `The fields that must all be satisfied for the primary field_names to be valid`,
+								},
 								"dependency_field_names": schema.ListAttribute{
 									Computed: true,
 									Optional: true,
 									PlanModifiers: []planmodifier.List{
 										speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
 									},
-									ElementType: types.StringType,
-									Description: `The fields that must be present for the primary field_names to be valid`,
+									ElementType:        types.StringType,
+									DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+									Description:        `Deprecated: use dependencies. Each name is read as a presence-only dependency.`,
 								},
 							},
-							MarkdownDescription: `DependentOn means the fields in field_names are only valid if all fields` + "\n" +
-								` in dependency_field_names are also present`,
+							MarkdownDescription: `DependentOn means the fields in field_names are only valid if every` + "\n" +
+								` dependency is satisfied`,
 						},
 						"field_names": schema.ListAttribute{
 							Computed: true,
@@ -586,6 +622,11 @@ func (r *RequestSchemaResource) Schema(ctx context.Context, req resource.SchemaR
 									Optional:    true,
 									Description: `The placeholder field.`,
 								},
+								"regex_error_message": schema.StringAttribute{
+									Computed:    true,
+									Optional:    true,
+									Description: `Shown when the value does not match rules.pattern. Empty uses the default message.`,
+								},
 								"rules": schema.SingleNestedAttribute{
 									Computed: true,
 									Optional: true,
@@ -883,6 +924,12 @@ func (r *RequestSchemaResource) Schema(ctx context.Context, req resource.SchemaR
 									},
 									Description: `The StringMapRules message.`,
 								},
+								"secret": schema.BoolAttribute{
+									Computed: true,
+									Optional: true,
+									MarkdownDescription: `If secret, the map's values are write-only and rendered masked. Keys stay` + "\n" +
+										` readable.`,
+								},
 							},
 							Description: `The StringMapField message.`,
 						},
@@ -900,7 +947,7 @@ func (r *RequestSchemaResource) Schema(ctx context.Context, req resource.SchemaR
 						},
 					},
 				},
-				Description: `The form fields that users must fill out when requesting access.`,
+				Description: `The form fields that users must fill out when requesting access. Fields are optional; a form with no fields can still control whether the justification field is shown.`,
 			},
 			"id": schema.StringAttribute{
 				Computed: true,

@@ -291,12 +291,13 @@ resource "conductorone_automation" "my_automation" {
         ]
       }
       send_slack_message = {
-        body             = "...my_body..."
-        channel_is_id    = true
-        channel_name     = "...my_channel_name..."
-        channel_name_cel = "...my_channel_name_cel..."
-        use_subject_user = false
-        user_ids_cel     = "...my_user_ids_cel..."
+        allow_private_channel_fallback = true
+        body                           = "...my_body..."
+        channel_is_id                  = true
+        channel_name                   = "...my_channel_name..."
+        channel_name_cel               = "...my_channel_name_cel..."
+        use_subject_user               = false
+        user_ids_cel                   = "...my_user_ids_cel..."
         user_refs = [
           {
             id = "...my_id..."
@@ -669,12 +670,13 @@ resource "conductorone_automation" "my_automation" {
         ]
       }
       send_slack_message = {
-        body             = "...my_body..."
-        channel_is_id    = true
-        channel_name     = "...my_channel_name..."
-        channel_name_cel = "...my_channel_name_cel..."
-        use_subject_user = true
-        user_ids_cel     = "...my_user_ids_cel..."
+        allow_private_channel_fallback = true
+        body                           = "...my_body..."
+        channel_is_id                  = true
+        channel_name                   = "...my_channel_name..."
+        channel_name_cel               = "...my_channel_name_cel..."
+        use_subject_user               = true
+        user_ids_cel                   = "...my_user_ids_cel..."
         user_refs = [
           {
             id = "...my_id..."
@@ -1178,6 +1180,7 @@ resource "conductorone_automation" "my_automation" {
 - `id` (String) The id field.
 - `last_executed_at` (String)
 - `primary_trigger_type` (String) The primaryTriggerType field.
+- `updated_at` (String)
 - `webhook_capability_url` (String) One-time absolute webhook URL for capability URL authentication, shown once at creation time.
  Contains the full URL including the embedded token (e.g. https://tenant.conductorone.com/api/v1/webhooks/incoming/{id}/t/{token}).
  Populated only when the webhook trigger uses capability URL authentication.
@@ -1857,6 +1860,7 @@ Optional:
 
 Optional:
 
+- `allow_private_channel_fallback` (Boolean) Allow a private channel retry if Slack restricts public channel creation. Defaults to false.
 - `body` (String) The body field.
 - `channel_is_id` (Boolean) When true, the channel value (channel_name / channel_name_cel) is a Slack
  channel ID rather than a name. The backend looks the channel up by ID and
@@ -2759,6 +2763,7 @@ Optional:
 
 Optional:
 
+- `allow_private_channel_fallback` (Boolean) Allow a private channel retry if Slack restricts public channel creation. Defaults to false.
 - `body` (String) The body field.
 - `channel_is_id` (Boolean) When true, the channel value (channel_name / channel_name_cel) is a Slack
  channel ID rather than a name. The backend looks the channel up by ID and

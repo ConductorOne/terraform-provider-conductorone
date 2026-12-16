@@ -2,7 +2,10 @@
 
 package shared
 
-// PolicyOutcome is the effect of a matched rule. Exactly one kind is set.
+// PolicyOutcome is the effect of a matched rule. Sign-in policies accept Allow
+//
+//	or Deny; the runtime derives any required second-factor challenge or
+//	self-enrollment handoff from Allow.floor_level.
 //
 // This message contains a oneof named kind. Only a single field of the following list may be set at a time:
 //   - allow

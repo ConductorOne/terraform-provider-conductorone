@@ -60,6 +60,7 @@ func (e *PrincipalTypeFilter) IsExact() bool {
 // This message contains a oneof named excluded_apps_and_resources_scope. Only a single field of the following list may be set at a time:
 //   - excludedSpecificResources
 //   - excludedResourceTypeSelections
+//   - excludedAppSelectionCriteria
 //
 // This message contains a oneof named access_profiles_scope. Only a single field of the following list may be set at a time:
 //   - specificAccessProfiles
@@ -74,6 +75,7 @@ type AccessReviewScopeV2 struct {
 	AppAccess                      *ApplicationAccessScope        `json:"appAccess,omitempty"`
 	AppSelectionCriteria           *AppSelectionCriteriaScope     `json:"appSelectionCriteria,omitempty"`
 	CelExpression                  *CelExpressionScope            `json:"celExpression,omitempty"`
+	ExcludedAppSelectionCriteria   *AppSelectionCriteriaScope     `json:"excludedAppSelectionCriteria,omitempty"`
 	ExcludedResourceTypeSelections *ResourceTypeSelectionScope    `json:"excludedResourceTypeSelections,omitempty"`
 	ExcludedSpecificResources      *SpecificResourcesScope        `json:"excludedSpecificResources,omitempty"`
 	GrantsByCriteria               *GrantsByCriteriaScope         `json:"grantsByCriteria,omitempty"`
@@ -157,6 +159,13 @@ func (a *AccessReviewScopeV2) GetCelExpression() *CelExpressionScope {
 		return nil
 	}
 	return a.CelExpression
+}
+
+func (a *AccessReviewScopeV2) GetExcludedAppSelectionCriteria() *AppSelectionCriteriaScope {
+	if a == nil {
+		return nil
+	}
+	return a.ExcludedAppSelectionCriteria
 }
 
 func (a *AccessReviewScopeV2) GetExcludedResourceTypeSelections() *ResourceTypeSelectionScope {

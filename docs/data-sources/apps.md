@@ -88,14 +88,21 @@ Read-Only:
 - `description` (String) The app's description.
 - `display_name` (String) The app's display name.
 - `enable_connector_sourced_ownership` (Boolean) When enabled, resource ownership is sourced from the connector.
+- `entitlements_use_resource_description` (Boolean) When true, entitlements in this app default their description to their resource's description from the
+ connector. Entitlements whose description was manually edited keep that text.
 - `grant_policy_id` (String) The ID of the Grant Policy associated with this App.
 - `id` (String) The ID of the app.
 - `identity_matching` (String) The identityMatching field.
 - `instructions` (String) If you add instructions here, they will be shown to users in the access request form when requesting access for this app.
 - `is_directory` (Boolean) Specifies if the app is a directory.
 - `is_manually_managed` (Boolean) The isManuallyManaged field.
+- `login_url` (String) An HTTPS URL that users with access to the app can open from the app catalog to sign in to the app.
+ Returned only to app owners and system owners.
+- `login_url_visible` (Boolean) When true, the app catalog shows login_url to users who currently have access to the app. Defaults to false.
+ Returned only to app owners and system owners.
 - `match_baton_ref` (Attributes) AppMatchBatonRef identifies the connector application that should adopt a manually-created application during uplift. (see [below for nested schema](#nestedatt--list--match_baton_ref))
 - `monthly_cost_usd` (Number) The cost of an app per-seat, so that total cost can be calculated by the grant count.
+ Must be between 0 and 1,000,000 (USD per seat per month). On update, -1 resets the cost to its default.
 - `parent_app_id` (String) The ID of the app that created this app, if any.
 - `revoke_grant_sources` (Boolean) When enabled, revoking a grant also revokes the grants that source it.
 - `revoke_policy_id` (String) The ID of the Revoke Policy associated with this App.

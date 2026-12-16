@@ -10,6 +10,8 @@ package shared
 type C1ConnectorConfigFormComponent struct {
 	// The appId field.
 	AppID *string `json:"appId,omitempty"`
+	// Credential set to edit: production (default) or testing.
+	ConfigTarget *string `json:"configTarget,omitempty"`
 	// The connectorId field.
 	ConnectorID *string `json:"connectorId,omitempty"`
 	// The skipActionName field.
@@ -23,6 +25,13 @@ func (c *C1ConnectorConfigFormComponent) GetAppID() *string {
 		return nil
 	}
 	return c.AppID
+}
+
+func (c *C1ConnectorConfigFormComponent) GetConfigTarget() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ConfigTarget
 }
 
 func (c *C1ConnectorConfigFormComponent) GetConnectorID() *string {

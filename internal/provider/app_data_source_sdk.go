@@ -59,6 +59,7 @@ func (r *AppDataSourceModel) RefreshFromSharedApp(ctx context.Context, resp *sha
 	r.Description = types.StringPointerValue(resp.Description)
 	r.DisplayName = types.StringPointerValue(resp.DisplayName)
 	r.EnableConnectorSourcedOwnership = types.BoolPointerValue(resp.EnableConnectorSourcedOwnership)
+	r.EntitlementsUseResourceDescription = types.BoolPointerValue(resp.EntitlementsUseResourceDescription)
 	r.GrantPolicyID = types.StringPointerValue(resp.GrantPolicyID)
 	r.ID = types.StringPointerValue(resp.ID)
 	if resp.IdentityMatching != nil {
@@ -69,6 +70,8 @@ func (r *AppDataSourceModel) RefreshFromSharedApp(ctx context.Context, resp *sha
 	r.Instructions = types.StringPointerValue(resp.Instructions)
 	r.IsDirectory = types.BoolPointerValue(resp.IsDirectory)
 	r.IsManuallyManaged = types.BoolPointerValue(resp.IsManuallyManaged)
+	r.LoginURL = types.StringPointerValue(resp.LoginURL)
+	r.LoginURLVisible = types.BoolPointerValue(resp.LoginURLVisible)
 	if resp.MatchBatonRef == nil {
 		r.MatchBatonRef = nil
 	} else {

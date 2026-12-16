@@ -40,6 +40,8 @@ type AccessConflictResourceModel struct {
 	ID                 types.String                              `tfsdk:"id"`
 	NegateGroupB       types.Bool                                `tfsdk:"negate_group_b"`
 	NotificationConfig *tfTypes.AccessConflictNotificationConfig `tfsdk:"notification_config"`
+	Rule               *tfTypes.ConflictMonitorRule              `tfsdk:"rule"`
+	Severity           types.String                              `tfsdk:"severity"`
 	UpdatedAt          types.String                              `tfsdk:"updated_at"`
 }
 
@@ -80,9 +82,11 @@ func (r *AccessConflictResource) Schema(ctx context.Context, req resource.Schema
 				Description: `The unique identifier of this conflict monitor.`,
 			},
 			"negate_group_b": schema.BoolAttribute{
-				Computed: true,
-				MarkdownDescription: `When true, the rule flags users who are in set A but NOT in set B ("is not` + "\n" +
-					` in"), instead of the default A-and-B intersection.`,
+				Computed:           true,
+				DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+				MarkdownDescription: `Deprecated: use rule. Read only when rule is unset. When true, the rule` + "\n" +
+					` flags users who are in set A but NOT in set B ("is not in"), instead of` + "\n" +
+					` the default A-and-B intersection.`,
 			},
 			"notification_config": schema.SingleNestedAttribute{
 				Computed: true,
@@ -110,6 +114,11 @@ func (r *AccessConflictResource) Schema(ctx context.Context, req resource.Schema
 						Computed: true,
 						Optional: true,
 						Attributes: map[string]schema.Attribute{
+							"allow_private_channel_fallback": schema.BoolAttribute{
+								Computed:    true,
+								Optional:    true,
+								Description: `Allow a private channel retry if Slack restricts public channel creation. Defaults to false.`,
+							},
 							"channel_id": schema.StringAttribute{
 								Computed:    true,
 								Optional:    true,
@@ -130,6 +139,36 @@ func (r *AccessConflictResource) Schema(ctx context.Context, req resource.Schema
 					},
 				},
 				Description: `The NotificationConfig message.`,
+			},
+			"rule": schema.SingleNestedAttribute{
+				Computed: true,
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"holds_a_without_b": schema.SingleNestedAttribute{
+						Computed:    true,
+						Optional:    true,
+						Description: `A conflict when the user holds anything in group A and nothing in group B.`,
+					},
+					"holds_both": schema.SingleNestedAttribute{
+						Computed:    true,
+						Optional:    true,
+						Description: `A conflict when the user holds anything in group A and anything in group B.`,
+					},
+				},
+				MarkdownDescription: `The rule a conflict monitor detects. A rule's entitlement lists are set` + "\n" +
+					` through the monitor's entitlement bindings (groups A and B).` + "\n" +
+					`` + "\n" +
+					`This message contains a oneof named type. Only a single field of the following list may be set at a time:` + "\n" +
+					`  - holdsBoth` + "\n" +
+					`  - holdsAWithoutB`,
+			},
+			"severity": schema.StringAttribute{
+				Computed: true,
+				Optional: true,
+				MarkdownDescription: `Configured severity for new findings. Defaults to medium when unset.` + "\n" +
+					` The value is stored, but monitor responses and new findings use medium until` + "\n" +
+					` configured severity is enabled for your tenant.` + "\n" +
+					`possible known values include one of ["FINDING_SEVERITY_UNSPECIFIED", "FINDING_SEVERITY_INFO", "FINDING_SEVERITY_LOW", "FINDING_SEVERITY_MEDIUM", "FINDING_SEVERITY_HIGH", "FINDING_SEVERITY_CRITICAL"]`,
 			},
 			"updated_at": schema.StringAttribute{
 				Computed: true,

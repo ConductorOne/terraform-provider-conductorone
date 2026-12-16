@@ -7,6 +7,32 @@ import (
 	"time"
 )
 
+type AccessProfileReviewKinds string
+
+const (
+	AccessProfileReviewKindsAccessProfileReviewKindUnspecified           AccessProfileReviewKinds = "ACCESS_PROFILE_REVIEW_KIND_UNSPECIFIED"
+	AccessProfileReviewKindsAccessProfileReviewKindMembershipCel         AccessProfileReviewKinds = "ACCESS_PROFILE_REVIEW_KIND_MEMBERSHIP_CEL"
+	AccessProfileReviewKindsAccessProfileReviewKindMembershipEntitlement AccessProfileReviewKinds = "ACCESS_PROFILE_REVIEW_KIND_MEMBERSHIP_ENTITLEMENT"
+	AccessProfileReviewKindsAccessProfileReviewKindManualEnrollment      AccessProfileReviewKinds = "ACCESS_PROFILE_REVIEW_KIND_MANUAL_ENROLLMENT"
+	AccessProfileReviewKindsAccessProfileReviewKindExclusion             AccessProfileReviewKinds = "ACCESS_PROFILE_REVIEW_KIND_EXCLUSION"
+	AccessProfileReviewKindsAccessProfileReviewKindComposition           AccessProfileReviewKinds = "ACCESS_PROFILE_REVIEW_KIND_COMPOSITION"
+)
+
+func (e AccessProfileReviewKinds) ToPointer() *AccessProfileReviewKinds {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *AccessProfileReviewKinds) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "ACCESS_PROFILE_REVIEW_KIND_UNSPECIFIED", "ACCESS_PROFILE_REVIEW_KIND_MEMBERSHIP_CEL", "ACCESS_PROFILE_REVIEW_KIND_MEMBERSHIP_ENTITLEMENT", "ACCESS_PROFILE_REVIEW_KIND_MANUAL_ENROLLMENT", "ACCESS_PROFILE_REVIEW_KIND_EXCLUSION", "ACCESS_PROFILE_REVIEW_KIND_COMPOSITION":
+			return true
+		}
+	}
+	return false
+}
+
 type AccountStatuses string
 
 const (
@@ -49,6 +75,35 @@ func (e *TaskSearchRequestAccountTypes) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "APP_USER_TYPE_UNSPECIFIED", "APP_USER_TYPE_USER", "APP_USER_TYPE_SERVICE_ACCOUNT", "APP_USER_TYPE_SYSTEM_ACCOUNT":
+			return true
+		}
+	}
+	return false
+}
+
+type AttentionCauses string
+
+const (
+	AttentionCausesTaskAttentionCauseUnspecified             AttentionCauses = "TASK_ATTENTION_CAUSE_UNSPECIFIED"
+	AttentionCausesTaskAttentionCauseFailed                  AttentionCauses = "TASK_ATTENTION_CAUSE_FAILED"
+	AttentionCausesTaskAttentionCauseNoAssignee              AttentionCauses = "TASK_ATTENTION_CAUSE_NO_ASSIGNEE"
+	AttentionCausesTaskAttentionCauseWaitingOnIntegration    AttentionCauses = "TASK_ATTENTION_CAUSE_WAITING_ON_INTEGRATION"
+	AttentionCausesTaskAttentionCauseWaitingForAccount       AttentionCauses = "TASK_ATTENTION_CAUSE_WAITING_FOR_ACCOUNT"
+	AttentionCausesTaskAttentionCauseWaitingOnLock           AttentionCauses = "TASK_ATTENTION_CAUSE_WAITING_ON_LOCK"
+	AttentionCausesTaskAttentionCauseMultipleAppAccounts     AttentionCauses = "TASK_ATTENTION_CAUSE_MULTIPLE_APP_ACCOUNTS"
+	AttentionCausesTaskAttentionCauseSubjectDeleted          AttentionCauses = "TASK_ATTENTION_CAUSE_SUBJECT_DELETED"
+	AttentionCausesTaskAttentionCauseWaitingOnExternalTicket AttentionCauses = "TASK_ATTENTION_CAUSE_WAITING_ON_EXTERNAL_TICKET"
+)
+
+func (e AttentionCauses) ToPointer() *AttentionCauses {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *AttentionCauses) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "TASK_ATTENTION_CAUSE_UNSPECIFIED", "TASK_ATTENTION_CAUSE_FAILED", "TASK_ATTENTION_CAUSE_NO_ASSIGNEE", "TASK_ATTENTION_CAUSE_WAITING_ON_INTEGRATION", "TASK_ATTENTION_CAUSE_WAITING_FOR_ACCOUNT", "TASK_ATTENTION_CAUSE_WAITING_ON_LOCK", "TASK_ATTENTION_CAUSE_MULTIPLE_APP_ACCOUNTS", "TASK_ATTENTION_CAUSE_SUBJECT_DELETED", "TASK_ATTENTION_CAUSE_WAITING_ON_EXTERNAL_TICKET":
 			return true
 		}
 	}
@@ -293,6 +348,10 @@ func (e *TaskStates) IsExact() bool {
 
 // TaskSearchRequest - Search for tasks based on a plethora filters.
 type TaskSearchRequest struct {
+	// Only certify tasks reviewing these access profiles. Combined with other filters using AND.
+	AccessProfileIds []string `json:"accessProfileIds,omitempty"`
+	// Only these access-profile review kinds. Multiple kinds are alternatives; empty means all kinds.
+	AccessProfileReviewKinds []AccessProfileReviewKinds `json:"accessProfileReviewKinds,omitempty"`
 	// Search tasks that belong to any of the access reviews included in this list.
 	AccessReviewIds []string `json:"accessReviewIds,omitempty"`
 	// Search tasks that have any of these account owners.
@@ -317,6 +376,8 @@ type TaskSearchRequest struct {
 	AssignedOrStepApproverUserID *string `json:"assignedOrStepApproverUserId,omitempty"`
 	// Search tasks by  List of UserIDs which are currently assigned these Tasks
 	AssigneesInIds []string `json:"assigneesInIds,omitempty"`
+	// Only stuck tasks with any of these causes. Empty applies no filter. Requires a super admin.
+	AttentionCauses []AttentionCauses `json:"attentionCauses,omitempty"`
 	// Search tasks by certify outcome
 	CertifyOutcomes []CertifyOutcomes `json:"certifyOutcomes,omitempty"`
 	CreatedAfter    *time.Time        `json:"createdAfter,omitempty"`
@@ -339,8 +400,10 @@ type TaskSearchRequest struct {
 	// Whether or not to include deleted tasks.
 	IncludeDeleted *bool `json:"includeDeleted,omitempty"`
 	// Search tasks where the user would see this task in the My Work section
-	MyWorkUserIds     []string `json:"myWorkUserIds,omitempty"`
-	OlderThanDuration *string  `json:"olderThanDuration,omitempty"`
+	MyWorkUserIds []string `json:"myWorkUserIds,omitempty"`
+	// When true, only open tasks that are stuck. False applies no filter. Requires a super admin.
+	NeedsAttention    *bool   `json:"needsAttention,omitempty"`
+	OlderThanDuration *string `json:"olderThanDuration,omitempty"`
 	// Search tasks that were created by any of the users in this array.
 	OpenerIds []string `json:"openerIds,omitempty"`
 	// Search tasks that were opened by this user, or that the user is the subject of.
@@ -388,6 +451,20 @@ func (t *TaskSearchRequest) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (t *TaskSearchRequest) GetAccessProfileIds() []string {
+	if t == nil {
+		return nil
+	}
+	return t.AccessProfileIds
+}
+
+func (t *TaskSearchRequest) GetAccessProfileReviewKinds() []AccessProfileReviewKinds {
+	if t == nil {
+		return nil
+	}
+	return t.AccessProfileReviewKinds
 }
 
 func (t *TaskSearchRequest) GetAccessReviewIds() []string {
@@ -472,6 +549,13 @@ func (t *TaskSearchRequest) GetAssigneesInIds() []string {
 		return nil
 	}
 	return t.AssigneesInIds
+}
+
+func (t *TaskSearchRequest) GetAttentionCauses() []AttentionCauses {
+	if t == nil {
+		return nil
+	}
+	return t.AttentionCauses
 }
 
 func (t *TaskSearchRequest) GetCertifyOutcomes() []CertifyOutcomes {
@@ -563,6 +647,13 @@ func (t *TaskSearchRequest) GetMyWorkUserIds() []string {
 		return nil
 	}
 	return t.MyWorkUserIds
+}
+
+func (t *TaskSearchRequest) GetNeedsAttention() *bool {
+	if t == nil {
+		return nil
+	}
+	return t.NeedsAttention
 }
 
 func (t *TaskSearchRequest) GetOlderThanDuration() *string {

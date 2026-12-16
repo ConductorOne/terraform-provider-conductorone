@@ -401,6 +401,10 @@ func (r *AppEntitlementOwnerUserResource) Schema(ctx context.Context, req resour
 						},
 						Description: `A list of objects mapped based on managerId attribute mappings configured in the system.`,
 					},
+					"merged_into_user_id": schema.StringAttribute{
+						Computed:    true,
+						Description: `The ID of the user this user was merged into. Set only on a deleted user that was merged into another user.`,
+					},
 					"origin": schema.StringAttribute{
 						Computed:    true,
 						Description: `The origin of the user, describing who owns the user's lifecycle.`,

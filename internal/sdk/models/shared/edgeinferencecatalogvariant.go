@@ -61,6 +61,10 @@ type EdgeInferenceCatalogVariant struct {
 	CredentialRecipe *string `json:"credentialRecipe,omitempty"`
 	// The credentialSource field.
 	CredentialSource *EdgeInferenceCatalogVariantCredentialSource `json:"credentialSource,omitempty"`
+	// True when the variant is a decision-model judge. It is valid only as the judge target of a stage whose judge
+	//  sets decision, never as an answer tier; pickers for answer tiers should hide it and the judge picker should
+	//  offer only these variants.
+	DecisionOnly *bool `json:"decisionOnly,omitempty"`
 	// Reasoning effort levels assumed for a model id that is not suggested, lowest first. Empty means unknown.
 	DefaultSupportedReasoningEfforts []string `json:"defaultSupportedReasoningEfforts,omitempty"`
 	// Destination written to the target. AWS variants use a template with {region}.
@@ -73,6 +77,8 @@ type EdgeInferenceCatalogVariant struct {
 	ModelHint *string `json:"modelHint,omitempty"`
 	// The modelIdGrammar field.
 	ModelIDGrammar *string `json:"modelIdGrammar,omitempty"`
+	// Known output token limits by upstream model ID. Missing entries have no known limit.
+	ModelMaxOutputTokens map[string]int64 `json:"modelMaxOutputTokens,omitempty"`
 	// Client format the variant serves.
 	NativeFormat *EdgeInferenceCatalogVariantNativeFormat `json:"nativeFormat,omitempty"`
 	// Provider profile written to the target.
@@ -108,6 +114,13 @@ func (e *EdgeInferenceCatalogVariant) GetCredentialSource() *EdgeInferenceCatalo
 		return nil
 	}
 	return e.CredentialSource
+}
+
+func (e *EdgeInferenceCatalogVariant) GetDecisionOnly() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.DecisionOnly
 }
 
 func (e *EdgeInferenceCatalogVariant) GetDefaultSupportedReasoningEfforts() []string {
@@ -150,6 +163,13 @@ func (e *EdgeInferenceCatalogVariant) GetModelIDGrammar() *string {
 		return nil
 	}
 	return e.ModelIDGrammar
+}
+
+func (e *EdgeInferenceCatalogVariant) GetModelMaxOutputTokens() map[string]int64 {
+	if e == nil {
+		return nil
+	}
+	return e.ModelMaxOutputTokens
 }
 
 func (e *EdgeInferenceCatalogVariant) GetNativeFormat() *EdgeInferenceCatalogVariantNativeFormat {

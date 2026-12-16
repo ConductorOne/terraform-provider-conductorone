@@ -110,7 +110,7 @@ check-unregistered: bin/check
 	@./bin/check unregistered
 
 .PHONY: check-new-unregistered
-check-new-unregistered: bin/check ## Fail on new unregistered resources or data sources relative to REGISTRATION_BASE.
+check-new-unregistered: bin/check ## Report new unregistered resources or data sources relative to REGISTRATION_BASE.
 	@scripts/check-new-unregistered.sh
 
 .PHONY: check-docs-coverage

@@ -10,6 +10,8 @@ type EdgeServiceGetInferenceUsageSummaryResponse struct {
 	AuthRejectedTotal *string `json:"authRejectedTotal,omitempty"`
 	// The modelBreakdown field.
 	ModelBreakdown []TBUsageModelBreakdown `json:"modelBreakdown,omitempty"`
+	// Recorded root inference flows counted by outcome class across the window.
+	OutcomeCounts map[string]string `json:"outcomeCounts,omitempty"`
 	// The series field.
 	Series []TBUsageSummaryBucket `json:"series,omitempty"`
 	// The totalCacheReadTokens field.
@@ -20,6 +22,10 @@ type EdgeServiceGetInferenceUsageSummaryResponse struct {
 	TotalInputTokens *string `json:"totalInputTokens,omitempty"`
 	// The totalOutputTokens field.
 	TotalOutputTokens *string `json:"totalOutputTokens,omitempty"`
+	// Prompt tokens in the window: input plus cache write, plus cache read for
+	//  providers that report input excluding cached tokens. The denominator of the
+	//  cache hit rate (total_cache_read_tokens / total_prompt_tokens).
+	TotalPromptTokens *string `json:"totalPromptTokens,omitempty"`
 	// The totalRequests field.
 	TotalRequests *string `json:"totalRequests,omitempty"`
 }
@@ -43,6 +49,13 @@ func (e *EdgeServiceGetInferenceUsageSummaryResponse) GetModelBreakdown() []TBUs
 		return nil
 	}
 	return e.ModelBreakdown
+}
+
+func (e *EdgeServiceGetInferenceUsageSummaryResponse) GetOutcomeCounts() map[string]string {
+	if e == nil {
+		return nil
+	}
+	return e.OutcomeCounts
 }
 
 func (e *EdgeServiceGetInferenceUsageSummaryResponse) GetSeries() []TBUsageSummaryBucket {
@@ -78,6 +91,13 @@ func (e *EdgeServiceGetInferenceUsageSummaryResponse) GetTotalOutputTokens() *st
 		return nil
 	}
 	return e.TotalOutputTokens
+}
+
+func (e *EdgeServiceGetInferenceUsageSummaryResponse) GetTotalPromptTokens() *string {
+	if e == nil {
+		return nil
+	}
+	return e.TotalPromptTokens
 }
 
 func (e *EdgeServiceGetInferenceUsageSummaryResponse) GetTotalRequests() *string {

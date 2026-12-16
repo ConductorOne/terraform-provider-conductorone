@@ -14,6 +14,8 @@ resource "conductorone_app" "my_app" {
   grant_policy_id   = "...my_grant_policy_id..."
   identity_matching = "APP_USER_IDENTITY_MATCHING_CUSTOM"
   instructions      = "...my_instructions..."
+  login_url         = "...my_login_url..."
+  login_url_visible = false
   match_baton_ref = {
     app_id       = "...my_app_id..."
     connector_id = "...my_connector_id..."

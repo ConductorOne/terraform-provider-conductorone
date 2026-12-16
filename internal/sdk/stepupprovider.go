@@ -169,7 +169,7 @@ func (s *StepUpProvider) Search(ctx context.Context, request *shared.SearchStepU
 
 // List
 // List returns all step-up authentication providers configured for the tenant.
-func (s *StepUpProvider) List(ctx context.Context, opts ...operations.Option) (*operations.C1APIStepupV1StepUpProviderServiceListResponse, error) {
+func (s *StepUpProvider) List(ctx context.Context, request operations.C1APIStepupV1StepUpProviderServiceListRequest, opts ...operations.Option) (*operations.C1APIStepupV1StepUpProviderServiceListResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{
 		operations.SupportedOptionTimeout,
@@ -219,6 +219,10 @@ func (s *StepUpProvider) List(ctx context.Context, opts ...operations.Option) (*
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", s.sdkConfiguration.UserAgent)
+
+	if err := utils.PopulateQueryParams(ctx, req, request, nil, nil); err != nil {
+		return nil, fmt.Errorf("error populating query params: %w", err)
+	}
 
 	if err := utils.PopulateSecurity(ctx, req, s.sdkConfiguration.Security); err != nil {
 		return nil, err
@@ -559,6 +563,8 @@ func (s *StepUpProvider) Delete(ctx context.Context, request operations.C1APISte
 			}
 			return nil, errors.NewSDKError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 404:
+		utils.DrainBody(httpRes)
 	default:
 		rawBody, err := utils.ConsumeRawBody(httpRes)
 		if err != nil {
@@ -689,6 +695,8 @@ func (s *StepUpProvider) Get(ctx context.Context, request operations.C1APIStepup
 			}
 			return nil, errors.NewSDKError(fmt.Sprintf("unknown content-type received: %s", httpRes.Header.Get("Content-Type")), httpRes.StatusCode, string(rawBody), httpRes)
 		}
+	case httpRes.StatusCode == 404:
+		utils.DrainBody(httpRes)
 	default:
 		rawBody, err := utils.ConsumeRawBody(httpRes)
 		if err != nil {

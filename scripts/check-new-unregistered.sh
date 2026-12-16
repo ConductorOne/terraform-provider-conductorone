@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-args=(-base "${REGISTRATION_BASE:-origin/main}" -strict unregistered)
+args=(-base "${REGISTRATION_BASE:-origin/main}" unregistered)
 if [[ -n "${REGISTRATION_REPORT:-}" ]]; then
   ./bin/check "${args[@]}" | tee -a "$REGISTRATION_REPORT"
 else

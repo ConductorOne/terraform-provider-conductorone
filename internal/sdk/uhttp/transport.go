@@ -20,7 +20,6 @@ import (
 	"github.com/grpc-ecosystem/go-grpc-middleware/logging/zap/ctxzap"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"go.uber.org/zap"
-	"golang.org/x/net/http2"
 	"golang.org/x/oauth2"
 )
 
@@ -378,10 +377,6 @@ func (t *Transport) make(ctx context.Context) (http.RoundTripper, error) {
 		TLSHandshakeTimeout:   10 * time.Second,
 		ExpectContinueTimeout: 1 * time.Second,
 		TLSClientConfig:       t.tlsClientConfig,
-	}
-	err := http2.ConfigureTransport(baseTransport)
-	if err != nil {
-		return nil, err
 	}
 	var rv http.RoundTripper = baseTransport
 	rv = &retryTripper{next: rv, maxRetries: t.maxRetries, rateLimitBudget: t.rateLimitBudget}

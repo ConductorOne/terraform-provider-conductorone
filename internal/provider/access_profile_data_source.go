@@ -113,10 +113,14 @@ func (r *AccessProfileDataSource) Schema(ctx context.Context, req datasource.Sch
 			},
 			"type": schema.StringAttribute{
 				Computed: true,
-				MarkdownDescription: `The type of this access profile. Reports CATALOG_AND_BUNDLE for a profile` + "\n" +
-					` created before the type was recorded; UNSPECIFIED only for a tenant whose` + "\n" +
-					` backfill has not been run. Updates require the access profile types feature` + "\n" +
-					` and an update mask containing "type".`,
+				MarkdownDescription: `The type of this access profile: CATALOG (shown as Catalog in the UI),` + "\n" +
+					` BUNDLE (Role), or CATALOG_AND_BUNDLE (Hybrid). UNSPECIFIED means the` + "\n" +
+					` profile has not been assigned a type yet; it behaves as Hybrid.` + "\n" +
+					`` + "\n" +
+					` To change the type, call Update with "type" in the update mask and send` + "\n" +
+					` CATALOG, BUNDLE, or CATALOG_AND_BUNDLE. Settings the new type doesn't` + "\n" +
+					` support must be turned off first; PlanTypeChange lists them. Changing the` + "\n" +
+					` type requires access profile types to be enabled for your tenant.`,
 			},
 			"unenrollment_behavior": schema.StringAttribute{
 				Computed:    true,

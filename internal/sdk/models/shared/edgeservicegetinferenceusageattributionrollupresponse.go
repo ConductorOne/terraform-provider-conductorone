@@ -7,9 +7,9 @@ type EdgeServiceGetInferenceUsageAttributionRollupResponse struct {
 	// Number of authorized Edges included. Zero means the caller manages no
 	//  Edges, as distinct from Edges that have no traffic yet.
 	EdgeCount *int64 `json:"edgeCount,omitempty"`
-	// Ordered by (input_tokens + output_tokens) descending, limited to
-	//  page_size.
-	Rows []TBUsageAttributionRow `json:"rows,omitempty"`
+	// Highest estimated costs first, breaking ties by token usage and then by attribution ID.
+	Rows   []TBUsageAttributionRow `json:"rows,omitempty"`
+	Totals *TBUsageAttributionRow  `json:"totals,omitempty"`
 }
 
 func (e *EdgeServiceGetInferenceUsageAttributionRollupResponse) GetEdgeCount() *int64 {
@@ -24,4 +24,11 @@ func (e *EdgeServiceGetInferenceUsageAttributionRollupResponse) GetRows() []TBUs
 		return nil
 	}
 	return e.Rows
+}
+
+func (e *EdgeServiceGetInferenceUsageAttributionRollupResponse) GetTotals() *TBUsageAttributionRow {
+	if e == nil {
+		return nil
+	}
+	return e.Totals
 }

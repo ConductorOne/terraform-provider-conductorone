@@ -2,10 +2,51 @@
 
 package shared
 
+// MCPAutomaticAccessProvisioningAccessLevel - The system toolset granted through automatic access, independently of requestable access.
+//
+//	Unspecified inherits the legacy shared access_level, then defaults to Read tools.
+type MCPAutomaticAccessProvisioningAccessLevel string
+
+const (
+	MCPAutomaticAccessProvisioningAccessLevelMcpSystemToolsetUnspecified MCPAutomaticAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_UNSPECIFIED"
+	MCPAutomaticAccessProvisioningAccessLevelMcpSystemToolsetRead        MCPAutomaticAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_READ"
+	MCPAutomaticAccessProvisioningAccessLevelMcpSystemToolsetAllApproved MCPAutomaticAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_ALL_APPROVED"
+	MCPAutomaticAccessProvisioningAccessLevelMcpSystemToolsetCustom      MCPAutomaticAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_CUSTOM"
+	MCPAutomaticAccessProvisioningAccessLevelMcpSystemToolsetWrite       MCPAutomaticAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_WRITE"
+)
+
+func (e MCPAutomaticAccessProvisioningAccessLevel) ToPointer() *MCPAutomaticAccessProvisioningAccessLevel {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *MCPAutomaticAccessProvisioningAccessLevel) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "MCP_SYSTEM_TOOLSET_UNSPECIFIED", "MCP_SYSTEM_TOOLSET_READ", "MCP_SYSTEM_TOOLSET_ALL_APPROVED", "MCP_SYSTEM_TOOLSET_CUSTOM", "MCP_SYSTEM_TOOLSET_WRITE":
+			return true
+		}
+	}
+	return false
+}
+
 // MCPAutomaticAccessProvisioning enables system-managed birthright access.
 type MCPAutomaticAccessProvisioning struct {
+	// The system toolset granted through automatic access, independently of requestable access.
+	//  Unspecified inherits the legacy shared access_level, then defaults to Read tools.
+	AccessLevel *MCPAutomaticAccessProvisioningAccessLevel `json:"accessLevel,omitempty"`
 	// Requires JML for membership automation.
 	Enabled *bool `json:"enabled,omitempty"`
+	// For config updates in Custom mode, replaces the attached toolsets. Empty removes all toolset access.
+	//  Read and All approved modes select their system toolset instead.
+	ToolsetIds []string `json:"toolsetIds,omitempty"`
+}
+
+func (m *MCPAutomaticAccessProvisioning) GetAccessLevel() *MCPAutomaticAccessProvisioningAccessLevel {
+	if m == nil {
+		return nil
+	}
+	return m.AccessLevel
 }
 
 func (m *MCPAutomaticAccessProvisioning) GetEnabled() *bool {
@@ -13,4 +54,11 @@ func (m *MCPAutomaticAccessProvisioning) GetEnabled() *bool {
 		return nil
 	}
 	return m.Enabled
+}
+
+func (m *MCPAutomaticAccessProvisioning) GetToolsetIds() []string {
+	if m == nil {
+		return nil
+	}
+	return m.ToolsetIds
 }

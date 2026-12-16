@@ -577,6 +577,9 @@ func (s *AppEntitlementRoutingRule) GetAppEntitlementRoutingRule(ctx context.Con
 // Update an existing app entitlement configuration rule. The app_id field is
 //
 //	immutable; moving a rule between apps is modeled as delete + create.
+//	Without update_mask, every writable field is replaced by the request value,
+//	so omitted fields are cleared. Set update_mask to change only the listed
+//	fields.
 func (s *AppEntitlementRoutingRule) UpdateAppEntitlementRoutingRule(ctx context.Context, request operations.C1APIAppV1AppEntitlementRoutingRuleServiceUpdateAppEntitlementRoutingRuleRequest, opts ...operations.Option) (*operations.C1APIAppV1AppEntitlementRoutingRuleServiceUpdateAppEntitlementRoutingRuleResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

@@ -42,6 +42,7 @@ type SignInPolicyResourceModel struct {
 	IsBuiltin                        types.Bool                                `tfsdk:"is_builtin"`
 	Priority                         types.Int32                               `tfsdk:"priority"`
 	Rules                            []tfTypes.PolicyRule                      `tfsdk:"rules"`
+	SelfEnrollmentWindow             types.String                              `tfsdk:"self_enrollment_window"`
 	SignInPolicyServiceDeleteRequest *tfTypes.SignInPolicyServiceDeleteRequest `tfsdk:"sign_in_policy_service_delete_request"`
 	UpdatedAt                        types.String                              `tfsdk:"updated_at"`
 }
@@ -98,7 +99,10 @@ func (r *SignInPolicyResource) Schema(ctx context.Context, req resource.SchemaRe
 								Description: `The credential types that may satisfy the challenge.`,
 							},
 						},
-						Description: `ChallengeRequired asks for an additional factor before the sign-in completes.`,
+						DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+						MarkdownDescription: `ChallengeRequired asks for an additional factor before the sign-in completes.` + "\n" +
+							`` + "\n" +
+							` Deprecated: Sign-in policies use Allow with a floor_level or Deny.`,
 					},
 					"deny": schema.SingleNestedAttribute{
 						Computed: true,
@@ -129,7 +133,10 @@ func (r *SignInPolicyResource) Schema(ctx context.Context, req resource.SchemaRe
 									` verification first".`,
 							},
 						},
-						Description: `EnrollmentRequired tells the user to enroll a credential before continuing.`,
+						DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+						MarkdownDescription: `EnrollmentRequired tells the user to enroll a credential before continuing.` + "\n" +
+							`` + "\n" +
+							` Deprecated: Sign-in policies use Allow with a floor_level or Deny.`,
 					},
 					"step_up_required": schema.SingleNestedAttribute{
 						Computed: true,
@@ -152,10 +159,15 @@ func (r *SignInPolicyResource) Schema(ctx context.Context, req resource.SchemaRe
 								Description: `The credential types that may satisfy the step-up.`,
 							},
 						},
-						Description: `StepUpRequired demands a stronger re-authentication before access is granted.`,
+						DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+						MarkdownDescription: `StepUpRequired demands a stronger re-authentication before access is granted.` + "\n" +
+							`` + "\n" +
+							` Deprecated: Sign-in policies use Allow with a floor_level or Deny.`,
 					},
 				},
-				MarkdownDescription: `PolicyOutcome is the effect of a matched rule. Exactly one kind is set.` + "\n" +
+				MarkdownDescription: `PolicyOutcome is the effect of a matched rule. Sign-in policies accept Allow` + "\n" +
+					` or Deny; the runtime derives any required second-factor challenge or` + "\n" +
+					` self-enrollment handoff from Allow.floor_level.` + "\n" +
 					`` + "\n" +
 					`This message contains a oneof named kind. Only a single field of the following list may be set at a time:` + "\n" +
 					`  - allow` + "\n" +
@@ -240,7 +252,10 @@ func (r *SignInPolicyResource) Schema(ctx context.Context, req resource.SchemaRe
 											Description: `The credential types that may satisfy the challenge.`,
 										},
 									},
-									Description: `ChallengeRequired asks for an additional factor before the sign-in completes.`,
+									DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+									MarkdownDescription: `ChallengeRequired asks for an additional factor before the sign-in completes.` + "\n" +
+										`` + "\n" +
+										` Deprecated: Sign-in policies use Allow with a floor_level or Deny.`,
 								},
 								"deny": schema.SingleNestedAttribute{
 									Computed: true,
@@ -271,7 +286,10 @@ func (r *SignInPolicyResource) Schema(ctx context.Context, req resource.SchemaRe
 												` verification first".`,
 										},
 									},
-									Description: `EnrollmentRequired tells the user to enroll a credential before continuing.`,
+									DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+									MarkdownDescription: `EnrollmentRequired tells the user to enroll a credential before continuing.` + "\n" +
+										`` + "\n" +
+										` Deprecated: Sign-in policies use Allow with a floor_level or Deny.`,
 								},
 								"step_up_required": schema.SingleNestedAttribute{
 									Computed: true,
@@ -294,10 +312,15 @@ func (r *SignInPolicyResource) Schema(ctx context.Context, req resource.SchemaRe
 											Description: `The credential types that may satisfy the step-up.`,
 										},
 									},
-									Description: `StepUpRequired demands a stronger re-authentication before access is granted.`,
+									DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+									MarkdownDescription: `StepUpRequired demands a stronger re-authentication before access is granted.` + "\n" +
+										`` + "\n" +
+										` Deprecated: Sign-in policies use Allow with a floor_level or Deny.`,
 								},
 							},
-							MarkdownDescription: `PolicyOutcome is the effect of a matched rule. Exactly one kind is set.` + "\n" +
+							MarkdownDescription: `PolicyOutcome is the effect of a matched rule. Sign-in policies accept Allow` + "\n" +
+								` or Deny; the runtime derives any required second-factor challenge or` + "\n" +
+								` self-enrollment handoff from Allow.floor_level.` + "\n" +
 								`` + "\n" +
 								`This message contains a oneof named kind. Only a single field of the following list may be set at a time:` + "\n" +
 								`  - allow` + "\n" +
@@ -309,6 +332,10 @@ func (r *SignInPolicyResource) Schema(ctx context.Context, req resource.SchemaRe
 					},
 				},
 				Description: `The ordered rule cascade.`,
+			},
+			"self_enrollment_window": schema.StringAttribute{
+				Computed: true,
+				Optional: true,
 			},
 			"sign_in_policy_service_delete_request": schema.SingleNestedAttribute{
 				Optional:    true,

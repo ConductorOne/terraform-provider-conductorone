@@ -33,6 +33,8 @@ resource "conductorone_app" "my_app" {
   grant_policy_id   = "...my_grant_policy_id..."
   identity_matching = "APP_USER_IDENTITY_MATCHING_CUSTOM"
   instructions      = "...my_instructions..."
+  login_url         = "...my_login_url..."
+  login_url_visible = false
   match_baton_ref = {
     app_id       = "...my_app_id..."
     connector_id = "...my_connector_id..."
@@ -67,8 +69,10 @@ resource "conductorone_app" "my_app" {
 - `grant_policy_id` (String) Creates the app with this grant policy.
 - `identity_matching` (String) Define the app user identity matching strategy for this app. possible known values include one of ["APP_USER_IDENTITY_MATCHING_UNSPECIFIED", "APP_USER_IDENTITY_MATCHING_STRICT", "APP_USER_IDENTITY_MATCHING_DISPLAY_NAME", "APP_USER_IDENTITY_MATCHING_CUSTOM"]
 - `instructions` (String) Instructions shown to users in the access request form when requesting access for this app.
+- `login_url` (String) An HTTPS URL that users with access to the app can open from the app catalog to sign in to the app.
+- `login_url_visible` (Boolean) When true, the app catalog shows login_url to users who currently have access to the app. Defaults to false.
 - `match_baton_ref` (Attributes) AppMatchBatonRef identifies the connector application that should adopt a manually-created application during uplift. (see [below for nested schema](#nestedatt--match_baton_ref))
-- `monthly_cost_usd` (Number) Creates the app with this monthly cost per seat.
+- `monthly_cost_usd` (Number) Creates the app with this monthly cost per seat. Must be between 0 and 1,000,000 (USD).
 - `revoke_policy_id` (String) Creates the app with this revoke policy.
 - `strict_access_entitlement_provisioning` (Boolean) This flag enforces a provisioning mode where the access entitlement is always included in the provisioning flow, if the app user doesn't exist
 
@@ -83,6 +87,8 @@ resource "conductorone_app" "my_app" {
 - `created_at` (String)
 - `default_request_catalog_id` (String) The ID for the default request catalog for this app.
 - `enable_connector_sourced_ownership` (Boolean) When enabled, resource ownership is sourced from the connector.
+- `entitlements_use_resource_description` (Boolean) When true, entitlements in this app default their description to their resource's description from the
+ connector. Entitlements whose description was manually edited keep that text.
 - `id` (String) The ID of the app.
 - `is_directory` (Boolean) Specifies if the app is a directory.
 - `is_manually_managed` (Boolean) The isManuallyManaged field.
