@@ -1,0 +1,25 @@
+actions:
+    - target: $['paths']['/api/v1/iam/custom-roles/{custom_role_id}']['delete']['parameters'][0]
+      update:
+        x-speakeasy-match: id
+      x-apigw-provenance: field c1.api.custom_role.v1.CustomRoleServiceDeleteRequest.custom_role_id
+    - target: $['paths']['/api/v1/iam/custom-roles/{custom_role_id}']['get']['parameters'][0]
+      update:
+        x-speakeasy-match: id
+      x-apigw-provenance: field c1.api.custom_role.v1.CustomRoleServiceGetRequest.custom_role_id
+    - target: $['paths']['/api/v1/iam/custom-roles/{custom_role_id}']['get']['parameters'][2]
+      update:
+        x-speakeasy-name-override: version_number
+      x-apigw-provenance: field c1.api.custom_role.v1.CustomRoleServiceGetRequest.version
+    - target: $['paths']['/api/v1/iam/custom-roles/{custom_role_id}']['post']['parameters'][0]
+      update:
+        x-speakeasy-match: id
+      x-apigw-provenance: field c1.api.custom_role.v1.CustomRoleDefinition.id
+info:
+    title: c1.api.custom_role.v1.CustomRoleService Terraform customizations
+    version: 0.0.0
+overlay: 1.1.0
+x-apigw-terraform:
+    kind: service
+    part: global
+    source: c1.api.custom_role.v1.CustomRoleService
