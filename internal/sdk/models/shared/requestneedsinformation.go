@@ -4,9 +4,17 @@ package shared
 
 // RequestNeedsInformation - A request waiting for information from the caller.
 type RequestNeedsInformation struct {
-	Form *RequestSchemaForm `json:"form,omitempty"`
+	ContinueInC1 *ContinueInC1      `json:"continueInC1,omitempty"`
+	Form         *RequestSchemaForm `json:"form,omitempty"`
 	// The policy step ID. Send it back when submitting; it is checked against the current step before submission, but the submission applies to the step that is current when ConductorOne processes it.
 	StepID *string `json:"stepId,omitempty"`
+}
+
+func (r *RequestNeedsInformation) GetContinueInC1() *ContinueInC1 {
+	if r == nil {
+		return nil
+	}
+	return r.ContinueInC1
 }
 
 func (r *RequestNeedsInformation) GetForm() *RequestSchemaForm {

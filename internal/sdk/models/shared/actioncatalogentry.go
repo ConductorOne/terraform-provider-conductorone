@@ -56,6 +56,8 @@ func (e *ActionCatalogEntryState) IsExact() bool {
 type ActionCatalogEntry struct {
 	// Short name used in a definition rule's actions list. id is resource_type + "." + action.
 	Action *string `json:"action,omitempty"`
+	// One plain-language sentence on what a holder of the action can do.
+	Description *string `json:"description,omitempty"`
 	// What the action does to the resource.
 	Effect *ActionCatalogEntryEffect `json:"effect,omitempty"`
 	// Stable action ID, "<resource_type>.<action>". Never renamed.
@@ -75,6 +77,13 @@ func (a *ActionCatalogEntry) GetAction() *string {
 		return nil
 	}
 	return a.Action
+}
+
+func (a *ActionCatalogEntry) GetDescription() *string {
+	if a == nil {
+		return nil
+	}
+	return a.Description
 }
 
 func (a *ActionCatalogEntry) GetEffect() *ActionCatalogEntryEffect {

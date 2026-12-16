@@ -9,9 +9,10 @@ package shared
 //   - hasAccess
 //   - requestPending
 type ExperienceServiceGetCatalogItemResponse struct {
-	Available *CatalogItemAvailable `json:"available,omitempty"`
-	HasAccess *CatalogItemHasAccess `json:"hasAccess,omitempty"`
-	Item      *CatalogItem          `json:"item,omitempty"`
+	Available    *CatalogItemAvailable `json:"available,omitempty"`
+	ContinueInC1 *ContinueInC1         `json:"continueInC1,omitempty"`
+	HasAccess    *CatalogItemHasAccess `json:"hasAccess,omitempty"`
+	Item         *CatalogItem          `json:"item,omitempty"`
 	// Up to 10 app owners shown to requesters. Currently not populated.
 	Owners         []Person                   `json:"owners,omitempty"`
 	RequestConfig  *RequestConfig             `json:"requestConfig,omitempty"`
@@ -23,6 +24,13 @@ func (e *ExperienceServiceGetCatalogItemResponse) GetAvailable() *CatalogItemAva
 		return nil
 	}
 	return e.Available
+}
+
+func (e *ExperienceServiceGetCatalogItemResponse) GetContinueInC1() *ContinueInC1 {
+	if e == nil {
+		return nil
+	}
+	return e.ContinueInC1
 }
 
 func (e *ExperienceServiceGetCatalogItemResponse) GetHasAccess() *CatalogItemHasAccess {

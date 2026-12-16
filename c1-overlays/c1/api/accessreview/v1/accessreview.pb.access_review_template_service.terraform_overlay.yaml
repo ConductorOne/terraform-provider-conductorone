@@ -1,0 +1,13 @@
+actions:
+    - target: $['components']['schemas']['c1.api.accessreview.v1.AccessReviewTemplate']['properties']['signatureConfig']
+      update:
+        x-speakeasy-param-computed: false
+      x-apigw-provenance: field c1.api.accessreview.v1.AccessReviewTemplate.signature_config
+info:
+    title: c1.api.accessreview.v1.AccessReviewTemplateService Terraform customizations
+    version: 0.0.0
+overlay: 1.1.0
+x-apigw-terraform:
+    kind: service
+    part: global
+    source: c1.api.accessreview.v1.AccessReviewTemplateService
