@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
 
@@ -210,6 +211,7 @@ func (r *IntegrationAwsV2ResourceModel) refreshFromGetResponse(resp *shared.Conn
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if val, ok := getStringValue(values, "aws_external_id"); ok {
 					r.AwsExternalId = types.StringValue(val)
 				}
@@ -312,6 +314,7 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromCreateResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if val, ok := getStringValue(values, "aws_external_id"); ok {
 					r.AwsExternalId = types.StringValue(val)
 				}
@@ -373,4 +376,24 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromCreateResponse(resp *shared.C
 			}
 		}
 	}
+}
+
+func (r *IntegrationAwsV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"aws_external_id":  "external-id",
+		"aws_orgs_enable":  "global-aws-orgs-enabled",
+		"aws_role_arn":     "role-arn",
+		"aws_sso_enable":   "global-aws-sso-enabled",
+		"aws_sso_region":   "global-aws-sso-region",
+		"aws_sync_secrets": "sync-secrets",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

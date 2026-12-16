@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
 
@@ -192,6 +193,7 @@ func (r *IntegrationSnowflakeV2ResourceModel) refreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["snowflake_account_url"]; ok || importing {
 					if val, ok := getStringValue(values, "snowflake_account_url"); ok {
 						r.SnowflakeAccountUrl = types.StringValue(val)
@@ -263,6 +265,7 @@ func (r *IntegrationSnowflakeV2ResourceModel) RefreshFromCreateResponse(resp *sh
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["snowflake_account_url"]; ok {
 					if val, ok := getStringValue(values, "snowflake_account_url"); ok {
 						r.SnowflakeAccountUrl = types.StringValue(val)
@@ -293,4 +296,22 @@ func (r *IntegrationSnowflakeV2ResourceModel) RefreshFromCreateResponse(resp *sh
 			}
 		}
 	}
+}
+
+func (r *IntegrationSnowflakeV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"snowflake_account_id":   "account-identifier",
+		"snowflake_account_url":  "account-url",
+		"snowflake_sync_secrets": "sync-secrets",
+		"snowflake_user_id":      "user-identifier",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

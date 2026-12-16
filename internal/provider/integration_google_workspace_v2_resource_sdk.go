@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -186,6 +187,7 @@ func (r *IntegrationGoogleWorkspaceV2ResourceModel) refreshFromGetResponse(resp 
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["customer_id"]; ok || importing {
 					if val, ok := getStringValue(values, "customer_id"); ok {
 						r.CustomerId = types.StringValue(val)
@@ -248,6 +250,7 @@ func (r *IntegrationGoogleWorkspaceV2ResourceModel) RefreshFromCreateResponse(re
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["customer_id"]; ok {
 					if val, ok := getStringValue(values, "customer_id"); ok {
 						r.CustomerId = types.StringValue(val)
@@ -269,4 +272,20 @@ func (r *IntegrationGoogleWorkspaceV2ResourceModel) RefreshFromCreateResponse(re
 			}
 		}
 	}
+}
+
+func (r *IntegrationGoogleWorkspaceV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"administrator_email": "administrator-email",
+		"customer_id":         "customer-id",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

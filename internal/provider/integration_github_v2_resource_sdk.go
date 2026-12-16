@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -214,17 +215,18 @@ func (r *IntegrationGithubV2ResourceModel) refreshFromGetResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "github_personal_access_token_group" {
+					if groupName == "github_personal_access_token_group" || groupName == "personal-access-token-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
 						attributeTypes["github_access_token"] = types.StringType
+						attributeValues["github_access_token"] = types.StringNull()
 						if sv, ok := configValues["github_access_token"].(string); ok {
 							attributeValues["github_access_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["github_access_token"] = types.StringNull()
 						}
+						attributeTypes["github_org_list"] = types.ListType{ElemType: types.StringType}
+						attributeValues["github_org_list"] = types.ListNull(types.StringType)
 						if val, ok := getStringValue(values, "github_org_list"); ok {
 							var valLists []attr.Value
 							tmpList := strings.Split(val, ",")
@@ -234,10 +236,7 @@ func (r *IntegrationGithubV2ResourceModel) refreshFromGetResponse(resp *shared.C
 									valLists = append(valLists, types.StringValue(item))
 								}
 							}
-							attributeTypes["github_org_list"] = types.ListType{ElemType: types.StringType}
-							if len(valLists) == 0 {
-								attributeValues["github_org_list"] = types.ListNull(types.StringType)
-							} else {
+							if len(valLists) > 0 {
 								attributeValues["github_org_list"] = types.ListValueMust(types.StringType, valLists)
 							}
 						}
@@ -246,37 +245,32 @@ func (r *IntegrationGithubV2ResourceModel) refreshFromGetResponse(resp *shared.C
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "github_app_group" {
+					if groupName == "github_app_group" || groupName == "github-app-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["github_app_id"] = types.StringType
+						attributeValues["github_app_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "github_app_id"); ok {
-							attributeTypes["github_app_id"] = types.StringType
 							attributeValues["github_app_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["github_app_private_key"] = types.StringType
+						attributeValues["github_app_private_key"] = types.StringNull()
 						if sv, ok := configValues["github_app_private_key"].(string); ok {
 							attributeValues["github_app_private_key"] = types.StringValue(sv)
-						} else {
-							attributeValues["github_app_private_key"] = types.StringNull()
 						}
-
+						attributeTypes["github_app_org"] = types.StringType
+						attributeValues["github_app_org"] = types.StringNull()
 						if val, ok := getStringValue(values, "github_app_org"); ok {
-							attributeTypes["github_app_org"] = types.StringType
 							attributeValues["github_app_org"] = types.StringValue(val)
 						}
+						attributeTypes["github_sync_secrets"] = types.BoolType
+						attributeValues["github_sync_secrets"] = types.BoolNull()
 						if _, ok := configValues["github_sync_secrets"]; ok || importing {
 							if val, ok := getStringValue(values, "github_sync_secrets"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["github_sync_secrets"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["github_sync_secrets"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["github_sync_secrets"] = types.BoolType
-							attributeValues["github_sync_secrets"] = types.BoolNull()
 						}
 						r.GithubAppGroup = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -326,17 +320,18 @@ func (r *IntegrationGithubV2ResourceModel) RefreshFromCreateResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "github_personal_access_token_group" {
+					if groupName == "github_personal_access_token_group" || groupName == "personal-access-token-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
 						attributeTypes["github_access_token"] = types.StringType
+						attributeValues["github_access_token"] = types.StringNull()
 						if sv, ok := configValues["github_access_token"].(string); ok {
 							attributeValues["github_access_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["github_access_token"] = types.StringNull()
 						}
+						attributeTypes["github_org_list"] = types.ListType{ElemType: types.StringType}
+						attributeValues["github_org_list"] = types.ListNull(types.StringType)
 						if val, ok := getStringValue(values, "github_org_list"); ok {
 							var valLists []attr.Value
 							tmpList := strings.Split(val, ",")
@@ -346,10 +341,7 @@ func (r *IntegrationGithubV2ResourceModel) RefreshFromCreateResponse(resp *share
 									valLists = append(valLists, types.StringValue(item))
 								}
 							}
-							attributeTypes["github_org_list"] = types.ListType{ElemType: types.StringType}
-							if len(valLists) == 0 {
-								attributeValues["github_org_list"] = types.ListNull(types.StringType)
-							} else {
+							if len(valLists) > 0 {
 								attributeValues["github_org_list"] = types.ListValueMust(types.StringType, valLists)
 							}
 						}
@@ -358,37 +350,32 @@ func (r *IntegrationGithubV2ResourceModel) RefreshFromCreateResponse(resp *share
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "github_app_group" {
+					if groupName == "github_app_group" || groupName == "github-app-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["github_app_id"] = types.StringType
+						attributeValues["github_app_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "github_app_id"); ok {
-							attributeTypes["github_app_id"] = types.StringType
 							attributeValues["github_app_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["github_app_private_key"] = types.StringType
+						attributeValues["github_app_private_key"] = types.StringNull()
 						if sv, ok := configValues["github_app_private_key"].(string); ok {
 							attributeValues["github_app_private_key"] = types.StringValue(sv)
-						} else {
-							attributeValues["github_app_private_key"] = types.StringNull()
 						}
-
+						attributeTypes["github_app_org"] = types.StringType
+						attributeValues["github_app_org"] = types.StringNull()
 						if val, ok := getStringValue(values, "github_app_org"); ok {
-							attributeTypes["github_app_org"] = types.StringType
 							attributeValues["github_app_org"] = types.StringValue(val)
 						}
+						attributeTypes["github_sync_secrets"] = types.BoolType
+						attributeValues["github_sync_secrets"] = types.BoolNull()
 						if _, ok := configValues["github_sync_secrets"]; ok {
 							if val, ok := getStringValue(values, "github_sync_secrets"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["github_sync_secrets"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["github_sync_secrets"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["github_sync_secrets"] = types.BoolType
-							attributeValues["github_sync_secrets"] = types.BoolNull()
 						}
 						r.GithubAppGroup = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -397,4 +384,22 @@ func (r *IntegrationGithubV2ResourceModel) RefreshFromCreateResponse(resp *share
 			}
 		}
 	}
+}
+
+func (r *IntegrationGithubV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"github_app_id":       "app-id",
+		"github_app_org":      "org",
+		"github_org_list":     "orgs",
+		"github_sync_secrets": "sync-secrets",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

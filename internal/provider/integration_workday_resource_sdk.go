@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -214,37 +215,34 @@ func (r *IntegrationWorkdayResourceModel) refreshFromGetResponse(resp *shared.Co
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "workday_group_api_client" {
+					if groupName == "workday_group_api_client" || groupName == "api-credentials-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["workday_client_id"] = types.StringType
+						attributeValues["workday_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "workday_client_id"); ok {
-							attributeTypes["workday_client_id"] = types.StringType
 							attributeValues["workday_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["workday_client_secret"] = types.StringType
+						attributeValues["workday_client_secret"] = types.StringNull()
 						if sv, ok := configValues["workday_client_secret"].(string); ok {
 							attributeValues["workday_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["workday_client_secret"] = types.StringNull()
 						}
-
 						attributeTypes["refresh_token"] = types.StringType
+						attributeValues["refresh_token"] = types.StringNull()
 						if sv, ok := configValues["refresh_token"].(string); ok {
 							attributeValues["refresh_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["refresh_token"] = types.StringNull()
 						}
-
+						attributeTypes["workday_url"] = types.StringType
+						attributeValues["workday_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "workday_url"); ok {
-							attributeTypes["workday_url"] = types.StringType
 							attributeValues["workday_url"] = types.StringValue(val)
 						}
-
+						attributeTypes["tenant_name"] = types.StringType
+						attributeValues["tenant_name"] = types.StringNull()
 						if val, ok := getStringValue(values, "tenant_name"); ok {
-							attributeTypes["tenant_name"] = types.StringType
 							attributeValues["tenant_name"] = types.StringValue(val)
 						}
 						r.WorkdayGroupApiClient = types.ObjectValueMust(attributeTypes, attributeValues)
@@ -252,25 +250,23 @@ func (r *IntegrationWorkdayResourceModel) refreshFromGetResponse(resp *shared.Co
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "workday_group_report" {
+					if groupName == "workday_group_report" || groupName == "report-credentials-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["workday_report_url"] = types.StringType
+						attributeValues["workday_report_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "workday_report_url"); ok {
-							attributeTypes["workday_report_url"] = types.StringType
 							attributeValues["workday_report_url"] = types.StringValue(val)
 						}
-
+						attributeTypes["workday_report_username"] = types.StringType
+						attributeValues["workday_report_username"] = types.StringNull()
 						if val, ok := getStringValue(values, "workday_report_username"); ok {
-							attributeTypes["workday_report_username"] = types.StringType
 							attributeValues["workday_report_username"] = types.StringValue(val)
 						}
-
 						attributeTypes["workday_report_user_password"] = types.StringType
+						attributeValues["workday_report_user_password"] = types.StringNull()
 						if sv, ok := configValues["workday_report_user_password"].(string); ok {
 							attributeValues["workday_report_user_password"] = types.StringValue(sv)
-						} else {
-							attributeValues["workday_report_user_password"] = types.StringNull()
 						}
 						r.WorkdayGroupReport = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -320,37 +316,34 @@ func (r *IntegrationWorkdayResourceModel) RefreshFromCreateResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "workday_group_api_client" {
+					if groupName == "workday_group_api_client" || groupName == "api-credentials-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["workday_client_id"] = types.StringType
+						attributeValues["workday_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "workday_client_id"); ok {
-							attributeTypes["workday_client_id"] = types.StringType
 							attributeValues["workday_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["workday_client_secret"] = types.StringType
+						attributeValues["workday_client_secret"] = types.StringNull()
 						if sv, ok := configValues["workday_client_secret"].(string); ok {
 							attributeValues["workday_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["workday_client_secret"] = types.StringNull()
 						}
-
 						attributeTypes["refresh_token"] = types.StringType
+						attributeValues["refresh_token"] = types.StringNull()
 						if sv, ok := configValues["refresh_token"].(string); ok {
 							attributeValues["refresh_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["refresh_token"] = types.StringNull()
 						}
-
+						attributeTypes["workday_url"] = types.StringType
+						attributeValues["workday_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "workday_url"); ok {
-							attributeTypes["workday_url"] = types.StringType
 							attributeValues["workday_url"] = types.StringValue(val)
 						}
-
+						attributeTypes["tenant_name"] = types.StringType
+						attributeValues["tenant_name"] = types.StringNull()
 						if val, ok := getStringValue(values, "tenant_name"); ok {
-							attributeTypes["tenant_name"] = types.StringType
 							attributeValues["tenant_name"] = types.StringValue(val)
 						}
 						r.WorkdayGroupApiClient = types.ObjectValueMust(attributeTypes, attributeValues)
@@ -358,25 +351,23 @@ func (r *IntegrationWorkdayResourceModel) RefreshFromCreateResponse(resp *shared
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "workday_group_report" {
+					if groupName == "workday_group_report" || groupName == "report-credentials-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["workday_report_url"] = types.StringType
+						attributeValues["workday_report_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "workday_report_url"); ok {
-							attributeTypes["workday_report_url"] = types.StringType
 							attributeValues["workday_report_url"] = types.StringValue(val)
 						}
-
+						attributeTypes["workday_report_username"] = types.StringType
+						attributeValues["workday_report_username"] = types.StringNull()
 						if val, ok := getStringValue(values, "workday_report_username"); ok {
-							attributeTypes["workday_report_username"] = types.StringType
 							attributeValues["workday_report_username"] = types.StringValue(val)
 						}
-
 						attributeTypes["workday_report_user_password"] = types.StringType
+						attributeValues["workday_report_user_password"] = types.StringNull()
 						if sv, ok := configValues["workday_report_user_password"].(string); ok {
 							attributeValues["workday_report_user_password"] = types.StringValue(sv)
-						} else {
-							attributeValues["workday_report_user_password"] = types.StringNull()
 						}
 						r.WorkdayGroupReport = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -385,4 +376,23 @@ func (r *IntegrationWorkdayResourceModel) RefreshFromCreateResponse(resp *shared
 			}
 		}
 	}
+}
+
+func (r *IntegrationWorkdayResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"tenant_name":             "tenant-name",
+		"workday_client_id":       "workday-client-id",
+		"workday_report_url":      "workday-report-url",
+		"workday_report_username": "workday-report-username",
+		"workday_url":             "workday-url",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

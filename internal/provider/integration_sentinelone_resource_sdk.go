@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -174,6 +175,7 @@ func (r *IntegrationSentineloneResourceModel) refreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["sentinelone_base_url"]; ok || importing {
 					if val, ok := getStringValue(values, "sentinelone_base_url"); ok {
 						r.SentineloneBaseUrl = types.StringValue(val)
@@ -224,6 +226,7 @@ func (r *IntegrationSentineloneResourceModel) RefreshFromCreateResponse(resp *sh
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["sentinelone_base_url"]; ok {
 					if val, ok := getStringValue(values, "sentinelone_base_url"); ok {
 						r.SentineloneBaseUrl = types.StringValue(val)
@@ -233,4 +236,19 @@ func (r *IntegrationSentineloneResourceModel) RefreshFromCreateResponse(resp *sh
 			}
 		}
 	}
+}
+
+func (r *IntegrationSentineloneResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"sentinelone_base_url": "management-console-url",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

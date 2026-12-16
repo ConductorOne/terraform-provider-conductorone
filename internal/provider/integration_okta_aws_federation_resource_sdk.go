@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
 
@@ -186,6 +187,7 @@ func (r *IntegrationOktaAwsFederationResourceModel) refreshFromGetResponse(resp 
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["okta_aws_federation_domain"]; ok || importing {
 					if val, ok := getStringValue(values, "okta_aws_federation_domain"); ok {
 						r.OktaAwsFederationDomain = types.StringValue(val)
@@ -251,6 +253,7 @@ func (r *IntegrationOktaAwsFederationResourceModel) RefreshFromCreateResponse(re
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["okta_aws_federation_domain"]; ok {
 					if val, ok := getStringValue(values, "okta_aws_federation_domain"); ok {
 						r.OktaAwsFederationDomain = types.StringValue(val)
@@ -275,4 +278,21 @@ func (r *IntegrationOktaAwsFederationResourceModel) RefreshFromCreateResponse(re
 			}
 		}
 	}
+}
+
+func (r *IntegrationOktaAwsFederationResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"okta_aws_federation_allow_group_to_direct_conversion_for_provisioning": "aws-allow-group-to-direct-assignment-conversion-for-provisioning",
+		"okta_aws_federation_aws_okta_app_id":                                   "aws-okta-app-id",
+		"okta_aws_federation_domain":                                            "domain",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

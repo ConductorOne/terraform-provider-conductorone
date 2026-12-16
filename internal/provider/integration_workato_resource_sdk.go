@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
 
@@ -186,6 +187,7 @@ func (r *IntegrationWorkatoResourceModel) refreshFromGetResponse(resp *shared.Co
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
 				if _, ok := configValues["workato-data-center"]; ok || importing {
 					if val, ok := getStringValue(values, "workato-data-center"); ok {
@@ -252,6 +254,7 @@ func (r *IntegrationWorkatoResourceModel) RefreshFromCreateResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
 				if _, ok := configValues["workato-data-center"]; ok {
 					if val, ok := getStringValue(values, "workato-data-center"); ok {
@@ -277,4 +280,19 @@ func (r *IntegrationWorkatoResourceModel) RefreshFromCreateResponse(resp *shared
 			}
 		}
 	}
+}
+
+func (r *IntegrationWorkatoResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"workato-disable-custom-roles-sync": "disable-custom-roles-sync",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

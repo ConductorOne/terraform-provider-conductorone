@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -201,6 +202,7 @@ func (r *IntegrationJiraCloudV2ResourceModel) refreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["jiracloud_domain"]; ok || importing {
 					if val, ok := getStringValue(values, "jiracloud_domain"); ok {
 						r.JiracloudDomain = types.StringValue(val)
@@ -289,6 +291,7 @@ func (r *IntegrationJiraCloudV2ResourceModel) RefreshFromCreateResponse(resp *sh
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["jiracloud_domain"]; ok {
 					if val, ok := getStringValue(values, "jiracloud_domain"); ok {
 						r.JiracloudDomain = types.StringValue(val)
@@ -336,4 +339,23 @@ func (r *IntegrationJiraCloudV2ResourceModel) RefreshFromCreateResponse(resp *sh
 			}
 		}
 	}
+}
+
+func (r *IntegrationJiraCloudV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"enable_external_ticket_provisioning": "ticketing",
+		"jiracloud_domain":                    "jira-url",
+		"jiracloud_project_keys":              "jira-project-keys",
+		"jiracloud_skip_project_participants": "skip-project-participants",
+		"jiracloud_username":                  "jira-email",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

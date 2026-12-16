@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -180,6 +181,7 @@ func (r *IntegrationCrowdstrikeResourceModel) refreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["crowdstrike_client_id"]; ok || importing {
 					if val, ok := getStringValue(values, "crowdstrike_client_id"); ok {
 						r.CrowdstrikeClientId = types.StringValue(val)
@@ -236,6 +238,7 @@ func (r *IntegrationCrowdstrikeResourceModel) RefreshFromCreateResponse(resp *sh
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["crowdstrike_client_id"]; ok {
 					if val, ok := getStringValue(values, "crowdstrike_client_id"); ok {
 						r.CrowdstrikeClientId = types.StringValue(val)
@@ -251,4 +254,19 @@ func (r *IntegrationCrowdstrikeResourceModel) RefreshFromCreateResponse(resp *sh
 			}
 		}
 	}
+}
+
+func (r *IntegrationCrowdstrikeResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"crowdstrike_client_id": "crowdstrike-client-id",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

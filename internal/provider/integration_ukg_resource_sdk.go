@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -186,6 +187,7 @@ func (r *IntegrationUkgResourceModel) refreshFromGetResponse(resp *shared.Connec
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["ukg_customer_api_key"]; ok || importing {
 					if val, ok := getStringValue(values, "ukg_customer_api_key"); ok {
 						r.UkgCustomerApiKey = types.StringValue(val)
@@ -248,6 +250,7 @@ func (r *IntegrationUkgResourceModel) RefreshFromCreateResponse(resp *shared.Con
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["ukg_customer_api_key"]; ok {
 					if val, ok := getStringValue(values, "ukg_customer_api_key"); ok {
 						r.UkgCustomerApiKey = types.StringValue(val)
@@ -269,4 +272,21 @@ func (r *IntegrationUkgResourceModel) RefreshFromCreateResponse(resp *shared.Con
 			}
 		}
 	}
+}
+
+func (r *IntegrationUkgResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"ukg_customer_api_key": "customer-api-key",
+		"ukg_service_endpoint": "service-endpoint",
+		"ukg_username":         "username",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }
