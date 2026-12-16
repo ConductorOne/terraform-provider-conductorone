@@ -6,8 +6,8 @@ import (
 	"go/parser"
 	"go/token"
 	"io"
+	"io/fs"
 	"os"
-	"path/filepath"
 	"strings"
 )
 
@@ -48,7 +48,11 @@ type constructor struct {
 // <pkg>.<Type>` declaration that looks like a terraform-plugin-framework
 // constructor.
 func collectConstructors() ([]constructor, error) {
-	files, err := filepath.Glob(providerGlob)
+	return collectConstructorsFrom(os.DirFS("."))
+}
+
+func collectConstructorsFrom(source fs.FS) ([]constructor, error) {
+	files, err := fs.Glob(source, providerGlob)
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +62,11 @@ func collectConstructors() ([]constructor, error) {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		af, err := parser.ParseFile(fset, f, nil, parser.SkipObjectResolution)
+		data, err := fs.ReadFile(source, f)
+		if err != nil {
+			return nil, err
+		}
+		af, err := parser.ParseFile(fset, f, data, parser.SkipObjectResolution)
 		if err != nil {
 			// Skip unparseable files rather than failing the whole audit; a
 			// regen-in-progress can leave a transiently-broken file behind.
@@ -112,14 +120,22 @@ func returnKind(fn *ast.FuncDecl) (string, bool) {
 // Resources()/DataSources()/etc. methods, but resilient to refactors — if a
 // constructor is referenced anywhere in these files, it's reachable.
 func collectReferences() (map[string]bool, error) {
+	return collectReferencesFrom(os.DirFS("."))
+}
+
+func collectReferencesFrom(source fs.FS) (map[string]bool, error) {
 	out := map[string]bool{}
 	fset := token.NewFileSet()
 	for _, f := range registrationFiles {
-		af, err := parser.ParseFile(fset, f, nil, parser.SkipObjectResolution)
+		data, err := fs.ReadFile(source, f)
 		if err != nil {
 			if os.IsNotExist(err) {
 				continue
 			}
+			return nil, err
+		}
+		af, err := parser.ParseFile(fset, f, data, parser.SkipObjectResolution)
+		if err != nil {
 			return nil, err
 		}
 		ast.Inspect(af, func(n ast.Node) bool {

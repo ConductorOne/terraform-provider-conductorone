@@ -1,9 +1,14 @@
 .PHONY: run
-run:
+run: ## Start the provider in debug mode.
 	go run main.go --debug
 
+.PHONY: help
+help: ## Show common development, regeneration, and automation commands.
+	@awk -F ':.*## ' 'BEGIN { print "Usage: make <target>\n" } /^[a-z][a-z0-9-]*:.*## / { printf "  %-27s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@printf '\n%s\n' 'Set SPEAKEASY_API_KEY for generation. Set C1_SHA=<sha> to require a particular deployed revision.'
+
 .PHONY: build
-build:
+build: ## Build the provider.
 	go build -v ./...
 
 .PHONY: install
@@ -27,39 +32,61 @@ vendor:
 	go mod tidy
 	go mod vendor
 
-# gen: Regenerates the SDK from the live OpenAPI spec.
-#
-# IMPORTANT: Speakeasy version is pinned in .speakeasy/workflow.yaml.
-# This target enforces the version check before generation. See KNOWN_ISSUES.md
-# for details on the perpetual diff regression in newer Speakeasy versions.
-#
-# After regeneration, verify the pagination fix is intact (see CLAUDE.md).
-.PHONY: gen
-gen:
-	@PINNED_VERSION=$$(grep 'speakeasyVersion:' .speakeasy/workflow.yaml | head -1 | awk '{print $$2}'); \
-	INSTALLED_VERSION=$$(speakeasy --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1); \
-	if [ -z "$$INSTALLED_VERSION" ]; then \
-		echo "ERROR: speakeasy not found. Install from https://speakeasy.com/docs/speakeasy-cli/getting-started"; \
+APIGW_VERSION := v0.7.0
+C1_SHA ?=
+export PATH := $(CURDIR)/bin:$(PATH)
+
+.PHONY: refresh-spec refresh-and-gen prepare-spec check-spec check-speakeasy install-speakeasy gen verify-spec verify-deployed-spec
+refresh-spec: bin/specinputs ## Pin the OpenAPI spec and companion overlays served by Insulator.
+	bin/specinputs refresh $(if $(C1_SHA),--revision "$(C1_SHA)") $(if $(filter 1,$(REFRESH_IF_AVAILABLE)),--if-available)
+
+refresh-and-gen: refresh-spec ## Refresh the pin, then regenerate the provider and docs in this checkout.
+	$(MAKE) gen
+
+bin/tfoverlay: Makefile
+	GOBIN="$(CURDIR)/bin" go install github.com/ductone/protoc-gen-apigw/cmd/tfoverlay@$(APIGW_VERSION)
+
+check-speakeasy:
+	@PINNED_VERSION=$$(awk '/^speakeasyVersion:/{print $$2}' .speakeasy/workflow.yaml); \
+	INSTALLED_VERSION=$$(speakeasy --version 2>/dev/null | sed -n '1s/^speakeasy version //p'); \
+	if [ -z "$$PINNED_VERSION" ] || [ "$$INSTALLED_VERSION" != "$$PINNED_VERSION" ]; then \
+		echo "Expected Speakeasy $$PINNED_VERSION, found $${INSTALLED_VERSION:-none}"; \
 		exit 1; \
-	fi; \
-	if [ "$$INSTALLED_VERSION" != "$$PINNED_VERSION" ]; then \
-		echo "ERROR: Speakeasy version mismatch"; \
-		echo "  Installed: $$INSTALLED_VERSION"; \
-		echo "  Required:  $$PINNED_VERSION"; \
-		echo ""; \
-		echo "See KNOWN_ISSUES.md for why version matters."; \
-		echo "Either install the correct version or use 'speakeasy run' which respects workflow.yaml"; \
-		exit 1; \
-	fi; \
-	DATE=$$(date +%Y%m%d%H%M%S); \
-	COMBINED="combined_$$DATE.yaml"; \
-	trap 'rm -f $$COMBINED' EXIT; \
-	curl -sSL -o openapi.yaml https://insulator.conductor.one/api/v1/openapi.yaml && \
-	speakeasy overlay apply -s openapi.yaml -o overlay.yaml >> $$COMBINED && \
-	speakeasy generate sdk -s $$COMBINED -o . -l terraform -d
+	fi
+
+install-speakeasy: bin/specinputs ## Install the pinned Speakeasy CLI into bin/ on Linux.
+	bin/specinputs install-speakeasy "$(CURDIR)/bin"
+
+bin/specinputs: $(wildcard tools/specinputs/*.go)
+	go build -o $@ ./tools/specinputs
+
+verify-spec: bin/specinputs ## Verify the spec and companion checksums against the lock file.
+	bin/specinputs verify
+
+verify-deployed-spec: bin/specinputs ## Check the pin against Insulator using SPEC_BASE for the initial pin.
+	scripts/verify-deployed-spec.sh
+
+prepare-spec: check-speakeasy bin/tfoverlay bin/specinputs ## Apply the provider overlay and pinned C1 companions.
+	bin/specinputs prepare
+
+check-spec: check-speakeasy bin/tfoverlay bin/specinputs ## Verify the prepared OpenAPI is reproducible from the pin.
+	bin/specinputs check
+
+gen: prepare-spec ## Regenerate the provider and docs from the current pin and overlay.yaml.
+	speakeasy generate sdk -s openapi-applied.yaml -o . -l terraform -d
 	$(MAKE) apply-patches
 	$(MAKE) vendor
-	@$(MAKE) check
+	$(MAKE) verify-pagination
+	$(MAKE) generate-docs
+	$(MAKE) check
+
+# These targets handle Git and GitHub operations for the scheduled refresh.
+.PHONY: commit-refreshed-inputs open-regeneration-pr
+commit-refreshed-inputs: ## Commit a refreshed pin and emit PR metadata to stdout or PR_METADATA.
+	scripts/commit-refreshed-inputs.sh
+
+open-regeneration-pr: bin/specinputs bin/check ## Commit generation output, push OUTPUT_BRANCH, and open the PR.
+	scripts/open-regeneration-pr.sh
 
 # bin/check: static-audit binary with subcommands that surface regen drift —
 # constructors generated but not registered, registered constructors missing
@@ -67,7 +94,7 @@ gen:
 # keyword rules, and TODO markers in Speakeasy-generated code. Output is
 # informational by default; pass -strict to upgrade findings to exit 1 for
 # CI gating once the historical backlog is clean. See IGA-1741.
-bin/check:
+bin/check: $(wildcard tools/check/*.go)
 	go build -o $@ ./tools/check
 
 # check: run every audit subcommand. Default target invoked at the end of
@@ -81,6 +108,10 @@ check: bin/check
 .PHONY: check-unregistered
 check-unregistered: bin/check
 	@./bin/check unregistered
+
+.PHONY: check-new-unregistered
+check-new-unregistered: bin/check ## Fail on new unregistered resources or data sources relative to REGISTRATION_BASE.
+	@scripts/check-new-unregistered.sh
 
 .PHONY: check-docs-coverage
 check-docs-coverage: bin/check
@@ -96,18 +127,22 @@ check-todo-markers: bin/check
 
 # apply-patches: applies every unified-diff patch in patches/ in filename order.
 # These are hand-fixes for Speakeasy regressions that the regen wipes on every
-# run. See patches/README.md.
+# run. Ignore alignment changes in generated Go and format patched files again.
+# See patches/README.md.
 .PHONY: apply-patches
 apply-patches:
 	@for patch in patches/*.patch; do \
 		[ -e "$$patch" ] || continue; \
 		echo "Applying $$patch"; \
-		git apply "$$patch" || { echo "ERROR: failed to apply $$patch"; exit 1; }; \
+		git apply --ignore-space-change "$$patch" || { echo "ERROR: failed to apply $$patch"; exit 1; }; \
+		git apply --numstat "$$patch" | cut -f3 | while IFS= read -r file; do \
+			case "$$file" in *.go) gofmt -w "$$file" || exit 1 ;; esac; \
+		done || exit 1; \
 	done
 	
 
 .PHONY: test
-test:
+test: ## Run the Go test suite.
 	go test -v -cover -timeout=120s -parallel=4 ./...
 
 # verify-pagination: Checks that pagination loops use assignment, not declaration.
@@ -139,16 +174,16 @@ verify-pagination:
 #   1. build    - Ensures all generated code compiles successfully
 #   2. lint     - Runs golangci-lint for static analysis and code quality
 #   3. test     - Runs unit tests (not acceptance tests, which need credentials)
-#   4. generate - Regenerates tfplugindocs to ensure docs match the provider schema
+#   4. generate-docs - Regenerates tfplugindocs to ensure docs match the provider schema
 #
-# After completion, review 'git diff' to see any changes made by 'make generate'.
-# If docs were updated, stage and include them in your commit.
+# After completion, review 'git diff' for updates from 'make generate-docs'.
+# Include the updated docs in the generated docs commit.
 #
 # Note: This does NOT run 'make testacc' (acceptance tests) as those require
 # CONDUCTORONE_CLIENT_ID, CONDUCTORONE_CLIENT_SECRET, and CONDUCTORONE_SERVER_URL
 # environment variables to be configured.
 .PHONY: pre-commit
-pre-commit: build lint test generate verify-pagination
+pre-commit: build lint test generate-docs verify-pagination ## Run the provider's pre-commit checks.
 
 .PHONY: testacc
 testacc:
@@ -183,10 +218,14 @@ install-hooks:
 bin/tfplugindocs:
 	go build -o $@ github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs
 
-# generate: regenerate docs/ from the live provider schema + templates/ + examples/.
-.PHONY: generate
-generate: bin/tfplugindocs
+# generate-docs: regenerate docs/ from the live provider schema + templates/ + examples/.
+.PHONY: generate-docs
+generate-docs: bin/tfplugindocs ## Regenerate the Terraform Registry docs from the registered schema.
 	./bin/tfplugindocs generate --provider-name terraform-provider-conductorone
+
+.PHONY: check-generated-docs
+check-generated-docs: generate-docs ## Regenerate docs and fail if the tracked checkout changes.
+	@git diff --compact-summary --exit-code || { echo "Unexpected differences after code generation. Run 'make generate-docs' and commit."; exit 1; }
 
 # validate-docs: lint the generated docs structure (frontmatter, schema, links).
 # Read-only; safe to run in CI alongside generate.
