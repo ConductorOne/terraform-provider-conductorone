@@ -47,6 +47,7 @@ var subcommands = map[string]runFunc{
 	"docs-coverage": runDocsCoverage,
 	"tag-parity":    runTagParity,
 	"todo-markers":  runTodoMarkers,
+	"update-masks":  runUpdateMasks,
 }
 
 func main() {
@@ -58,7 +59,8 @@ func main() {
 		pln(os.Stderr, "  docs-coverage   registered constructors lacking examples/ or docs/ pages")
 		pln(os.Stderr, "  tag-parity      tfsdk: tags violating snake_case / reserved keyword rules")
 		pln(os.Stderr, "  todo-markers    // TODO comments inside Speakeasy-generated files")
-		pln(os.Stderr, "  all             run every subcommand above")
+		pln(os.Stderr, "  update-masks    Terraform update operations missing mask helper wiring")
+		pln(os.Stderr, "  all             run the advisory code audits")
 	}
 	flag.Parse()
 

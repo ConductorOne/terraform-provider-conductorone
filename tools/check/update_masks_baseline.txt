@@ -1,0 +1,23 @@
+# Existing Terraform update operations that predate the update mask helper.
+# Remove entries as each operation is migrated.
+c1.api.accessreview.v1.AccessReviewService.Update
+c1.api.app.v1.AppEntitlements.Update
+c1.api.app.v1.AppEntitlements.UpdateAutomation
+c1.api.app.v1.AppResourceService.Update
+c1.api.app.v1.AppResourceTypeService.UpdateManuallyManagedResourceType
+c1.api.app.v1.Apps.Update
+c1.api.automations.v1.AutomationService.UpdateAutomation
+c1.api.credential_inventory.v1.CredentialInventoryPolicyService.Update
+c1.api.credential_inventory.v1.RecoveryPolicyService.Update
+c1.api.functions.v1.FunctionsService.UpdateFunction
+c1.api.iam.v1.Roles.Update
+c1.api.identity_platform.v1.IdentityPolicyTenantDefaultsService.Update
+c1.api.policy.v1.Policies.Update
+c1.api.request_schema.v1.RequestSchemaService.Update
+c1.api.requestcatalog.v1.RequestCatalogManagementService.Update
+c1.api.session_policy.v1.SessionPolicyService.Update
+c1.api.settings.v1.SessionSettingsService.Update
+c1.api.sign_in_policy.v1.SignInPolicyService.Update
+c1.api.stepup.v1.StepUpProviderService.Update
+c1.api.vault.v1.VaultService.Update
+c1.api.webhooks.v1.WebhooksService.Update

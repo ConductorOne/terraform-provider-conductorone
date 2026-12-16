@@ -15,3 +15,12 @@ When upstream Speakeasy resolves the regression and we bump the pinned CLI past 
 1. Delete the patch file.
 2. Run `make gen`; the corresponding tripwire test should still pass without the patch (proves the regression is actually gone upstream, not just hidden).
 3. Update KNOWN_ISSUES.md and remove the tripwire test if it's now redundant.
+
+## Terraform update masks
+
+`make check-update-masks` checks the effective OpenAPI and the provider code
+for Terraform updates with an `updateMask` request field. Wire the update
+through `setUpdateMask` with a mapping of writable Terraform attributes to API
+mask paths. Use the endpoint's field granularity and verify set, clear, and
+unrelated changes in a lifecycle test. `tools/check/update_masks_baseline.txt`
+records existing operations that still need migration.
