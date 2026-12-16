@@ -52,6 +52,9 @@ jobs:
           git diff --compact-summary --exit-code || \
             (echo "*** Unexpected differences after code generation. Run 'make generate' and commit."; exit 1)
 
+      - name: Check Terraform update masks
+        run: make check-update-masks
+
       - name: Build
         run: make build
 

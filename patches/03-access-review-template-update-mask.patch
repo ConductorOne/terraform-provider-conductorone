@@ -1,26 +1,24 @@
-Subject: [PATCH] Preserve access review template update-mask semantics
+Subject: [PATCH] Compute the access review template update mask from Terraform changes
 
-Build the complete update mask while including signatureConfig only when configured.
+Only mask changed writable fields, including removed values.
 
-diff --git a/internal/provider/access_review_template_resource_sdk.go b/internal/provider/access_review_template_resource_sdk.go
-index 90e86826..79867cc7 100644
---- a/internal/provider/access_review_template_resource_sdk.go
-+++ b/internal/provider/access_review_template_resource_sdk.go
-@@ -1967,8 +1967,17 @@ func (r *AccessReviewTemplateResourceModel) ToSharedAccessReviewTemplateServiceU
- 		return nil, diags
+--- a/internal/provider/access_review_template_resource.go
++++ b/internal/provider/access_review_template_resource.go
+@@ -1079,6 +1079,17 @@
+ 	if resp.Diagnostics.HasError() {
+ 		return
  	}
- 
-+	updateMask := "accessReviewDuration,accuracyIssueAction,annotations,autoCloseCampaign,autoCloseDecision," +
-+		"autoGenerateReport,autoStartCampaign,columnConfig,defaultView,description,displayName," +
-+		"exemptCertifiedAccessConflicts,inclusionScope,isCampaignScheduleEnabled,nextScheduledCampaignAt," +
-+		"notificationConfig,policyId,recurrenceRule,reviewInstructions,scope,scopeType," +
-+		"slackChannel,usePolicyOverride"
-+	if r.SignatureConfig != nil {
-+		updateMask += ",signatureConfig"
++	resp.Diagnostics.Append(setUpdateMask(req,
++		"c1.api.accessreview.v1.AccessReviewTemplateService.Update",
++		&request.AccessReviewTemplateServiceUpdateRequest.UpdateMask,
++		accessReviewTemplateUpdateFields)...)
++	if resp.Diagnostics.HasError() {
++		return
 +	}
- 	out := shared.AccessReviewTemplateServiceUpdateRequest{
- 		AccessReviewTemplate: accessReviewTemplate,
-+		UpdateMask:           &updateMask,
- 	}
- 
- 	return &out, diags
++	if request.AccessReviewTemplateServiceUpdateRequest.UpdateMask == nil {
++		resp.State = req.State
++		return
++	}
+ 	res, err := r.client.AccessReviewTemplate.Update(ctx, *request)
+ 	if err != nil {
+ 		resp.Diagnostics.AddError("failure to invoke API", err.Error())

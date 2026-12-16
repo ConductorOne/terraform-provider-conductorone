@@ -56,9 +56,10 @@ gen:
 	trap 'rm -f $$COMBINED' EXIT; \
 	curl -sSL -o openapi.yaml https://insulator.conductor.one/api/v1/openapi.yaml && \
 	speakeasy overlay apply -s openapi.yaml -o overlay.yaml >> $$COMBINED && \
-	speakeasy generate sdk -s $$COMBINED -o . -l terraform -d
-	$(MAKE) apply-patches
-	$(MAKE) vendor
+	speakeasy generate sdk -s $$COMBINED -o . -l terraform -d && \
+	$(MAKE) apply-patches && \
+	$(MAKE) vendor && \
+	$(MAKE) check-update-masks UPDATE_MASK_SPEC="$$COMBINED"
 	@$(MAKE) check
 
 # bin/check: static-audit binary with subcommands that surface regen drift —
@@ -67,7 +68,7 @@ gen:
 # keyword rules, and TODO markers in Speakeasy-generated code. Output is
 # informational by default; pass -strict to upgrade findings to exit 1 for
 # CI gating once the historical backlog is clean. See IGA-1741.
-bin/check:
+bin/check: $(wildcard tools/check/*.go)
 	go build -o $@ ./tools/check
 
 # check: run every audit subcommand. Default target invoked at the end of
@@ -193,3 +194,9 @@ generate: bin/tfplugindocs
 .PHONY: validate-docs
 validate-docs: bin/tfplugindocs
 	./bin/tfplugindocs validate --provider-name terraform-provider-conductorone
+
+UPDATE_MASK_SPEC ?= openapi-applied.yaml
+
+.PHONY: check-update-masks
+check-update-masks: bin/check
+	@./bin/check -strict -spec "$(UPDATE_MASK_SPEC)" update-masks

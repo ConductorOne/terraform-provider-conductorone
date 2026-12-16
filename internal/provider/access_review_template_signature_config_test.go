@@ -14,9 +14,6 @@ import (
 	"sync"
 	"testing"
 
-	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
-	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/operations"
-	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/shared"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -73,45 +70,52 @@ func signatureConfigStateObject(t *testing.T, s schema.Schema, sig attr.Value) t
 	return state
 }
 
-func TestAddSignatureConfigRemovalToUpdateMask(t *testing.T) {
+func TestAccessReviewTemplateUpdateMask(t *testing.T) {
 	s := accessReviewTemplateSchema(t)
-	sigType, ok := s.Attributes["signature_config"].GetType().(types.ObjectType)
+	typ, ok := s.Attributes["signature_config"].GetType().(types.ObjectType)
 	if !ok {
-		t.Fatalf("signature_config type is %T, want types.ObjectType", s.Attributes["signature_config"].GetType())
+		t.Fatal("signature_config is not an object")
 	}
-	setSig := types.ObjectValueMust(sigType.AttrTypes, map[string]attr.Value{
+	configured := types.ObjectValueMust(typ.AttrTypes, map[string]attr.Value{
 		"meaning_of_signature": types.StringValue("I approve"),
 		"require_signature":    types.BoolValue(true),
 		"step_up_provider_id":  types.StringValue(""),
 		"tsp_url":              types.StringValue(""),
 	})
-	nullSig := types.ObjectNull(sigType.AttrTypes)
-
-	const baseMask = "description,displayName"
-	cases := []struct {
-		name      string
-		prior     attr.Value
-		planned   *tfTypes.ReviewSignatureConfig
-		wantMask  string
-		wantNoReq bool
+	withUnknown := types.ObjectValueMust(typ.AttrTypes, map[string]attr.Value{
+		"meaning_of_signature": types.StringValue("I approve"),
+		"require_signature":    types.BoolValue(true),
+		"step_up_provider_id":  types.StringUnknown(),
+		"tsp_url":              types.StringUnknown(),
+	})
+	removed := types.ObjectNull(typ.AttrTypes)
+	for _, tc := range []struct {
+		name    string
+		prior   attr.Value
+		planned attr.Value
+		want    string
 	}{
-		{name: "removed", prior: setSig, planned: nil, wantMask: baseMask + ",signatureConfig"},
-		{name: "never set", prior: nullSig, planned: nil, wantMask: baseMask},
-		{name: "still set", prior: setSig, planned: &tfTypes.ReviewSignatureConfig{}, wantMask: baseMask},
-	}
-	for _, tc := range cases {
+		{"set", removed, withUnknown, "signatureConfig"},
+		{"removed", configured, removed, "signatureConfig"},
+		{"never set", removed, removed, ""},
+		{"unchanged", configured, configured, ""},
+		{"computed leaves unknown", configured, withUnknown, ""},
+	} {
 		t.Run(tc.name, func(t *testing.T) {
-			mask := baseMask
-			req := &operations.C1APIAccessreviewV1AccessReviewTemplateServiceUpdateRequest{
-				AccessReviewTemplateServiceUpdateRequest: &shared.AccessReviewTemplateServiceUpdateRequest{UpdateMask: &mask},
-			}
-			data := &AccessReviewTemplateResourceModel{SignatureConfig: tc.planned}
-			diags := addSignatureConfigRemovalToUpdateMask(context.Background(), signatureConfigStateObject(t, s, tc.prior), data, req)
+			prior := signatureConfigStateObject(t, s, tc.prior)
+			planned := signatureConfigStateObject(t, s, tc.planned)
+			req := resource.UpdateRequest{State: prior, Plan: tfsdk.Plan{Raw: planned.Raw, Schema: s}}
+			var mask *string
+			diags := setUpdateMask(req, "test", &mask, accessReviewTemplateUpdateFields)
 			if diags.HasError() {
 				t.Fatalf("diagnostics: %v", diags)
 			}
-			if got := *req.AccessReviewTemplateServiceUpdateRequest.UpdateMask; got != tc.wantMask {
-				t.Errorf("mask = %q, want %q", got, tc.wantMask)
+			got := ""
+			if mask != nil {
+				got = *mask
+			}
+			if got != tc.want {
+				t.Fatalf("mask = %q, want %q", got, tc.want)
 			}
 		})
 	}
@@ -228,6 +232,17 @@ func (f *fakeTemplateAPI) checkLastMaskHasSignatureConfig(want bool) tfresource.
 		last := f.masks[len(f.masks)-1]
 		if got := strings.Contains(","+last+",", ",signatureConfig,"); got != want {
 			return fmt.Errorf("last update mask %q names signatureConfig = %v, want %v", last, got, want)
+		}
+		return nil
+	}
+}
+
+func (f *fakeTemplateAPI) checkLastMask(want string) tfresource.TestCheckFunc {
+	return func(*terraform.State) error {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		if len(f.masks) == 0 || f.masks[len(f.masks)-1] != want {
+			return fmt.Errorf("update masks = %q, want last mask %q", f.masks, want)
 		}
 		return nil
 	}
@@ -358,16 +373,21 @@ func TestAccessReviewTemplateSignatureConfigLifecycle(t *testing.T) {
 				Check:            fake.checkSignatureConfig(t, true),
 			},
 			{
-				Config:           templateConfig("signature_config", "", "a"),
+				Config:           templateConfig("signature_config", signatureBlock, "b"),
+				ConfigPlanChecks: withPostApply(t, expectAction(plancheck.ResourceActionUpdate)),
+				Check:            tfresource.ComposeTestCheckFunc(fake.checkSignatureConfig(t, true), fake.checkLastMask("description")),
+			},
+			{
+				Config:           templateConfig("signature_config", "", "b"),
 				ConfigPlanChecks: withPostApply(t, expectAction(plancheck.ResourceActionUpdate)),
 				Check: tfresource.ComposeTestCheckFunc(
 					fake.checkSignatureConfig(t, false),
-					fake.checkLastMaskHasSignatureConfig(true),
+					fake.checkLastMask("signatureConfig"),
 					tfresource.TestCheckNoResourceAttr("conductorone_access_review_template.test", "signature_config.%"),
 				),
 			},
 			{
-				Config:           templateConfig("signature_config", signatureBlock, "a"),
+				Config:           templateConfig("signature_config", signatureBlock, "b"),
 				ConfigPlanChecks: withPostApply(t, expectAction(plancheck.ResourceActionUpdate)),
 				Check: tfresource.ComposeTestCheckFunc(
 					fake.checkSignatureConfig(t, true),
@@ -375,7 +395,7 @@ func TestAccessReviewTemplateSignatureConfigLifecycle(t *testing.T) {
 				),
 			},
 			{
-				Config:           templateConfig("signature_config", "null", "a"),
+				Config:           templateConfig("signature_config", "null", "b"),
 				ConfigPlanChecks: withPostApply(t, expectAction(plancheck.ResourceActionUpdate)),
 				Check:            fake.checkSignatureConfig(t, false),
 			},

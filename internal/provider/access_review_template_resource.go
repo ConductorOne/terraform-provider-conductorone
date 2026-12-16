@@ -1079,9 +1079,15 @@ func (r *AccessReviewTemplateResource) Update(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(addSignatureConfigRemovalToUpdateMask(ctx, req.State, data, request)...)
-
+	resp.Diagnostics.Append(setUpdateMask(req,
+		"c1.api.accessreview.v1.AccessReviewTemplateService.Update",
+		&request.AccessReviewTemplateServiceUpdateRequest.UpdateMask,
+		accessReviewTemplateUpdateFields)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+	if request.AccessReviewTemplateServiceUpdateRequest.UpdateMask == nil {
+		resp.State = req.State
 		return
 	}
 	res, err := r.client.AccessReviewTemplate.Update(ctx, *request)
