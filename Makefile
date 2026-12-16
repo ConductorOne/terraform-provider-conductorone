@@ -58,8 +58,8 @@ gen:
 	speakeasy overlay apply -s openapi.yaml -o overlay.yaml >> $$COMBINED && \
 	speakeasy generate sdk -s $$COMBINED -o . -l terraform -d && \
 	$(MAKE) apply-patches && \
+	$(MAKE) vendor && \
 	$(MAKE) check-update-masks UPDATE_MASK_SPEC="$$COMBINED"
-	$(MAKE) vendor
 	@$(MAKE) check
 
 # bin/check: static-audit binary with subcommands that surface regen drift —
