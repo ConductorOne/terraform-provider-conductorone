@@ -3813,6 +3813,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/c1.api.accessreview.v1.ReviewSignatureConfig'
             - type: "null"
+          x-speakeasy-param-computed: false
         slackChannel:
           oneOf:
             - $ref: '#/components/schemas/c1.api.accessreview.v1.SlackChannel'
@@ -11439,7 +11440,7 @@ components:
       description: The AppEntitlementSearchServiceSearchGrantsResponse message.
       properties:
         expanded:
-          description: The expanded field.
+          description: The objects requested by expand_mask, shared by every item in list. Empty when expand_mask is not set.
           items:
             additionalProperties: false
             description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
@@ -11449,7 +11450,7 @@ components:
             - array
             - "null"
         list:
-          description: The list field.
+          description: The grants. Each entitlement's app_path, app_resource_type_path, and app_resource_path point into the top-level expanded array.
           items:
             $ref: '#/components/schemas/c1.api.app.v1.AppEntitlementWithUserBinding'
           type:
@@ -12156,15 +12157,15 @@ components:
             - $ref: '#/components/schemas/c1.api.app.v1.AppEntitlement'
             - type: "null"
         appPath:
-          description: JSONPATH expression indicating the location of the App object in the  array.
+          description: JSONPATH expression indicating the location of the App object in the expanded array.
           type: string
           x-speakeasy-ignore: true
         appResourcePath:
-          description: JSONPATH expression indicating the location of the App Resource Type object in the expanded array.
+          description: JSONPATH expression indicating the location of the App Resource object in the expanded array.
           type: string
           x-speakeasy-ignore: true
         appResourceTypePath:
-          description: JSONPATH expression indicating the location of the App Resource object in the  array.
+          description: JSONPATH expression indicating the location of the App Resource Type object in the expanded array.
           type: string
           x-speakeasy-ignore: true
         objectPermissions:
@@ -26068,6 +26069,9 @@ components:
       properties:
         action:
           description: Short name used in a definition rule's actions list. id is resource_type + "." + action.
+          type: string
+        description:
+          description: One plain-language sentence on what a holder of the action can do.
           type: string
         effect:
           description: What the action does to the resource.
@@ -51815,6 +51819,7 @@ components:
         This message contains a oneof named step_action. Only a single field of the following list may be set at a time:
           - approval
           - information
+          - provisioning
       properties:
         accountName:
           description: The account's display name, when an account was chosen.
@@ -51844,6 +51849,10 @@ components:
         justification:
           description: The requester's justification.
           type: string
+        provisioning:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.ProvisioningStepAction'
+            - type: "null"
         reassignReasonRequired:
           description: True when a reason is required to reassign.
           type: boolean
@@ -51975,6 +51984,7 @@ components:
             - STEP_KIND_UNSPECIFIED
             - STEP_KIND_APPROVAL
             - STEP_KIND_INFORMATION
+            - STEP_KIND_PROVISIONING
           type: string
           x-speakeasy-unknown-values: allow
         visible:
@@ -52044,7 +52054,7 @@ components:
          No action or verification is started by returning this result.
       properties:
         url:
-          description: The ConductorOne page for the task or review. Sign in there and complete the action.
+          description: The ConductorOne page for completing the action.
           type: string
       title: Continue In C 1
       type: object
@@ -52141,6 +52151,48 @@ components:
       title: Experience Service Add Request Comment Response
       type: object
       x-speakeasy-name-override: ExperienceServiceAddRequestCommentResponse
+    c1.api.servicenow.v1.ExperienceServiceCompleteProvisioningRequest:
+      description: The ExperienceServiceCompleteProvisioningRequest message confirms that the current provisioning step was completed, or reports that it failed.
+      properties:
+        approvalId:
+          description: The approval ID.
+          type: string
+        comment:
+          description: An optional comment, at most 1024 bytes.
+          type: string
+        outcome:
+          description: The provisioning outcome.
+          enum:
+            - PROVISIONING_OUTCOME_UNSPECIFIED
+            - PROVISIONING_OUTCOME_COMPLETED
+            - PROVISIONING_OUTCOME_FAILED
+          type: string
+          x-speakeasy-unknown-values: allow
+        stepId:
+          description: The step ID the caller reviewed. If it is no longer current, the request is rejected with reason stale.
+          type: string
+      title: Experience Service Complete Provisioning Request
+      type: object
+      x-speakeasy-name-override: ExperienceServiceCompleteProvisioningRequest
+    c1.api.servicenow.v1.ExperienceServiceCompleteProvisioningResponse:
+      description: |
+        The ExperienceServiceCompleteProvisioningResponse message returns the accepted task action or a rejection. Refresh the approval after acceptance; the policy and fulfillment may still be processing. Rejections come from a check of the current request before the outcome is sent; they are advisory. If the request changes before the outcome is applied, the ConductorOne error is returned as an RPC error instead.
+
+        This message contains a oneof named result. Only a single field of the following list may be set at a time:
+          - accepted
+          - rejected
+      properties:
+        accepted:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.TaskActionAccepted'
+            - type: "null"
+        rejected:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.ActionRejection'
+            - type: "null"
+      title: Experience Service Complete Provisioning Response
+      type: object
+      x-speakeasy-name-override: ExperienceServiceCompleteProvisioningResponse
     c1.api.servicenow.v1.ExperienceServiceCreateAccessRequestRequest:
       description: The ExperienceServiceCreateAccessRequestRequest message submits one item for one person through the same ConductorOne request operations the web app uses. Requesting access the person already has extends it when it expires. A call has a processing budget of at most 15 seconds; an error or lost response may leave creation uncertain.
       properties:
@@ -52313,6 +52365,10 @@ components:
         available:
           oneOf:
             - $ref: '#/components/schemas/c1.api.servicenow.v1.CatalogItemAvailable'
+            - type: "null"
+        continueInC1:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.ContinueInC1'
             - type: "null"
         hasAccess:
           oneOf:
@@ -52691,7 +52747,7 @@ components:
       description: The ExperienceServiceSearchApprovalsRequest message lists the caller's approvals.
       properties:
         awaitingOnly:
-          description: Only steps awaiting the caller's decision or information. Excludes the caller's own requests when the caller cannot approve them. Applies to open approvals. This filter is applied to each page of results, so a page can hold fewer than page_size approvals while next_page_token is set.
+          description: Only steps awaiting the caller's decision, information, or provisioning. Excludes the caller's own requests when the caller cannot approve them. Applies to open approvals. This filter is applied to each page of results, so a page can hold fewer than page_size approvals while next_page_token is set.
           type: boolean
         pageSize:
           description: The page size, from 0 to 50. 0 returns the default page size.
@@ -53363,6 +53419,15 @@ components:
       title: Policy Step
       type: object
       x-speakeasy-name-override: ServiceNowPolicyStep
+    c1.api.servicenow.v1.ProvisioningStepAction:
+      description: What a provisioning step asks of the caller.
+      properties:
+        instructions:
+          description: The provisioning instructions set by the administrator, as plain text.
+          type: string
+      title: Provisioning Step Action
+      type: object
+      x-speakeasy-name-override: ProvisioningStepAction
     c1.api.servicenow.v1.RequestActions:
       description: |
         What the caller can do with a request now.
@@ -53602,6 +53667,10 @@ components:
     c1.api.servicenow.v1.RequestNeedsInformation:
       description: A request waiting for information from the caller.
       properties:
+        continueInC1:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.ContinueInC1'
+            - type: "null"
         form:
           oneOf:
             - $ref: '#/components/schemas/c1.api.form.v1.Form'
@@ -66081,6 +66150,14 @@ components:
           oneOf:
             - $ref: '#/components/schemas/c1.api.user.v1.UserAttributeType'
             - type: "null"
+        directoryValues:
+          description: Only valid for Additional Email, Additional Username, Employee ID and Manager.
+          enum:
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_UNSPECIFIED
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_INCLUDE
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_EXCLUDE
+          type: string
+          x-speakeasy-unknown-values: allow
         displayName:
           description: The displayName field.
           readOnly: true
@@ -66204,6 +66281,14 @@ components:
           oneOf:
             - $ref: '#/components/schemas/c1.api.user.v1.UserAttributeType'
             - type: "null"
+        directoryValues:
+          description: Only valid for Additional Email, Additional Username, Employee ID and Manager.
+          enum:
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_UNSPECIFIED
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_INCLUDE
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_EXCLUDE
+          type: string
+          x-speakeasy-unknown-values: allow
         expandMask:
           oneOf:
             - $ref: '#/components/schemas/c1.api.user.v1.UserAttributeMapConfigExpandMask'
@@ -66287,9 +66372,26 @@ components:
           type:
             - string
             - "null"
+        directoryValues:
+          description: Whether this list attribute also includes values from every directory account linked to the user. Applies to Additional Email, Additional Username, Employee ID and Manager. UNSPECIFIED keeps the attribute's built-in behavior.
+          enum:
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_UNSPECIFIED
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_INCLUDE
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_EXCLUDE
+          type: string
+          x-speakeasy-unknown-values: allow
         displayName:
           description: The displayName field.
           type: string
+        effectiveDirectoryValues:
+          description: 'The behavior C1 applies: directory_values when set, otherwise the attribute''s built-in default. Never UNSPECIFIED for the attributes listed on directory_values.'
+          enum:
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_UNSPECIFIED
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_INCLUDE
+            - USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_EXCLUDE
+          readOnly: true
+          type: string
+          x-speakeasy-unknown-values: allow
         evaluationErrorCount:
           description: The evaluationErrorCount field.
           format: int32
@@ -91957,6 +92059,28 @@ paths:
         - ServiceNow
       x-speakeasy-group: Experience
       x-speakeasy-name-override: DecideApproval
+      x-stability-level: draft
+  /api/v1/servicenow/approval/provisioning/complete:
+    post:
+      description: Confirm that the current manual provisioning step was completed, or report that it failed.
+      operationId: c1.api.servicenow.v1.ExperienceService.CompleteProvisioning
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/c1.api.servicenow.v1.ExperienceServiceCompleteProvisioningRequest'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/c1.api.servicenow.v1.ExperienceServiceCompleteProvisioningResponse'
+          description: The ExperienceServiceCompleteProvisioningResponse message returns the accepted task action or a rejection. Refresh the approval after acceptance; the policy and fulfillment may still be processing. Rejections come from a check of the current request before the outcome is sent; they are advisory. If the request changes before the outcome is applied, the ConductorOne error is returned as an RPC error instead.
+      summary: Complete Provisioning
+      tags:
+        - ServiceNow
+      x-speakeasy-group: Experience
+      x-speakeasy-name-override: CompleteProvisioning
       x-stability-level: draft
   /api/v1/servicenow/approval/reassign:
     post:

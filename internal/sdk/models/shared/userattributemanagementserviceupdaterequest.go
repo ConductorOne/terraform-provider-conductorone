@@ -2,10 +2,36 @@
 
 package shared
 
+// UserAttributeManagementServiceUpdateRequestDirectoryValues - Only valid for Additional Email, Additional Username, Employee ID and Manager.
+type UserAttributeManagementServiceUpdateRequestDirectoryValues string
+
+const (
+	UserAttributeManagementServiceUpdateRequestDirectoryValuesUserAttributeMappingDirectoryValuesUnspecified UserAttributeManagementServiceUpdateRequestDirectoryValues = "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_UNSPECIFIED"
+	UserAttributeManagementServiceUpdateRequestDirectoryValuesUserAttributeMappingDirectoryValuesInclude     UserAttributeManagementServiceUpdateRequestDirectoryValues = "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_INCLUDE"
+	UserAttributeManagementServiceUpdateRequestDirectoryValuesUserAttributeMappingDirectoryValuesExclude     UserAttributeManagementServiceUpdateRequestDirectoryValues = "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_EXCLUDE"
+)
+
+func (e UserAttributeManagementServiceUpdateRequestDirectoryValues) ToPointer() *UserAttributeManagementServiceUpdateRequestDirectoryValues {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *UserAttributeManagementServiceUpdateRequestDirectoryValues) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_UNSPECIFIED", "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_INCLUDE", "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_EXCLUDE":
+			return true
+		}
+	}
+	return false
+}
+
 // The UserAttributeManagementServiceUpdateRequest message.
 type UserAttributeManagementServiceUpdateRequest struct {
-	AttributeType *UserAttributeType                `json:"attributeType"`
-	ExpandMask    *UserAttributeMapConfigExpandMask `json:"expandMask,omitempty"`
+	AttributeType *UserAttributeType `json:"attributeType"`
+	// Only valid for Additional Email, Additional Username, Employee ID and Manager.
+	DirectoryValues *UserAttributeManagementServiceUpdateRequestDirectoryValues `json:"directoryValues,omitempty"`
+	ExpandMask      *UserAttributeMapConfigExpandMask                           `json:"expandMask,omitempty"`
 	// The fallbacks field.
 	Fallbacks []UserAttributeMappingFallback `json:"fallbacks,omitempty"`
 	// The profileTypeIds field.
@@ -18,6 +44,13 @@ func (u *UserAttributeManagementServiceUpdateRequest) GetAttributeType() *UserAt
 		return nil
 	}
 	return u.AttributeType
+}
+
+func (u *UserAttributeManagementServiceUpdateRequest) GetDirectoryValues() *UserAttributeManagementServiceUpdateRequestDirectoryValues {
+	if u == nil {
+		return nil
+	}
+	return u.DirectoryValues
 }
 
 func (u *UserAttributeManagementServiceUpdateRequest) GetExpandMask() *UserAttributeMapConfigExpandMask {

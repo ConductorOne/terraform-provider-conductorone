@@ -6,7 +6,7 @@ package shared
 //
 //	No action or verification is started by returning this result.
 type ContinueInC1 struct {
-	// The ConductorOne page for the task or review. Sign in there and complete the action.
+	// The ConductorOne page for completing the action.
 	URL *string `json:"url,omitempty"`
 }
 

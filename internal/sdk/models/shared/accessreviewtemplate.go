@@ -111,6 +111,46 @@ func (e *AccessReviewTemplateScopeType) IsExact() bool {
 	return false
 }
 
+// SignatureConfigReviewSignatureConfig - Signature configuration for access review submissions
+type SignatureConfigReviewSignatureConfig struct {
+	// The meaningOfSignature field.
+	MeaningOfSignature *string `json:"meaningOfSignature,omitempty"`
+	// The requireSignature field.
+	RequireSignature *bool `json:"requireSignature,omitempty"`
+	// The stepUpProviderId field.
+	StepUpProviderID *string `json:"stepUpProviderId,omitempty"`
+	// The tspUrl field.
+	TspURL *string `json:"tspUrl,omitempty"`
+}
+
+func (s *SignatureConfigReviewSignatureConfig) GetMeaningOfSignature() *string {
+	if s == nil {
+		return nil
+	}
+	return s.MeaningOfSignature
+}
+
+func (s *SignatureConfigReviewSignatureConfig) GetRequireSignature() *bool {
+	if s == nil {
+		return nil
+	}
+	return s.RequireSignature
+}
+
+func (s *SignatureConfigReviewSignatureConfig) GetStepUpProviderID() *string {
+	if s == nil {
+		return nil
+	}
+	return s.StepUpProviderID
+}
+
+func (s *SignatureConfigReviewSignatureConfig) GetTspURL() *string {
+	if s == nil {
+		return nil
+	}
+	return s.TspURL
+}
+
 // AccessReviewTemplate - A reusable template that defines the configuration for creating access review campaigns.
 //
 //	Templates can optionally be scheduled to automatically create campaigns on a recurring basis.
@@ -171,10 +211,10 @@ type AccessReviewTemplate struct {
 	ReviewerAttributeConfig *ReviewerAttributeConfig `json:"reviewerAttributeConfig,omitempty"`
 	Scope                   *AccessReviewScopeV2     `json:"scope,omitempty"`
 	// The scopeType field.
-	ScopeType       *AccessReviewTemplateScopeType `json:"scopeType,omitempty"`
-	SignatureConfig *ReviewSignatureConfig         `json:"signatureConfig,omitempty"`
-	SlackChannel    *SlackChannel                  `json:"slackChannel,omitempty"`
-	UpdatedAt       *time.Time                     `json:"updatedAt,omitempty"`
+	ScopeType       *AccessReviewTemplateScopeType        `json:"scopeType,omitempty"`
+	SignatureConfig *SignatureConfigReviewSignatureConfig `json:"signatureConfig,omitempty"`
+	SlackChannel    *SlackChannel                         `json:"slackChannel,omitempty"`
+	UpdatedAt       *time.Time                            `json:"updatedAt,omitempty"`
 	// The usePolicyOverride field.
 	UsePolicyOverride *bool `json:"usePolicyOverride,omitempty"`
 	// The IDs of the users who own this template. At least one owner is required. Owners are only applied when the template is created: changing this list later, or changing owners in ConductorOne, is not applied or detected by Terraform.
@@ -388,7 +428,7 @@ func (a *AccessReviewTemplate) GetScopeType() *AccessReviewTemplateScopeType {
 	return a.ScopeType
 }
 
-func (a *AccessReviewTemplate) GetSignatureConfig() *ReviewSignatureConfig {
+func (a *AccessReviewTemplate) GetSignatureConfig() *SignatureConfigReviewSignatureConfig {
 	if a == nil {
 		return nil
 	}
@@ -481,9 +521,9 @@ type AccessReviewTemplateInput struct {
 	ReviewerAttributeConfig *ReviewerAttributeConfig `json:"reviewerAttributeConfig,omitempty"`
 	Scope                   *AccessReviewScopeV2     `json:"scope,omitempty"`
 	// The scopeType field.
-	ScopeType       *AccessReviewTemplateScopeType `json:"scopeType,omitempty"`
-	SignatureConfig *ReviewSignatureConfig         `json:"signatureConfig,omitempty"`
-	SlackChannel    *SlackChannel                  `json:"slackChannel,omitempty"`
+	ScopeType       *AccessReviewTemplateScopeType        `json:"scopeType,omitempty"`
+	SignatureConfig *SignatureConfigReviewSignatureConfig `json:"signatureConfig,omitempty"`
+	SlackChannel    *SlackChannel                         `json:"slackChannel,omitempty"`
 	// The usePolicyOverride field.
 	UsePolicyOverride *bool `json:"usePolicyOverride,omitempty"`
 	// The IDs of the users who own this template. At least one owner is required. Owners are only applied when the template is created: changing this list later, or changing owners in ConductorOne, is not applied or detected by Terraform.
@@ -683,7 +723,7 @@ func (a *AccessReviewTemplateInput) GetScopeType() *AccessReviewTemplateScopeTyp
 	return a.ScopeType
 }
 
-func (a *AccessReviewTemplateInput) GetSignatureConfig() *ReviewSignatureConfig {
+func (a *AccessReviewTemplateInput) GetSignatureConfig() *SignatureConfigReviewSignatureConfig {
 	if a == nil {
 		return nil
 	}

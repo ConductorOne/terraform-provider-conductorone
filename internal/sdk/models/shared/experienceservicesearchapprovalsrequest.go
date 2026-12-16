@@ -28,7 +28,7 @@ func (e *Tab) IsExact() bool {
 
 // The ExperienceServiceSearchApprovalsRequest message lists the caller's approvals.
 type ExperienceServiceSearchApprovalsRequest struct {
-	// Only steps awaiting the caller's decision or information. Excludes the caller's own requests when the caller cannot approve them. Applies to open approvals. This filter is applied to each page of results, so a page can hold fewer than page_size approvals while next_page_token is set.
+	// Only steps awaiting the caller's decision, information, or provisioning. Excludes the caller's own requests when the caller cannot approve them. Applies to open approvals. This filter is applied to each page of results, so a page can hold fewer than page_size approvals while next_page_token is set.
 	AwaitingOnly *bool `json:"awaitingOnly,omitempty"`
 	// The page size, from 0 to 50. 0 returns the default page size.
 	PageSize *int `json:"pageSize,omitempty"`

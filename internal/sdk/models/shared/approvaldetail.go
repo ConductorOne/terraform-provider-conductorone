@@ -7,6 +7,7 @@ package shared
 // This message contains a oneof named step_action. Only a single field of the following list may be set at a time:
 //   - approval
 //   - information
+//   - provisioning
 type ApprovalDetail struct {
 	// The account's display name, when an account was chosen.
 	AccountName *string             `json:"accountName,omitempty"`
@@ -18,7 +19,8 @@ type ApprovalDetail struct {
 	Duration    *AccessDuration        `json:"duration,omitempty"`
 	Information *InformationStepAction `json:"information,omitempty"`
 	// The requester's justification.
-	Justification *string `json:"justification,omitempty"`
+	Justification *string                 `json:"justification,omitempty"`
+	Provisioning  *ProvisioningStepAction `json:"provisioning,omitempty"`
 	// True when a reason is required to reassign.
 	ReassignReasonRequired *bool `json:"reassignReasonRequired,omitempty"`
 	// The request ID.
@@ -74,6 +76,13 @@ func (a *ApprovalDetail) GetJustification() *string {
 		return nil
 	}
 	return a.Justification
+}
+
+func (a *ApprovalDetail) GetProvisioning() *ProvisioningStepAction {
+	if a == nil {
+		return nil
+	}
+	return a.Provisioning
 }
 
 func (a *ApprovalDetail) GetReassignReasonRequired() *bool {

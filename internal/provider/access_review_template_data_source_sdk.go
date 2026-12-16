@@ -626,7 +626,7 @@ func (r *AccessReviewTemplateDataSourceModel) RefreshFromSharedAccessReviewTempl
 		if resp.SignatureConfig == nil {
 			r.SignatureConfig = nil
 		} else {
-			r.SignatureConfig = &tfTypes.ReviewSignatureConfig{}
+			r.SignatureConfig = &tfTypes.SignatureConfigReviewSignatureConfig{}
 			r.SignatureConfig.MeaningOfSignature = types.StringPointerValue(resp.SignatureConfig.MeaningOfSignature)
 			r.SignatureConfig.RequireSignature = types.BoolPointerValue(resp.SignatureConfig.RequireSignature)
 			r.SignatureConfig.StepUpProviderID = types.StringPointerValue(resp.SignatureConfig.StepUpProviderID)
