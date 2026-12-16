@@ -5,14 +5,14 @@ management:
   docVersion: 0.1.0-alpha
   speakeasyVersion: 1.762.0
   generationVersion: 2.882.0
-  releaseVersion: 1.8.1
-  configChecksum: 257f0b6e504dbbf09f98c0c57283c791
+  releaseVersion: 1.10.0
+  configChecksum: 3465b7adb8df9e9e780995df4ed56fea
   repoURL: https://github.com/ConductorOne/terraform-provider-conductorone.git
   installationURL: https://github.com/ConductorOne/terraform-provider-conductorone
 persistentEdits:
-  generation_id: 2d9ca8ae-31fd-4a62-b6e4-a549beb73388
-  pristine_commit_hash: f9ca8ed74d0da5eb85d91c4551b5a24a5b1a2fd8
-  pristine_tree_hash: fc9086434e91880635e3e5f79bef9c96474ba146
+  generation_id: 6fb27dcb-f129-4b9d-a0e1-6f3d1ef9a2fa
+  pristine_commit_hash: b0c7c6d8196a78a91b6c5d6c2b6379882cfbc6c1
+  pristine_tree_hash: 973ba305c12f988b1d1b10d8642475e99f3b70ce
 features:
   terraform:
     additionalDependencies: 0.1.0
@@ -271,8 +271,8 @@ trackedFiles:
     pristine_git_object: cbbe422a1a74c6c026e9648210d723901bd6aaf2
   examples/provider/provider.tf:
     id: 954e955c0240
-    last_write_checksum: sha1:d79dfcd91548f38a99e0e993c592bb23f37a7a76
-    pristine_git_object: e0bc16c2f0d544fba6d0b47697630ef638f1dbd7
+    last_write_checksum: sha1:c4e3dc45ac1b7335537489eee5a0cd2c7c39388d
+    pristine_git_object: 7749a0719e7024120a9c3afe07fb8bb88d399165
   examples/resources/conductorone_access_conflict/import-by-string-id.tf:
     id: 75fb8f5a6d65
     last_write_checksum: sha1:82d79ecc5a7d6ab27f4f9f9234e220e0e9f65914
@@ -3915,8 +3915,8 @@ trackedFiles:
     pristine_git_object: 950073c46b2164f496352859e7fac73ba5c099d7
   internal/sdk/conductoroneapi.go:
     id: 84087b0a6f93
-    last_write_checksum: sha1:43c5370ce82936bc296122f6eb712dc622b218c3
-    pristine_git_object: c7e729e6e0aa7ab7d183ac3827d6296226151532
+    last_write_checksum: sha1:cc24fc472308873bb9d2038b089116284ce238f8
+    pristine_git_object: 5368e51f8da34fb9c8d13007ab2cbcc407e06a6d
   internal/sdk/connector.go:
     id: 41e2af88fe9e
     last_write_checksum: sha1:bc8f8808941bbcc8c589245ff8967c2ec35df524
