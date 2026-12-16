@@ -1701,7 +1701,7 @@ func (r *AccessReviewTemplateResourceModel) ToSharedAccessReviewTemplateInput(ct
 	} else {
 		scopeType = nil
 	}
-	var signatureConfig *shared.ReviewSignatureConfig
+	var signatureConfig *shared.SignatureConfigReviewSignatureConfig
 	if r.SignatureConfig != nil {
 		meaningOfSignature := new(string)
 		if !r.SignatureConfig.MeaningOfSignature.IsUnknown() && !r.SignatureConfig.MeaningOfSignature.IsNull() {
@@ -1727,7 +1727,7 @@ func (r *AccessReviewTemplateResourceModel) ToSharedAccessReviewTemplateInput(ct
 		} else {
 			tspURL = nil
 		}
-		signatureConfig = &shared.ReviewSignatureConfig{
+		signatureConfig = &shared.SignatureConfigReviewSignatureConfig{
 			MeaningOfSignature: meaningOfSignature,
 			RequireSignature:   requireSignature,
 			StepUpProviderID:   stepUpProviderID,

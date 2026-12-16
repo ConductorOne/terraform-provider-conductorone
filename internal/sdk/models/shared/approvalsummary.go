@@ -11,9 +11,10 @@ import (
 type StepKind string
 
 const (
-	StepKindStepKindUnspecified StepKind = "STEP_KIND_UNSPECIFIED"
-	StepKindStepKindApproval    StepKind = "STEP_KIND_APPROVAL"
-	StepKindStepKindInformation StepKind = "STEP_KIND_INFORMATION"
+	StepKindStepKindUnspecified  StepKind = "STEP_KIND_UNSPECIFIED"
+	StepKindStepKindApproval     StepKind = "STEP_KIND_APPROVAL"
+	StepKindStepKindInformation  StepKind = "STEP_KIND_INFORMATION"
+	StepKindStepKindProvisioning StepKind = "STEP_KIND_PROVISIONING"
 )
 
 func (e StepKind) ToPointer() *StepKind {
@@ -24,7 +25,7 @@ func (e StepKind) ToPointer() *StepKind {
 func (e *StepKind) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "STEP_KIND_UNSPECIFIED", "STEP_KIND_APPROVAL", "STEP_KIND_INFORMATION":
+		case "STEP_KIND_UNSPECIFIED", "STEP_KIND_APPROVAL", "STEP_KIND_INFORMATION", "STEP_KIND_PROVISIONING":
 			return true
 		}
 	}

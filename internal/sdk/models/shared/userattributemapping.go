@@ -7,6 +7,54 @@ import (
 	"time"
 )
 
+// DirectoryValues - Whether this list attribute also includes values from every directory account linked to the user. Applies to Additional Email, Additional Username, Employee ID and Manager. UNSPECIFIED keeps the attribute's built-in behavior.
+type DirectoryValues string
+
+const (
+	DirectoryValuesUserAttributeMappingDirectoryValuesUnspecified DirectoryValues = "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_UNSPECIFIED"
+	DirectoryValuesUserAttributeMappingDirectoryValuesInclude     DirectoryValues = "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_INCLUDE"
+	DirectoryValuesUserAttributeMappingDirectoryValuesExclude     DirectoryValues = "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_EXCLUDE"
+)
+
+func (e DirectoryValues) ToPointer() *DirectoryValues {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *DirectoryValues) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_UNSPECIFIED", "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_INCLUDE", "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_EXCLUDE":
+			return true
+		}
+	}
+	return false
+}
+
+// EffectiveDirectoryValues - The behavior C1 applies: directory_values when set, otherwise the attribute's built-in default. Never UNSPECIFIED for the attributes listed on directory_values.
+type EffectiveDirectoryValues string
+
+const (
+	EffectiveDirectoryValuesUserAttributeMappingDirectoryValuesUnspecified EffectiveDirectoryValues = "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_UNSPECIFIED"
+	EffectiveDirectoryValuesUserAttributeMappingDirectoryValuesInclude     EffectiveDirectoryValues = "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_INCLUDE"
+	EffectiveDirectoryValuesUserAttributeMappingDirectoryValuesExclude     EffectiveDirectoryValues = "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_EXCLUDE"
+)
+
+func (e EffectiveDirectoryValues) ToPointer() *EffectiveDirectoryValues {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *EffectiveDirectoryValues) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_UNSPECIFIED", "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_INCLUDE", "USER_ATTRIBUTE_MAPPING_DIRECTORY_VALUES_EXCLUDE":
+			return true
+		}
+	}
+	return false
+}
+
 // The UserAttributeMapping message.
 type UserAttributeMapping struct {
 	// The appId field.
@@ -17,8 +65,12 @@ type UserAttributeMapping struct {
 	// The count field.
 	Count     *int       `json:"count,omitempty"`
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
+	// Whether this list attribute also includes values from every directory account linked to the user. Applies to Additional Email, Additional Username, Employee ID and Manager. UNSPECIFIED keeps the attribute's built-in behavior.
+	DirectoryValues *DirectoryValues `json:"directoryValues,omitempty"`
 	// The displayName field.
 	DisplayName *string `json:"displayName,omitempty"`
+	// The behavior C1 applies: directory_values when set, otherwise the attribute's built-in default. Never UNSPECIFIED for the attributes listed on directory_values.
+	EffectiveDirectoryValues *EffectiveDirectoryValues `json:"effectiveDirectoryValues,omitempty"`
 	// The evaluationErrorCount field.
 	EvaluationErrorCount *int `json:"evaluationErrorCount,omitempty"`
 	// The fallbacks field.
@@ -78,11 +130,25 @@ func (u *UserAttributeMapping) GetCreatedAt() *time.Time {
 	return u.CreatedAt
 }
 
+func (u *UserAttributeMapping) GetDirectoryValues() *DirectoryValues {
+	if u == nil {
+		return nil
+	}
+	return u.DirectoryValues
+}
+
 func (u *UserAttributeMapping) GetDisplayName() *string {
 	if u == nil {
 		return nil
 	}
 	return u.DisplayName
+}
+
+func (u *UserAttributeMapping) GetEffectiveDirectoryValues() *EffectiveDirectoryValues {
+	if u == nil {
+		return nil
+	}
+	return u.EffectiveDirectoryValues
 }
 
 func (u *UserAttributeMapping) GetEvaluationErrorCount() *int {
