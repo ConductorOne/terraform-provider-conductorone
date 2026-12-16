@@ -1233,6 +1233,11 @@ func (r *AccessReviewTemplateResource) Update(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	resp.Diagnostics.Append(addSignatureConfigRemovalToUpdateMask(ctx, req.State, data, request)...)
+
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	res, err := r.client.AccessReviewTemplate.Update(ctx, *request)
 	if err != nil {
 		resp.Diagnostics.AddError("failure to invoke API", err.Error())
