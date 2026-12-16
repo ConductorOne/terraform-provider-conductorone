@@ -199,6 +199,7 @@ func (p *ConductoroneProvider) Resources(ctx context.Context) []func() resource.
 		NewConnectorOwnerUserResource,
 		NewConnectorCredentialResource,
 		NewCustomAppEntitlementResource,
+		NewCustomRoleResource,
 		NewPolicyResource,
 		NewWebhookResource,
 		NewComplianceFrameworkResource,
