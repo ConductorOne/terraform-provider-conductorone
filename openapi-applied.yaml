@@ -66073,7 +66073,7 @@ components:
           type: string
           x-speakeasy-unknown-values: allow
         profile:
-          additionalProperties: false
+          additionalProperties: true
           readOnly: true
           type:
             - object
