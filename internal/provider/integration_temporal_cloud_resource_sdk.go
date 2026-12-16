@@ -126,6 +126,10 @@ func (r *IntegrationTemporalCloudResourceModel) ToDeleteSDKType() *shared.Connec
 }
 
 func (r *IntegrationTemporalCloudResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationTemporalCloudResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

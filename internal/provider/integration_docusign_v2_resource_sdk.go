@@ -132,6 +132,10 @@ func (r *IntegrationDocusignV2ResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationDocusignV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationDocusignV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationDocusignV2ResourceModel) RefreshFromGetResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["use_demo_environment"]; ok {
+				if _, ok := configValues["use_demo_environment"]; ok || importing {
 					if val, ok := getStringValue(values, "use_demo_environment"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -179,7 +183,7 @@ func (r *IntegrationDocusignV2ResourceModel) RefreshFromGetResponse(resp *shared
 					}
 				}
 
-				if _, ok := configValues["docusign_account_id"]; ok {
+				if _, ok := configValues["docusign_account_id"]; ok || importing {
 					if val, ok := getStringValue(values, "docusign_account_id"); ok {
 						r.DocusignAccountId = types.StringValue(val)
 					}

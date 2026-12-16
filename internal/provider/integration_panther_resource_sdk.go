@@ -132,6 +132,10 @@ func (r *IntegrationPantherResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationPantherResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationPantherResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

@@ -138,6 +138,10 @@ func (r *IntegrationSlackEnterpriseGridResourceModel) ToDeleteSDKType() *shared.
 }
 
 func (r *IntegrationSlackEnterpriseGridResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSlackEnterpriseGridResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -177,7 +181,7 @@ func (r *IntegrationSlackEnterpriseGridResourceModel) RefreshFromGetResponse(res
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["use_gov_env"]; ok {
+				if _, ok := configValues["use_gov_env"]; ok || importing {
 					if val, ok := getStringValue(values, "use_gov_env"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

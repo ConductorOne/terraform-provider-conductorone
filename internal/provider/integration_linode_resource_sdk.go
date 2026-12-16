@@ -132,6 +132,10 @@ func (r *IntegrationLinodeResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationLinodeResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationLinodeResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -171,7 +175,7 @@ func (r *IntegrationLinodeResourceModel) RefreshFromGetResponse(resp *shared.Con
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["linode-api-url"]; ok {
+				if _, ok := configValues["linode-api-url"]; ok || importing {
 					if val, ok := getStringValue(values, "linode-api-url"); ok {
 						r.LinodeApiUrl = types.StringValue(val)
 					}

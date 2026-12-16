@@ -126,6 +126,10 @@ func (r *IntegrationPagerdutyResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationPagerdutyResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationPagerdutyResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

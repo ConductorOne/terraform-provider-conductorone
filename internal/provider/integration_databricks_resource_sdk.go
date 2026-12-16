@@ -197,6 +197,10 @@ func (r *IntegrationDatabricksResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationDatabricksResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationDatabricksResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

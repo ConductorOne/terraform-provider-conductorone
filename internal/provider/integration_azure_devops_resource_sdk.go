@@ -182,6 +182,10 @@ func (r *IntegrationAzureDevopsResourceModel) ToDeleteSDKType() *shared.Connecto
 }
 
 func (r *IntegrationAzureDevopsResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationAzureDevopsResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -246,7 +250,7 @@ func (r *IntegrationAzureDevopsResourceModel) RefreshFromGetResponse(resp *share
 						} else {
 							attributeValues["oauth2_client_cred_grant_client_secret"] = types.StringNull()
 						}
-						if _, ok := configValues["sync_teams"]; ok {
+						if _, ok := configValues["sync_teams"]; ok || importing {
 							if val, ok := getStringValue(values, "sync_teams"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -258,7 +262,7 @@ func (r *IntegrationAzureDevopsResourceModel) RefreshFromGetResponse(resp *share
 							attributeTypes["sync_teams"] = types.BoolType
 							attributeValues["sync_teams"] = types.BoolNull()
 						}
-						if _, ok := configValues["sync_organization"]; ok {
+						if _, ok := configValues["sync_organization"]; ok || importing {
 							if val, ok := getStringValue(values, "sync_organization"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -290,7 +294,7 @@ func (r *IntegrationAzureDevopsResourceModel) RefreshFromGetResponse(resp *share
 						} else {
 							attributeValues["personal_access_token"] = types.StringNull()
 						}
-						if _, ok := configValues["sync_teams"]; ok {
+						if _, ok := configValues["sync_teams"]; ok || importing {
 							if val, ok := getStringValue(values, "sync_teams"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -302,7 +306,7 @@ func (r *IntegrationAzureDevopsResourceModel) RefreshFromGetResponse(resp *share
 							attributeTypes["sync_teams"] = types.BoolType
 							attributeValues["sync_teams"] = types.BoolNull()
 						}
-						if _, ok := configValues["sync_organization"]; ok {
+						if _, ok := configValues["sync_organization"]; ok || importing {
 							if val, ok := getStringValue(values, "sync_organization"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {

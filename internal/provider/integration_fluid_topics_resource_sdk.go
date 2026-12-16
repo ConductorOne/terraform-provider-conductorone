@@ -132,6 +132,10 @@ func (r *IntegrationFluidTopicsResourceModel) ToDeleteSDKType() *shared.Connecto
 }
 
 func (r *IntegrationFluidTopicsResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationFluidTopicsResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationFluidTopicsResourceModel) RefreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["fluid-topics-domain"]; ok {
+				if _, ok := configValues["fluid-topics-domain"]; ok || importing {
 					if val, ok := getStringValue(values, "fluid-topics-domain"); ok {
 						r.FluidTopicsDomain = types.StringValue(val)
 					}

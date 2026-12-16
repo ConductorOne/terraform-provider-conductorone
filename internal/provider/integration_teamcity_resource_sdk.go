@@ -132,6 +132,10 @@ func (r *IntegrationTeamcityResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationTeamcityResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationTeamcityResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -171,7 +175,7 @@ func (r *IntegrationTeamcityResourceModel) RefreshFromGetResponse(resp *shared.C
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["teamcity_instance_url"]; ok {
+				if _, ok := configValues["teamcity_instance_url"]; ok || importing {
 					if val, ok := getStringValue(values, "teamcity_instance_url"); ok {
 						r.TeamcityInstanceUrl = types.StringValue(val)
 					}

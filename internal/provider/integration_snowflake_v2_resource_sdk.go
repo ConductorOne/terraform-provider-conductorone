@@ -150,6 +150,10 @@ func (r *IntegrationSnowflakeV2ResourceModel) ToDeleteSDKType() *shared.Connecto
 }
 
 func (r *IntegrationSnowflakeV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSnowflakeV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -188,25 +192,25 @@ func (r *IntegrationSnowflakeV2ResourceModel) RefreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["snowflake_account_url"]; ok {
+				if _, ok := configValues["snowflake_account_url"]; ok || importing {
 					if val, ok := getStringValue(values, "snowflake_account_url"); ok {
 						r.SnowflakeAccountUrl = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["snowflake_account_id"]; ok {
+				if _, ok := configValues["snowflake_account_id"]; ok || importing {
 					if val, ok := getStringValue(values, "snowflake_account_id"); ok {
 						r.SnowflakeAccountId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["snowflake_user_id"]; ok {
+				if _, ok := configValues["snowflake_user_id"]; ok || importing {
 					if val, ok := getStringValue(values, "snowflake_user_id"); ok {
 						r.SnowflakeUserId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["snowflake_sync_secrets"]; ok {
+				if _, ok := configValues["snowflake_sync_secrets"]; ok || importing {
 					if val, ok := getStringValue(values, "snowflake_sync_secrets"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

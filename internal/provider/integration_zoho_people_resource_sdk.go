@@ -144,6 +144,10 @@ func (r *IntegrationZohoPeopleResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationZohoPeopleResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationZohoPeopleResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -182,13 +186,13 @@ func (r *IntegrationZohoPeopleResourceModel) RefreshFromGetResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["zoho-client-id"]; ok {
+				if _, ok := configValues["zoho-client-id"]; ok || importing {
 					if val, ok := getStringValue(values, "zoho-client-id"); ok {
 						r.ZohoClientId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["domain-account"]; ok {
+				if _, ok := configValues["domain-account"]; ok || importing {
 					if val, ok := getStringValue(values, "domain-account"); ok {
 						r.DomainAccount = types.StringValue(val)
 					}

@@ -120,6 +120,10 @@ func (r *IntegrationBatonResourceModel) ToDeleteSDKType() *shared.ConnectorServi
 }
 
 func (r *IntegrationBatonResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationBatonResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

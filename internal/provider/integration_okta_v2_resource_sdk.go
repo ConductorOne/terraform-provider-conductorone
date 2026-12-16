@@ -150,6 +150,10 @@ func (r *IntegrationOktaV2ResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationOktaV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationOktaV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -188,13 +192,13 @@ func (r *IntegrationOktaV2ResourceModel) RefreshFromGetResponse(resp *shared.Con
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["okta_v2_domain"]; ok {
+				if _, ok := configValues["okta_v2_domain"]; ok || importing {
 					if val, ok := getStringValue(values, "okta_v2_domain"); ok {
 						r.OktaV2Domain = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["okta_sync_custom_roles"]; ok {
+				if _, ok := configValues["okta_sync_custom_roles"]; ok || importing {
 					if val, ok := getStringValue(values, "okta_sync_custom_roles"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -203,7 +207,7 @@ func (r *IntegrationOktaV2ResourceModel) RefreshFromGetResponse(resp *shared.Con
 					}
 				}
 
-				if _, ok := configValues["okta_skip_secondary_emails"]; ok {
+				if _, ok := configValues["okta_skip_secondary_emails"]; ok || importing {
 					if val, ok := getStringValue(values, "okta_skip_secondary_emails"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -212,7 +216,7 @@ func (r *IntegrationOktaV2ResourceModel) RefreshFromGetResponse(resp *shared.Con
 					}
 				}
 
-				if _, ok := configValues["okta_sync_secrets"]; ok {
+				if _, ok := configValues["okta_sync_secrets"]; ok || importing {
 					if val, ok := getStringValue(values, "okta_sync_secrets"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

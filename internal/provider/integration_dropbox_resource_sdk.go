@@ -120,6 +120,10 @@ func (r *IntegrationDropboxResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationDropboxResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationDropboxResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

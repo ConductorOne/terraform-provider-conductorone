@@ -138,6 +138,10 @@ func (r *IntegrationDuoResourceModel) ToDeleteSDKType() *shared.ConnectorService
 }
 
 func (r *IntegrationDuoResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationDuoResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

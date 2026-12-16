@@ -132,6 +132,10 @@ func (r *IntegrationBambooHrResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationBambooHrResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationBambooHrResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationBambooHrResourceModel) RefreshFromGetResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["company_domain"]; ok {
+				if _, ok := configValues["company_domain"]; ok || importing {
 					if val, ok := getStringValue(values, "company_domain"); ok {
 						r.CompanyDomain = types.StringValue(val)
 					}

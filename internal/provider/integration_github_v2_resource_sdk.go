@@ -172,6 +172,10 @@ func (r *IntegrationGithubV2ResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationGithubV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGithubV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -262,7 +266,7 @@ func (r *IntegrationGithubV2ResourceModel) RefreshFromGetResponse(resp *shared.C
 							attributeTypes["github_app_org"] = types.StringType
 							attributeValues["github_app_org"] = types.StringValue(val)
 						}
-						if _, ok := configValues["github_sync_secrets"]; ok {
+						if _, ok := configValues["github_sync_secrets"]; ok || importing {
 							if val, ok := getStringValue(values, "github_sync_secrets"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {

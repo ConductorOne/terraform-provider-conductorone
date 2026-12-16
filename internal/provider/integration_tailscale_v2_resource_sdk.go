@@ -199,6 +199,10 @@ func (r *IntegrationTailscaleV2ResourceModel) ToDeleteSDKType() *shared.Connecto
 }
 
 func (r *IntegrationTailscaleV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationTailscaleV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -253,7 +257,7 @@ func (r *IntegrationTailscaleV2ResourceModel) RefreshFromGetResponse(resp *share
 							attributeTypes["tailnet"] = types.StringType
 							attributeValues["tailnet"] = types.StringValue(val)
 						}
-						if _, ok := configValues["ignore-ephemeral-devices"]; ok {
+						if _, ok := configValues["ignore-ephemeral-devices"]; ok || importing {
 							if val, ok := getStringValue(values, "ignore-ephemeral-devices"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -290,7 +294,7 @@ func (r *IntegrationTailscaleV2ResourceModel) RefreshFromGetResponse(resp *share
 							attributeTypes["tailnet"] = types.StringType
 							attributeValues["tailnet"] = types.StringValue(val)
 						}
-						if _, ok := configValues["ignore-ephemeral-devices"]; ok {
+						if _, ok := configValues["ignore-ephemeral-devices"]; ok || importing {
 							if val, ok := getStringValue(values, "ignore-ephemeral-devices"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {

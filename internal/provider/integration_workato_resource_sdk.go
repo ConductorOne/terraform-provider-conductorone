@@ -144,6 +144,10 @@ func (r *IntegrationWorkatoResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationWorkatoResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationWorkatoResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -183,19 +187,19 @@ func (r *IntegrationWorkatoResourceModel) RefreshFromGetResponse(resp *shared.Co
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["workato-data-center"]; ok {
+				if _, ok := configValues["workato-data-center"]; ok || importing {
 					if val, ok := getStringValue(values, "workato-data-center"); ok {
 						r.WorkatoDataCenter = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["workato-env"]; ok {
+				if _, ok := configValues["workato-env"]; ok || importing {
 					if val, ok := getStringValue(values, "workato-env"); ok {
 						r.WorkatoEnv = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["workato-disable-custom-roles-sync"]; ok {
+				if _, ok := configValues["workato-disable-custom-roles-sync"]; ok || importing {
 					if val, ok := getStringValue(values, "workato-disable-custom-roles-sync"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

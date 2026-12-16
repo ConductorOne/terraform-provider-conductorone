@@ -132,6 +132,10 @@ func (r *IntegrationVictoropsResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationVictoropsResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationVictoropsResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationVictoropsResourceModel) RefreshFromGetResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["victorops-api-id"]; ok {
+				if _, ok := configValues["victorops-api-id"]; ok || importing {
 					if val, ok := getStringValue(values, "victorops-api-id"); ok {
 						r.VictoropsApiId = types.StringValue(val)
 					}

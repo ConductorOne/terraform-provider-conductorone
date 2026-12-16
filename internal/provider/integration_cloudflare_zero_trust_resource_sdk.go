@@ -132,6 +132,10 @@ func (r *IntegrationCloudflareZeroTrustResourceModel) ToDeleteSDKType() *shared.
 }
 
 func (r *IntegrationCloudflareZeroTrustResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationCloudflareZeroTrustResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationCloudflareZeroTrustResourceModel) RefreshFromGetResponse(res
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["account_id"]; ok {
+				if _, ok := configValues["account_id"]; ok || importing {
 					if val, ok := getStringValue(values, "account_id"); ok {
 						r.AccountId = types.StringValue(val)
 					}

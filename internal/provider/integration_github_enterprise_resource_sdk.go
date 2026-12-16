@@ -172,6 +172,10 @@ func (r *IntegrationGithubEnterpriseResourceModel) ToDeleteSDKType() *shared.Con
 }
 
 func (r *IntegrationGithubEnterpriseResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGithubEnterpriseResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

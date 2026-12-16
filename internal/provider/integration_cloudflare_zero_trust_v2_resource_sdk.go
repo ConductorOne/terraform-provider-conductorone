@@ -172,6 +172,10 @@ func (r *IntegrationCloudflareZeroTrustV2ResourceModel) ToDeleteSDKType() *share
 }
 
 func (r *IntegrationCloudflareZeroTrustV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationCloudflareZeroTrustV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

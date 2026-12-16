@@ -132,6 +132,10 @@ func (r *IntegrationPandadocResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationPandadocResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationPandadocResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -171,7 +175,7 @@ func (r *IntegrationPandadocResourceModel) RefreshFromGetResponse(resp *shared.C
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["europe-domain"]; ok {
+				if _, ok := configValues["europe-domain"]; ok || importing {
 					if val, ok := getStringValue(values, "europe-domain"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

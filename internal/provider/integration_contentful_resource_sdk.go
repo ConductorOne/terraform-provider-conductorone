@@ -132,6 +132,10 @@ func (r *IntegrationContentfulResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationContentfulResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationContentfulResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -171,7 +175,7 @@ func (r *IntegrationContentfulResourceModel) RefreshFromGetResponse(resp *shared
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["contentful_organization_id"]; ok {
+				if _, ok := configValues["contentful_organization_id"]; ok || importing {
 					if val, ok := getStringValue(values, "contentful_organization_id"); ok {
 						r.ContentfulOrganizationId = types.StringValue(val)
 					}

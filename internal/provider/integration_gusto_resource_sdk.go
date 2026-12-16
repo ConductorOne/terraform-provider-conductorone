@@ -126,6 +126,10 @@ func (r *IntegrationGustoResourceModel) ToDeleteSDKType() *shared.ConnectorServi
 }
 
 func (r *IntegrationGustoResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGustoResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -164,7 +168,7 @@ func (r *IntegrationGustoResourceModel) RefreshFromGetResponse(resp *shared.Conn
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["company"]; ok {
+				if _, ok := configValues["company"]; ok || importing {
 					if val, ok := getStringValue(values, "company"); ok {
 						r.Company = types.StringValue(val)
 					}

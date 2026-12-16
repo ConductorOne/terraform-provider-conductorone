@@ -132,6 +132,10 @@ func (r *IntegrationGreenhouseResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationGreenhouseResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGreenhouseResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -171,7 +175,7 @@ func (r *IntegrationGreenhouseResourceModel) RefreshFromGetResponse(resp *shared
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["greenhouse_on_behalf_of"]; ok {
+				if _, ok := configValues["greenhouse_on_behalf_of"]; ok || importing {
 					if val, ok := getStringValue(values, "greenhouse_on_behalf_of"); ok {
 						r.GreenhouseOnBehalfOf = types.StringValue(val)
 					}

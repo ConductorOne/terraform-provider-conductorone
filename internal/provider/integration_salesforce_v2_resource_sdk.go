@@ -172,6 +172,10 @@ func (r *IntegrationSalesforceV2ResourceModel) ToDeleteSDKType() *shared.Connect
 }
 
 func (r *IntegrationSalesforceV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSalesforceV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -219,7 +223,7 @@ func (r *IntegrationSalesforceV2ResourceModel) RefreshFromGetResponse(resp *shar
 							attributeTypes["salesforce_instance_url"] = types.StringType
 							attributeValues["salesforce_instance_url"] = types.StringValue(val)
 						}
-						if _, ok := configValues["salesforce_username_for_email"]; ok {
+						if _, ok := configValues["salesforce_username_for_email"]; ok || importing {
 							if val, ok := getStringValue(values, "salesforce_username_for_email"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -231,7 +235,7 @@ func (r *IntegrationSalesforceV2ResourceModel) RefreshFromGetResponse(resp *shar
 							attributeTypes["salesforce_username_for_email"] = types.BoolType
 							attributeValues["salesforce_username_for_email"] = types.BoolNull()
 						}
-						if _, ok := configValues["salesforce_sync_connected_apps"]; ok {
+						if _, ok := configValues["salesforce_sync_connected_apps"]; ok || importing {
 							if val, ok := getStringValue(values, "salesforce_sync_connected_apps"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -275,7 +279,7 @@ func (r *IntegrationSalesforceV2ResourceModel) RefreshFromGetResponse(resp *shar
 							attributeTypes["salesforce_instance_url"] = types.StringType
 							attributeValues["salesforce_instance_url"] = types.StringValue(val)
 						}
-						if _, ok := configValues["salesforce_username_for_email"]; ok {
+						if _, ok := configValues["salesforce_username_for_email"]; ok || importing {
 							if val, ok := getStringValue(values, "salesforce_username_for_email"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -287,7 +291,7 @@ func (r *IntegrationSalesforceV2ResourceModel) RefreshFromGetResponse(resp *shar
 							attributeTypes["salesforce_username_for_email"] = types.BoolType
 							attributeValues["salesforce_username_for_email"] = types.BoolNull()
 						}
-						if _, ok := configValues["salesforce_sync_connected_apps"]; ok {
+						if _, ok := configValues["salesforce_sync_connected_apps"]; ok || importing {
 							if val, ok := getStringValue(values, "salesforce_sync_connected_apps"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {

@@ -138,6 +138,10 @@ func (r *IntegrationPingFederateResourceModel) ToDeleteSDKType() *shared.Connect
 }
 
 func (r *IntegrationPingFederateResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationPingFederateResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +180,13 @@ func (r *IntegrationPingFederateResourceModel) RefreshFromGetResponse(resp *shar
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["pingfed-instance-url"]; ok {
+				if _, ok := configValues["pingfed-instance-url"]; ok || importing {
 					if val, ok := getStringValue(values, "pingfed-instance-url"); ok {
 						r.PingfedInstanceUrl = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["pingfed-username"]; ok {
+				if _, ok := configValues["pingfed-username"]; ok || importing {
 					if val, ok := getStringValue(values, "pingfed-username"); ok {
 						r.PingfedUsername = types.StringValue(val)
 					}

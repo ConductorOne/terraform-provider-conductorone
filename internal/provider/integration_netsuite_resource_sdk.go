@@ -150,6 +150,10 @@ func (r *IntegrationNetsuiteResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationNetsuiteResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationNetsuiteResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -188,19 +192,19 @@ func (r *IntegrationNetsuiteResourceModel) RefreshFromGetResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["netsuite_account_id"]; ok {
+				if _, ok := configValues["netsuite_account_id"]; ok || importing {
 					if val, ok := getStringValue(values, "netsuite_account_id"); ok {
 						r.NetsuiteAccountId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["netsuite_consumer_key"]; ok {
+				if _, ok := configValues["netsuite_consumer_key"]; ok || importing {
 					if val, ok := getStringValue(values, "netsuite_consumer_key"); ok {
 						r.NetsuiteConsumerKey = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["netsuite_token_key"]; ok {
+				if _, ok := configValues["netsuite_token_key"]; ok || importing {
 					if val, ok := getStringValue(values, "netsuite_token_key"); ok {
 						r.NetsuiteTokenKey = types.StringValue(val)
 					}

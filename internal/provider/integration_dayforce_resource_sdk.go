@@ -150,6 +150,10 @@ func (r *IntegrationDayforceResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationDayforceResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationDayforceResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -188,25 +192,25 @@ func (r *IntegrationDayforceResourceModel) RefreshFromGetResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["dayforce_username"]; ok {
+				if _, ok := configValues["dayforce_username"]; ok || importing {
 					if val, ok := getStringValue(values, "dayforce_username"); ok {
 						r.DayforceUsername = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["dayforce_environment"]; ok {
+				if _, ok := configValues["dayforce_environment"]; ok || importing {
 					if val, ok := getStringValue(values, "dayforce_environment"); ok {
 						r.DayforceEnvironment = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["dayforce_url"]; ok {
+				if _, ok := configValues["dayforce_url"]; ok || importing {
 					if val, ok := getStringValue(values, "dayforce_url"); ok {
 						r.DayforceUrl = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["dayforce_client_namespace"]; ok {
+				if _, ok := configValues["dayforce_client_namespace"]; ok || importing {
 					if val, ok := getStringValue(values, "dayforce_client_namespace"); ok {
 						r.DayforceClientNamespace = types.StringValue(val)
 					}

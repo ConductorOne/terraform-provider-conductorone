@@ -138,6 +138,10 @@ func (r *IntegrationZoomResourceModel) ToDeleteSDKType() *shared.ConnectorServic
 }
 
 func (r *IntegrationZoomResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationZoomResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +180,13 @@ func (r *IntegrationZoomResourceModel) RefreshFromGetResponse(resp *shared.Conne
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["zoom_account_id"]; ok {
+				if _, ok := configValues["zoom_account_id"]; ok || importing {
 					if val, ok := getStringValue(values, "zoom_account_id"); ok {
 						r.ZoomAccountId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["zoom_client_id"]; ok {
+				if _, ok := configValues["zoom_client_id"]; ok || importing {
 					if val, ok := getStringValue(values, "zoom_client_id"); ok {
 						r.ZoomClientId = types.StringValue(val)
 					}

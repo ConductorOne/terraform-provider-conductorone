@@ -126,6 +126,10 @@ func (r *IntegrationGoogleCloudPlatformResourceModel) ToDeleteSDKType() *shared.
 }
 
 func (r *IntegrationGoogleCloudPlatformResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGoogleCloudPlatformResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

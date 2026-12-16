@@ -126,6 +126,10 @@ func (r *IntegrationMiroResourceModel) ToDeleteSDKType() *shared.ConnectorServic
 }
 
 func (r *IntegrationMiroResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationMiroResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

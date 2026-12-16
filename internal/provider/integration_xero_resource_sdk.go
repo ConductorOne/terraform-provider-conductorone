@@ -132,6 +132,10 @@ func (r *IntegrationXeroResourceModel) ToDeleteSDKType() *shared.ConnectorServic
 }
 
 func (r *IntegrationXeroResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationXeroResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationXeroResourceModel) RefreshFromGetResponse(resp *shared.Conne
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["xero_client_id"]; ok {
+				if _, ok := configValues["xero_client_id"]; ok || importing {
 					if val, ok := getStringValue(values, "xero_client_id"); ok {
 						r.XeroClientId = types.StringValue(val)
 					}

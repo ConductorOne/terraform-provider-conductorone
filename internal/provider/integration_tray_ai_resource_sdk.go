@@ -126,6 +126,10 @@ func (r *IntegrationTrayAiResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationTrayAiResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationTrayAiResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

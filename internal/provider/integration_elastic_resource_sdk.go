@@ -144,6 +144,10 @@ func (r *IntegrationElasticResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationElasticResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationElasticResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -183,13 +187,13 @@ func (r *IntegrationElasticResourceModel) RefreshFromGetResponse(resp *shared.Co
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["elastic_deployment_endpoint"]; ok {
+				if _, ok := configValues["elastic_deployment_endpoint"]; ok || importing {
 					if val, ok := getStringValue(values, "elastic_deployment_endpoint"); ok {
 						r.ElasticDeploymentEndpoint = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["elastic_organization_id"]; ok {
+				if _, ok := configValues["elastic_organization_id"]; ok || importing {
 					if val, ok := getStringValue(values, "elastic_organization_id"); ok {
 						r.ElasticOrganizationId = types.StringValue(val)
 					}

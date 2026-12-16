@@ -138,6 +138,10 @@ func (r *IntegrationZendeskResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationZendeskResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationZendeskResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +180,13 @@ func (r *IntegrationZendeskResourceModel) RefreshFromGetResponse(resp *shared.Co
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["email"]; ok {
+				if _, ok := configValues["email"]; ok || importing {
 					if val, ok := getStringValue(values, "email"); ok {
 						r.Email = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["subdomain"]; ok {
+				if _, ok := configValues["subdomain"]; ok || importing {
 					if val, ok := getStringValue(values, "subdomain"); ok {
 						r.Subdomain = types.StringValue(val)
 					}

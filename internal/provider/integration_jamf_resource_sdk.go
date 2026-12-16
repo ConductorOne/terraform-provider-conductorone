@@ -138,6 +138,10 @@ func (r *IntegrationJamfResourceModel) ToDeleteSDKType() *shared.ConnectorServic
 }
 
 func (r *IntegrationJamfResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationJamfResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +180,13 @@ func (r *IntegrationJamfResourceModel) RefreshFromGetResponse(resp *shared.Conne
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["jamf_instance_url"]; ok {
+				if _, ok := configValues["jamf_instance_url"]; ok || importing {
 					if val, ok := getStringValue(values, "jamf_instance_url"); ok {
 						r.JamfInstanceUrl = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["jamf_username"]; ok {
+				if _, ok := configValues["jamf_username"]; ok || importing {
 					if val, ok := getStringValue(values, "jamf_username"); ok {
 						r.JamfUsername = types.StringValue(val)
 					}

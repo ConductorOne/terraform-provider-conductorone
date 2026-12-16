@@ -144,6 +144,10 @@ func (r *IntegrationAsanaResourceModel) ToDeleteSDKType() *shared.ConnectorServi
 }
 
 func (r *IntegrationAsanaResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationAsanaResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -183,7 +187,7 @@ func (r *IntegrationAsanaResourceModel) RefreshFromGetResponse(resp *shared.Conn
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["asana_is_service_account"]; ok {
+				if _, ok := configValues["asana_is_service_account"]; ok || importing {
 					if val, ok := getStringValue(values, "asana_is_service_account"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -192,13 +196,13 @@ func (r *IntegrationAsanaResourceModel) RefreshFromGetResponse(resp *shared.Conn
 					}
 				}
 
-				if _, ok := configValues["asana_default_workspace"]; ok {
+				if _, ok := configValues["asana_default_workspace"]; ok || importing {
 					if val, ok := getStringValue(values, "asana_default_workspace"); ok {
 						r.AsanaDefaultWorkspace = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["asana_use_scim_api"]; ok {
+				if _, ok := configValues["asana_use_scim_api"]; ok || importing {
 					if val, ok := getStringValue(values, "asana_use_scim_api"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

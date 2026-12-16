@@ -120,6 +120,10 @@ func (r *IntegrationIroncladResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationIroncladResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationIroncladResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

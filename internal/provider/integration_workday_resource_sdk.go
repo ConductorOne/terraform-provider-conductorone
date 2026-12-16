@@ -172,6 +172,10 @@ func (r *IntegrationWorkdayResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationWorkdayResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationWorkdayResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

@@ -141,6 +141,10 @@ func (r *IntegrationLitmosResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationLitmosResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationLitmosResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -179,13 +183,13 @@ func (r *IntegrationLitmosResourceModel) RefreshFromGetResponse(resp *shared.Con
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["litmos_source"]; ok {
+				if _, ok := configValues["litmos_source"]; ok || importing {
 					if val, ok := getStringValue(values, "litmos_source"); ok {
 						r.LitmosSource = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["litmos_course_ids"]; ok {
+				if _, ok := configValues["litmos_course_ids"]; ok || importing {
 					if val, ok := getStringValue(values, "litmos_course_ids"); ok {
 						var valLists []types.String
 						tmpList := strings.Split(val, ",")

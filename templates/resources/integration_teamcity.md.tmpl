@@ -18,3 +18,21 @@ If owners are not specified, the integration will be owned by the user who creat
 {{ tffile "examples/resources/conductorone_integration_teamcity/integration_teamcity.tf" }}
 
 {{ .SchemaMarkdown | trimspace }}
+{{- if or .HasImport .HasImportIDConfig }}
+
+## Import
+
+Use the application ID and connector ID to import an existing integration. Credentials stay unset in imported state. If you set them in Terraform configuration, applying the configuration sends them to ConductorOne.
+{{- end }}
+{{- if .HasImportIDConfig }}
+
+Terraform 1.5 and later support an import block.
+
+{{ tffile .ImportIDConfigFile }}
+{{- end }}
+{{- if .HasImport }}
+
+You can also import from the command line.
+
+{{ codefile "shell" .ImportFile }}
+{{- end }}

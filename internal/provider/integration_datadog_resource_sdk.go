@@ -144,6 +144,10 @@ func (r *IntegrationDatadogResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationDatadogResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationDatadogResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -182,13 +186,13 @@ func (r *IntegrationDatadogResourceModel) RefreshFromGetResponse(resp *shared.Co
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["datadog_site"]; ok {
+				if _, ok := configValues["datadog_site"]; ok || importing {
 					if val, ok := getStringValue(values, "datadog_site"); ok {
 						r.DatadogSite = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["sync_secrets"]; ok {
+				if _, ok := configValues["sync_secrets"]; ok || importing {
 					if val, ok := getStringValue(values, "sync_secrets"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

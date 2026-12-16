@@ -126,6 +126,10 @@ func (r *IntegrationFullstoryResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationFullstoryResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationFullstoryResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

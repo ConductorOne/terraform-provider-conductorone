@@ -126,6 +126,10 @@ func (r *IntegrationVultrResourceModel) ToDeleteSDKType() *shared.ConnectorServi
 }
 
 func (r *IntegrationVultrResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationVultrResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

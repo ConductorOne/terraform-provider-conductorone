@@ -132,6 +132,10 @@ func (r *IntegrationSentineloneResourceModel) ToDeleteSDKType() *shared.Connecto
 }
 
 func (r *IntegrationSentineloneResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSentineloneResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationSentineloneResourceModel) RefreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["sentinelone_base_url"]; ok {
+				if _, ok := configValues["sentinelone_base_url"]; ok || importing {
 					if val, ok := getStringValue(values, "sentinelone_base_url"); ok {
 						r.SentineloneBaseUrl = types.StringValue(val)
 					}

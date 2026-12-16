@@ -144,6 +144,10 @@ func (r *IntegrationFreshserviceResourceModel) ToDeleteSDKType() *shared.Connect
 }
 
 func (r *IntegrationFreshserviceResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationFreshserviceResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -182,13 +186,13 @@ func (r *IntegrationFreshserviceResourceModel) RefreshFromGetResponse(resp *shar
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["domain"]; ok {
+				if _, ok := configValues["domain"]; ok || importing {
 					if val, ok := getStringValue(values, "domain"); ok {
 						r.Domain = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["enable_external_ticket_provisioning"]; ok {
+				if _, ok := configValues["enable_external_ticket_provisioning"]; ok || importing {
 					if val, ok := getStringValue(values, "enable_external_ticket_provisioning"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -197,7 +201,7 @@ func (r *IntegrationFreshserviceResourceModel) RefreshFromGetResponse(resp *shar
 					}
 				}
 
-				if _, ok := configValues["category_id"]; ok {
+				if _, ok := configValues["category_id"]; ok || importing {
 					if val, ok := getStringValue(values, "category_id"); ok {
 						r.CategoryId = types.StringValue(val)
 					}

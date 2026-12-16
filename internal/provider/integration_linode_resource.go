@@ -232,15 +232,28 @@ func (r *IntegrationLinodeResource) Read(ctx context.Context, req resource.ReadR
 		return
 	}
 
+	if res.ConnectorView == nil || res.ConnectorView.Connector == nil {
+		resp.Diagnostics.AddError("unexpected response from API", "Connector GET did not return a connector.")
+		return
+	}
 	if res.ConnectorView.Connector.DeletedAt != nil {
 		resp.State.RemoveResource(ctx)
 		return
 	}
 
-	data.RefreshFromGetResponse(res.ConnectorView.Connector)
+	pending, diagnostics := req.Private.GetKey(ctx, integrationImportPending)
+	resp.Diagnostics.Append(diagnostics...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	importing := len(pending) != 0
+	data.refreshFromGetResponse(res.ConnectorView.Connector, importing)
 
 	// Save updated data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	if importing && !resp.Diagnostics.HasError() {
+		resp.Diagnostics.Append(resp.Private.SetKey(ctx, integrationImportPending, nil)...)
+	}
 }
 
 func (r *IntegrationLinodeResource) get(ctx context.Context, appID string, id string) (*shared.ConnectorServiceGetResponse, error) {
@@ -367,5 +380,5 @@ func (r *IntegrationLinodeResource) Delete(ctx context.Context, req resource.Del
 }
 
 func (r *IntegrationLinodeResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }

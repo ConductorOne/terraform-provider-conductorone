@@ -132,6 +132,10 @@ func (r *IntegrationMongodbAtlasResourceModel) ToDeleteSDKType() *shared.Connect
 }
 
 func (r *IntegrationMongodbAtlasResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationMongodbAtlasResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationMongodbAtlasResourceModel) RefreshFromGetResponse(resp *shar
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["mongodbatlas_public_key"]; ok {
+				if _, ok := configValues["mongodbatlas_public_key"]; ok || importing {
 					if val, ok := getStringValue(values, "mongodbatlas_public_key"); ok {
 						r.MongodbatlasPublicKey = types.StringValue(val)
 					}

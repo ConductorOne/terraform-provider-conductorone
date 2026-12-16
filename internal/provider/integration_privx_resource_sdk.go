@@ -172,6 +172,10 @@ func (r *IntegrationPrivxResourceModel) ToDeleteSDKType() *shared.ConnectorServi
 }
 
 func (r *IntegrationPrivxResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationPrivxResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

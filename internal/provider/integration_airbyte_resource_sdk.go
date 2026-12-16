@@ -138,6 +138,10 @@ func (r *IntegrationAirbyteResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationAirbyteResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationAirbyteResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,7 +180,7 @@ func (r *IntegrationAirbyteResourceModel) RefreshFromGetResponse(resp *shared.Co
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["airbyte-hostname"]; ok {
+				if _, ok := configValues["airbyte-hostname"]; ok || importing {
 					if val, ok := getStringValue(values, "airbyte-hostname"); ok {
 						r.AirbyteHostname = types.StringValue(val)
 					}

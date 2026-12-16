@@ -141,6 +141,10 @@ func (r *IntegrationBitbucketResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationBitbucketResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationBitbucketResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -179,13 +183,13 @@ func (r *IntegrationBitbucketResourceModel) RefreshFromGetResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["bitbucket_username"]; ok {
+				if _, ok := configValues["bitbucket_username"]; ok || importing {
 					if val, ok := getStringValue(values, "bitbucket_username"); ok {
 						r.BitbucketUsername = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["bitbucket_workspace_list"]; ok {
+				if _, ok := configValues["bitbucket_workspace_list"]; ok || importing {
 					if val, ok := getStringValue(values, "bitbucket_workspace_list"); ok {
 						var valLists []types.String
 						tmpList := strings.Split(val, ",")

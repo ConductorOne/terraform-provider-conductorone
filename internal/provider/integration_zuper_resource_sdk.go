@@ -132,6 +132,10 @@ func (r *IntegrationZuperResourceModel) ToDeleteSDKType() *shared.ConnectorServi
 }
 
 func (r *IntegrationZuperResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationZuperResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationZuperResourceModel) RefreshFromGetResponse(resp *shared.Conn
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["api-url"]; ok {
+				if _, ok := configValues["api-url"]; ok || importing {
 					if val, ok := getStringValue(values, "api-url"); ok {
 						r.ApiUrl = types.StringValue(val)
 					}

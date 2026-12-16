@@ -120,6 +120,10 @@ func (r *IntegrationAzureAdResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationAzureAdResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationAzureAdResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

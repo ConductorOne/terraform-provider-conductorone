@@ -144,6 +144,10 @@ func (r *IntegrationUkgResourceModel) ToDeleteSDKType() *shared.ConnectorService
 }
 
 func (r *IntegrationUkgResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationUkgResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -182,19 +186,19 @@ func (r *IntegrationUkgResourceModel) RefreshFromGetResponse(resp *shared.Connec
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["ukg_customer_api_key"]; ok {
+				if _, ok := configValues["ukg_customer_api_key"]; ok || importing {
 					if val, ok := getStringValue(values, "ukg_customer_api_key"); ok {
 						r.UkgCustomerApiKey = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["ukg_username"]; ok {
+				if _, ok := configValues["ukg_username"]; ok || importing {
 					if val, ok := getStringValue(values, "ukg_username"); ok {
 						r.UkgUsername = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["ukg_service_endpoint"]; ok {
+				if _, ok := configValues["ukg_service_endpoint"]; ok || importing {
 					if val, ok := getStringValue(values, "ukg_service_endpoint"); ok {
 						r.UkgServiceEndpoint = types.StringValue(val)
 					}

@@ -147,6 +147,10 @@ func (r *IntegrationSnykResourceModel) ToDeleteSDKType() *shared.ConnectorServic
 }
 
 func (r *IntegrationSnykResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSnykResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -186,13 +190,13 @@ func (r *IntegrationSnykResourceModel) RefreshFromGetResponse(resp *shared.Conne
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["snyk_group_id"]; ok {
+				if _, ok := configValues["snyk_group_id"]; ok || importing {
 					if val, ok := getStringValue(values, "snyk_group_id"); ok {
 						r.SnykGroupId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["snyk_org_ids"]; ok {
+				if _, ok := configValues["snyk_org_ids"]; ok || importing {
 					if val, ok := getStringValue(values, "snyk_org_ids"); ok {
 						var valLists []types.String
 						tmpList := strings.Split(val, ",")
@@ -206,7 +210,7 @@ func (r *IntegrationSnykResourceModel) RefreshFromGetResponse(resp *shared.Conne
 					}
 				}
 
-				if _, ok := configValues["snyk_hostname"]; ok {
+				if _, ok := configValues["snyk_hostname"]; ok || importing {
 					if val, ok := getStringValue(values, "snyk_hostname"); ok {
 						r.SnykHostname = types.StringValue(val)
 					}

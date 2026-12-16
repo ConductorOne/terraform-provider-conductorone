@@ -138,6 +138,10 @@ func (r *IntegrationMicrosoftDynamics365ResourceModel) ToDeleteSDKType() *shared
 }
 
 func (r *IntegrationMicrosoftDynamics365ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationMicrosoftDynamics365ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +180,13 @@ func (r *IntegrationMicrosoftDynamics365ResourceModel) RefreshFromGetResponse(re
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["environment-url"]; ok {
+				if _, ok := configValues["environment-url"]; ok || importing {
 					if val, ok := getStringValue(values, "environment-url"); ok {
 						r.EnvironmentUrl = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["dynamics-client-id"]; ok {
+				if _, ok := configValues["dynamics-client-id"]; ok || importing {
 					if val, ok := getStringValue(values, "dynamics-client-id"); ok {
 						r.DynamicsClientId = types.StringValue(val)
 					}

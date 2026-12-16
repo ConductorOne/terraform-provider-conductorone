@@ -144,6 +144,10 @@ func (r *IntegrationGalileoFtResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationGalileoFtResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGalileoFtResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -182,19 +186,19 @@ func (r *IntegrationGalileoFtResourceModel) RefreshFromGetResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["galileoft_provider_id"]; ok {
+				if _, ok := configValues["galileoft_provider_id"]; ok || importing {
 					if val, ok := getStringValue(values, "galileoft_provider_id"); ok {
 						r.GalileoftProviderId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["galileoft_api_login"]; ok {
+				if _, ok := configValues["galileoft_api_login"]; ok || importing {
 					if val, ok := getStringValue(values, "galileoft_api_login"); ok {
 						r.GalileoftApiLogin = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["galileoft_hostname"]; ok {
+				if _, ok := configValues["galileoft_hostname"]; ok || importing {
 					if val, ok := getStringValue(values, "galileoft_hostname"); ok {
 						r.GalileoftHostname = types.StringValue(val)
 					}

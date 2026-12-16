@@ -162,6 +162,10 @@ func (r *IntegrationSharepointResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationSharepointResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSharepointResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -200,25 +204,25 @@ func (r *IntegrationSharepointResourceModel) RefreshFromGetResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["azure_client_id"]; ok {
+				if _, ok := configValues["azure_client_id"]; ok || importing {
 					if val, ok := getStringValue(values, "azure_client_id"); ok {
 						r.AzureClientId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["azure_tenant_id"]; ok {
+				if _, ok := configValues["azure_tenant_id"]; ok || importing {
 					if val, ok := getStringValue(values, "azure_tenant_id"); ok {
 						r.AzureTenantId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["azure_graph_domain"]; ok {
+				if _, ok := configValues["azure_graph_domain"]; ok || importing {
 					if val, ok := getStringValue(values, "azure_graph_domain"); ok {
 						r.AzureGraphDomain = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["sharepoint_domain"]; ok {
+				if _, ok := configValues["sharepoint_domain"]; ok || importing {
 					if val, ok := getStringValue(values, "sharepoint_domain"); ok {
 						r.SharepointDomain = types.StringValue(val)
 					}

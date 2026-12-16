@@ -132,6 +132,10 @@ func (r *IntegrationHubspotResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationHubspotResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationHubspotResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -171,7 +175,7 @@ func (r *IntegrationHubspotResourceModel) RefreshFromGetResponse(resp *shared.Co
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["hubspot_user_status"]; ok {
+				if _, ok := configValues["hubspot_user_status"]; ok || importing {
 					if val, ok := getStringValue(values, "hubspot_user_status"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

@@ -172,6 +172,10 @@ func (r *IntegrationMicrosoftEntraResourceModel) ToDeleteSDKType() *shared.Conne
 }
 
 func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationMicrosoftEntraResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -219,7 +223,7 @@ func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromGetResponse(resp *sh
 							attributeTypes["entra_tenant_id"] = types.StringType
 							attributeValues["entra_tenant_id"] = types.StringValue(val)
 						}
-						if _, ok := configValues["entra_skip_ad_groups"]; ok {
+						if _, ok := configValues["entra_skip_ad_groups"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_skip_ad_groups"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -236,7 +240,7 @@ func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromGetResponse(resp *sh
 							attributeTypes["entra_graph_domain"] = types.StringType
 							attributeValues["entra_graph_domain"] = types.StringValue(val)
 						}
-						if _, ok := configValues["entra_sign_in_activity"]; ok {
+						if _, ok := configValues["entra_sign_in_activity"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_sign_in_activity"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -248,7 +252,7 @@ func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromGetResponse(resp *sh
 							attributeTypes["entra_sign_in_activity"] = types.BoolType
 							attributeValues["entra_sign_in_activity"] = types.BoolNull()
 						}
-						if _, ok := configValues["entra_schedule_scim_provisioning"]; ok {
+						if _, ok := configValues["entra_schedule_scim_provisioning"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_schedule_scim_provisioning"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -260,7 +264,7 @@ func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromGetResponse(resp *sh
 							attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
 							attributeValues["entra_schedule_scim_provisioning"] = types.BoolNull()
 						}
-						if _, ok := configValues["entra_disable_audit_log_feed"]; ok {
+						if _, ok := configValues["entra_disable_audit_log_feed"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_disable_audit_log_feed"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -297,7 +301,7 @@ func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromGetResponse(resp *sh
 						} else {
 							attributeValues["entra_client_secret"] = types.StringNull()
 						}
-						if _, ok := configValues["entra_skip_ad_groups"]; ok {
+						if _, ok := configValues["entra_skip_ad_groups"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_skip_ad_groups"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -314,7 +318,7 @@ func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromGetResponse(resp *sh
 							attributeTypes["entra_graph_domain"] = types.StringType
 							attributeValues["entra_graph_domain"] = types.StringValue(val)
 						}
-						if _, ok := configValues["entra_sign_in_activity"]; ok {
+						if _, ok := configValues["entra_sign_in_activity"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_sign_in_activity"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -326,7 +330,7 @@ func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromGetResponse(resp *sh
 							attributeTypes["entra_sign_in_activity"] = types.BoolType
 							attributeValues["entra_sign_in_activity"] = types.BoolNull()
 						}
-						if _, ok := configValues["entra_schedule_scim_provisioning"]; ok {
+						if _, ok := configValues["entra_schedule_scim_provisioning"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_schedule_scim_provisioning"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {
@@ -338,7 +342,7 @@ func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromGetResponse(resp *sh
 							attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
 							attributeValues["entra_schedule_scim_provisioning"] = types.BoolNull()
 						}
-						if _, ok := configValues["entra_disable_audit_log_feed"]; ok {
+						if _, ok := configValues["entra_disable_audit_log_feed"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_disable_audit_log_feed"); ok {
 								bv, err := strconv.ParseBool(val)
 								if err == nil {

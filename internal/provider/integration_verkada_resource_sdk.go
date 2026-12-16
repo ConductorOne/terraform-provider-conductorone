@@ -132,6 +132,10 @@ func (r *IntegrationVerkadaResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationVerkadaResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationVerkadaResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -171,7 +175,7 @@ func (r *IntegrationVerkadaResourceModel) RefreshFromGetResponse(resp *shared.Co
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["verkada_region"]; ok {
+				if _, ok := configValues["verkada_region"]; ok || importing {
 					if val, ok := getStringValue(values, "verkada_region"); ok {
 						r.VerkadaRegion = types.StringValue(val)
 					}

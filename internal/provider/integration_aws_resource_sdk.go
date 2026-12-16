@@ -168,6 +168,10 @@ func (r *IntegrationAwsResourceModel) ToDeleteSDKType() *shared.ConnectorService
 }
 
 func (r *IntegrationAwsResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationAwsResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -210,13 +214,13 @@ func (r *IntegrationAwsResourceModel) RefreshFromGetResponse(resp *shared.Connec
 					r.AwsExternalId = types.StringValue(val)
 				}
 
-				if _, ok := configValues["aws_role_arn"]; ok {
+				if _, ok := configValues["aws_role_arn"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_role_arn"); ok {
 						r.AwsRoleArn = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["aws_orgs_enable"]; ok {
+				if _, ok := configValues["aws_orgs_enable"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_orgs_enable"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -225,7 +229,7 @@ func (r *IntegrationAwsResourceModel) RefreshFromGetResponse(resp *shared.Connec
 					}
 				}
 
-				if _, ok := configValues["aws_sso_enable"]; ok {
+				if _, ok := configValues["aws_sso_enable"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_sso_enable"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -234,13 +238,13 @@ func (r *IntegrationAwsResourceModel) RefreshFromGetResponse(resp *shared.Connec
 					}
 				}
 
-				if _, ok := configValues["aws_sso_region"]; ok {
+				if _, ok := configValues["aws_sso_region"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_sso_region"); ok {
 						r.AwsSsoRegion = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["aws_sso_scim_enable"]; ok {
+				if _, ok := configValues["aws_sso_scim_enable"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_sso_scim_enable"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -249,13 +253,13 @@ func (r *IntegrationAwsResourceModel) RefreshFromGetResponse(resp *shared.Connec
 					}
 				}
 
-				if _, ok := configValues["aws_sso_scim_endpoint"]; ok {
+				if _, ok := configValues["aws_sso_scim_endpoint"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_sso_scim_endpoint"); ok {
 						r.AwsSsoScimEndpoint = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["aws_sync_secrets"]; ok {
+				if _, ok := configValues["aws_sync_secrets"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_sync_secrets"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

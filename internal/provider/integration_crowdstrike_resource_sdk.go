@@ -138,6 +138,10 @@ func (r *IntegrationCrowdstrikeResourceModel) ToDeleteSDKType() *shared.Connecto
 }
 
 func (r *IntegrationCrowdstrikeResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationCrowdstrikeResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +180,13 @@ func (r *IntegrationCrowdstrikeResourceModel) RefreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["crowdstrike_client_id"]; ok {
+				if _, ok := configValues["crowdstrike_client_id"]; ok || importing {
 					if val, ok := getStringValue(values, "crowdstrike_client_id"); ok {
 						r.CrowdstrikeClientId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["region"]; ok {
+				if _, ok := configValues["region"]; ok || importing {
 					if val, ok := getStringValue(values, "region"); ok {
 						r.Region = types.StringValue(val)
 					}

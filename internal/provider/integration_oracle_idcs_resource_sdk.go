@@ -138,6 +138,10 @@ func (r *IntegrationOracleIdcsResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationOracleIdcsResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationOracleIdcsResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +180,13 @@ func (r *IntegrationOracleIdcsResourceModel) RefreshFromGetResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["api-base-domain"]; ok {
+				if _, ok := configValues["api-base-domain"]; ok || importing {
 					if val, ok := getStringValue(values, "api-base-domain"); ok {
 						r.ApiBaseDomain = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["api-access-id"]; ok {
+				if _, ok := configValues["api-access-id"]; ok || importing {
 					if val, ok := getStringValue(values, "api-access-id"); ok {
 						r.ApiAccessId = types.StringValue(val)
 					}
