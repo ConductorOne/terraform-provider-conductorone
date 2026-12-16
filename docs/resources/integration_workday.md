@@ -76,3 +76,22 @@ Optional:
 - `workday_report_url` (String) Report URL
 - `workday_report_user_password` (String, Sensitive) Report user password
 - `workday_report_username` (String) Report username
+
+## Import
+
+Use the application ID and connector ID to import an existing integration. Credentials stay unset in imported state. If you set them in Terraform configuration, applying the configuration sends them to ConductorOne.
+
+Terraform 1.5 and later support an import block.
+
+```terraform
+import {
+  to = conductorone_integration_workday.workday
+  id = jsonencode({ app_id = "APP_ID", id = "CONNECTOR_ID" })
+}
+```
+
+You can also import from the command line.
+
+```shell
+terraform import conductorone_integration_workday.workday '{"app_id":"APP_ID","id":"CONNECTOR_ID"}'
+```

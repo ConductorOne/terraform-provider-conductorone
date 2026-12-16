@@ -72,3 +72,22 @@ Optional:
 - `privx_base_url` (String) Base URL
 - `privx_oauth_client_id` (String) OAuth client ID
 - `privx_oauth_client_secret` (String, Sensitive) OAuth client secret
+
+## Import
+
+Use the application ID and connector ID to import an existing integration. Credentials stay unset in imported state. If you set them in Terraform configuration, applying the configuration sends them to ConductorOne.
+
+Terraform 1.5 and later support an import block.
+
+```terraform
+import {
+  to = conductorone_integration_privx.privx
+  id = jsonencode({ app_id = "APP_ID", id = "CONNECTOR_ID" })
+}
+```
+
+You can also import from the command line.
+
+```shell
+terraform import conductorone_integration_privx.privx '{"app_id":"APP_ID","id":"CONNECTOR_ID"}'
+```
