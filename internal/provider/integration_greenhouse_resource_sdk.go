@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -132,6 +133,10 @@ func (r *IntegrationGreenhouseResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationGreenhouseResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGreenhouseResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,8 +175,9 @@ func (r *IntegrationGreenhouseResourceModel) RefreshFromGetResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
-				if _, ok := configValues["greenhouse_on_behalf_of"]; ok {
+				if _, ok := configValues["greenhouse_on_behalf_of"]; ok || importing {
 					if val, ok := getStringValue(values, "greenhouse_on_behalf_of"); ok {
 						r.GreenhouseOnBehalfOf = types.StringValue(val)
 					}
@@ -221,6 +227,7 @@ func (r *IntegrationGreenhouseResourceModel) RefreshFromCreateResponse(resp *sha
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
 				if _, ok := configValues["greenhouse_on_behalf_of"]; ok {
 					if val, ok := getStringValue(values, "greenhouse_on_behalf_of"); ok {
@@ -231,4 +238,19 @@ func (r *IntegrationGreenhouseResourceModel) RefreshFromCreateResponse(resp *sha
 			}
 		}
 	}
+}
+
+func (r *IntegrationGreenhouseResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"greenhouse_on_behalf_of": "on_behalf_of_email",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

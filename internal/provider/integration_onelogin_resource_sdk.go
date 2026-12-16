@@ -138,6 +138,10 @@ func (r *IntegrationOneloginResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationOneloginResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationOneloginResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +180,13 @@ func (r *IntegrationOneloginResourceModel) RefreshFromGetResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["onelogin_domain"]; ok {
+				if _, ok := configValues["onelogin_domain"]; ok || importing {
 					if val, ok := getStringValue(values, "onelogin_domain"); ok {
 						r.OneloginDomain = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["oauth_client_cred_grant_client_id"]; ok {
+				if _, ok := configValues["oauth_client_cred_grant_client_id"]; ok || importing {
 					if val, ok := getStringValue(values, "oauth_client_cred_grant_client_id"); ok {
 						r.OauthClientCredGrantClientId = types.StringValue(val)
 					}

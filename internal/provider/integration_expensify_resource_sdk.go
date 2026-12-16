@@ -132,6 +132,10 @@ func (r *IntegrationExpensifyResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationExpensifyResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationExpensifyResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

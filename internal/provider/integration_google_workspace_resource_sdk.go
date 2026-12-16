@@ -144,6 +144,10 @@ func (r *IntegrationGoogleWorkspaceResourceModel) ToDeleteSDKType() *shared.Conn
 }
 
 func (r *IntegrationGoogleWorkspaceResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGoogleWorkspaceResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -182,19 +186,19 @@ func (r *IntegrationGoogleWorkspaceResourceModel) RefreshFromGetResponse(resp *s
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["customer_id"]; ok {
+				if _, ok := configValues["customer_id"]; ok || importing {
 					if val, ok := getStringValue(values, "customer_id"); ok {
 						r.CustomerId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["domain"]; ok {
+				if _, ok := configValues["domain"]; ok || importing {
 					if val, ok := getStringValue(values, "domain"); ok {
 						r.Domain = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["administrator_email"]; ok {
+				if _, ok := configValues["administrator_email"]; ok || importing {
 					if val, ok := getStringValue(values, "administrator_email"); ok {
 						r.AdministratorEmail = types.StringValue(val)
 					}

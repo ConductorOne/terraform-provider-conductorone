@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -144,6 +145,10 @@ func (r *IntegrationConcurResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationConcurResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationConcurResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -182,13 +187,14 @@ func (r *IntegrationConcurResourceModel) RefreshFromGetResponse(resp *shared.Con
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["concur_base_url"]; ok {
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["concur_base_url"]; ok || importing {
 					if val, ok := getStringValue(values, "concur_base_url"); ok {
 						r.ConcurBaseUrl = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["concur_client_id"]; ok {
+				if _, ok := configValues["concur_client_id"]; ok || importing {
 					if val, ok := getStringValue(values, "concur_client_id"); ok {
 						r.ConcurClientId = types.StringValue(val)
 					}
@@ -238,6 +244,7 @@ func (r *IntegrationConcurResourceModel) RefreshFromCreateResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["concur_base_url"]; ok {
 					if val, ok := getStringValue(values, "concur_base_url"); ok {
 						r.ConcurBaseUrl = types.StringValue(val)
@@ -253,4 +260,20 @@ func (r *IntegrationConcurResourceModel) RefreshFromCreateResponse(resp *shared.
 			}
 		}
 	}
+}
+
+func (r *IntegrationConcurResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"concur_base_url":  "concur-base-url",
+		"concur_client_id": "concur-client-id",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

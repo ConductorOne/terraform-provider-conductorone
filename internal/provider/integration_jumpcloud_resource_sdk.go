@@ -126,6 +126,10 @@ func (r *IntegrationJumpcloudResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationJumpcloudResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationJumpcloudResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

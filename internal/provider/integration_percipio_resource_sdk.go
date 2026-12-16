@@ -141,6 +141,10 @@ func (r *IntegrationPercipioResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationPercipioResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationPercipioResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -179,13 +183,13 @@ func (r *IntegrationPercipioResourceModel) RefreshFromGetResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["percipio_organization_id"]; ok {
+				if _, ok := configValues["percipio_organization_id"]; ok || importing {
 					if val, ok := getStringValue(values, "percipio_organization_id"); ok {
 						r.PercipioOrganizationId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["percipio_course_ids"]; ok {
+				if _, ok := configValues["percipio_course_ids"]; ok || importing {
 					if val, ok := getStringValue(values, "percipio_course_ids"); ok {
 						var valLists []types.String
 						tmpList := strings.Split(val, ",")

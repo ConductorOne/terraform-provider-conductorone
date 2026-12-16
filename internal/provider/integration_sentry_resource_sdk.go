@@ -132,6 +132,10 @@ func (r *IntegrationSentryResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationSentryResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSentryResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationSentryResourceModel) RefreshFromGetResponse(resp *shared.Con
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["sentry_org_slug"]; ok {
+				if _, ok := configValues["sentry_org_slug"]; ok || importing {
 					if val, ok := getStringValue(values, "sentry_org_slug"); ok {
 						r.SentryOrgSlug = types.StringValue(val)
 					}

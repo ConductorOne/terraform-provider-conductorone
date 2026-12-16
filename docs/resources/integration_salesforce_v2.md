@@ -78,3 +78,22 @@ Optional:
 - `salesforce_instance_url` (String) Domain
 - `salesforce_sync_connected_apps` (Boolean) Sync connected apps
 - `salesforce_username_for_email` (Boolean) Use Salesforce usernames for email
+
+## Import
+
+Use the application ID and connector ID to import an existing integration. Credentials stay unset in imported state. If you set them in Terraform configuration, applying the configuration sends them to ConductorOne.
+
+Terraform 1.5 and later support an import block.
+
+```terraform
+import {
+  to = conductorone_integration_salesforce_v2.salesforce_v2
+  id = jsonencode({ app_id = "APP_ID", id = "CONNECTOR_ID" })
+}
+```
+
+You can also import from the command line.
+
+```shell
+terraform import conductorone_integration_salesforce_v2.salesforce_v2 '{"app_id":"APP_ID","id":"CONNECTOR_ID"}'
+```

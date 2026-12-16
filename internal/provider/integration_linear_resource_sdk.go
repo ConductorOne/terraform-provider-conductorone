@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
 
@@ -132,6 +133,10 @@ func (r *IntegrationLinearResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationLinearResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationLinearResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,8 +175,9 @@ func (r *IntegrationLinearResourceModel) RefreshFromGetResponse(resp *shared.Con
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
-				if _, ok := configValues["enable_external_ticket_provisioning"]; ok {
+				if _, ok := configValues["enable_external_ticket_provisioning"]; ok || importing {
 					if val, ok := getStringValue(values, "enable_external_ticket_provisioning"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -224,6 +230,7 @@ func (r *IntegrationLinearResourceModel) RefreshFromCreateResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
 				if _, ok := configValues["enable_external_ticket_provisioning"]; ok {
 					if val, ok := getStringValue(values, "enable_external_ticket_provisioning"); ok {
@@ -237,4 +244,19 @@ func (r *IntegrationLinearResourceModel) RefreshFromCreateResponse(resp *shared.
 			}
 		}
 	}
+}
+
+func (r *IntegrationLinearResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"enable_external_ticket_provisioning": "ticketing",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

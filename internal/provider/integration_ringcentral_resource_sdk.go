@@ -138,6 +138,10 @@ func (r *IntegrationRingcentralResourceModel) ToDeleteSDKType() *shared.Connecto
 }
 
 func (r *IntegrationRingcentralResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationRingcentralResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,7 +180,7 @@ func (r *IntegrationRingcentralResourceModel) RefreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["ringcentral-client-id"]; ok {
+				if _, ok := configValues["ringcentral-client-id"]; ok || importing {
 					if val, ok := getStringValue(values, "ringcentral-client-id"); ok {
 						r.RingcentralClientId = types.StringValue(val)
 					}

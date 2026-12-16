@@ -126,6 +126,10 @@ func (r *IntegrationRootlyResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationRootlyResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationRootlyResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

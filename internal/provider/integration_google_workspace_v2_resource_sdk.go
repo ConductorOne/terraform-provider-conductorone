@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -144,6 +145,10 @@ func (r *IntegrationGoogleWorkspaceV2ResourceModel) ToDeleteSDKType() *shared.Co
 }
 
 func (r *IntegrationGoogleWorkspaceV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGoogleWorkspaceV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -182,19 +187,20 @@ func (r *IntegrationGoogleWorkspaceV2ResourceModel) RefreshFromGetResponse(resp 
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["customer_id"]; ok {
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["customer_id"]; ok || importing {
 					if val, ok := getStringValue(values, "customer_id"); ok {
 						r.CustomerId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["domain"]; ok {
+				if _, ok := configValues["domain"]; ok || importing {
 					if val, ok := getStringValue(values, "domain"); ok {
 						r.Domain = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["administrator_email"]; ok {
+				if _, ok := configValues["administrator_email"]; ok || importing {
 					if val, ok := getStringValue(values, "administrator_email"); ok {
 						r.AdministratorEmail = types.StringValue(val)
 					}
@@ -244,6 +250,7 @@ func (r *IntegrationGoogleWorkspaceV2ResourceModel) RefreshFromCreateResponse(re
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["customer_id"]; ok {
 					if val, ok := getStringValue(values, "customer_id"); ok {
 						r.CustomerId = types.StringValue(val)
@@ -265,4 +272,20 @@ func (r *IntegrationGoogleWorkspaceV2ResourceModel) RefreshFromCreateResponse(re
 			}
 		}
 	}
+}
+
+func (r *IntegrationGoogleWorkspaceV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"administrator_email": "administrator-email",
+		"customer_id":         "customer-id",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

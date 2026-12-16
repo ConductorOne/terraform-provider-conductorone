@@ -132,6 +132,10 @@ func (r *IntegrationBuildkiteResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationBuildkiteResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationBuildkiteResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -171,7 +175,7 @@ func (r *IntegrationBuildkiteResourceModel) RefreshFromGetResponse(resp *shared.
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["organization"]; ok {
+				if _, ok := configValues["organization"]; ok || importing {
 					if val, ok := getStringValue(values, "organization"); ok {
 						r.Organization = types.StringValue(val)
 					}

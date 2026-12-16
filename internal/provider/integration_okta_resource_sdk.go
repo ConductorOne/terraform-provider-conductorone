@@ -150,6 +150,10 @@ func (r *IntegrationOktaResourceModel) ToDeleteSDKType() *shared.ConnectorServic
 }
 
 func (r *IntegrationOktaResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationOktaResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -188,13 +192,13 @@ func (r *IntegrationOktaResourceModel) RefreshFromGetResponse(resp *shared.Conne
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["okta_domain"]; ok {
+				if _, ok := configValues["okta_domain"]; ok || importing {
 					if val, ok := getStringValue(values, "okta_domain"); ok {
 						r.OktaDomain = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["okta_dont_sync_inactive_apps"]; ok {
+				if _, ok := configValues["okta_dont_sync_inactive_apps"]; ok || importing {
 					if val, ok := getStringValue(values, "okta_dont_sync_inactive_apps"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -203,7 +207,7 @@ func (r *IntegrationOktaResourceModel) RefreshFromGetResponse(resp *shared.Conne
 					}
 				}
 
-				if _, ok := configValues["okta_extract_aws_saml_roles"]; ok {
+				if _, ok := configValues["okta_extract_aws_saml_roles"]; ok || importing {
 					if val, ok := getStringValue(values, "okta_extract_aws_saml_roles"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -212,7 +216,7 @@ func (r *IntegrationOktaResourceModel) RefreshFromGetResponse(resp *shared.Conne
 					}
 				}
 
-				if _, ok := configValues["okta_sync_deprovisioned_users"]; ok {
+				if _, ok := configValues["okta_sync_deprovisioned_users"]; ok || importing {
 					if val, ok := getStringValue(values, "okta_sync_deprovisioned_users"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

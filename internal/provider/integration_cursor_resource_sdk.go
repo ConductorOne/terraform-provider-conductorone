@@ -126,6 +126,10 @@ func (r *IntegrationCursorResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationCursorResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationCursorResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

@@ -126,6 +126,10 @@ func (r *IntegrationCalendlyResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationCalendlyResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationCalendlyResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

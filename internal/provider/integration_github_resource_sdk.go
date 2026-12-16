@@ -132,6 +132,10 @@ func (r *IntegrationGithubResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationGithubResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGithubResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationGithubResourceModel) RefreshFromGetResponse(resp *shared.Con
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["github_org"]; ok {
+				if _, ok := configValues["github_org"]; ok || importing {
 					if val, ok := getStringValue(values, "github_org"); ok {
 						r.GithubOrg = types.StringValue(val)
 					}

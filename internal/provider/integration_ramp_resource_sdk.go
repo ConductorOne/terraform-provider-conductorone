@@ -120,6 +120,10 @@ func (r *IntegrationRampResourceModel) ToDeleteSDKType() *shared.ConnectorServic
 }
 
 func (r *IntegrationRampResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationRampResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

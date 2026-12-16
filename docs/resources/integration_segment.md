@@ -43,3 +43,22 @@ resource "conductorone_integration_segment" "segment" {
 - `deleted_at` (String) The time this integration was deleted.
 - `id` (String) The ID of this integration.
 - `updated_at` (String) The time this integration was last updated.
+
+## Import
+
+Use the application ID and connector ID to import an existing integration. Credentials stay unset in imported state. If you set them in Terraform configuration, applying the configuration sends them to ConductorOne.
+
+Terraform 1.5 and later support an import block.
+
+```terraform
+import {
+  to = conductorone_integration_segment.segment
+  id = jsonencode({ app_id = "APP_ID", id = "CONNECTOR_ID" })
+}
+```
+
+You can also import from the command line.
+
+```shell
+terraform import conductorone_integration_segment.segment '{"app_id":"APP_ID","id":"CONNECTOR_ID"}'
+```

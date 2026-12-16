@@ -138,6 +138,10 @@ func (r *IntegrationBroadcomSacResourceModel) ToDeleteSDKType() *shared.Connecto
 }
 
 func (r *IntegrationBroadcomSacResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationBroadcomSacResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +180,13 @@ func (r *IntegrationBroadcomSacResourceModel) RefreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["username"]; ok {
+				if _, ok := configValues["username"]; ok || importing {
 					if val, ok := getStringValue(values, "username"); ok {
 						r.Username = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["tenant"]; ok {
+				if _, ok := configValues["tenant"]; ok || importing {
 					if val, ok := getStringValue(values, "tenant"); ok {
 						r.Tenant = types.StringValue(val)
 					}

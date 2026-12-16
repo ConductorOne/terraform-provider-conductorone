@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -138,6 +139,10 @@ func (r *IntegrationOktaCiamResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationOktaCiamResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationOktaCiamResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +181,14 @@ func (r *IntegrationOktaCiamResourceModel) RefreshFromGetResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["okta_ciam_domain"]; ok {
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["okta_ciam_domain"]; ok || importing {
 					if val, ok := getStringValue(values, "okta_ciam_domain"); ok {
 						r.OktaCiamDomain = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["okta_ciam_email_domains"]; ok {
+				if _, ok := configValues["okta_ciam_email_domains"]; ok || importing {
 					if val, ok := getStringValue(values, "okta_ciam_email_domains"); ok {
 						r.OktaCiamEmailDomains = types.StringValue(val)
 					}
@@ -232,6 +238,7 @@ func (r *IntegrationOktaCiamResourceModel) RefreshFromCreateResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["okta_ciam_domain"]; ok {
 					if val, ok := getStringValue(values, "okta_ciam_domain"); ok {
 						r.OktaCiamDomain = types.StringValue(val)
@@ -247,4 +254,20 @@ func (r *IntegrationOktaCiamResourceModel) RefreshFromCreateResponse(resp *share
 			}
 		}
 	}
+}
+
+func (r *IntegrationOktaCiamResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"okta_ciam_domain":        "domain",
+		"okta_ciam_email_domains": "email-domains",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

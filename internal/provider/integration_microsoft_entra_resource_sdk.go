@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -172,6 +173,10 @@ func (r *IntegrationMicrosoftEntraResourceModel) ToDeleteSDKType() *shared.Conne
 }
 
 func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationMicrosoftEntraResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -210,145 +215,120 @@ func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromGetResponse(resp *sh
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "entra_group_oauth" {
+					if groupName == "entra_group_oauth" || groupName == "entra-group-oauth" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["entra_tenant_id"] = types.StringType
+						attributeValues["entra_tenant_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "entra_tenant_id"); ok {
-							attributeTypes["entra_tenant_id"] = types.StringType
 							attributeValues["entra_tenant_id"] = types.StringValue(val)
 						}
-						if _, ok := configValues["entra_skip_ad_groups"]; ok {
+						attributeTypes["entra_skip_ad_groups"] = types.BoolType
+						attributeValues["entra_skip_ad_groups"] = types.BoolNull()
+						if _, ok := configValues["entra_skip_ad_groups"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_skip_ad_groups"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_skip_ad_groups"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_skip_ad_groups"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_skip_ad_groups"] = types.BoolType
-							attributeValues["entra_skip_ad_groups"] = types.BoolNull()
 						}
-
+						attributeTypes["entra_graph_domain"] = types.StringType
+						attributeValues["entra_graph_domain"] = types.StringNull()
 						if val, ok := getStringValue(values, "entra_graph_domain"); ok {
-							attributeTypes["entra_graph_domain"] = types.StringType
 							attributeValues["entra_graph_domain"] = types.StringValue(val)
 						}
-						if _, ok := configValues["entra_sign_in_activity"]; ok {
+						attributeTypes["entra_sign_in_activity"] = types.BoolType
+						attributeValues["entra_sign_in_activity"] = types.BoolNull()
+						if _, ok := configValues["entra_sign_in_activity"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_sign_in_activity"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_sign_in_activity"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_sign_in_activity"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_sign_in_activity"] = types.BoolType
-							attributeValues["entra_sign_in_activity"] = types.BoolNull()
 						}
-						if _, ok := configValues["entra_schedule_scim_provisioning"]; ok {
+						attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
+						attributeValues["entra_schedule_scim_provisioning"] = types.BoolNull()
+						if _, ok := configValues["entra_schedule_scim_provisioning"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_schedule_scim_provisioning"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_schedule_scim_provisioning"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
-							attributeValues["entra_schedule_scim_provisioning"] = types.BoolNull()
 						}
-						if _, ok := configValues["entra_disable_audit_log_feed"]; ok {
+						attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
+						attributeValues["entra_disable_audit_log_feed"] = types.BoolNull()
+						if _, ok := configValues["entra_disable_audit_log_feed"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_disable_audit_log_feed"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_disable_audit_log_feed"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
-							attributeValues["entra_disable_audit_log_feed"] = types.BoolNull()
 						}
 						r.EntraGroupOauth = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "entra_group_client_secret" {
+					if groupName == "entra_group_client_secret" || groupName == "entra-group-client-secret" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["entra_tenant_id"] = types.StringType
+						attributeValues["entra_tenant_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "entra_tenant_id"); ok {
-							attributeTypes["entra_tenant_id"] = types.StringType
 							attributeValues["entra_tenant_id"] = types.StringValue(val)
 						}
-
+						attributeTypes["entra_client_id"] = types.StringType
+						attributeValues["entra_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "entra_client_id"); ok {
-							attributeTypes["entra_client_id"] = types.StringType
 							attributeValues["entra_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["entra_client_secret"] = types.StringType
+						attributeValues["entra_client_secret"] = types.StringNull()
 						if sv, ok := configValues["entra_client_secret"].(string); ok {
 							attributeValues["entra_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["entra_client_secret"] = types.StringNull()
 						}
-						if _, ok := configValues["entra_skip_ad_groups"]; ok {
+						attributeTypes["entra_skip_ad_groups"] = types.BoolType
+						attributeValues["entra_skip_ad_groups"] = types.BoolNull()
+						if _, ok := configValues["entra_skip_ad_groups"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_skip_ad_groups"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_skip_ad_groups"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_skip_ad_groups"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_skip_ad_groups"] = types.BoolType
-							attributeValues["entra_skip_ad_groups"] = types.BoolNull()
 						}
-
+						attributeTypes["entra_graph_domain"] = types.StringType
+						attributeValues["entra_graph_domain"] = types.StringNull()
 						if val, ok := getStringValue(values, "entra_graph_domain"); ok {
-							attributeTypes["entra_graph_domain"] = types.StringType
 							attributeValues["entra_graph_domain"] = types.StringValue(val)
 						}
-						if _, ok := configValues["entra_sign_in_activity"]; ok {
+						attributeTypes["entra_sign_in_activity"] = types.BoolType
+						attributeValues["entra_sign_in_activity"] = types.BoolNull()
+						if _, ok := configValues["entra_sign_in_activity"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_sign_in_activity"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_sign_in_activity"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_sign_in_activity"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_sign_in_activity"] = types.BoolType
-							attributeValues["entra_sign_in_activity"] = types.BoolNull()
 						}
-						if _, ok := configValues["entra_schedule_scim_provisioning"]; ok {
+						attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
+						attributeValues["entra_schedule_scim_provisioning"] = types.BoolNull()
+						if _, ok := configValues["entra_schedule_scim_provisioning"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_schedule_scim_provisioning"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_schedule_scim_provisioning"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
-							attributeValues["entra_schedule_scim_provisioning"] = types.BoolNull()
 						}
-						if _, ok := configValues["entra_disable_audit_log_feed"]; ok {
+						attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
+						attributeValues["entra_disable_audit_log_feed"] = types.BoolNull()
+						if _, ok := configValues["entra_disable_audit_log_feed"]; ok || importing {
 							if val, ok := getStringValue(values, "entra_disable_audit_log_feed"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_disable_audit_log_feed"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
-							attributeValues["entra_disable_audit_log_feed"] = types.BoolNull()
 						}
 						r.EntraGroupClientSecret = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -398,145 +378,120 @@ func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromCreateResponse(resp 
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "entra_group_oauth" {
+					if groupName == "entra_group_oauth" || groupName == "entra-group-oauth" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["entra_tenant_id"] = types.StringType
+						attributeValues["entra_tenant_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "entra_tenant_id"); ok {
-							attributeTypes["entra_tenant_id"] = types.StringType
 							attributeValues["entra_tenant_id"] = types.StringValue(val)
 						}
+						attributeTypes["entra_skip_ad_groups"] = types.BoolType
+						attributeValues["entra_skip_ad_groups"] = types.BoolNull()
 						if _, ok := configValues["entra_skip_ad_groups"]; ok {
 							if val, ok := getStringValue(values, "entra_skip_ad_groups"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_skip_ad_groups"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_skip_ad_groups"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_skip_ad_groups"] = types.BoolType
-							attributeValues["entra_skip_ad_groups"] = types.BoolNull()
 						}
-
+						attributeTypes["entra_graph_domain"] = types.StringType
+						attributeValues["entra_graph_domain"] = types.StringNull()
 						if val, ok := getStringValue(values, "entra_graph_domain"); ok {
-							attributeTypes["entra_graph_domain"] = types.StringType
 							attributeValues["entra_graph_domain"] = types.StringValue(val)
 						}
+						attributeTypes["entra_sign_in_activity"] = types.BoolType
+						attributeValues["entra_sign_in_activity"] = types.BoolNull()
 						if _, ok := configValues["entra_sign_in_activity"]; ok {
 							if val, ok := getStringValue(values, "entra_sign_in_activity"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_sign_in_activity"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_sign_in_activity"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_sign_in_activity"] = types.BoolType
-							attributeValues["entra_sign_in_activity"] = types.BoolNull()
 						}
+						attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
+						attributeValues["entra_schedule_scim_provisioning"] = types.BoolNull()
 						if _, ok := configValues["entra_schedule_scim_provisioning"]; ok {
 							if val, ok := getStringValue(values, "entra_schedule_scim_provisioning"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_schedule_scim_provisioning"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
-							attributeValues["entra_schedule_scim_provisioning"] = types.BoolNull()
 						}
+						attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
+						attributeValues["entra_disable_audit_log_feed"] = types.BoolNull()
 						if _, ok := configValues["entra_disable_audit_log_feed"]; ok {
 							if val, ok := getStringValue(values, "entra_disable_audit_log_feed"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_disable_audit_log_feed"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
-							attributeValues["entra_disable_audit_log_feed"] = types.BoolNull()
 						}
 						r.EntraGroupOauth = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "entra_group_client_secret" {
+					if groupName == "entra_group_client_secret" || groupName == "entra-group-client-secret" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["entra_tenant_id"] = types.StringType
+						attributeValues["entra_tenant_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "entra_tenant_id"); ok {
-							attributeTypes["entra_tenant_id"] = types.StringType
 							attributeValues["entra_tenant_id"] = types.StringValue(val)
 						}
-
+						attributeTypes["entra_client_id"] = types.StringType
+						attributeValues["entra_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "entra_client_id"); ok {
-							attributeTypes["entra_client_id"] = types.StringType
 							attributeValues["entra_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["entra_client_secret"] = types.StringType
+						attributeValues["entra_client_secret"] = types.StringNull()
 						if sv, ok := configValues["entra_client_secret"].(string); ok {
 							attributeValues["entra_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["entra_client_secret"] = types.StringNull()
 						}
+						attributeTypes["entra_skip_ad_groups"] = types.BoolType
+						attributeValues["entra_skip_ad_groups"] = types.BoolNull()
 						if _, ok := configValues["entra_skip_ad_groups"]; ok {
 							if val, ok := getStringValue(values, "entra_skip_ad_groups"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_skip_ad_groups"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_skip_ad_groups"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_skip_ad_groups"] = types.BoolType
-							attributeValues["entra_skip_ad_groups"] = types.BoolNull()
 						}
-
+						attributeTypes["entra_graph_domain"] = types.StringType
+						attributeValues["entra_graph_domain"] = types.StringNull()
 						if val, ok := getStringValue(values, "entra_graph_domain"); ok {
-							attributeTypes["entra_graph_domain"] = types.StringType
 							attributeValues["entra_graph_domain"] = types.StringValue(val)
 						}
+						attributeTypes["entra_sign_in_activity"] = types.BoolType
+						attributeValues["entra_sign_in_activity"] = types.BoolNull()
 						if _, ok := configValues["entra_sign_in_activity"]; ok {
 							if val, ok := getStringValue(values, "entra_sign_in_activity"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_sign_in_activity"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_sign_in_activity"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_sign_in_activity"] = types.BoolType
-							attributeValues["entra_sign_in_activity"] = types.BoolNull()
 						}
+						attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
+						attributeValues["entra_schedule_scim_provisioning"] = types.BoolNull()
 						if _, ok := configValues["entra_schedule_scim_provisioning"]; ok {
 							if val, ok := getStringValue(values, "entra_schedule_scim_provisioning"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_schedule_scim_provisioning"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_schedule_scim_provisioning"] = types.BoolType
-							attributeValues["entra_schedule_scim_provisioning"] = types.BoolNull()
 						}
+						attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
+						attributeValues["entra_disable_audit_log_feed"] = types.BoolNull()
 						if _, ok := configValues["entra_disable_audit_log_feed"]; ok {
 							if val, ok := getStringValue(values, "entra_disable_audit_log_feed"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["entra_disable_audit_log_feed"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["entra_disable_audit_log_feed"] = types.BoolType
-							attributeValues["entra_disable_audit_log_feed"] = types.BoolNull()
 						}
 						r.EntraGroupClientSecret = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -545,4 +500,25 @@ func (r *IntegrationMicrosoftEntraResourceModel) RefreshFromCreateResponse(resp 
 			}
 		}
 	}
+}
+
+func (r *IntegrationMicrosoftEntraResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"entra_client_id":                  "entra-client-id",
+		"entra_disable_audit_log_feed":     "disable-audit-log-feed",
+		"entra_graph_domain":               "graph-domain",
+		"entra_schedule_scim_provisioning": "schedule-scim-provisioning",
+		"entra_sign_in_activity":           "sign-in-activity",
+		"entra_skip_ad_groups":             "skip-ad-groups",
+		"entra_tenant_id":                  "entra-tenant-id",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

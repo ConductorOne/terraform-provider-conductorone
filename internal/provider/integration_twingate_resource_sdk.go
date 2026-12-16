@@ -132,6 +132,10 @@ func (r *IntegrationTwingateResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationTwingateResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationTwingateResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -171,7 +175,7 @@ func (r *IntegrationTwingateResourceModel) RefreshFromGetResponse(resp *shared.C
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if _, ok := configValues["twingate_domain"]; ok {
+				if _, ok := configValues["twingate_domain"]; ok || importing {
 					if val, ok := getStringValue(values, "twingate_domain"); ok {
 						r.TwingateDomain = types.StringValue(val)
 					}

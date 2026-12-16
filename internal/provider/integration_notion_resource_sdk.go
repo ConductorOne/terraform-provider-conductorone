@@ -126,6 +126,10 @@ func (r *IntegrationNotionResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationNotionResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationNotionResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

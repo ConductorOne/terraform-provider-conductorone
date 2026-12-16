@@ -144,6 +144,10 @@ func (r *IntegrationSumoLogicResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationSumoLogicResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSumoLogicResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -182,19 +186,19 @@ func (r *IntegrationSumoLogicResourceModel) RefreshFromGetResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["api-access-id"]; ok {
+				if _, ok := configValues["api-access-id"]; ok || importing {
 					if val, ok := getStringValue(values, "api-access-id"); ok {
 						r.ApiAccessId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["api-base-url"]; ok {
+				if _, ok := configValues["api-base-url"]; ok || importing {
 					if val, ok := getStringValue(values, "api-base-url"); ok {
 						r.ApiBaseUrl = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["include-service-accounts"]; ok {
+				if _, ok := configValues["include-service-accounts"]; ok || importing {
 					if val, ok := getStringValue(values, "include-service-accounts"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

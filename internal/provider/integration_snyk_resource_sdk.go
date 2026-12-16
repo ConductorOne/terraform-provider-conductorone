@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"strings"
 	"time"
@@ -147,6 +148,10 @@ func (r *IntegrationSnykResourceModel) ToDeleteSDKType() *shared.ConnectorServic
 }
 
 func (r *IntegrationSnykResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSnykResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -185,14 +190,15 @@ func (r *IntegrationSnykResourceModel) RefreshFromGetResponse(resp *shared.Conne
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
-				if _, ok := configValues["snyk_group_id"]; ok {
+				if _, ok := configValues["snyk_group_id"]; ok || importing {
 					if val, ok := getStringValue(values, "snyk_group_id"); ok {
 						r.SnykGroupId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["snyk_org_ids"]; ok {
+				if _, ok := configValues["snyk_org_ids"]; ok || importing {
 					if val, ok := getStringValue(values, "snyk_org_ids"); ok {
 						var valLists []types.String
 						tmpList := strings.Split(val, ",")
@@ -206,7 +212,7 @@ func (r *IntegrationSnykResourceModel) RefreshFromGetResponse(resp *shared.Conne
 					}
 				}
 
-				if _, ok := configValues["snyk_hostname"]; ok {
+				if _, ok := configValues["snyk_hostname"]; ok || importing {
 					if val, ok := getStringValue(values, "snyk_hostname"); ok {
 						r.SnykHostname = types.StringValue(val)
 					}
@@ -256,6 +262,7 @@ func (r *IntegrationSnykResourceModel) RefreshFromCreateResponse(resp *shared.Co
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
 				if _, ok := configValues["snyk_group_id"]; ok {
 					if val, ok := getStringValue(values, "snyk_group_id"); ok {
@@ -286,4 +293,21 @@ func (r *IntegrationSnykResourceModel) RefreshFromCreateResponse(resp *shared.Co
 			}
 		}
 	}
+}
+
+func (r *IntegrationSnykResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"snyk_group_id": "group-id",
+		"snyk_hostname": "hostname",
+		"snyk_org_ids":  "org-ids",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

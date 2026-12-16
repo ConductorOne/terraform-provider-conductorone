@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -144,6 +145,10 @@ func (r *IntegrationGalileoFtResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationGalileoFtResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGalileoFtResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -182,19 +187,20 @@ func (r *IntegrationGalileoFtResourceModel) RefreshFromGetResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["galileoft_provider_id"]; ok {
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["galileoft_provider_id"]; ok || importing {
 					if val, ok := getStringValue(values, "galileoft_provider_id"); ok {
 						r.GalileoftProviderId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["galileoft_api_login"]; ok {
+				if _, ok := configValues["galileoft_api_login"]; ok || importing {
 					if val, ok := getStringValue(values, "galileoft_api_login"); ok {
 						r.GalileoftApiLogin = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["galileoft_hostname"]; ok {
+				if _, ok := configValues["galileoft_hostname"]; ok || importing {
 					if val, ok := getStringValue(values, "galileoft_hostname"); ok {
 						r.GalileoftHostname = types.StringValue(val)
 					}
@@ -244,6 +250,7 @@ func (r *IntegrationGalileoFtResourceModel) RefreshFromCreateResponse(resp *shar
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["galileoft_provider_id"]; ok {
 					if val, ok := getStringValue(values, "galileoft_provider_id"); ok {
 						r.GalileoftProviderId = types.StringValue(val)
@@ -265,4 +272,21 @@ func (r *IntegrationGalileoFtResourceModel) RefreshFromCreateResponse(resp *shar
 			}
 		}
 	}
+}
+
+func (r *IntegrationGalileoFtResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"galileoft_api_login":   "api-login",
+		"galileoft_hostname":    "hostname",
+		"galileoft_provider_id": "provider-id",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

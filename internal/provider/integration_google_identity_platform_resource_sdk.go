@@ -138,6 +138,10 @@ func (r *IntegrationGoogleIdentityPlatformResourceModel) ToDeleteSDKType() *shar
 }
 
 func (r *IntegrationGoogleIdentityPlatformResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGoogleIdentityPlatformResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +180,13 @@ func (r *IntegrationGoogleIdentityPlatformResourceModel) RefreshFromGetResponse(
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["project_id"]; ok {
+				if _, ok := configValues["project_id"]; ok || importing {
 					if val, ok := getStringValue(values, "project_id"); ok {
 						r.ProjectId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["tenant_id"]; ok {
+				if _, ok := configValues["tenant_id"]; ok || importing {
 					if val, ok := getStringValue(values, "tenant_id"); ok {
 						r.TenantId = types.StringValue(val)
 					}

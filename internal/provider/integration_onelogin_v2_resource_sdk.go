@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -138,6 +139,10 @@ func (r *IntegrationOneloginV2ResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationOneloginV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationOneloginV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -176,13 +181,14 @@ func (r *IntegrationOneloginV2ResourceModel) RefreshFromGetResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["onelogin_domain"]; ok {
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["onelogin_domain"]; ok || importing {
 					if val, ok := getStringValue(values, "onelogin_domain"); ok {
 						r.OneloginDomain = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["oauth_client_cred_grant_client_id"]; ok {
+				if _, ok := configValues["oauth_client_cred_grant_client_id"]; ok || importing {
 					if val, ok := getStringValue(values, "oauth_client_cred_grant_client_id"); ok {
 						r.OauthClientCredGrantClientId = types.StringValue(val)
 					}
@@ -232,6 +238,7 @@ func (r *IntegrationOneloginV2ResourceModel) RefreshFromCreateResponse(resp *sha
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if _, ok := configValues["onelogin_domain"]; ok {
 					if val, ok := getStringValue(values, "onelogin_domain"); ok {
 						r.OneloginDomain = types.StringValue(val)
@@ -247,4 +254,20 @@ func (r *IntegrationOneloginV2ResourceModel) RefreshFromCreateResponse(resp *sha
 			}
 		}
 	}
+}
+
+func (r *IntegrationOneloginV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"oauth_client_cred_grant_client_id": "onelogin-client-id",
+		"onelogin_domain":                   "subdomain",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -172,6 +173,10 @@ func (r *IntegrationCloudflareV2ResourceModel) ToDeleteSDKType() *shared.Connect
 }
 
 func (r *IntegrationCloudflareV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationCloudflareV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -210,46 +215,43 @@ func (r *IntegrationCloudflareV2ResourceModel) RefreshFromGetResponse(resp *shar
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "group_account_id" {
+					if groupName == "group_account_id" || groupName == "api-token-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["account_id_v2"] = types.StringType
+						attributeValues["account_id_v2"] = types.StringNull()
 						if val, ok := getStringValue(values, "account_id_v2"); ok {
-							attributeTypes["account_id_v2"] = types.StringType
 							attributeValues["account_id_v2"] = types.StringValue(val)
 						}
-
 						attributeTypes["api_token"] = types.StringType
+						attributeValues["api_token"] = types.StringNull()
 						if sv, ok := configValues["api_token"].(string); ok {
 							attributeValues["api_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["api_token"] = types.StringNull()
 						}
 						r.GroupAccountId = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "group_email" {
+					if groupName == "group_email" || groupName == "api-key-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["account_id_v2"] = types.StringType
+						attributeValues["account_id_v2"] = types.StringNull()
 						if val, ok := getStringValue(values, "account_id_v2"); ok {
-							attributeTypes["account_id_v2"] = types.StringType
 							attributeValues["account_id_v2"] = types.StringValue(val)
 						}
-
+						attributeTypes["email"] = types.StringType
+						attributeValues["email"] = types.StringNull()
 						if val, ok := getStringValue(values, "email"); ok {
-							attributeTypes["email"] = types.StringType
 							attributeValues["email"] = types.StringValue(val)
 						}
-
 						attributeTypes["api_key_v2"] = types.StringType
+						attributeValues["api_key_v2"] = types.StringNull()
 						if sv, ok := configValues["api_key_v2"].(string); ok {
 							attributeValues["api_key_v2"] = types.StringValue(sv)
-						} else {
-							attributeValues["api_key_v2"] = types.StringNull()
 						}
 						r.GroupEmail = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -299,46 +301,43 @@ func (r *IntegrationCloudflareV2ResourceModel) RefreshFromCreateResponse(resp *s
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "group_account_id" {
+					if groupName == "group_account_id" || groupName == "api-token-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["account_id_v2"] = types.StringType
+						attributeValues["account_id_v2"] = types.StringNull()
 						if val, ok := getStringValue(values, "account_id_v2"); ok {
-							attributeTypes["account_id_v2"] = types.StringType
 							attributeValues["account_id_v2"] = types.StringValue(val)
 						}
-
 						attributeTypes["api_token"] = types.StringType
+						attributeValues["api_token"] = types.StringNull()
 						if sv, ok := configValues["api_token"].(string); ok {
 							attributeValues["api_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["api_token"] = types.StringNull()
 						}
 						r.GroupAccountId = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "group_email" {
+					if groupName == "group_email" || groupName == "api-key-group" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["account_id_v2"] = types.StringType
+						attributeValues["account_id_v2"] = types.StringNull()
 						if val, ok := getStringValue(values, "account_id_v2"); ok {
-							attributeTypes["account_id_v2"] = types.StringType
 							attributeValues["account_id_v2"] = types.StringValue(val)
 						}
-
+						attributeTypes["email"] = types.StringType
+						attributeValues["email"] = types.StringNull()
 						if val, ok := getStringValue(values, "email"); ok {
-							attributeTypes["email"] = types.StringType
 							attributeValues["email"] = types.StringValue(val)
 						}
-
 						attributeTypes["api_key_v2"] = types.StringType
+						attributeValues["api_key_v2"] = types.StringNull()
 						if sv, ok := configValues["api_key_v2"].(string); ok {
 							attributeValues["api_key_v2"] = types.StringValue(sv)
-						} else {
-							attributeValues["api_key_v2"] = types.StringNull()
 						}
 						r.GroupEmail = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -347,4 +346,20 @@ func (r *IntegrationCloudflareV2ResourceModel) RefreshFromCreateResponse(resp *s
 			}
 		}
 	}
+}
+
+func (r *IntegrationCloudflareV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"account_id_v2": "account-id",
+		"email":         "email-id",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

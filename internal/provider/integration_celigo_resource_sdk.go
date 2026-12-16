@@ -132,6 +132,10 @@ func (r *IntegrationCeligoResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationCeligoResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationCeligoResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,7 +174,7 @@ func (r *IntegrationCeligoResourceModel) RefreshFromGetResponse(resp *shared.Con
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["celigo_region"]; ok {
+				if _, ok := configValues["celigo_region"]; ok || importing {
 					if val, ok := getStringValue(values, "celigo_region"); ok {
 						r.CeligoRegion = types.StringValue(val)
 					}

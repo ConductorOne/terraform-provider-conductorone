@@ -156,6 +156,10 @@ func (r *IntegrationOracleCloudInfrastructureResourceModel) ToDeleteSDKType() *s
 }
 
 func (r *IntegrationOracleCloudInfrastructureResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationOracleCloudInfrastructureResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -194,25 +198,25 @@ func (r *IntegrationOracleCloudInfrastructureResourceModel) RefreshFromGetRespon
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["tenancy-ocid"]; ok {
+				if _, ok := configValues["tenancy-ocid"]; ok || importing {
 					if val, ok := getStringValue(values, "tenancy-ocid"); ok {
 						r.TenancyOcid = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["user-ocid"]; ok {
+				if _, ok := configValues["user-ocid"]; ok || importing {
 					if val, ok := getStringValue(values, "user-ocid"); ok {
 						r.UserOcid = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["region"]; ok {
+				if _, ok := configValues["region"]; ok || importing {
 					if val, ok := getStringValue(values, "region"); ok {
 						r.Region = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["sync-secrets"]; ok {
+				if _, ok := configValues["sync-secrets"]; ok || importing {
 					if val, ok := getStringValue(values, "sync-secrets"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {

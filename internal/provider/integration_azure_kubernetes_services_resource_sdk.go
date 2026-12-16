@@ -156,6 +156,10 @@ func (r *IntegrationAzureKubernetesServicesResourceModel) ToDeleteSDKType() *sha
 }
 
 func (r *IntegrationAzureKubernetesServicesResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationAzureKubernetesServicesResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -194,31 +198,31 @@ func (r *IntegrationAzureKubernetesServicesResourceModel) RefreshFromGetResponse
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if _, ok := configValues["subscription-id"]; ok {
+				if _, ok := configValues["subscription-id"]; ok || importing {
 					if val, ok := getStringValue(values, "subscription-id"); ok {
 						r.SubscriptionId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["resource-group-name"]; ok {
+				if _, ok := configValues["resource-group-name"]; ok || importing {
 					if val, ok := getStringValue(values, "resource-group-name"); ok {
 						r.ResourceGroupName = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["cluster-name"]; ok {
+				if _, ok := configValues["cluster-name"]; ok || importing {
 					if val, ok := getStringValue(values, "cluster-name"); ok {
 						r.ClusterName = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["tenant-id"]; ok {
+				if _, ok := configValues["tenant-id"]; ok || importing {
 					if val, ok := getStringValue(values, "tenant-id"); ok {
 						r.TenantId = types.StringValue(val)
 					}
 				}
 
-				if _, ok := configValues["sp-client-id"]; ok {
+				if _, ok := configValues["sp-client-id"]; ok || importing {
 					if val, ok := getStringValue(values, "sp-client-id"); ok {
 						r.SpClientId = types.StringValue(val)
 					}

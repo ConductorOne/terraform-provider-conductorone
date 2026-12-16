@@ -132,6 +132,10 @@ func (r *IntegrationTenableVmResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationTenableVmResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationTenableVmResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
