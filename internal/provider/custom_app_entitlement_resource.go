@@ -1712,11 +1712,12 @@ func (r *CustomAppEntitlementResource) Read(ctx context.Context, req resource.Re
 		return
 	}
 	resp.Diagnostics.Append(data.RefreshFromSharedGetAppEntitlementResponse(ctx, res.GetAppEntitlementResponse)...)
-	syncCustomEntitlementPolicyAliases(data)
 
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	syncCustomEntitlementPolicyAliases(data)
 
 	if !data.DeletedAt.IsNull() {
 		resp.State.RemoveResource(ctx)
