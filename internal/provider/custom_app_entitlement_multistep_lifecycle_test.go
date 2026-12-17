@@ -43,7 +43,7 @@ func (f *multiStepEntitlementAPI) ServeHTTP(w http.ResponseWriter, r *http.Reque
 	const item = collection + "/" + id
 
 	switch {
-	case r.URL.Path == collection && r.Method == http.MethodPost,
+	case r.URL.Path == collection && r.Method == http.MethodPost && f.entitlement == nil,
 		r.URL.Path == item && r.Method == http.MethodPost && f.entitlement != nil:
 		var body map[string]any
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -95,6 +95,10 @@ func (f *multiStepEntitlementAPI) ServeHTTP(w http.ResponseWriter, r *http.Reque
 }
 
 func TestAccCustomAppEntitlementMultiStepLifecycle(t *testing.T) {
+	const identity = `
+  app_resource_id      = "fixture-resource"
+  app_resource_type_id = "fixture-type"
+`
 	for _, tc := range []struct {
 		attribute   string
 		policyField string
@@ -104,14 +108,33 @@ func TestAccCustomAppEntitlementMultiStepLifecycle(t *testing.T) {
 		{"provisioner_policy", "provisionerPolicy"},
 	} {
 		t.Run(tc.attribute, func(t *testing.T) {
-			testCustomAppEntitlementMultiStepLifecycle(t, tc.attribute, tc.policyField)
+			testAppEntitlementMultiStepLifecycle(t, "conductorone_custom_app_entitlement", identity, tc.attribute,
+				&multiStepEntitlementAPI{policyField: tc.policyField})
 		})
 	}
 }
 
-func testCustomAppEntitlementMultiStepLifecycle(t *testing.T, attribute, policyField string) {
+func TestAccAdoptedAppEntitlementMultiStepLifecycle(t *testing.T) {
+	const identity = `  id = "fixture-entitlement"`
+	for _, tc := range []struct {
+		attribute   string
+		policyField string
+	}{
+		{"deprovisioner_policy", "deprovisionerPolicy"},
+		{"provision_policy", "provisionerPolicy"},
+	} {
+		t.Run(tc.attribute, func(t *testing.T) {
+			testAppEntitlementMultiStepLifecycle(t, "conductorone_app_entitlement", identity, tc.attribute, &multiStepEntitlementAPI{
+				policyField: tc.policyField,
+				entitlement: map[string]any{"id": "fixture-entitlement", "appId": "fixture-app"},
+			})
+		})
+	}
+}
+
+func testAppEntitlementMultiStepLifecycle(t *testing.T, resourceName, identity, attribute string, api *multiStepEntitlementAPI) {
 	t.Helper()
-	server := httptest.NewServer(&multiStepEntitlementAPI{policyField: policyField})
+	server := httptest.NewServer(api)
 	t.Cleanup(server.Close)
 	client := sdk.New(sdk.WithServerURL(server.URL), sdk.WithClient(server.Client()),
 		sdk.WithSecurity(shared.Security{BearerAuth: "fixture-token"}))
@@ -120,15 +143,13 @@ func testCustomAppEntitlementMultiStepLifecycle(t *testing.T, attribute, policyF
 		client:               client,
 	}
 
-	const address = "conductorone_custom_app_entitlement.test"
 	const config = `
-resource "conductorone_custom_app_entitlement" "test" {
-  app_id               = "fixture-app"
-  app_resource_id      = "fixture-resource"
-  app_resource_type_id = "fixture-type"
-  display_name         = "Fixture"
-  description          = "Fixture"
-  slug                 = "fixture"
+resource %q "test" {
+  app_id       = "fixture-app"
+  display_name = "Fixture"
+  description  = "Fixture"
+  slug         = "fixture"
+%s
 
   %s = {
     multi_step = jsonencode({
@@ -150,6 +171,7 @@ resource "conductorone_custom_app_entitlement" "test" {
   }
 }
 `
+	address := resourceName + ".test"
 	updateChecks := noDriftAfterApply(t)
 	updateChecks.PreApply = []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)}
 	tfresource.Test(t, tfresource.TestCase{
@@ -158,11 +180,11 @@ resource "conductorone_custom_app_entitlement" "test" {
 		},
 		Steps: []tfresource.TestStep{
 			{
-				Config:           fmt.Sprintf(config, attribute, "Revoke remaining credentials"),
+				Config:           fmt.Sprintf(config, resourceName, identity, attribute, "Revoke remaining credentials"),
 				ConfigPlanChecks: noDriftAfterApply(t),
 			},
 			{
-				Config:           fmt.Sprintf(config, attribute, "Revoke and rotate remaining credentials"),
+				Config:           fmt.Sprintf(config, resourceName, identity, attribute, "Revoke and rotate remaining credentials"),
 				ConfigPlanChecks: updateChecks,
 			},
 		},
