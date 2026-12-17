@@ -22,7 +22,7 @@ terraform {
   required_providers {
     conductorone = {
       source  = "conductorone/conductorone"
-      version = "1.10.2"
+      version = "1.11.0"
     }
   }
 }
@@ -46,6 +46,55 @@ provider "conductorone" {
 - `server_url` (String) Server URL (defaults to `https://{tenant_domain}.conductor.one`). Can also be set via `CONDUCTORONE_SERVER_URL` env var.
 - `tenant_domain` (String) Tenant domain (derived from `client_id` if not provided). Can also be set via `CONDUCTORONE_TENANT_DOMAIN` env var.
 
+## Changelog
+
+### 1.11.0
+
+#### Import existing integrations
+
+All 149 integration resource types support import. Use the ConductorOne application ID as `app_id` and the connector ID as `id`. The first refresh loads connector settings into state. Credentials remain unset after import. If you configure credentials in Terraform, applying that configuration sends them to ConductorOne. [Integration import changes](https://github.com/ConductorOne/terraform-provider-conductorone/pull/289)
+
+Terraform 1.5 and later support an import block. Define the matching integration resource in your configuration and import into its address.
+
+```terraform
+import {
+  to = conductorone_integration_okta.okta
+  id = jsonencode({ app_id = "APP_ID", id = "CONNECTOR_ID" })
+}
+```
+
+You can also import from the command line.
+
+```shell
+terraform import conductorone_integration_okta.okta '{"app_id":"APP_ID","id":"CONNECTOR_ID"}'
+```
+
+Run `terraform plan` after importing to review any differences between your configuration and the existing integration before applying.
+
+#### Read connector settings consistently
+
+Integration refresh accepts both ConductorOne and Baton names for connector fields and authentication groups. If the API returns both names, the provider uses the value under the Terraform schema name. Missing optional fields inside a group can remain unset in state. This fixes refresh and plan issues when connector responses use alternate names, including Cloudflare and GitHub v2 settings. [Connector refresh changes](https://github.com/ConductorOne/terraform-provider-conductorone/pull/289)
+
+#### Clear access review template signature settings
+
+Remove `signature_config` from an existing `conductorone_access_review_template`, or set it to `null`, to clear the saved e-signature settings on apply. Terraform now plans the removal, and the provider includes it in the API update mask when prior state contains the block. Updates to templates that never set a signature configuration continue to omit that field from the mask. [Signature configuration fix](https://github.com/ConductorOne/terraform-provider-conductorone/pull/280)
+
+If e-signature was disabled after a template saved a signature configuration, the API can return HTTP 403 when you try to clear it. When upgrading from v1.4.3, use `signature_config` in place of `review_signature_config` in your configuration.
+
+#### Read custom user profile fields
+
+The `conductorone_user` and `conductorone_users` data sources populate `profile` with the fields returned by ConductorOne. Nested user profiles on owner resources and data sources use the same representation. See [User profile values](#user-profile-values) for the upgrade details. [Provider refresh](https://github.com/ConductorOne/terraform-provider-conductorone/pull/292)
+
+#### Auto-submit pending access-review decisions
+
+Set `auto_submit_pending_on_close = true` on a `conductorone_access_review_template` to submit pending reviewer decisions when campaigns from that template close. The option requires complete reviewer tracking and is incompatible with `signature_config.require_signature = true`. [Provider refresh](https://github.com/ConductorOne/terraform-provider-conductorone/pull/292)
+
+#### Keep access profile references stable
+
+In-place metadata edits to a `conductorone_access_profile`, such as changing its description, keep the existing ID known during planning. Visibility bindings that reference the profile can stay in place when their own configuration is unchanged. [Access profile identity fix](https://github.com/ConductorOne/terraform-provider-conductorone/pull/275)
+
+For earlier versions, see the [provider release history](https://github.com/ConductorOne/terraform-provider-conductorone/releases) and the breaking changes below.
+
 ## Limitations
 
 ### Secrets and Terraform state
@@ -63,6 +112,18 @@ to inject secrets using something like the [vault provider](https://registry.ter
 
 
 ## Breaking changes
+
+### 1.11.0
+
+#### User profile values
+
+`profile` changes from an empty object schema to a map of JSON-encoded strings. Update typed module inputs or outputs that expect an object, and decode each field you read. For example, use the following expression when the profile has a `department` field.
+
+```terraform
+try(jsondecode(data.conductorone_user.example.profile["department"]), null)
+```
+
+Each value is encoded separately, so a field can contain a string, number, boolean, list, or object. [Provider refresh](https://github.com/ConductorOne/terraform-provider-conductorone/pull/292)
 
 ### 1.5.0
 
