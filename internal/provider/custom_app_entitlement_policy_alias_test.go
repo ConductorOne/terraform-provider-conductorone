@@ -40,7 +40,7 @@ func TestCustomEntitlementPolicyAliasRefreshAndWrite(t *testing.T) {
 	if diags.HasError() {
 		t.Fatal(diags)
 	}
-	syncCustomEntitlementPolicyAliases(m)
+	syncCustomEntitlementPolicyAliases(m, nil)
 	if m.ProvisionPolicy.Manual.Instructions.ValueString() != "new" {
 		t.Fatal("configured alias did not refresh")
 	}

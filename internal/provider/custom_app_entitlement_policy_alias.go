@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 
+	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -66,10 +67,23 @@ func selectCustomEntitlementPolicyForWrite(ctx context.Context, config tfsdk.Con
 	return diags
 }
 
-// Refresh the original alias when it exists in prior state; leave a missing
-// alias unset so creating with the other name does not manufacture state.
-func syncCustomEntitlementPolicyAliases(data *CustomAppEntitlementResourceModel) {
-	if data != nil && data.ProvisionPolicy != nil {
-		data.ProvisionPolicy = data.ProvisionerPolicy
+// syncCustomEntitlementPolicyAliases refreshes each alias, preserving its own
+// prior multi-step representation when only the API's null default differs.
+func syncCustomEntitlementPolicyAliases(data *CustomAppEntitlementResourceModel, priorProvisionerPolicy *tfTypes.ProvisionPolicy) {
+	if data == nil {
+		return
+	}
+	current := data.ProvisionerPolicy
+	if current == nil {
+		data.ProvisionPolicy = nil
+		return
+	}
+	if prior := data.ProvisionPolicy; prior != nil {
+		canonical := *current
+		canonical.MultiStep = preserveManualAssigneeStyle(prior.MultiStep, canonical.MultiStep)
+		data.ProvisionPolicy = &canonical
+	}
+	if priorProvisionerPolicy != nil {
+		current.MultiStep = preserveManualAssigneeStyle(priorProvisionerPolicy.MultiStep, current.MultiStep)
 	}
 }

@@ -31,6 +31,7 @@ func (p *multiStepTestProvider) Configure(_ context.Context, _ tfprovider.Config
 type multiStepEntitlementAPI struct {
 	mu          sync.Mutex
 	entitlement map[string]any
+	policyField string
 }
 
 func (f *multiStepEntitlementAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -53,7 +54,11 @@ func (f *multiStepEntitlementAPI) ServeHTTP(w http.ResponseWriter, r *http.Reque
 		if r.URL.Path == item {
 			entitlement, _ = body["entitlement"].(map[string]any)
 		}
-		policy, _ := entitlement["deprovisionerPolicy"].(map[string]any)
+		if policy, ok := entitlement["provisionPolicy"]; ok {
+			entitlement["provisionerPolicy"] = policy
+			delete(entitlement, "provisionPolicy")
+		}
+		policy, _ := entitlement[f.policyField].(map[string]any)
 		multiStep, _ := policy["multiStep"].(map[string]any)
 		steps, _ := multiStep["provisionSteps"].([]any)
 		if len(steps) != 2 {
@@ -90,7 +95,23 @@ func (f *multiStepEntitlementAPI) ServeHTTP(w http.ResponseWriter, r *http.Reque
 }
 
 func TestAccCustomAppEntitlementMultiStepLifecycle(t *testing.T) {
-	server := httptest.NewServer(&multiStepEntitlementAPI{})
+	for _, tc := range []struct {
+		attribute   string
+		policyField string
+	}{
+		{"deprovisioner_policy", "deprovisionerPolicy"},
+		{"provision_policy", "provisionerPolicy"},
+		{"provisioner_policy", "provisionerPolicy"},
+	} {
+		t.Run(tc.attribute, func(t *testing.T) {
+			testCustomAppEntitlementMultiStepLifecycle(t, tc.attribute, tc.policyField)
+		})
+	}
+}
+
+func testCustomAppEntitlementMultiStepLifecycle(t *testing.T, attribute, policyField string) {
+	t.Helper()
+	server := httptest.NewServer(&multiStepEntitlementAPI{policyField: policyField})
 	t.Cleanup(server.Close)
 	client := sdk.New(sdk.WithServerURL(server.URL), sdk.WithClient(server.Client()),
 		sdk.WithSecurity(shared.Security{BearerAuth: "fixture-token"}))
@@ -109,7 +130,7 @@ resource "conductorone_custom_app_entitlement" "test" {
   description          = "Fixture"
   slug                 = "fixture"
 
-  deprovisioner_policy = {
+  %s = {
     multi_step = jsonencode({
       provisionSteps = [
         {
@@ -137,11 +158,11 @@ resource "conductorone_custom_app_entitlement" "test" {
 		},
 		Steps: []tfresource.TestStep{
 			{
-				Config:           fmt.Sprintf(config, "Revoke remaining credentials"),
+				Config:           fmt.Sprintf(config, attribute, "Revoke remaining credentials"),
 				ConfigPlanChecks: noDriftAfterApply(t),
 			},
 			{
-				Config:           fmt.Sprintf(config, "Revoke and rotate remaining credentials"),
+				Config:           fmt.Sprintf(config, attribute, "Revoke and rotate remaining credentials"),
 				ConfigPlanChecks: updateChecks,
 			},
 		},
