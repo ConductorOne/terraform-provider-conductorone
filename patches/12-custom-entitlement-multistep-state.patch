@@ -1,0 +1,27 @@
+Subject: Preserve custom entitlement multi-step JSON on refresh
+
+Keep Terraform state stable when the API returns a null manual assignee.
+
+diff --git a/internal/provider/custom_app_entitlement_resource.go b/internal/provider/custom_app_entitlement_resource.go
+index 72ff39c9..f0bf8674 100644
+--- a/internal/provider/custom_app_entitlement_resource.go
++++ b/internal/provider/custom_app_entitlement_resource.go
+@@ -1779,6 +1779,7 @@ func (r *CustomAppEntitlementResource) Read(ctx context.Context, req resource.Re
+ 		resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res.RawResponse))
+ 		return
+ 	}
++	priorDeprovisionerPolicy := data.DeprovisionerPolicy
+ 	resp.Diagnostics.Append(data.RefreshFromSharedGetAppEntitlementResponse(ctx, res.GetAppEntitlementResponse)...)
+ 
+ 	if resp.Diagnostics.HasError() {
+@@ -1790,6 +1791,10 @@ func (r *CustomAppEntitlementResource) Read(ctx context.Context, req resource.Re
+ 		return
+ 	}
+ 
++	if priorDeprovisionerPolicy != nil && data.DeprovisionerPolicy != nil {
++		data.DeprovisionerPolicy.MultiStep = preserveManualAssigneeStyle(priorDeprovisionerPolicy.MultiStep, data.DeprovisionerPolicy.MultiStep)
++	}
++
+ 	// Save updated data into Terraform state
+ 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+ }
