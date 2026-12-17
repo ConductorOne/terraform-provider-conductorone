@@ -1,0 +1,13 @@
+actions:
+    - target: $['components']['schemas']['c1.api.user.v1.User']['properties']['profile']
+      update:
+        additionalProperties: true
+      x-apigw-provenance: operation c1.api.user.v1.UserSearch.Search
+info:
+    title: c1.api.user.v1.UserSearch Terraform customizations
+    version: 0.0.0
+overlay: 1.1.0
+x-apigw-terraform:
+    kind: service
+    part: global
+    source: c1.api.user.v1.UserSearch

@@ -2166,6 +2166,13 @@ components:
                 autoStartCampaign:
                     description: Auto-start configuration
                     type: boolean
+                autoSubmitPendingOnClose:
+                    description: |-
+                        When true, reviewers' pending (decided-but-unsubmitted) decisions are
+                         automatically submitted when the campaign closes. Cannot be enabled when
+                         signature_config.require_signature is true.
+                         Enabling requires complete reviewer tracking. Frozen once closing begins.
+                    type: boolean
                 bindings:
                     oneOf:
                         - $ref: '#/components/schemas/c1.api.accessreview.v1.BindingObjectSetup'
@@ -2184,6 +2191,12 @@ components:
                         - type: "null"
                 closedAt:
                     format: date-time
+                    type:
+                        - string
+                        - "null"
+                closingStartedAt:
+                    format: date-time
+                    readOnly: true
                     type:
                         - string
                         - "null"
@@ -3716,6 +3729,12 @@ components:
                         Auto-start configuration
                          next_scheduled_campaign_at will be used as the scheduled start date
                     type: boolean
+                autoSubmitPendingOnClose:
+                    description: |-
+                        Auto-submit pending decisions when the campaign closes.
+                         Copied to campaigns created from this template. Cannot be enabled when
+                         signature_config.require_signature is true.
+                    type: boolean
                 campaignSchedule:
                     oneOf:
                         - $ref: '#/components/schemas/c1.api.accessreview.v1.CampaignSchedule'
@@ -3990,6 +4009,9 @@ components:
                     type: boolean
                 autoStartCampaign:
                     description: The autoStartCampaign field.
+                    type: boolean
+                autoSubmitPendingOnClose:
+                    description: Auto-submit pending decisions when campaigns from this template close.
                     type: boolean
                 columnConfig:
                     oneOf:
