@@ -1,0 +1,81 @@
+actions:
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerAuthAWSSigV4']['properties']['secretAccessKey']
+      update:
+        x-speakeasy-param-sensitive: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerAuthAWSSigV4.secret_access_key
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerAuthAWSSigV4']['properties']['sessionToken']
+      update:
+        x-speakeasy-param-sensitive: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerAuthAWSSigV4.session_token
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerAuthBasicAuth']['properties']['password']
+      update:
+        x-speakeasy-param-sensitive: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerAuthBasicAuth.password
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerAuthBearerToken']['properties']['token']
+      update:
+        x-speakeasy-param-sensitive: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerAuthBearerToken.token
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerAuthCustomHeader']['properties']['headerValue']
+      update:
+        x-speakeasy-param-sensitive: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerAuthCustomHeader.header_value
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerAuthGoogleServiceAccount']['properties']['credentialsJson']
+      update:
+        x-speakeasy-param-sensitive: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerAuthGoogleServiceAccount.credentials_json
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerAuthOAuth2']['properties']['clientSecret']
+      update:
+        x-speakeasy-param-sensitive: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerAuthOAuth2.client_secret
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerAuthOAuth2']['properties']['jwtPrivateKey']
+      update:
+        x-speakeasy-param-sensitive: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerAuthOAuth2.jwt_private_key
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerAuthOAuth2']['properties']['tokenEndpointAuthMethod']
+      update:
+        x-speakeasy-terraform-ignore: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerAuthOAuth2.token_endpoint_auth_method
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerExternalConfig']['properties']['url']
+      update:
+        x-speakeasy-param-force-new: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerExternalConfig.url
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerHostedConfig']['properties']['configFields']
+      update:
+        x-speakeasy-param-sensitive: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerHostedConfig.config_fields
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerHostedConfig']['properties']['mcpServerCatalogId']
+      update:
+        x-speakeasy-param-force-new: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerHostedConfig.mcp_server_catalog_id
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerHostedConfig']['properties']['sourceAppId']
+      update:
+        x-speakeasy-param-force-new: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerHostedConfig.source_app_id
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerServiceDeleteRequestInput']
+      update:
+        x-speakeasy-terraform-ignore: true
+      x-apigw-provenance: message c1.api.ai_governance.v1.MCPServerServiceDeleteRequest
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerServiceRegisterRequestInput']['properties']['accessProvisioning']
+      update:
+        x-speakeasy-terraform-ignore: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerServiceRegisterRequest.access_provisioning
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerServiceRegisterRequestInput']['properties']['serverType']
+      update:
+        x-speakeasy-param-force-new: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerServiceRegisterRequest.server_type
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerServiceRegisterRequestInput']['properties']['userIds']
+      update:
+        x-speakeasy-terraform-ignore: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerServiceRegisterRequest.user_ids
+    - target: $['components']['schemas']['c1.api.ai_governance.v1.MCPServerView']['properties']['serverType']
+      update:
+        x-speakeasy-param-force-new: true
+      x-apigw-provenance: field c1.api.ai_governance.v1.MCPServerView.server_type
+info:
+    title: c1.api.ai_governance.v1.MCPServerService Terraform customizations
+    version: 0.0.0
+overlay: 1.1.0
+x-apigw-terraform:
+    kind: service
+    part: global
+    source: c1.api.ai_governance.v1.MCPServerService

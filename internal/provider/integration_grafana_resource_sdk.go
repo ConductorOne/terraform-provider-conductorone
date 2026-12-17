@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -138,6 +139,10 @@ func (r *IntegrationGrafanaResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationGrafanaResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGrafanaResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -172,15 +177,21 @@ func (r *IntegrationGrafanaResourceModel) RefreshFromGetResponse(resp *shared.Co
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "grafana_url"); ok {
-					r.GrafanaUrl = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["grafana_url"]; ok || importing {
+					if val, ok := getStringValue(values, "grafana_url"); ok {
+						r.GrafanaUrl = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "grafana_username"); ok {
-					r.GrafanaUsername = types.StringValue(val)
+				if _, ok := configValues["grafana_username"]; ok || importing {
+					if val, ok := getStringValue(values, "grafana_username"); ok {
+						r.GrafanaUsername = types.StringValue(val)
+					}
 				}
 
 			}
@@ -223,18 +234,40 @@ func (r *IntegrationGrafanaResourceModel) RefreshFromCreateResponse(resp *shared
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "grafana_url"); ok {
-					r.GrafanaUrl = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["grafana_url"]; ok {
+					if val, ok := getStringValue(values, "grafana_url"); ok {
+						r.GrafanaUrl = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "grafana_username"); ok {
-					r.GrafanaUsername = types.StringValue(val)
+				if _, ok := configValues["grafana_username"]; ok {
+					if val, ok := getStringValue(values, "grafana_username"); ok {
+						r.GrafanaUsername = types.StringValue(val)
+					}
 				}
 
 			}
 		}
 	}
+}
+
+func (r *IntegrationGrafanaResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"grafana_url":      "hostname",
+		"grafana_username": "username",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

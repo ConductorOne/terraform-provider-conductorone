@@ -16,27 +16,27 @@ type ParameterSchema struct {
 type ParameterValues struct {
 }
 
-// Phase - Durable execution progress and milestone timestamps. Pending refreshes
+// ReportRunPhase - Durable execution progress and milestone timestamps. Pending refreshes
 //
 //	expose their current phase; terminal runs retain timings for analysis.
-type Phase string
+type ReportRunPhase string
 
 const (
-	PhaseReportRunPhaseUnspecified      Phase = "REPORT_RUN_PHASE_UNSPECIFIED"
-	PhaseReportRunPhaseRequested        Phase = "REPORT_RUN_PHASE_REQUESTED"
-	PhaseReportRunPhasePreparingScratch Phase = "REPORT_RUN_PHASE_PREPARING_SCRATCH"
-	PhaseReportRunPhaseRunningFunction  Phase = "REPORT_RUN_PHASE_RUNNING_FUNCTION"
-	PhaseReportRunPhaseFinalizingOutput Phase = "REPORT_RUN_PHASE_FINALIZING_OUTPUT"
-	PhaseReportRunPhaseSucceeded        Phase = "REPORT_RUN_PHASE_SUCCEEDED"
-	PhaseReportRunPhaseFailed           Phase = "REPORT_RUN_PHASE_FAILED"
+	ReportRunPhaseReportRunPhaseUnspecified      ReportRunPhase = "REPORT_RUN_PHASE_UNSPECIFIED"
+	ReportRunPhaseReportRunPhaseRequested        ReportRunPhase = "REPORT_RUN_PHASE_REQUESTED"
+	ReportRunPhaseReportRunPhasePreparingScratch ReportRunPhase = "REPORT_RUN_PHASE_PREPARING_SCRATCH"
+	ReportRunPhaseReportRunPhaseRunningFunction  ReportRunPhase = "REPORT_RUN_PHASE_RUNNING_FUNCTION"
+	ReportRunPhaseReportRunPhaseFinalizingOutput ReportRunPhase = "REPORT_RUN_PHASE_FINALIZING_OUTPUT"
+	ReportRunPhaseReportRunPhaseSucceeded        ReportRunPhase = "REPORT_RUN_PHASE_SUCCEEDED"
+	ReportRunPhaseReportRunPhaseFailed           ReportRunPhase = "REPORT_RUN_PHASE_FAILED"
 )
 
-func (e Phase) ToPointer() *Phase {
+func (e ReportRunPhase) ToPointer() *ReportRunPhase {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Phase) IsExact() bool {
+func (e *ReportRunPhase) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "REPORT_RUN_PHASE_UNSPECIFIED", "REPORT_RUN_PHASE_REQUESTED", "REPORT_RUN_PHASE_PREPARING_SCRATCH", "REPORT_RUN_PHASE_RUNNING_FUNCTION", "REPORT_RUN_PHASE_FINALIZING_OUTPUT", "REPORT_RUN_PHASE_SUCCEEDED", "REPORT_RUN_PHASE_FAILED":
@@ -101,9 +101,9 @@ type ReportRun struct {
 	ParameterValues *ParameterValues `json:"parameterValues,omitempty"`
 	// Durable execution progress and milestone timestamps. Pending refreshes
 	//  expose their current phase; terminal runs retain timings for analysis.
-	Phase       *Phase      `json:"phase,omitempty"`
-	PreparingAt *time.Time  `json:"preparingAt,omitempty"`
-	Program     *ProgramRef `json:"program,omitempty"`
+	Phase       *ReportRunPhase `json:"phase,omitempty"`
+	PreparingAt *time.Time      `json:"preparingAt,omitempty"`
+	Program     *ProgramRef     `json:"program,omitempty"`
 	// The reportId field.
 	ReportID    *string    `json:"reportId,omitempty"`
 	RequestedAt *time.Time `json:"requestedAt,omitempty"`
@@ -240,7 +240,7 @@ func (r *ReportRun) GetParameterValues() *ParameterValues {
 	return r.ParameterValues
 }
 
-func (r *ReportRun) GetPhase() *Phase {
+func (r *ReportRun) GetPhase() *ReportRunPhase {
 	if r == nil {
 		return nil
 	}

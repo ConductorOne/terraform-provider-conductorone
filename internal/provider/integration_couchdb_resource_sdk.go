@@ -138,6 +138,10 @@ func (r *IntegrationCouchdbResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationCouchdbResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationCouchdbResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -172,15 +176,20 @@ func (r *IntegrationCouchdbResourceModel) RefreshFromGetResponse(resp *shared.Co
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "couchdb_url"); ok {
-					r.CouchdbUrl = types.StringValue(val)
+				if _, ok := configValues["couchdb_url"]; ok || importing {
+					if val, ok := getStringValue(values, "couchdb_url"); ok {
+						r.CouchdbUrl = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "couchdb_username"); ok {
-					r.CouchdbUsername = types.StringValue(val)
+				if _, ok := configValues["couchdb_username"]; ok || importing {
+					if val, ok := getStringValue(values, "couchdb_username"); ok {
+						r.CouchdbUsername = types.StringValue(val)
+					}
 				}
 
 			}
@@ -223,15 +232,20 @@ func (r *IntegrationCouchdbResourceModel) RefreshFromCreateResponse(resp *shared
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "couchdb_url"); ok {
-					r.CouchdbUrl = types.StringValue(val)
+				if _, ok := configValues["couchdb_url"]; ok {
+					if val, ok := getStringValue(values, "couchdb_url"); ok {
+						r.CouchdbUrl = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "couchdb_username"); ok {
-					r.CouchdbUsername = types.StringValue(val)
+				if _, ok := configValues["couchdb_username"]; ok {
+					if val, ok := getStringValue(values, "couchdb_username"); ok {
+						r.CouchdbUsername = types.StringValue(val)
+					}
 				}
 
 			}

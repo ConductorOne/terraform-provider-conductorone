@@ -126,6 +126,10 @@ func (r *IntegrationNewRelicResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationNewRelicResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationNewRelicResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

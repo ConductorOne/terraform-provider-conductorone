@@ -59,6 +59,10 @@ func (e *StepUpRequiredTypes) IsExact() bool {
 }
 
 // StepUpRequired demands a stronger re-authentication before access is granted.
+//
+//	Deprecated: Sign-in policies use Allow with a floor_level or Deny.
+//
+// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 type StepUpRequired struct {
 	// The assurance level the step-up must reach.
 	Level *StepUpRequiredLevel `json:"level,omitempty"`

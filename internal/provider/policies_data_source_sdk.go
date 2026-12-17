@@ -839,6 +839,12 @@ func (r *PoliciesDataSourceModel) ToSharedSearchPoliciesRequest(ctx context.Cont
 			excludePolicyIds = append(excludePolicyIds, r.ExcludePolicyIds[excludePolicyIdsIndex].ValueString())
 		}
 	}
+	includeAccessProfileOwnerPolicy := new(bool)
+	if !r.IncludeAccessProfileOwnerPolicy.IsUnknown() && !r.IncludeAccessProfileOwnerPolicy.IsNull() {
+		*includeAccessProfileOwnerPolicy = r.IncludeAccessProfileOwnerPolicy.ValueBool()
+	} else {
+		includeAccessProfileOwnerPolicy = nil
+	}
 	includeDeleted := new(bool)
 	if !r.IncludeDeleted.IsUnknown() && !r.IncludeDeleted.IsNull() {
 		*includeDeleted = r.IncludeDeleted.ValueBool()
@@ -910,18 +916,19 @@ func (r *PoliciesDataSourceModel) ToSharedSearchPoliciesRequest(ctx context.Cont
 		scopeView = nil
 	}
 	out := shared.SearchPoliciesRequest{
-		DisplayName:           displayName,
-		ExcludePolicyIds:      excludePolicyIds,
-		IncludeDeleted:        includeDeleted,
-		PageSize:              pageSize,
-		PolicyTypes:           policyTypes,
-		Query:                 query,
-		Refs:                  refs,
-		ScopeAppEntitlementID: scopeAppEntitlementID,
-		ScopeAppID:            scopeAppID,
-		ScopeObjectType:       scopeObjectType,
-		ScopeSlot:             scopeSlot,
-		ScopeView:             scopeView,
+		DisplayName:                     displayName,
+		ExcludePolicyIds:                excludePolicyIds,
+		IncludeAccessProfileOwnerPolicy: includeAccessProfileOwnerPolicy,
+		IncludeDeleted:                  includeDeleted,
+		PageSize:                        pageSize,
+		PolicyTypes:                     policyTypes,
+		Query:                           query,
+		Refs:                            refs,
+		ScopeAppEntitlementID:           scopeAppEntitlementID,
+		ScopeAppID:                      scopeAppID,
+		ScopeObjectType:                 scopeObjectType,
+		ScopeSlot:                       scopeSlot,
+		ScopeView:                       scopeView,
 	}
 
 	return &out, diags

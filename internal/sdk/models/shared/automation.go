@@ -96,7 +96,8 @@ type Automation struct {
 	Context              *AutomationContext    `json:"context,omitempty"`
 	CreatedAt            *time.Time            `json:"createdAt,omitempty"`
 	// The currentVersion field.
-	CurrentVersion *string `json:"currentVersion,omitempty"`
+	CurrentVersion *string    `json:"currentVersion,omitempty"`
+	DeletedAt      *time.Time `json:"deletedAt,omitempty"`
 	// The description field.
 	Description *string `json:"description,omitempty"`
 	// The displayName field.
@@ -115,7 +116,8 @@ type Automation struct {
 	// The primaryTriggerType field.
 	PrimaryTriggerType *PrimaryTriggerType `json:"primaryTriggerType,omitempty"`
 	// The triggers field.
-	Triggers []AutomationTrigger `json:"triggers,omitempty"`
+	Triggers  []AutomationTrigger `json:"triggers,omitempty"`
+	UpdatedAt *time.Time          `json:"updatedAt,omitempty"`
 	// If we create a new trigger with an HMAC secret we return the HMAC on this field
 	WebhookHmacSecret *string `json:"webhookHmacSecret,omitempty"`
 }
@@ -194,6 +196,13 @@ func (a *Automation) GetCurrentVersion() *string {
 	return a.CurrentVersion
 }
 
+func (a *Automation) GetDeletedAt() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.DeletedAt
+}
+
 func (a *Automation) GetDescription() *string {
 	if a == nil {
 		return nil
@@ -264,6 +273,13 @@ func (a *Automation) GetTriggers() []AutomationTrigger {
 	return a.Triggers
 }
 
+func (a *Automation) GetUpdatedAt() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.UpdatedAt
+}
+
 func (a *Automation) GetWebhookHmacSecret() *string {
 	if a == nil {
 		return nil
@@ -297,7 +313,6 @@ type AutomationInput struct {
 	// The circuitBreakerPeriod field.
 	CircuitBreakerPeriod *CircuitBreakerPeriod `json:"circuitBreakerPeriod,omitempty"`
 	Context              *AutomationContext    `json:"context,omitempty"`
-	CreatedAt            *time.Time            `json:"createdAt,omitempty"`
 	// The currentVersion field.
 	CurrentVersion *string `json:"currentVersion,omitempty"`
 	// The description field.
@@ -379,13 +394,6 @@ func (a *AutomationInput) GetContext() *AutomationContext {
 		return nil
 	}
 	return a.Context
-}
-
-func (a *AutomationInput) GetCreatedAt() *time.Time {
-	if a == nil {
-		return nil
-	}
-	return a.CreatedAt
 }
 
 func (a *AutomationInput) GetCurrentVersion() *string {

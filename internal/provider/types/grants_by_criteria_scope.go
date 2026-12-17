@@ -14,4 +14,5 @@ type GrantsByCriteriaScope struct {
 	GrantsAddedBetween  *GrantsAddedBetween       `tfsdk:"grants_added_between"`
 	SourceFilter        types.String              `tfsdk:"source_filter"`
 	TypeFilter          types.String              `tfsdk:"type_filter"`
+	UsedWithinLast      types.String              `tfsdk:"used_within_last"`
 }

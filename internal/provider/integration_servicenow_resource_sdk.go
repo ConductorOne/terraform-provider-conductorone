@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
 
@@ -156,6 +157,10 @@ func (r *IntegrationServicenowResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationServicenowResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationServicenowResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -194,15 +199,20 @@ func (r *IntegrationServicenowResourceModel) RefreshFromGetResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "deployment"); ok {
-					r.Deployment = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["deployment"]; ok || importing {
+					if val, ok := getStringValue(values, "deployment"); ok {
+						r.Deployment = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "username"); ok {
-					r.Username = types.StringValue(val)
+				if _, ok := configValues["username"]; ok || importing {
+					if val, ok := getStringValue(values, "username"); ok {
+						r.Username = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["enable_external_ticket_provisioning"]; ok {
+				if _, ok := configValues["enable_external_ticket_provisioning"]; ok || importing {
 					if val, ok := getStringValue(values, "enable_external_ticket_provisioning"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -211,12 +221,16 @@ func (r *IntegrationServicenowResourceModel) RefreshFromGetResponse(resp *shared
 					}
 				}
 
-				if val, ok := getStringValue(values, "catalog_id"); ok {
-					r.CatalogId = types.StringValue(val)
+				if _, ok := configValues["catalog_id"]; ok || importing {
+					if val, ok := getStringValue(values, "catalog_id"); ok {
+						r.CatalogId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "category_id"); ok {
-					r.CategoryId = types.StringValue(val)
+				if _, ok := configValues["category_id"]; ok || importing {
+					if val, ok := getStringValue(values, "category_id"); ok {
+						r.CategoryId = types.StringValue(val)
+					}
 				}
 
 			}
@@ -263,12 +277,17 @@ func (r *IntegrationServicenowResourceModel) RefreshFromCreateResponse(resp *sha
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "deployment"); ok {
-					r.Deployment = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["deployment"]; ok {
+					if val, ok := getStringValue(values, "deployment"); ok {
+						r.Deployment = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "username"); ok {
-					r.Username = types.StringValue(val)
+				if _, ok := configValues["username"]; ok {
+					if val, ok := getStringValue(values, "username"); ok {
+						r.Username = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["enable_external_ticket_provisioning"]; ok {
@@ -280,15 +299,36 @@ func (r *IntegrationServicenowResourceModel) RefreshFromCreateResponse(resp *sha
 					}
 				}
 
-				if val, ok := getStringValue(values, "catalog_id"); ok {
-					r.CatalogId = types.StringValue(val)
+				if _, ok := configValues["catalog_id"]; ok {
+					if val, ok := getStringValue(values, "catalog_id"); ok {
+						r.CatalogId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "category_id"); ok {
-					r.CategoryId = types.StringValue(val)
+				if _, ok := configValues["category_id"]; ok {
+					if val, ok := getStringValue(values, "category_id"); ok {
+						r.CategoryId = types.StringValue(val)
+					}
 				}
 
 			}
 		}
 	}
+}
+
+func (r *IntegrationServicenowResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"catalog_id":                          "catalog-id",
+		"category_id":                         "category-id",
+		"enable_external_ticket_provisioning": "ticketing",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

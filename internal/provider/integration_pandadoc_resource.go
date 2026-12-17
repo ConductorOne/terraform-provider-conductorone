@@ -232,15 +232,28 @@ func (r *IntegrationPandadocResource) Read(ctx context.Context, req resource.Rea
 		return
 	}
 
+	if res.ConnectorView == nil || res.ConnectorView.Connector == nil {
+		resp.Diagnostics.AddError("unexpected response from API", "Connector GET did not return a connector.")
+		return
+	}
 	if res.ConnectorView.Connector.DeletedAt != nil {
 		resp.State.RemoveResource(ctx)
 		return
 	}
 
-	data.RefreshFromGetResponse(res.ConnectorView.Connector)
+	pending, diagnostics := req.Private.GetKey(ctx, integrationImportPending)
+	resp.Diagnostics.Append(diagnostics...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	importing := len(pending) != 0
+	data.refreshFromGetResponse(res.ConnectorView.Connector, importing)
 
 	// Save updated data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	if importing && !resp.Diagnostics.HasError() {
+		resp.Diagnostics.Append(resp.Private.SetKey(ctx, integrationImportPending, nil)...)
+	}
 }
 
 func (r *IntegrationPandadocResource) get(ctx context.Context, appID string, id string) (*shared.ConnectorServiceGetResponse, error) {
@@ -367,5 +380,5 @@ func (r *IntegrationPandadocResource) Delete(ctx context.Context, req resource.D
 }
 
 func (r *IntegrationPandadocResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resp.Diagnostics.AddError("Not Implemented", "No available import state operation is available for resource connector.")
+	importIntegrationState(ctx, req, resp)
 }

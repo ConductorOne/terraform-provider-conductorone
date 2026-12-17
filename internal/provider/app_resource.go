@@ -50,12 +50,15 @@ type AppResourceModel struct {
 	Description                         types.String                `tfsdk:"description"`
 	DisplayName                         types.String                `tfsdk:"display_name"`
 	EnableConnectorSourcedOwnership     types.Bool                  `tfsdk:"enable_connector_sourced_ownership"`
+	EntitlementsUseResourceDescription  types.Bool                  `tfsdk:"entitlements_use_resource_description"`
 	GrantPolicyID                       types.String                `tfsdk:"grant_policy_id"`
 	ID                                  types.String                `tfsdk:"id"`
 	IdentityMatching                    types.String                `tfsdk:"identity_matching"`
 	Instructions                        types.String                `tfsdk:"instructions"`
 	IsDirectory                         types.Bool                  `tfsdk:"is_directory"`
 	IsManuallyManaged                   types.Bool                  `tfsdk:"is_manually_managed"`
+	LoginURL                            types.String                `tfsdk:"login_url"`
+	LoginURLVisible                     types.Bool                  `tfsdk:"login_url_visible"`
 	MatchBatonRef                       *tfTypes.AppMatchBatonRef   `tfsdk:"match_baton_ref"`
 	MonthlyCostUsd                      types.Int32                 `tfsdk:"monthly_cost_usd"`
 	ParentAppID                         types.String                `tfsdk:"parent_app_id"`
@@ -191,6 +194,11 @@ func (r *AppResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 				Computed:    true,
 				Description: `When enabled, resource ownership is sourced from the connector.`,
 			},
+			"entitlements_use_resource_description": schema.BoolAttribute{
+				Computed: true,
+				MarkdownDescription: `When true, entitlements in this app default their description to their resource's description from the` + "\n" +
+					` connector. Entitlements whose description was manually edited keep that text.`,
+			},
 			"grant_policy_id": schema.StringAttribute{
 				Computed:    true,
 				Optional:    true,
@@ -217,6 +225,16 @@ func (r *AppResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 			"is_manually_managed": schema.BoolAttribute{
 				Computed:    true,
 				Description: `The isManuallyManaged field.`,
+			},
+			"login_url": schema.StringAttribute{
+				Computed:    true,
+				Optional:    true,
+				Description: `An HTTPS URL that users with access to the app can open from the app catalog to sign in to the app.`,
+			},
+			"login_url_visible": schema.BoolAttribute{
+				Computed:    true,
+				Optional:    true,
+				Description: `When true, the app catalog shows login_url to users who currently have access to the app. Defaults to false.`,
 			},
 			"match_baton_ref": schema.SingleNestedAttribute{
 				Computed: true,
@@ -257,7 +275,7 @@ func (r *AppResource) Schema(ctx context.Context, req resource.SchemaRequest, re
 			"monthly_cost_usd": schema.Int32Attribute{
 				Computed:    true,
 				Optional:    true,
-				Description: `Creates the app with this monthly cost per seat.`,
+				Description: `Creates the app with this monthly cost per seat. Must be between 0 and 1,000,000 (USD).`,
 			},
 			"parent_app_id": schema.StringAttribute{
 				Computed:    true,

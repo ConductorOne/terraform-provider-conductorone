@@ -2,6 +2,68 @@
 
 package shared
 
+// AccessProvisioningAccessLevel - Deprecated: set the automatic and request access levels and tool_enablement instead.
+//
+//	Ignored on write; returned for registrations saved before it was deprecated.
+//
+// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
+type AccessProvisioningAccessLevel string
+
+const (
+	AccessProvisioningAccessLevelMcpSystemToolsetUnspecified AccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_UNSPECIFIED"
+	AccessProvisioningAccessLevelMcpSystemToolsetRead        AccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_READ"
+	AccessProvisioningAccessLevelMcpSystemToolsetAllApproved AccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_ALL_APPROVED"
+	AccessProvisioningAccessLevelMcpSystemToolsetCustom      AccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_CUSTOM"
+	AccessProvisioningAccessLevelMcpSystemToolsetWrite       AccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_WRITE"
+)
+
+func (e AccessProvisioningAccessLevel) ToPointer() *AccessProvisioningAccessLevel {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *AccessProvisioningAccessLevel) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "MCP_SYSTEM_TOOLSET_UNSPECIFIED", "MCP_SYSTEM_TOOLSET_READ", "MCP_SYSTEM_TOOLSET_ALL_APPROVED", "MCP_SYSTEM_TOOLSET_CUSTOM", "MCP_SYSTEM_TOOLSET_WRITE":
+			return true
+		}
+	}
+	return false
+}
+
+// MCPAccessProvisioningConfig selects toolsets and how users receive access.
+type MCPAccessProvisioningConfig struct {
+	// Deprecated: set the automatic and request access levels and tool_enablement instead.
+	//  Ignored on write; returned for registrations saved before it was deprecated.
+	//
+	// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
+	AccessLevel *AccessProvisioningAccessLevel  `json:"accessLevel,omitempty"`
+	Automatic   *MCPAutomaticAccessProvisioning `json:"automatic,omitempty"`
+	Request     *MCPRequestAccessProvisioning   `json:"request,omitempty"`
+}
+
+func (m *MCPAccessProvisioningConfig) GetAccessLevel() *AccessProvisioningAccessLevel {
+	if m == nil {
+		return nil
+	}
+	return m.AccessLevel
+}
+
+func (m *MCPAccessProvisioningConfig) GetAutomatic() *MCPAutomaticAccessProvisioning {
+	if m == nil {
+		return nil
+	}
+	return m.Automatic
+}
+
+func (m *MCPAccessProvisioningConfig) GetRequest() *MCPRequestAccessProvisioning {
+	if m == nil {
+		return nil
+	}
+	return m.Request
+}
+
 // MCPServerServiceRegisterRequestDataSensitivity - Data sensitivity classification.
 type MCPServerServiceRegisterRequestDataSensitivity string
 
@@ -78,7 +140,8 @@ type MCPServerServiceRegisterRequest struct {
 	//  relaxes only the acknowledged findings. Empty preserves the strict path.
 	OauthDiagnosticID *string `json:"oauthDiagnosticId,omitempty"`
 	// The type of MCP server being registered.
-	ServerType *MCPServerServiceRegisterRequestServerType `json:"serverType,omitempty"`
+	ServerType     *MCPServerServiceRegisterRequestServerType `json:"serverType,omitempty"`
+	ToolEnablement *MCPToolEnablementConfig                   `json:"toolEnablement,omitempty"`
 	// Optional prefix for tool names in the C1 MCP server.
 	//  Tools are exposed as "<tool_prefix>_<tool_name>".
 	//  When empty, the system uses an auto-derived prefix (service name or hostname).
@@ -187,6 +250,13 @@ func (m *MCPServerServiceRegisterRequest) GetServerType() *MCPServerServiceRegis
 		return nil
 	}
 	return m.ServerType
+}
+
+func (m *MCPServerServiceRegisterRequest) GetToolEnablement() *MCPToolEnablementConfig {
+	if m == nil {
+		return nil
+	}
+	return m.ToolEnablement
 }
 
 func (m *MCPServerServiceRegisterRequest) GetToolPrefix() *string {

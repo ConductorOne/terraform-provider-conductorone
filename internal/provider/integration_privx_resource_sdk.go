@@ -172,6 +172,10 @@ func (r *IntegrationPrivxResourceModel) ToDeleteSDKType() *shared.ConnectorServi
 }
 
 func (r *IntegrationPrivxResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationPrivxResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -214,22 +218,20 @@ func (r *IntegrationPrivxResourceModel) RefreshFromGetResponse(resp *shared.Conn
 					if groupName == "privx_group_oauth" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["privx_base_url"] = types.StringType
+						attributeValues["privx_base_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "privx_base_url"); ok {
-							attributeTypes["privx_base_url"] = types.StringType
 							attributeValues["privx_base_url"] = types.StringValue(val)
 						}
-
+						attributeTypes["privx_oauth_client_id"] = types.StringType
+						attributeValues["privx_oauth_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "privx_oauth_client_id"); ok {
-							attributeTypes["privx_oauth_client_id"] = types.StringType
 							attributeValues["privx_oauth_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["privx_oauth_client_secret"] = types.StringType
+						attributeValues["privx_oauth_client_secret"] = types.StringNull()
 						if sv, ok := configValues["privx_oauth_client_secret"].(string); ok {
 							attributeValues["privx_oauth_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["privx_oauth_client_secret"] = types.StringNull()
 						}
 						r.PrivxGroupOauth = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -239,22 +241,20 @@ func (r *IntegrationPrivxResourceModel) RefreshFromGetResponse(resp *shared.Conn
 					if groupName == "privx_group_client_secret" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["privx_base_url"] = types.StringType
+						attributeValues["privx_base_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "privx_base_url"); ok {
-							attributeTypes["privx_base_url"] = types.StringType
 							attributeValues["privx_base_url"] = types.StringValue(val)
 						}
-
+						attributeTypes["privx_client_id"] = types.StringType
+						attributeValues["privx_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "privx_client_id"); ok {
-							attributeTypes["privx_client_id"] = types.StringType
 							attributeValues["privx_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["privx_client_secret"] = types.StringType
+						attributeValues["privx_client_secret"] = types.StringNull()
 						if sv, ok := configValues["privx_client_secret"].(string); ok {
 							attributeValues["privx_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["privx_client_secret"] = types.StringNull()
 						}
 						r.PrivxGroupClientSecret = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -308,22 +308,20 @@ func (r *IntegrationPrivxResourceModel) RefreshFromCreateResponse(resp *shared.C
 					if groupName == "privx_group_oauth" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["privx_base_url"] = types.StringType
+						attributeValues["privx_base_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "privx_base_url"); ok {
-							attributeTypes["privx_base_url"] = types.StringType
 							attributeValues["privx_base_url"] = types.StringValue(val)
 						}
-
+						attributeTypes["privx_oauth_client_id"] = types.StringType
+						attributeValues["privx_oauth_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "privx_oauth_client_id"); ok {
-							attributeTypes["privx_oauth_client_id"] = types.StringType
 							attributeValues["privx_oauth_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["privx_oauth_client_secret"] = types.StringType
+						attributeValues["privx_oauth_client_secret"] = types.StringNull()
 						if sv, ok := configValues["privx_oauth_client_secret"].(string); ok {
 							attributeValues["privx_oauth_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["privx_oauth_client_secret"] = types.StringNull()
 						}
 						r.PrivxGroupOauth = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -333,22 +331,20 @@ func (r *IntegrationPrivxResourceModel) RefreshFromCreateResponse(resp *shared.C
 					if groupName == "privx_group_client_secret" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["privx_base_url"] = types.StringType
+						attributeValues["privx_base_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "privx_base_url"); ok {
-							attributeTypes["privx_base_url"] = types.StringType
 							attributeValues["privx_base_url"] = types.StringValue(val)
 						}
-
+						attributeTypes["privx_client_id"] = types.StringType
+						attributeValues["privx_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "privx_client_id"); ok {
-							attributeTypes["privx_client_id"] = types.StringType
 							attributeValues["privx_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["privx_client_secret"] = types.StringType
+						attributeValues["privx_client_secret"] = types.StringNull()
 						if sv, ok := configValues["privx_client_secret"].(string); ok {
 							attributeValues["privx_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["privx_client_secret"] = types.StringNull()
 						}
 						r.PrivxGroupClientSecret = types.ObjectValueMust(attributeTypes, attributeValues)
 					}

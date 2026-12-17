@@ -132,6 +132,10 @@ func (r *IntegrationZuperResourceModel) ToDeleteSDKType() *shared.ConnectorServi
 }
 
 func (r *IntegrationZuperResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationZuperResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -166,11 +170,14 @@ func (r *IntegrationZuperResourceModel) RefreshFromGetResponse(resp *shared.Conn
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "api-url"); ok {
-					r.ApiUrl = types.StringValue(val)
+				if _, ok := configValues["api-url"]; ok || importing {
+					if val, ok := getStringValue(values, "api-url"); ok {
+						r.ApiUrl = types.StringValue(val)
+					}
 				}
 
 			}
@@ -213,11 +220,14 @@ func (r *IntegrationZuperResourceModel) RefreshFromCreateResponse(resp *shared.C
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "api-url"); ok {
-					r.ApiUrl = types.StringValue(val)
+				if _, ok := configValues["api-url"]; ok {
+					if val, ok := getStringValue(values, "api-url"); ok {
+						r.ApiUrl = types.StringValue(val)
+					}
 				}
 
 			}

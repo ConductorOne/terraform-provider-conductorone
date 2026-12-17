@@ -100,3 +100,22 @@ Optional:
 - `databricks_account_id` (String) Account ID
 - `databricks_hostname` (String) Hostname (optional)
 - `databricks_workspace` (String) Workspace ID
+
+## Import
+
+Use the application ID and connector ID to import an existing integration. Credentials stay unset in imported state. If you set them in Terraform configuration, applying the configuration sends them to ConductorOne.
+
+Terraform 1.5 and later support an import block.
+
+```terraform
+import {
+  to = conductorone_integration_databricks.databricks
+  id = jsonencode({ app_id = "APP_ID", id = "CONNECTOR_ID" })
+}
+```
+
+You can also import from the command line.
+
+```shell
+terraform import conductorone_integration_databricks.databricks '{"app_id":"APP_ID","id":"CONNECTOR_ID"}'
+```

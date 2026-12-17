@@ -376,7 +376,9 @@ resource "conductorone_policy" "my_policy" {
 - `policy_type` (String) The type of policy to create (grant, revoke, or certify). possible known values include one of ["POLICY_TYPE_UNSPECIFIED", "POLICY_TYPE_GRANT", "POLICY_TYPE_REVOKE", "POLICY_TYPE_CERTIFY", "POLICY_TYPE_ACCESS_REQUEST", "POLICY_TYPE_PROVISION"]
 - `post_actions` (Attributes List) Ordered actions to execute after the policy completes processing. (see [below for nested schema](#nestedatt--post_actions))
 - `reassign_tasks_to_delegates` (Boolean, Deprecated) This field is no longer used. Configure delegate reassignment in the policy step instead.
-- `rules` (Attributes List) Conditional routing rules. See the Policy message for details on evaluation order. (see [below for nested schema](#nestedatt--rules))
+- `rules` (Attributes List) Conditional routing rules. See the Policy message for details on evaluation order.
+ The public Create API enforces the tenant's conditional-rules-per-policy quota
+ (default 16), excluding the baseline. Contact support to adjust this tenant quota. (see [below for nested schema](#nestedatt--rules))
 - `scope` (Attributes) Scopes a policy to an app or to a single entitlement within an app. (see [below for nested schema](#nestedatt--scope))
 
 ### Read-Only

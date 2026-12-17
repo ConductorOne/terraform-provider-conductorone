@@ -7,8 +7,9 @@ import (
 )
 
 type SlackChannel struct {
-	ChannelID   types.String `tfsdk:"channel_id"`
-	Description types.String `tfsdk:"description"`
-	IsChannelID types.Bool   `tfsdk:"is_channel_id"`
-	Name        types.String `tfsdk:"name"`
+	AllowPrivateChannelFallback types.Bool   `tfsdk:"allow_private_channel_fallback"`
+	ChannelID                   types.String `tfsdk:"channel_id"`
+	Description                 types.String `tfsdk:"description"`
+	IsChannelID                 types.Bool   `tfsdk:"is_channel_id"`
+	Name                        types.String `tfsdk:"name"`
 }

@@ -33,7 +33,6 @@ type FunctionResource struct {
 // FunctionResourceModel describes the resource data model.
 type FunctionResourceModel struct {
 	Author                                types.String                                   `tfsdk:"author"`
-	BrowserEnabled                        types.Bool                                     `tfsdk:"browser_enabled"`
 	CommitMessage                         types.String                                   `tfsdk:"commit_message"`
 	CompileError                          types.String                                   `tfsdk:"compile_error"`
 	CompileStatus                         types.String                                   `tfsdk:"compile_status"`
@@ -50,6 +49,7 @@ type FunctionResourceModel struct {
 	InitialContent                        map[string]types.String                        `tfsdk:"initial_content"`
 	IsDraft                               types.Bool                                     `tfsdk:"is_draft"`
 	Message                               types.String                                   `tfsdk:"message"`
+	NetworkConfig                         *tfTypes.FunctionNetworkConfig                 `tfsdk:"network_config"`
 	OutboundNetworkAllowlist              []types.String                                 `tfsdk:"outbound_network_allowlist"`
 	ProvisionedConcurrency                types.Int32                                    `tfsdk:"provisioned_concurrency"`
 	PublishedCommitID                     types.String                                   `tfsdk:"published_commit_id"`
@@ -71,13 +71,6 @@ func (r *FunctionResource) Schema(ctx context.Context, req resource.SchemaReques
 			"author": schema.StringAttribute{
 				Computed:    true,
 				Description: `The author field.`,
-			},
-			"browser_enabled": schema.BoolAttribute{
-				Computed: true,
-				Optional: true,
-				MarkdownDescription: `browser_enabled creates the function as browser-capable. See` + "\n" +
-					` Function.browser_enabled. Rejected on FUNCTION_TYPE_ANY: browser` + "\n" +
-					` support is code-mode-only today.`,
 			},
 			"commit_message": schema.StringAttribute{
 				Optional:    true,
@@ -164,6 +157,24 @@ func (r *FunctionResource) Schema(ctx context.Context, req resource.SchemaReques
 			"message": schema.StringAttribute{
 				Computed:    true,
 				Description: `The message field.`,
+			},
+			"network_config": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"app_id": schema.StringAttribute{
+						Computed:    true,
+						Description: `The appId field.`,
+					},
+					"edge_id": schema.StringAttribute{
+						Computed:    true,
+						Description: `The edgeId field.`,
+					},
+					"mode": schema.StringAttribute{
+						Computed:    true,
+						Description: `The mode field.`,
+					},
+				},
+				Description: `The FunctionNetworkConfig message.`,
 			},
 			"outbound_network_allowlist": schema.ListAttribute{
 				Computed:    true,

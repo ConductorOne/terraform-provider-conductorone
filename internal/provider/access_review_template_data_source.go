@@ -29,38 +29,40 @@ type AccessReviewTemplateDataSource struct {
 
 // AccessReviewTemplateDataSourceModel describes the data model.
 type AccessReviewTemplateDataSourceModel struct {
-	AccessReviewDuration           types.String                        `tfsdk:"access_review_duration"`
-	AccuracyIssueAction            types.String                        `tfsdk:"accuracy_issue_action"`
-	Annotations                    map[string]types.String             `tfsdk:"annotations"`
-	AutoCloseCampaign              types.Bool                          `tfsdk:"auto_close_campaign"`
-	AutoCloseDecision              types.String                        `tfsdk:"auto_close_decision"`
-	AutoGenerateReport             types.Bool                          `tfsdk:"auto_generate_report"`
-	AutoStartCampaign              types.Bool                          `tfsdk:"auto_start_campaign"`
-	CampaignSchedule               *tfTypes.CampaignSchedule           `tfsdk:"campaign_schedule"`
-	ColumnConfig                   *tfTypes.AccessReviewColumnConfig   `tfsdk:"column_config"`
-	CreatedAt                      types.String                        `tfsdk:"created_at"`
-	DefaultView                    types.String                        `tfsdk:"default_view"`
-	DeletedAt                      types.String                        `tfsdk:"deleted_at"`
-	Description                    types.String                        `tfsdk:"description"`
-	DisplayName                    types.String                        `tfsdk:"display_name"`
-	ExemptCertifiedAccessConflicts types.Bool                          `tfsdk:"exempt_certified_access_conflicts"`
-	ID                             types.String                        `tfsdk:"id"`
-	InclusionScope                 *tfTypes.AccessReviewInclusionScope `tfsdk:"inclusion_scope"`
-	IsCampaignScheduleEnabled      types.Bool                          `tfsdk:"is_campaign_schedule_enabled"`
-	MsTeamsChannel                 *tfTypes.MSTeamsChannel             `tfsdk:"ms_teams_channel"`
-	NextScheduledCampaignAt        types.String                        `tfsdk:"next_scheduled_campaign_at"`
-	NotificationConfig             *tfTypes.NotificationConfig         `tfsdk:"notification_config"`
-	Occurrences                    types.Int32                         `tfsdk:"occurrences"`
-	PolicyID                       types.String                        `tfsdk:"policy_id"`
-	RecurrenceRule                 *tfTypes.RecurrenceRule             `tfsdk:"recurrence_rule"`
-	ReviewerAttributeConfig        *tfTypes.ReviewerAttributeConfig    `tfsdk:"reviewer_attribute_config"`
-	ReviewInstructions             types.String                        `tfsdk:"review_instructions"`
-	Scope                          *tfTypes.AccessReviewScopeV2        `tfsdk:"scope"`
-	ScopeType                      types.String                        `tfsdk:"scope_type"`
-	SignatureConfig                *tfTypes.ReviewSignatureConfig      `tfsdk:"signature_config"`
-	SlackChannel                   *tfTypes.SlackChannel               `tfsdk:"slack_channel"`
-	UpdatedAt                      types.String                        `tfsdk:"updated_at"`
-	UsePolicyOverride              types.Bool                          `tfsdk:"use_policy_override"`
+	AccessReviewDuration           types.String                                  `tfsdk:"access_review_duration"`
+	AccuracyIssueAction            types.String                                  `tfsdk:"accuracy_issue_action"`
+	Annotations                    map[string]types.String                       `tfsdk:"annotations"`
+	AutoCloseCampaign              types.Bool                                    `tfsdk:"auto_close_campaign"`
+	AutoCloseDecision              types.String                                  `tfsdk:"auto_close_decision"`
+	AutoGenerateReport             types.Bool                                    `tfsdk:"auto_generate_report"`
+	AutoStartCampaign              types.Bool                                    `tfsdk:"auto_start_campaign"`
+	AutoSubmitPendingOnClose       types.Bool                                    `tfsdk:"auto_submit_pending_on_close"`
+	CampaignSchedule               *tfTypes.CampaignSchedule                     `tfsdk:"campaign_schedule"`
+	ColumnConfig                   *tfTypes.AccessReviewColumnConfig             `tfsdk:"column_config"`
+	CreatedAt                      types.String                                  `tfsdk:"created_at"`
+	DefaultView                    types.String                                  `tfsdk:"default_view"`
+	DeletedAt                      types.String                                  `tfsdk:"deleted_at"`
+	Description                    types.String                                  `tfsdk:"description"`
+	DisplayName                    types.String                                  `tfsdk:"display_name"`
+	ExemptCertifiedAccessConflicts types.Bool                                    `tfsdk:"exempt_certified_access_conflicts"`
+	ID                             types.String                                  `tfsdk:"id"`
+	InclusionScope                 *tfTypes.AccessReviewInclusionScope           `tfsdk:"inclusion_scope"`
+	IsCampaignScheduleEnabled      types.Bool                                    `tfsdk:"is_campaign_schedule_enabled"`
+	MsTeamsChannel                 *tfTypes.MSTeamsChannel                       `tfsdk:"ms_teams_channel"`
+	NextScheduledCampaignAt        types.String                                  `tfsdk:"next_scheduled_campaign_at"`
+	NotificationConfig             *tfTypes.NotificationConfig                   `tfsdk:"notification_config"`
+	Occurrences                    types.Int32                                   `tfsdk:"occurrences"`
+	OwnerIds                       []types.String                                `tfsdk:"owner_ids"`
+	PolicyID                       types.String                                  `tfsdk:"policy_id"`
+	RecurrenceRule                 *tfTypes.RecurrenceRule                       `tfsdk:"recurrence_rule"`
+	ReviewerAttributeConfig        *tfTypes.ReviewerAttributeConfig              `tfsdk:"reviewer_attribute_config"`
+	ReviewInstructions             types.String                                  `tfsdk:"review_instructions"`
+	Scope                          *tfTypes.AccessReviewScopeV2                  `tfsdk:"scope"`
+	ScopeType                      types.String                                  `tfsdk:"scope_type"`
+	SignatureConfig                *tfTypes.SignatureConfigReviewSignatureConfig `tfsdk:"signature_config"`
+	SlackChannel                   *tfTypes.SlackChannel                         `tfsdk:"slack_channel"`
+	UpdatedAt                      types.String                                  `tfsdk:"updated_at"`
+	UsePolicyOverride              types.Bool                                    `tfsdk:"use_policy_override"`
 }
 
 // Metadata returns the data source type name.
@@ -110,6 +112,12 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 				Computed: true,
 				MarkdownDescription: `Auto-start configuration` + "\n" +
 					` next_scheduled_campaign_at will be used as the scheduled start date`,
+			},
+			"auto_submit_pending_on_close": schema.BoolAttribute{
+				Computed: true,
+				MarkdownDescription: `Auto-submit pending decisions when the campaign closes.` + "\n" +
+					` Copied to campaigns created from this template. Cannot be enabled when` + "\n" +
+					` signature_config.require_signature is true.`,
 			},
 			"campaign_schedule": schema.SingleNestedAttribute{
 				Computed: true,
@@ -327,6 +335,11 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 				Computed:    true,
 				Description: `The number of campaigns that have been created from this template.`,
 			},
+			"owner_ids": schema.ListAttribute{
+				Computed:    true,
+				ElementType: types.StringType,
+				Description: `The IDs of the users who own this template. At least one owner is required. Owners are only applied when the template is created: changing this list later, or changing owners in ConductorOne, is not applied or detected by Terraform.`,
+			},
 			"policy_id": schema.StringAttribute{
 				Computed:    true,
 				Description: `The ID of the default review policy applied to campaigns created from this template.`,
@@ -467,6 +480,22 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 					"app_selection_criteria": schema.SingleNestedAttribute{
 						Computed: true,
 						Attributes: map[string]schema.Attribute{
+							"annotation_matches": schema.ListNestedAttribute{
+								Computed: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Description: `The full value pattern is enforced server-side by pkg/annotations where criteria are saved.`,
+										},
+									},
+								},
+								Description: `Entitlements whose annotations match at least one entry (exact key and value). Requires app_ids; applies across every selected app.`,
+							},
 							"app_ids": schema.ListAttribute{
 								Computed:    true,
 								ElementType: types.StringType,
@@ -476,6 +505,22 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 								Computed:    true,
 								ElementType: types.StringType,
 								Description: `The complianceFrameworkAttributeValueIds field.`,
+							},
+							"resource_profile_matches": schema.ListNestedAttribute{
+								Computed: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Description: `The value field.`,
+										},
+									},
+								},
+								Description: `Entitlements whose resource profile matches at least one entry. Requires app_ids; applies across every selected app.`,
 							},
 							"resource_type_refs": schema.ListNestedAttribute{
 								Computed: true,
@@ -511,6 +556,75 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 						},
 						Description: `The CelExpressionScope message.`,
 					},
+					"excluded_app_selection_criteria": schema.SingleNestedAttribute{
+						Computed: true,
+						Attributes: map[string]schema.Attribute{
+							"annotation_matches": schema.ListNestedAttribute{
+								Computed: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Description: `The full value pattern is enforced server-side by pkg/annotations where criteria are saved.`,
+										},
+									},
+								},
+								Description: `Entitlements whose annotations match at least one entry (exact key and value). Requires app_ids; applies across every selected app.`,
+							},
+							"app_ids": schema.ListAttribute{
+								Computed:    true,
+								ElementType: types.StringType,
+								Description: `The appIds field.`,
+							},
+							"compliance_framework_attribute_value_ids": schema.ListAttribute{
+								Computed:    true,
+								ElementType: types.StringType,
+								Description: `The complianceFrameworkAttributeValueIds field.`,
+							},
+							"resource_profile_matches": schema.ListNestedAttribute{
+								Computed: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											Computed:    true,
+											Description: `The key field.`,
+										},
+										"value": schema.StringAttribute{
+											Computed:    true,
+											Description: `The value field.`,
+										},
+									},
+								},
+								Description: `Entitlements whose resource profile matches at least one entry. Requires app_ids; applies across every selected app.`,
+							},
+							"resource_type_refs": schema.ListNestedAttribute{
+								Computed: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"app_id": schema.StringAttribute{
+											Computed:    true,
+											Description: `The appId field.`,
+										},
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `The id field.`,
+										},
+									},
+								},
+								Description: `The resourceTypeRefs field.`,
+							},
+							"risk_level_attribute_value_ids": schema.ListAttribute{
+								Computed:    true,
+								ElementType: types.StringType,
+								Description: `The riskLevelAttributeValueIds field.`,
+							},
+						},
+						Description: `Selects entitlements matching every set field; values within a field are alternatives.`,
+					},
 					"excluded_resource_type_selections": schema.SingleNestedAttribute{
 						Computed:    true,
 						Description: `The ResourceTypeSelectionScope message.`,
@@ -530,7 +644,7 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 										ElementType: types.StringType,
 										MarkdownDescription: `Access profile IDs to EXCLUDE from the campaign` + "\n" +
 											` Used when filter_type = EXCLUDE_SPECIFIC` + "\n" +
-											` Max 32 profile IDs`,
+											` Max 64 profile IDs`,
 									},
 									"filter_type": schema.StringAttribute{
 										Computed:    true,
@@ -541,7 +655,7 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 										ElementType: types.StringType,
 										MarkdownDescription: `Access profile IDs to INCLUDE in the campaign` + "\n" +
 											` Used when filter_type = INCLUDE_SPECIFIC` + "\n" +
-											` Max 32 profile IDs`,
+											` Max 64 profile IDs`,
 									},
 								},
 								Description: `The GrantAccessProfileFilter message.`,
@@ -575,6 +689,9 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 								Computed:    true,
 								Description: `The typeFilter field.`,
 							},
+							"used_within_last": schema.StringAttribute{
+								Computed: true,
+							},
 						},
 						MarkdownDescription: `The GrantsByCriteriaScope message.` + "\n" +
 							`` + "\n" +
@@ -607,7 +724,8 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 							"user_ids": schema.ListAttribute{
 								Computed:    true,
 								ElementType: types.StringType,
-								Description: `The userIds field.`,
+								MarkdownDescription: `The users in scope. Accepts at most 200 user IDs; requests with more are rejected.` + "\n" +
+									` To scope to a larger population, use user criteria or a CEL expression instead.`,
 							},
 						},
 						Description: `The SelectedUsersScope message.`,
@@ -642,12 +760,13 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 										},
 									},
 								},
-								Description: `The groupAppEntitlementsRef field.`,
+								MarkdownDescription: `Scopes to members of these group entitlements. Accepts at most 10 group entitlement` + "\n" +
+									` references; requests with more are rejected.`,
 							},
 							"manager_user_ids": schema.ListAttribute{
 								Computed:    true,
 								ElementType: types.StringType,
-								Description: `The managerUserIds field.`,
+								Description: `Scopes to the direct reports of these managers. Accepts at most 32 manager user IDs.`,
 							},
 							"multi_user_profile_attributes": schema.MapNestedAttribute{
 								Computed: true,
@@ -717,6 +836,7 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 					`This message contains a oneof named excluded_apps_and_resources_scope. Only a single field of the following list may be set at a time:` + "\n" +
 					`  - excludedSpecificResources` + "\n" +
 					`  - excludedResourceTypeSelections` + "\n" +
+					`  - excludedAppSelectionCriteria` + "\n" +
 					`` + "\n" +
 					`` + "\n" +
 					`This message contains a oneof named access_profiles_scope. Only a single field of the following list may be set at a time:` + "\n" +
@@ -751,6 +871,10 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 			"slack_channel": schema.SingleNestedAttribute{
 				Computed: true,
 				Attributes: map[string]schema.Attribute{
+					"allow_private_channel_fallback": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Allow a private channel retry if Slack restricts public channel creation. Defaults to false.`,
+					},
 					"channel_id": schema.StringAttribute{
 						Computed: true,
 						MarkdownDescription: `Existing Slack channel ID (e.g. "C0123ABCD"). Set with is_channel_id=true to` + "\n" +

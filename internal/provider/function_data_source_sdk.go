@@ -5,6 +5,7 @@ package provider
 import (
 	"context"
 	"github.com/conductorone/terraform-provider-conductorone/internal/provider/typeconvert"
+	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/shared"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -13,7 +14,6 @@ import (
 func (r *FunctionDataSourceModel) RefreshFromSharedFunction(ctx context.Context, resp *shared.Function) diag.Diagnostics {
 	var diags diag.Diagnostics
 
-	r.BrowserEnabled = types.BoolPointerValue(resp.BrowserEnabled)
 	r.CompileError = types.StringPointerValue(resp.CompileError)
 	if resp.CompileStatus != nil {
 		r.CompileStatus = types.StringValue(string(*resp.CompileStatus))
@@ -40,6 +40,18 @@ func (r *FunctionDataSourceModel) RefreshFromSharedFunction(ctx context.Context,
 	}
 	r.ID = types.StringPointerValue(resp.ID)
 	r.IsDraft = types.BoolPointerValue(resp.IsDraft)
+	if resp.NetworkConfig == nil {
+		r.NetworkConfig = nil
+	} else {
+		r.NetworkConfig = &tfTypes.FunctionNetworkConfig{}
+		r.NetworkConfig.AppID = types.StringPointerValue(resp.NetworkConfig.AppID)
+		r.NetworkConfig.EdgeID = types.StringPointerValue(resp.NetworkConfig.EdgeID)
+		if resp.NetworkConfig.Mode != nil {
+			r.NetworkConfig.Mode = types.StringValue(string(*resp.NetworkConfig.Mode))
+		} else {
+			r.NetworkConfig.Mode = types.StringNull()
+		}
+	}
 	if resp.OutboundNetworkAllowlist != nil {
 		r.OutboundNetworkAllowlist = make([]types.String, 0, len(resp.OutboundNetworkAllowlist))
 		for _, v := range resp.OutboundNetworkAllowlist {

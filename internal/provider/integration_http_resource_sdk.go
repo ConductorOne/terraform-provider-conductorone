@@ -145,6 +145,10 @@ func (r *IntegrationHttpResourceModel) ToDeleteSDKType() *shared.ConnectorServic
 }
 
 func (r *IntegrationHttpResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationHttpResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -179,12 +183,15 @@ func (r *IntegrationHttpResourceModel) RefreshFromGetResponse(resp *shared.Conne
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if val, ok := getStringValue(values, "http_connector_config_file"); ok {
-					r.HttpConnectorConfigFile = types.StringValue(val)
+				if _, ok := configValues["http_connector_config_file"]; ok || importing {
+					if val, ok := getStringValue(values, "http_connector_config_file"); ok {
+						r.HttpConnectorConfigFile = types.StringValue(val)
+					}
 				}
 
 			}
@@ -227,12 +234,15 @@ func (r *IntegrationHttpResourceModel) RefreshFromCreateResponse(resp *shared.Co
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if val, ok := getStringValue(values, "http_connector_config_file"); ok {
-					r.HttpConnectorConfigFile = types.StringValue(val)
+				if _, ok := configValues["http_connector_config_file"]; ok {
+					if val, ok := getStringValue(values, "http_connector_config_file"); ok {
+						r.HttpConnectorConfigFile = types.StringValue(val)
+					}
 				}
 
 			}

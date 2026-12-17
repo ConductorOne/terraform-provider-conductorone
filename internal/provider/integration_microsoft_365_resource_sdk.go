@@ -138,6 +138,10 @@ func (r *IntegrationMicrosoft365ResourceModel) ToDeleteSDKType() *shared.Connect
 }
 
 func (r *IntegrationMicrosoft365ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationMicrosoft365ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -172,15 +176,20 @@ func (r *IntegrationMicrosoft365ResourceModel) RefreshFromGetResponse(resp *shar
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "ms365_tenant_id"); ok {
-					r.Ms365TenantId = types.StringValue(val)
+				if _, ok := configValues["ms365_tenant_id"]; ok || importing {
+					if val, ok := getStringValue(values, "ms365_tenant_id"); ok {
+						r.Ms365TenantId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "ms365_client_id"); ok {
-					r.Ms365ClientId = types.StringValue(val)
+				if _, ok := configValues["ms365_client_id"]; ok || importing {
+					if val, ok := getStringValue(values, "ms365_client_id"); ok {
+						r.Ms365ClientId = types.StringValue(val)
+					}
 				}
 
 			}
@@ -223,15 +232,20 @@ func (r *IntegrationMicrosoft365ResourceModel) RefreshFromCreateResponse(resp *s
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "ms365_tenant_id"); ok {
-					r.Ms365TenantId = types.StringValue(val)
+				if _, ok := configValues["ms365_tenant_id"]; ok {
+					if val, ok := getStringValue(values, "ms365_tenant_id"); ok {
+						r.Ms365TenantId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "ms365_client_id"); ok {
-					r.Ms365ClientId = types.StringValue(val)
+				if _, ok := configValues["ms365_client_id"]; ok {
+					if val, ok := getStringValue(values, "ms365_client_id"); ok {
+						r.Ms365ClientId = types.StringValue(val)
+					}
 				}
 
 			}

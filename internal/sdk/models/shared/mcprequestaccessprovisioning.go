@@ -2,10 +2,50 @@
 
 package shared
 
+// MCPRequestAccessProvisioningAccessLevel - The system toolset selected for requestable access, independently of automatic access.
+//
+//	Unspecified inherits the legacy shared access_level, then defaults to Read tools.
+//	Access-profile associations remain stored on each toolset.
+type MCPRequestAccessProvisioningAccessLevel string
+
+const (
+	MCPRequestAccessProvisioningAccessLevelMcpSystemToolsetUnspecified MCPRequestAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_UNSPECIFIED"
+	MCPRequestAccessProvisioningAccessLevelMcpSystemToolsetRead        MCPRequestAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_READ"
+	MCPRequestAccessProvisioningAccessLevelMcpSystemToolsetAllApproved MCPRequestAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_ALL_APPROVED"
+	MCPRequestAccessProvisioningAccessLevelMcpSystemToolsetCustom      MCPRequestAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_CUSTOM"
+	MCPRequestAccessProvisioningAccessLevelMcpSystemToolsetWrite       MCPRequestAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_WRITE"
+)
+
+func (e MCPRequestAccessProvisioningAccessLevel) ToPointer() *MCPRequestAccessProvisioningAccessLevel {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *MCPRequestAccessProvisioningAccessLevel) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "MCP_SYSTEM_TOOLSET_UNSPECIFIED", "MCP_SYSTEM_TOOLSET_READ", "MCP_SYSTEM_TOOLSET_ALL_APPROVED", "MCP_SYSTEM_TOOLSET_CUSTOM", "MCP_SYSTEM_TOOLSET_WRITE":
+			return true
+		}
+	}
+	return false
+}
+
 // MCPRequestAccessProvisioning attaches a system toolset to request access profiles.
 type MCPRequestAccessProvisioning struct {
+	// The system toolset selected for requestable access, independently of automatic access.
+	//  Unspecified inherits the legacy shared access_level, then defaults to Read tools.
+	//  Access-profile associations remain stored on each toolset.
+	AccessLevel *MCPRequestAccessProvisioningAccessLevel `json:"accessLevel,omitempty"`
 	// Optional access profiles that receive the selected toolset during Register.
 	AccessProfileIds []string `json:"accessProfileIds,omitempty"`
+}
+
+func (m *MCPRequestAccessProvisioning) GetAccessLevel() *MCPRequestAccessProvisioningAccessLevel {
+	if m == nil {
+		return nil
+	}
+	return m.AccessLevel
 }
 
 func (m *MCPRequestAccessProvisioning) GetAccessProfileIds() []string {

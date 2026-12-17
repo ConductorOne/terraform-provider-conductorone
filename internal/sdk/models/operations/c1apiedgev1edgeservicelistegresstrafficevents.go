@@ -11,9 +11,11 @@ import (
 type QueryParamBucket string
 
 const (
-	QueryParamBucketTbTimeBucketUnspecified QueryParamBucket = "TB_TIME_BUCKET_UNSPECIFIED"
-	QueryParamBucketTbTimeBucketHour        QueryParamBucket = "TB_TIME_BUCKET_HOUR"
-	QueryParamBucketTbTimeBucketDay         QueryParamBucket = "TB_TIME_BUCKET_DAY"
+	QueryParamBucketTbTimeBucketUnspecified    QueryParamBucket = "TB_TIME_BUCKET_UNSPECIFIED"
+	QueryParamBucketTbTimeBucketHour           QueryParamBucket = "TB_TIME_BUCKET_HOUR"
+	QueryParamBucketTbTimeBucketDay            QueryParamBucket = "TB_TIME_BUCKET_DAY"
+	QueryParamBucketTbTimeBucketFiveMinutes    QueryParamBucket = "TB_TIME_BUCKET_FIVE_MINUTES"
+	QueryParamBucketTbTimeBucketFifteenMinutes QueryParamBucket = "TB_TIME_BUCKET_FIFTEEN_MINUTES"
 )
 
 func (e QueryParamBucket) ToPointer() *QueryParamBucket {
@@ -24,7 +26,7 @@ func (e QueryParamBucket) ToPointer() *QueryParamBucket {
 func (e *QueryParamBucket) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "TB_TIME_BUCKET_UNSPECIFIED", "TB_TIME_BUCKET_HOUR", "TB_TIME_BUCKET_DAY":
+		case "TB_TIME_BUCKET_UNSPECIFIED", "TB_TIME_BUCKET_HOUR", "TB_TIME_BUCKET_DAY", "TB_TIME_BUCKET_FIVE_MINUTES", "TB_TIME_BUCKET_FIFTEEN_MINUTES":
 			return true
 		}
 	}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "c1_revision": "e0658e587dbdc2ddcddd3535f7d18f88c6539921",
+  "apigw_version": "v0.7.0",
+  "source_sha256": "167fb5e11096393c493c57dd8c13d7013858a51228cbebdebccbe099cac36d20",
+  "openapi_sha256": "167fb5e11096393c493c57dd8c13d7013858a51228cbebdebccbe099cac36d20",
+  "overlays": [
+    {
+      "path": "c1/api/accessreview/v1/accessreview.pb.access_review_template_service.terraform_overlay.yaml",
+      "sha256": "c196dec70bb7d7bf0f28c204a1180695bf4f2a0e2e2799ec272a16b28fce330a"
+    },
+    {
+      "path": "c1/api/ai_governance/v1/mcp_server.pb.mcp_server_service.terraform_overlay.yaml",
+      "sha256": "7faeb00b27872acb8a0d106289ef61dd086d93610ea84472bc7eb22d75855571"
+    },
+    {
+      "path": "c1/api/custom_role/v1/custom_role.pb.custom_role_service.terraform_overlay.yaml",
+      "sha256": "a602711640cc5cc4ab740b1a823efcba091c3887acc78b3ff7e3a5f3dfd57979"
+    },
+    {
+      "path": "c1/api/user/v1/user.pb.user_search.terraform_overlay.yaml",
+      "sha256": "4edea58256b4d240702f90f6794a79d4469f698c3380b263e2fbbcb8f35fa647"
+    }
+  ]
+}

@@ -4,7 +4,8 @@ package shared
 
 // The SelectedUsersScope message.
 type SelectedUsersScope struct {
-	// The userIds field.
+	// The users in scope. Accepts at most 200 user IDs; requests with more are rejected.
+	//  To scope to a larger population, use user criteria or a CEL expression instead.
 	UserIds []string `json:"userIds,omitempty"`
 }
 

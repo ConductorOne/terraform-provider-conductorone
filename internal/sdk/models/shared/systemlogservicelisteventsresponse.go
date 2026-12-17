@@ -9,8 +9,14 @@ type SystemLogServiceListEventsResponseList struct {
 type SystemLogServiceListEventsResponse struct {
 	// List contains an array of JSON OCSF events.
 	List []SystemLogServiceListEventsResponseList `json:"list,omitempty"`
-	// The nextPageToken field.
+	// Send this value as page_token to continue the current traversal. An empty
+	//  value means there are no more pages in the traversal.
 	NextPageToken *string `json:"nextPageToken,omitempty"`
+	// An opaque position to save after processing this response and send as
+	//  page_token on the next poll, including after an empty page. Unlike
+	//  next_page_token, it does not indicate more results in the current traversal.
+	//  This field may be absent when checkpoint polling is not available.
+	PollingCheckpoint *string `json:"pollingCheckpoint,omitempty"`
 }
 
 func (s *SystemLogServiceListEventsResponse) GetList() []SystemLogServiceListEventsResponseList {
@@ -25,4 +31,11 @@ func (s *SystemLogServiceListEventsResponse) GetNextPageToken() *string {
 		return nil
 	}
 	return s.NextPageToken
+}
+
+func (s *SystemLogServiceListEventsResponse) GetPollingCheckpoint() *string {
+	if s == nil {
+		return nil
+	}
+	return s.PollingCheckpoint
 }

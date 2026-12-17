@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -132,6 +133,10 @@ func (r *IntegrationLinodeResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationLinodeResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationLinodeResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -166,12 +171,16 @@ func (r *IntegrationLinodeResourceModel) RefreshFromGetResponse(resp *shared.Con
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
-				if val, ok := getStringValue(values, "linode-api-url"); ok {
-					r.LinodeApiUrl = types.StringValue(val)
+				if _, ok := configValues["linode-api-url"]; ok || importing {
+					if val, ok := getStringValue(values, "linode-api-url"); ok {
+						r.LinodeApiUrl = types.StringValue(val)
+					}
 				}
 
 			}
@@ -214,15 +223,34 @@ func (r *IntegrationLinodeResourceModel) RefreshFromCreateResponse(resp *shared.
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 
-				if val, ok := getStringValue(values, "linode-api-url"); ok {
-					r.LinodeApiUrl = types.StringValue(val)
+				if _, ok := configValues["linode-api-url"]; ok {
+					if val, ok := getStringValue(values, "linode-api-url"); ok {
+						r.LinodeApiUrl = types.StringValue(val)
+					}
 				}
 
 			}
 		}
 	}
+}
+
+func (r *IntegrationLinodeResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"linode-api-url": "api-url",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

@@ -126,6 +126,10 @@ func (r *IntegrationSendgridResourceModel) ToDeleteSDKType() *shared.ConnectorSe
 }
 
 func (r *IntegrationSendgridResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSendgridResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

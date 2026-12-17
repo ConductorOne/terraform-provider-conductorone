@@ -126,6 +126,10 @@ func (r *IntegrationLucidchartResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationLucidchartResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationLucidchartResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

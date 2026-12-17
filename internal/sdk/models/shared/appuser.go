@@ -120,10 +120,14 @@ type AppUser struct {
 	NhiDetail *string `json:"nhiDetail,omitempty"`
 	// NHI classification when this app user carries the non-human-identity trait.
 	//  Read-only; translated from the model's nhi_trait at the API boundary.
-	NhiType   *NhiType       `json:"nhiType,omitempty"`
-	Profile   *Profile       `json:"profile,omitempty"`
-	Status    *AppUserStatus `json:"status,omitempty"`
-	UpdatedAt *time.Time     `json:"updatedAt,omitempty"`
+	NhiType *NhiType `json:"nhiType,omitempty"`
+	Profile *Profile `json:"profile,omitempty"`
+	// The connectors and other applications this account has records from, with each record's ID: the
+	//  application's connectors first, then other applications, each sorted by ID. Reasons aren't included here;
+	//  ListSources returns each record with the reason it's on the account.
+	Sources   []AppUserSource `json:"sources,omitempty"`
+	Status    *AppUserStatus  `json:"status,omitempty"`
+	UpdatedAt *time.Time      `json:"updatedAt,omitempty"`
 	// The username field of the application user.
 	Username *string `json:"username,omitempty"`
 	// The usernames field of the application user.
@@ -244,6 +248,13 @@ func (a *AppUser) GetProfile() *Profile {
 		return nil
 	}
 	return a.Profile
+}
+
+func (a *AppUser) GetSources() []AppUserSource {
+	if a == nil {
+		return nil
+	}
+	return a.Sources
 }
 
 func (a *AppUser) GetStatus() *AppUserStatus {

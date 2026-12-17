@@ -88,3 +88,22 @@ Optional:
 - `entra_sign_in_activity` (Boolean) Fetch user sign-in activity
 - `entra_skip_ad_groups` (Boolean) Skip Active Directory groups and members
 - `entra_tenant_id` (String) Entra tenant ID
+
+## Import
+
+Use the application ID and connector ID to import an existing integration. Credentials stay unset in imported state. If you set them in Terraform configuration, applying the configuration sends them to ConductorOne.
+
+Terraform 1.5 and later support an import block.
+
+```terraform
+import {
+  to = conductorone_integration_microsoft_entra.microsoft_entra
+  id = jsonencode({ app_id = "APP_ID", id = "CONNECTOR_ID" })
+}
+```
+
+You can also import from the command line.
+
+```shell
+terraform import conductorone_integration_microsoft_entra.microsoft_entra '{"app_id":"APP_ID","id":"CONNECTOR_ID"}'
+```

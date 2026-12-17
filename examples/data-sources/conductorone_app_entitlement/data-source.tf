@@ -1,6 +1,13 @@
 data "conductorone_app_entitlement" "my_app_entitlement" {
-  access_review_id = "...my_access_review_id..."
-  alias            = "...my_alias..."
+  access_review_id                   = "...my_access_review_id..."
+  alias                              = "...my_alias..."
+  allow_automation_enabled_c1_groups = true
+  annotation_matches = [
+    {
+      key   = "...my_key..."
+      value = "...my_value..."
+    }
+  ]
   app_ids = [
     "..."
   ]
@@ -26,8 +33,9 @@ data "conductorone_app_entitlement" "my_app_entitlement" {
   exclude_app_user_ids = [
     "..."
   ]
-  exclude_automation_enabled = false
-  exclude_immutable          = true
+  exclude_automation_enabled           = false
+  exclude_immutable                    = true
+  exclude_non_role_profile_memberships = false
   exclude_resource_type_ids = [
     "..."
   ]
@@ -65,6 +73,12 @@ data "conductorone_app_entitlement" "my_app_entitlement" {
   ]
   resource_ids = [
     "..."
+  ]
+  resource_profile_matches = [
+    {
+      key   = "...my_key..."
+      value = "...my_value..."
+    }
   ]
   resource_trait_ids = [
     "..."

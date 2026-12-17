@@ -11,36 +11,39 @@ import (
 type ToolInput struct {
 }
 
-type Three struct {
+type ToolOutput3 struct {
 }
 
-func (t Three) MarshalJSON() ([]byte, error) {
+func (t ToolOutput3) MarshalJSON() ([]byte, error) {
 	return utils.MarshalJSON(t, "", false)
 }
 
-func (t *Three) UnmarshalJSON(data []byte) error {
+func (t *ToolOutput3) UnmarshalJSON(data []byte) error {
 	if err := utils.UnmarshalJSON(data, &t, "", false, nil); err != nil {
 		return err
 	}
 	return nil
 }
 
+// #region class-body-tooloutput3
+// #endregion class-body-tooloutput3
+
 type ToolOutputType string
 
 const (
-	ToolOutputTypeStr        ToolOutputType = "str"
-	ToolOutputTypeNumber     ToolOutputType = "number"
-	ToolOutputTypeThree      ToolOutputType = "3"
-	ToolOutputTypeArrayOfAny ToolOutputType = "arrayOfAny"
-	ToolOutputTypeBoolean    ToolOutputType = "boolean"
+	ToolOutputTypeStr         ToolOutputType = "str"
+	ToolOutputTypeNumber      ToolOutputType = "number"
+	ToolOutputTypeToolOutput3 ToolOutputType = "toolOutput_3"
+	ToolOutputTypeArrayOfAny  ToolOutputType = "arrayOfAny"
+	ToolOutputTypeBoolean     ToolOutputType = "boolean"
 )
 
 type ToolOutput struct {
-	Str        *string  `queryParam:"inline" union:"member"`
-	Number     *float64 `queryParam:"inline" union:"member"`
-	Three      *Three   `queryParam:"inline" union:"member"`
-	ArrayOfAny []any    `queryParam:"inline" union:"member"`
-	Boolean    *bool    `queryParam:"inline" union:"member"`
+	Str         *string      `queryParam:"inline" union:"member"`
+	Number      *float64     `queryParam:"inline" union:"member"`
+	ToolOutput3 *ToolOutput3 `queryParam:"inline" union:"member"`
+	ArrayOfAny  []any        `queryParam:"inline" union:"member"`
+	Boolean     *bool        `queryParam:"inline" union:"member"`
 
 	Type ToolOutputType
 }
@@ -63,12 +66,12 @@ func CreateToolOutputNumber(number float64) ToolOutput {
 	}
 }
 
-func CreateToolOutputThree(three Three) ToolOutput {
-	typ := ToolOutputTypeThree
+func CreateToolOutputToolOutput3(toolOutput3 ToolOutput3) ToolOutput {
+	typ := ToolOutputTypeToolOutput3
 
 	return ToolOutput{
-		Three: &three,
-		Type:  typ,
+		ToolOutput3: &toolOutput3,
+		Type:        typ,
 	}
 }
 
@@ -111,11 +114,11 @@ func (u *ToolOutput) UnmarshalJSON(data []byte) error {
 		})
 	}
 
-	var three Three = Three{}
-	if err := utils.UnmarshalJSON(data, &three, "", true, nil); err == nil {
+	var toolOutput3 ToolOutput3 = ToolOutput3{}
+	if err := utils.UnmarshalJSON(data, &toolOutput3, "", true, nil); err == nil {
 		candidates = append(candidates, utils.UnionCandidate{
-			Type:  ToolOutputTypeThree,
-			Value: &three,
+			Type:  ToolOutputTypeToolOutput3,
+			Value: &toolOutput3,
 		})
 	}
 
@@ -154,8 +157,8 @@ func (u *ToolOutput) UnmarshalJSON(data []byte) error {
 	case ToolOutputTypeNumber:
 		u.Number = best.Value.(*float64)
 		return nil
-	case ToolOutputTypeThree:
-		u.Three = best.Value.(*Three)
+	case ToolOutputTypeToolOutput3:
+		u.ToolOutput3 = best.Value.(*ToolOutput3)
 		return nil
 	case ToolOutputTypeArrayOfAny:
 		u.ArrayOfAny = best.Value.([]any)
@@ -177,8 +180,8 @@ func (u ToolOutput) MarshalJSON() ([]byte, error) {
 		return utils.MarshalJSON(u.Number, "", true)
 	}
 
-	if u.Three != nil {
-		return utils.MarshalJSON(u.Three, "", true)
+	if u.ToolOutput3 != nil {
+		return utils.MarshalJSON(u.ToolOutput3, "", true)
 	}
 
 	if u.ArrayOfAny != nil {

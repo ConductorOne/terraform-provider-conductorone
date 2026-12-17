@@ -62,18 +62,6 @@ func (e *FunctionType) IsExact() bool {
 
 // Function represents a customer-provided code extension in the API
 type Function struct {
-	// browser_enabled marks the function as browser-capable: the executor
-	//  supervises a headless Chromium plus a default-deny egress proxy and
-	//  exposes CDP on loopback to the function's sandbox. Toggling it changes
-	//  the deployed image contents and executor arguments, so an update that
-	//  touches it triggers a redeployment, same as secrets or the outbound
-	//  network allowlist.
-	//
-	//  Scope today: code-mode functions only. Regular (ANY) functions run
-	//  pre-compiled binaries and the executor's compiled path has no browser
-	//  support; setting this on FUNCTION_TYPE_ANY is rejected. Connector-type
-	//  functions may join code-mode in the future.
-	BrowserEnabled *bool `json:"browserEnabled,omitempty"`
 	// Compiler output when compile_status is FUNCTION_COMPILE_STATUS_FAILED.
 	CompileError *string `json:"compileError,omitempty"`
 	// Compile state of the published commit for the function's current
@@ -97,7 +85,8 @@ type Function struct {
 	// The id field.
 	ID *string `json:"id,omitempty"`
 	// The isDraft field.
-	IsDraft *bool `json:"isDraft,omitempty"`
+	IsDraft       *bool                  `json:"isDraft,omitempty"`
+	NetworkConfig *FunctionNetworkConfig `json:"networkConfig,omitempty"`
 	// The outboundNetworkAllowlist field.
 	OutboundNetworkAllowlist []string `json:"outboundNetworkAllowlist,omitempty"`
 	// Number of pre-warmed Lambda instances. 0 (default) leaves the function
@@ -139,13 +128,6 @@ func (f *Function) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
-}
-
-func (f *Function) GetBrowserEnabled() *bool {
-	if f == nil {
-		return nil
-	}
-	return f.BrowserEnabled
 }
 
 func (f *Function) GetCompileError() *string {
@@ -225,6 +207,13 @@ func (f *Function) GetIsDraft() *bool {
 	return f.IsDraft
 }
 
+func (f *Function) GetNetworkConfig() *FunctionNetworkConfig {
+	if f == nil {
+		return nil
+	}
+	return f.NetworkConfig
+}
+
 func (f *Function) GetOutboundNetworkAllowlist() []string {
 	if f == nil {
 		return nil
@@ -283,18 +272,6 @@ func (f *Function) GetWorkflowTemplateRefs() []string {
 
 // FunctionInput - Function represents a customer-provided code extension in the API
 type FunctionInput struct {
-	// browser_enabled marks the function as browser-capable: the executor
-	//  supervises a headless Chromium plus a default-deny egress proxy and
-	//  exposes CDP on loopback to the function's sandbox. Toggling it changes
-	//  the deployed image contents and executor arguments, so an update that
-	//  touches it triggers a redeployment, same as secrets or the outbound
-	//  network allowlist.
-	//
-	//  Scope today: code-mode functions only. Regular (ANY) functions run
-	//  pre-compiled binaries and the executor's compiled path has no browser
-	//  support; setting this on FUNCTION_TYPE_ANY is rejected. Connector-type
-	//  functions may join code-mode in the future.
-	BrowserEnabled *bool `json:"browserEnabled,omitempty"`
 	// The description field.
 	Description *string `json:"description,omitempty"`
 	// The displayName field.
@@ -306,7 +283,8 @@ type FunctionInput struct {
 	// The id field.
 	ID *string `json:"id,omitempty"`
 	// The isDraft field.
-	IsDraft *bool `json:"isDraft,omitempty"`
+	IsDraft       *bool                  `json:"isDraft,omitempty"`
+	NetworkConfig *FunctionNetworkConfig `json:"networkConfig,omitempty"`
 	// The outboundNetworkAllowlist field.
 	OutboundNetworkAllowlist []string `json:"outboundNetworkAllowlist,omitempty"`
 	// Number of pre-warmed Lambda instances. 0 (default) leaves the function
@@ -326,13 +304,6 @@ type FunctionInput struct {
 	ScopedRoleIds []string `json:"scopedRoleIds,omitempty"`
 	// The secret field.
 	Secret map[string]string `json:"secret,omitempty"`
-}
-
-func (f *FunctionInput) GetBrowserEnabled() *bool {
-	if f == nil {
-		return nil
-	}
-	return f.BrowserEnabled
 }
 
 func (f *FunctionInput) GetDescription() *string {
@@ -375,6 +346,13 @@ func (f *FunctionInput) GetIsDraft() *bool {
 		return nil
 	}
 	return f.IsDraft
+}
+
+func (f *FunctionInput) GetNetworkConfig() *FunctionNetworkConfig {
+	if f == nil {
+		return nil
+	}
+	return f.NetworkConfig
 }
 
 func (f *FunctionInput) GetOutboundNetworkAllowlist() []string {

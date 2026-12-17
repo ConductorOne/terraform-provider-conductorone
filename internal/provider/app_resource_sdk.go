@@ -59,6 +59,7 @@ func (r *AppResourceModel) RefreshFromSharedApp(ctx context.Context, resp *share
 		r.Description = types.StringPointerValue(resp.Description)
 		r.DisplayName = types.StringPointerValue(resp.DisplayName)
 		r.EnableConnectorSourcedOwnership = types.BoolPointerValue(resp.EnableConnectorSourcedOwnership)
+		r.EntitlementsUseResourceDescription = types.BoolPointerValue(resp.EntitlementsUseResourceDescription)
 		r.GrantPolicyID = types.StringPointerValue(resp.GrantPolicyID)
 		r.ID = types.StringPointerValue(resp.ID)
 		if resp.IdentityMatching != nil {
@@ -69,6 +70,8 @@ func (r *AppResourceModel) RefreshFromSharedApp(ctx context.Context, resp *share
 		r.Instructions = types.StringPointerValue(resp.Instructions)
 		r.IsDirectory = types.BoolPointerValue(resp.IsDirectory)
 		r.IsManuallyManaged = types.BoolPointerValue(resp.IsManuallyManaged)
+		r.LoginURL = types.StringPointerValue(resp.LoginURL)
+		r.LoginURLVisible = types.BoolPointerValue(resp.LoginURLVisible)
 		if resp.MatchBatonRef == nil {
 			r.MatchBatonRef = nil
 		} else {
@@ -261,6 +264,12 @@ func (r *AppResourceModel) ToSharedAppInput(ctx context.Context) (*shared.AppInp
 	} else {
 		enableConnectorSourcedOwnership = nil
 	}
+	entitlementsUseResourceDescription := new(bool)
+	if !r.EntitlementsUseResourceDescription.IsUnknown() && !r.EntitlementsUseResourceDescription.IsNull() {
+		*entitlementsUseResourceDescription = r.EntitlementsUseResourceDescription.ValueBool()
+	} else {
+		entitlementsUseResourceDescription = nil
+	}
 	grantPolicyID := new(string)
 	if !r.GrantPolicyID.IsUnknown() && !r.GrantPolicyID.IsNull() {
 		*grantPolicyID = r.GrantPolicyID.ValueString()
@@ -284,6 +293,18 @@ func (r *AppResourceModel) ToSharedAppInput(ctx context.Context) (*shared.AppInp
 		*isManuallyManaged = r.IsManuallyManaged.ValueBool()
 	} else {
 		isManuallyManaged = nil
+	}
+	loginURL := new(string)
+	if !r.LoginURL.IsUnknown() && !r.LoginURL.IsNull() {
+		*loginURL = r.LoginURL.ValueString()
+	} else {
+		loginURL = nil
+	}
+	loginURLVisible := new(bool)
+	if !r.LoginURLVisible.IsUnknown() && !r.LoginURLVisible.IsNull() {
+		*loginURLVisible = r.LoginURLVisible.ValueBool()
+	} else {
+		loginURLVisible = nil
 	}
 	var matchBatonRef *shared.AppMatchBatonRef
 	if r.MatchBatonRef != nil {
@@ -336,10 +357,13 @@ func (r *AppResourceModel) ToSharedAppInput(ctx context.Context) (*shared.AppInp
 		Description:                         description,
 		DisplayName:                         displayName,
 		EnableConnectorSourcedOwnership:     enableConnectorSourcedOwnership,
+		EntitlementsUseResourceDescription:  entitlementsUseResourceDescription,
 		GrantPolicyID:                       grantPolicyID,
 		IdentityMatching:                    identityMatching,
 		Instructions:                        instructions,
 		IsManuallyManaged:                   isManuallyManaged,
+		LoginURL:                            loginURL,
+		LoginURLVisible:                     loginURLVisible,
 		MatchBatonRef:                       matchBatonRef,
 		MonthlyCostUsd:                      monthlyCostUsd,
 		RevokeGrantSources:                  revokeGrantSources,
@@ -415,6 +439,18 @@ func (r *AppResourceModel) ToSharedCreateAppRequest(ctx context.Context) (*share
 	} else {
 		instructions = nil
 	}
+	loginURL := new(string)
+	if !r.LoginURL.IsUnknown() && !r.LoginURL.IsNull() {
+		*loginURL = r.LoginURL.ValueString()
+	} else {
+		loginURL = nil
+	}
+	loginURLVisible := new(bool)
+	if !r.LoginURLVisible.IsUnknown() && !r.LoginURLVisible.IsNull() {
+		*loginURLVisible = r.LoginURLVisible.ValueBool()
+	} else {
+		loginURLVisible = nil
+	}
 	var matchBatonRef *shared.AppMatchBatonRef
 	if r.MatchBatonRef != nil {
 		var appId1 string
@@ -459,6 +495,8 @@ func (r *AppResourceModel) ToSharedCreateAppRequest(ctx context.Context) (*share
 		GrantPolicyID:                       grantPolicyID,
 		IdentityMatching:                    identityMatching,
 		Instructions:                        instructions,
+		LoginURL:                            loginURL,
+		LoginURLVisible:                     loginURLVisible,
 		MatchBatonRef:                       matchBatonRef,
 		MonthlyCostUsd:                      monthlyCostUsd,
 		RevokePolicyID:                      revokePolicyID,

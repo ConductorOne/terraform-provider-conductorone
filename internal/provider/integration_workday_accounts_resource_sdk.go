@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -181,6 +182,10 @@ func (r *IntegrationWorkdayAccountsResourceModel) ToDeleteSDKType() *shared.Conn
 }
 
 func (r *IntegrationWorkdayAccountsResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationWorkdayAccountsResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -219,15 +224,20 @@ func (r *IntegrationWorkdayAccountsResourceModel) RefreshFromGetResponse(resp *s
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "workday_rest_api_endpoint"); ok {
-					r.WorkdayRestApiEndpoint = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["workday_rest_api_endpoint"]; ok || importing {
+					if val, ok := getStringValue(values, "workday_rest_api_endpoint"); ok {
+						r.WorkdayRestApiEndpoint = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "workday_client_id"); ok {
-					r.WorkdayClientId = types.StringValue(val)
+				if _, ok := configValues["workday_client_id"]; ok || importing {
+					if val, ok := getStringValue(values, "workday_client_id"); ok {
+						r.WorkdayClientId = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["workday_sync_service_centers"]; ok {
+				if _, ok := configValues["workday_sync_service_centers"]; ok || importing {
 					if val, ok := getStringValue(values, "workday_sync_service_centers"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -236,7 +246,7 @@ func (r *IntegrationWorkdayAccountsResourceModel) RefreshFromGetResponse(resp *s
 					}
 				}
 
-				if _, ok := configValues["workday_sync_user_based_security_groups"]; ok {
+				if _, ok := configValues["workday_sync_user_based_security_groups"]; ok || importing {
 					if val, ok := getStringValue(values, "workday_sync_user_based_security_groups"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -245,40 +255,46 @@ func (r *IntegrationWorkdayAccountsResourceModel) RefreshFromGetResponse(resp *s
 					}
 				}
 
-				if val, ok := getStringValue(values, "workday_user_based_security_groups"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["workday_user_based_security_groups"]; ok || importing {
+					if val, ok := getStringValue(values, "workday_user_based_security_groups"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.WorkdayUserBasedSecurityGroups = valLists
 					}
-					r.WorkdayUserBasedSecurityGroups = valLists
 				}
 
-				if val, ok := getStringValue(values, "workday_security_group_types"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["workday_security_group_types"]; ok || importing {
+					if val, ok := getStringValue(values, "workday_security_group_types"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.WorkdaySecurityGroupTypes = valLists
 					}
-					r.WorkdaySecurityGroupTypes = valLists
 				}
 
-				if val, ok := getStringValue(values, "workday_security_groups"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["workday_security_groups"]; ok || importing {
+					if val, ok := getStringValue(values, "workday_security_groups"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.WorkdaySecurityGroups = valLists
 					}
-					r.WorkdaySecurityGroups = valLists
 				}
 
 			}
@@ -325,12 +341,17 @@ func (r *IntegrationWorkdayAccountsResourceModel) RefreshFromCreateResponse(resp
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "workday_rest_api_endpoint"); ok {
-					r.WorkdayRestApiEndpoint = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["workday_rest_api_endpoint"]; ok {
+					if val, ok := getStringValue(values, "workday_rest_api_endpoint"); ok {
+						r.WorkdayRestApiEndpoint = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "workday_client_id"); ok {
-					r.WorkdayClientId = types.StringValue(val)
+				if _, ok := configValues["workday_client_id"]; ok {
+					if val, ok := getStringValue(values, "workday_client_id"); ok {
+						r.WorkdayClientId = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["workday_sync_service_centers"]; ok {
@@ -351,43 +372,70 @@ func (r *IntegrationWorkdayAccountsResourceModel) RefreshFromCreateResponse(resp
 					}
 				}
 
-				if val, ok := getStringValue(values, "workday_user_based_security_groups"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["workday_user_based_security_groups"]; ok {
+					if val, ok := getStringValue(values, "workday_user_based_security_groups"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.WorkdayUserBasedSecurityGroups = valLists
 					}
-					r.WorkdayUserBasedSecurityGroups = valLists
 				}
 
-				if val, ok := getStringValue(values, "workday_security_group_types"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["workday_security_group_types"]; ok {
+					if val, ok := getStringValue(values, "workday_security_group_types"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.WorkdaySecurityGroupTypes = valLists
 					}
-					r.WorkdaySecurityGroupTypes = valLists
 				}
 
-				if val, ok := getStringValue(values, "workday_security_groups"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["workday_security_groups"]; ok {
+					if val, ok := getStringValue(values, "workday_security_groups"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.WorkdaySecurityGroups = valLists
 					}
-					r.WorkdaySecurityGroups = valLists
 				}
 
 			}
 		}
 	}
+}
+
+func (r *IntegrationWorkdayAccountsResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"workday_client_id":                       "workday-client-id",
+		"workday_rest_api_endpoint":               "workday-rest-api-endpoint",
+		"workday_security_group_types":            "security-group-type-filter",
+		"workday_security_groups":                 "security-group-filter",
+		"workday_sync_service_centers":            "sync-service-centers",
+		"workday_sync_user_based_security_groups": "sync-user-based-security-groups",
+		"workday_user_based_security_groups":      "user-based-security-group-filter",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

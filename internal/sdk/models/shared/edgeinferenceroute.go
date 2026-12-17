@@ -116,8 +116,9 @@ type EdgeInferenceRoute struct {
 	Publication *Publication `json:"publication,omitempty"`
 	// Registry model the route was built from; empty for a custom model.
 	RegistryModelID *string `json:"registryModelId,omitempty"`
-	// Tenant-owned route identifier, unique within the tenant. ListInferenceRoutes
-	//  reports routes already configured for this application, not an allowlist.
+	// Tenant-owned route identifier, unique within its Edge; other Edges may
+	//  publish the same ID. ListInferenceRoutes reports routes already configured
+	//  for this application, not an allowlist.
 	RouteID *string `json:"routeId,omitempty"`
 	// The secretId field.
 	SecretID  *string                 `json:"secretId,omitempty"`

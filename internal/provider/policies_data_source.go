@@ -30,21 +30,22 @@ type PoliciesDataSource struct {
 
 // PoliciesDataSourceModel describes the data model.
 type PoliciesDataSourceModel struct {
-	DisplayName           types.String        `tfsdk:"display_name"`
-	ExcludePolicyIds      []types.String      `tfsdk:"exclude_policy_ids"`
-	IncludeDeleted        types.Bool          `tfsdk:"include_deleted"`
-	List                  []tfTypes.Policy    `tfsdk:"list"`
-	NextPageToken         types.String        `tfsdk:"next_page_token"`
-	PageSize              types.Int32         `tfsdk:"page_size"`
-	PageToken             types.String        `tfsdk:"page_token"`
-	PolicyTypes           []types.String      `tfsdk:"policy_types"`
-	Query                 types.String        `tfsdk:"query"`
-	Refs                  []tfTypes.PolicyRef `tfsdk:"refs"`
-	ScopeAppEntitlementID types.String        `tfsdk:"scope_app_entitlement_id"`
-	ScopeAppID            types.String        `tfsdk:"scope_app_id"`
-	ScopeObjectType       types.String        `tfsdk:"scope_object_type"`
-	ScopeSlot             types.String        `tfsdk:"scope_slot"`
-	ScopeView             types.String        `tfsdk:"scope_view"`
+	DisplayName                     types.String        `tfsdk:"display_name"`
+	ExcludePolicyIds                []types.String      `tfsdk:"exclude_policy_ids"`
+	IncludeAccessProfileOwnerPolicy types.Bool          `tfsdk:"include_access_profile_owner_policy"`
+	IncludeDeleted                  types.Bool          `tfsdk:"include_deleted"`
+	List                            []tfTypes.Policy    `tfsdk:"list"`
+	NextPageToken                   types.String        `tfsdk:"next_page_token"`
+	PageSize                        types.Int32         `tfsdk:"page_size"`
+	PageToken                       types.String        `tfsdk:"page_token"`
+	PolicyTypes                     []types.String      `tfsdk:"policy_types"`
+	Query                           types.String        `tfsdk:"query"`
+	Refs                            []tfTypes.PolicyRef `tfsdk:"refs"`
+	ScopeAppEntitlementID           types.String        `tfsdk:"scope_app_entitlement_id"`
+	ScopeAppID                      types.String        `tfsdk:"scope_app_id"`
+	ScopeObjectType                 types.String        `tfsdk:"scope_object_type"`
+	ScopeSlot                       types.String        `tfsdk:"scope_slot"`
+	ScopeView                       types.String        `tfsdk:"scope_view"`
 }
 
 // Metadata returns the data source type name.
@@ -66,6 +67,11 @@ func (r *PoliciesDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 				Optional:    true,
 				ElementType: types.StringType,
 				Description: `The policy IDs to exclude from the search.`,
+			},
+			"include_access_profile_owner_policy": schema.BoolAttribute{
+				Optional: true,
+				MarkdownDescription: `Include the builtin access profile owner certify policy, which is otherwise` + "\n" +
+					` hidden because it can only be used by access profile campaigns.`,
 			},
 			"include_deleted": schema.BoolAttribute{
 				Optional:    true,
@@ -1125,7 +1131,11 @@ func (r *PoliciesDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 							},
 							MarkdownDescription: `Ordered conditional routing rules. Evaluated top-to-bottom; the first` + "\n" +
 								` matching rule selects a step sequence from policy_steps. If no rule matches` + "\n" +
-								` (or if this array is empty), the baseline entry in policy_steps is used.`,
+								` (or if this array is empty), the baseline entry in policy_steps is used.` + "\n" +
+								` The public Create and Update APIs enforce the tenant's conditional-rules-per-policy quota` + "\n" +
+								` (default 16), excluding the baseline. Through the public Update API, an existing` + "\n" +
+								` above-quota policy may keep or reduce its rule count, but cannot increase it.` + "\n" +
+								` Contact support to adjust this tenant quota. The rule-count quota is not a policy-size limit.`,
 						},
 						"scope": schema.SingleNestedAttribute{
 							Computed: true,

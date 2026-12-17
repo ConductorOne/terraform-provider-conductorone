@@ -50,7 +50,7 @@ func (s *GoLink) List(ctx context.Context, request operations.C1APIGolinkV1GoLin
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/api/v1/golinks")
+	opURL, err := url.JoinPath(baseURL, "/api/v1/shortlinks")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -184,7 +184,7 @@ func (s *GoLink) Create(ctx context.Context, request *shared.GoLinkServiceCreate
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/api/v1/golinks")
+	opURL, err := url.JoinPath(baseURL, "/api/v1/shortlinks")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -321,7 +321,7 @@ func (s *GoLink) ListVersions(ctx context.Context, request operations.C1APIGolin
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/api/v1/golinks/{golink_id}/versions", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/api/v1/shortlinks/{golink_id}/versions", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -455,7 +455,7 @@ func (s *GoLink) Delete(ctx context.Context, request operations.C1APIGolinkV1GoL
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/api/v1/golinks/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/api/v1/shortlinks/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -592,7 +592,7 @@ func (s *GoLink) Get(ctx context.Context, request operations.C1APIGolinkV1GoLink
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/api/v1/golinks/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/api/v1/shortlinks/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -722,7 +722,7 @@ func (s *GoLink) Update(ctx context.Context, request operations.C1APIGolinkV1GoL
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := utils.GenerateURL(ctx, baseURL, "/api/v1/golinks/{id}", request, nil)
+	opURL, err := utils.GenerateURL(ctx, baseURL, "/api/v1/shortlinks/{id}", request, nil)
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}
@@ -861,7 +861,7 @@ func (s *GoLink) Resolve(ctx context.Context, request *shared.GoLinkServiceResol
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/api/v1/golinks/resolve")
+	opURL, err := url.JoinPath(baseURL, "/api/v1/shortlinks/resolve")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}

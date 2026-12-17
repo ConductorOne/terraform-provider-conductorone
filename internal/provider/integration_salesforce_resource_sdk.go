@@ -132,6 +132,10 @@ func (r *IntegrationSalesforceResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationSalesforceResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSalesforceResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -170,11 +174,13 @@ func (r *IntegrationSalesforceResourceModel) RefreshFromGetResponse(resp *shared
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "salesforce_instance_url"); ok {
-					r.SalesforceInstanceUrl = types.StringValue(val)
+				if _, ok := configValues["salesforce_instance_url"]; ok || importing {
+					if val, ok := getStringValue(values, "salesforce_instance_url"); ok {
+						r.SalesforceInstanceUrl = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["salesforce_username_for_email"]; ok {
+				if _, ok := configValues["salesforce_username_for_email"]; ok || importing {
 					if val, ok := getStringValue(values, "salesforce_username_for_email"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -227,8 +233,10 @@ func (r *IntegrationSalesforceResourceModel) RefreshFromCreateResponse(resp *sha
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "salesforce_instance_url"); ok {
-					r.SalesforceInstanceUrl = types.StringValue(val)
+				if _, ok := configValues["salesforce_instance_url"]; ok {
+					if val, ok := getStringValue(values, "salesforce_instance_url"); ok {
+						r.SalesforceInstanceUrl = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["salesforce_username_for_email"]; ok {

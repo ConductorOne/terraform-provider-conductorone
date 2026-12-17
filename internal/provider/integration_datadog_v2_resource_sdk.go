@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
 
@@ -144,6 +145,10 @@ func (r *IntegrationDatadogV2ResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationDatadogV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationDatadogV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -182,11 +187,14 @@ func (r *IntegrationDatadogV2ResourceModel) RefreshFromGetResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "datadog_site"); ok {
-					r.DatadogSite = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["datadog_site"]; ok || importing {
+					if val, ok := getStringValue(values, "datadog_site"); ok {
+						r.DatadogSite = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["sync_secrets"]; ok {
+				if _, ok := configValues["sync_secrets"]; ok || importing {
 					if val, ok := getStringValue(values, "sync_secrets"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -239,8 +247,11 @@ func (r *IntegrationDatadogV2ResourceModel) RefreshFromCreateResponse(resp *shar
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "datadog_site"); ok {
-					r.DatadogSite = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["datadog_site"]; ok {
+					if val, ok := getStringValue(values, "datadog_site"); ok {
+						r.DatadogSite = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["sync_secrets"]; ok {
@@ -255,4 +266,20 @@ func (r *IntegrationDatadogV2ResourceModel) RefreshFromCreateResponse(resp *shar
 			}
 		}
 	}
+}
+
+func (r *IntegrationDatadogV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"datadog_site": "site",
+		"sync_secrets": "sync-secrets",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

@@ -61,6 +61,33 @@ func (e *EdgeMode) IsExact() bool {
 	return false
 }
 
+// EdgeResponseInspectionProfile - Default inspection profile for hosted egress response bodies. Unspecified
+//
+//	means strict. Requests always use strict inspection. Web balanced requires
+//	a runtime that supports it; older runtimes retain strict inspection.
+type EdgeResponseInspectionProfile string
+
+const (
+	EdgeResponseInspectionProfileEdgeResponseInspectionProfileUnspecified EdgeResponseInspectionProfile = "EDGE_RESPONSE_INSPECTION_PROFILE_UNSPECIFIED"
+	EdgeResponseInspectionProfileEdgeResponseInspectionProfileStrict      EdgeResponseInspectionProfile = "EDGE_RESPONSE_INSPECTION_PROFILE_STRICT"
+	EdgeResponseInspectionProfileEdgeResponseInspectionProfileWebBalanced EdgeResponseInspectionProfile = "EDGE_RESPONSE_INSPECTION_PROFILE_WEB_BALANCED"
+)
+
+func (e EdgeResponseInspectionProfile) ToPointer() *EdgeResponseInspectionProfile {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *EdgeResponseInspectionProfile) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "EDGE_RESPONSE_INSPECTION_PROFILE_UNSPECIFIED", "EDGE_RESPONSE_INSPECTION_PROFILE_STRICT", "EDGE_RESPONSE_INSPECTION_PROFILE_WEB_BALANCED":
+			return true
+		}
+	}
+	return false
+}
+
 // Edge is an application-owned configuration for egress and inference services.
 type Edge struct {
 	// Opt in to short-lived inference Bearer credentials; false by default.
@@ -74,20 +101,22 @@ type Edge struct {
 	CredentialInjections []EdgeCredentialInjection `json:"credentialInjections,omitempty"`
 	// The displayName field.
 	DisplayName *string `json:"displayName,omitempty"`
+	// Required artifact authorizers, independent of ordinary egress access rules.
+	//  Disabled checks retain their integration references.
+	EgressChecks []EdgeEgressCheck `json:"egressChecks,omitempty"`
 	// The minted egress.connect entitlement (derived from the Edge id) -- grant
 	//  it to a caller to let it open an authenticated egress connection. Empty
 	//  when egress is not in enabled_kinds.
 	EgressConnectEntitlementID *string `json:"egressConnectEntitlementId,omitempty"`
-	// Ordered egress access rules, evaluated first-match-wins with default
-	//  deny when none match. Order is significant: a customer expresses "allow
-	//  all except this one user" by placing the specific rule first.
+	// Ordered egress access rules, evaluated first-match-wins. If none decide,
+	//  egress_unmatched_rule applies (deny when absent). Order is significant.
 	EgressRules []EdgeEgressRule `json:"egressRules,omitempty"`
-	// Whether egress_rules has ever been deliberately set (via an update_mask
-	//  naming it), regardless of the resulting list's length. False means this
-	//  Edge has never touched the feature -- egress is not destination-restricted
-	//  -- even though egress_rules reads empty either way; true with an empty
-	//  egress_rules means every destination is deliberately denied.
-	EgressRulesConfigured *bool `json:"egressRulesConfigured,omitempty"`
+	// Whether the egress policy has been deliberately configured. Setting either
+	//  egress_rules or egress_unmatched_rule configures it, even with no ordered
+	//  rules. False with neither means destinations are not restricted by rules.
+	EgressRulesConfigured *bool             `json:"egressRulesConfigured,omitempty"`
+	EgressTLS             *EdgeTLSSelection `json:"egressTls,omitempty"`
+	EgressUnmatchedRule   *EdgeEgressRule   `json:"egressUnmatchedRule,omitempty"`
 	// The capabilities this Edge currently serves. A request naming a resource
 	//  for a capability outside this set is denied, independent of mode. At
 	//  least one kind is required.
@@ -95,13 +124,19 @@ type Edge struct {
 	// The id field.
 	ID        *string             `json:"id,omitempty"`
 	Inference *EdgeInferenceRoute `json:"inference,omitempty"`
+	// Provider connections saved with or without routes, at most one per catalog entry. update_mask
+	//  "inference_connections" replaces the set. The Edge runtime uses them only to list a provider's
+	//  models; they never serve inference. The Edge runtime service principal must hold each Vault's
+	//  OpenSecret grant.
+	InferenceConnections []EdgeInferenceConnection `json:"inferenceConnections,omitempty"`
 	// The minted inference.invoke entitlement (derived from the Edge id). Empty
 	//  when inference is not in enabled_kinds.
 	InferenceInvokeEntitlementID *string `json:"inferenceInvokeEntitlementId,omitempty"`
 	// The minted inference.models.read entitlement (derived from the Edge id).
 	//  Empty when inference is not in enabled_kinds.
 	InferenceModelsReadEntitlementID *string `json:"inferenceModelsReadEntitlementId,omitempty"`
-	// Complete ordered set of tenant-unique inference routes. update_mask
+	// Complete ordered set of inference routes; route IDs are unique within this
+	//  Edge, and other Edges may publish the same ID. update_mask
 	//  "inference_routes" atomically replaces the entire set (including empty).
 	//  Up to 40 routes per Edge; replacing a set is atomic.
 	InferenceRoutes []EdgeInferenceRoute `json:"inferenceRoutes,omitempty"`
@@ -112,6 +147,10 @@ type Edge struct {
 	//  operator can stage an Edge ahead of destination-level policy support,
 	//  which does not exist yet.
 	Mode *EdgeMode `json:"mode,omitempty"`
+	// Default inspection profile for hosted egress response bodies. Unspecified
+	//  means strict. Requests always use strict inspection. Web balanced requires
+	//  a runtime that supports it; older runtimes retain strict inspection.
+	ResponseInspectionProfile *EdgeResponseInspectionProfile `json:"responseInspectionProfile,omitempty"`
 	// The `audience` to send when exchanging a token for access to this Edge.
 	//  Every Edge deployment in the tenant shares it, so it names the service;
 	//  `token_resources` identify its service endpoints.
@@ -169,6 +208,13 @@ func (e *Edge) GetDisplayName() *string {
 	return e.DisplayName
 }
 
+func (e *Edge) GetEgressChecks() []EdgeEgressCheck {
+	if e == nil {
+		return nil
+	}
+	return e.EgressChecks
+}
+
 func (e *Edge) GetEgressConnectEntitlementID() *string {
 	if e == nil {
 		return nil
@@ -190,6 +236,20 @@ func (e *Edge) GetEgressRulesConfigured() *bool {
 	return e.EgressRulesConfigured
 }
 
+func (e *Edge) GetEgressTLS() *EdgeTLSSelection {
+	if e == nil {
+		return nil
+	}
+	return e.EgressTLS
+}
+
+func (e *Edge) GetEgressUnmatchedRule() *EdgeEgressRule {
+	if e == nil {
+		return nil
+	}
+	return e.EgressUnmatchedRule
+}
+
 func (e *Edge) GetEnabledKinds() []EnabledKinds {
 	if e == nil {
 		return nil
@@ -209,6 +269,13 @@ func (e *Edge) GetInference() *EdgeInferenceRoute {
 		return nil
 	}
 	return e.Inference
+}
+
+func (e *Edge) GetInferenceConnections() []EdgeInferenceConnection {
+	if e == nil {
+		return nil
+	}
+	return e.InferenceConnections
 }
 
 func (e *Edge) GetInferenceInvokeEntitlementID() *string {
@@ -237,6 +304,13 @@ func (e *Edge) GetMode() *EdgeMode {
 		return nil
 	}
 	return e.Mode
+}
+
+func (e *Edge) GetResponseInspectionProfile() *EdgeResponseInspectionProfile {
+	if e == nil {
+		return nil
+	}
+	return e.ResponseInspectionProfile
 }
 
 func (e *Edge) GetTokenAudience() *string {

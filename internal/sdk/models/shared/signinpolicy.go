@@ -87,8 +87,9 @@ type SignInPolicy struct {
 	//  priority applies.
 	Priority *int `json:"priority,omitempty"`
 	// The ordered rule cascade, evaluated top to bottom.
-	Rules     []PolicyRule `json:"rules,omitempty"`
-	UpdatedAt *time.Time   `json:"updatedAt,omitempty"`
+	Rules                []PolicyRule `json:"rules,omitempty"`
+	SelfEnrollmentWindow *string      `json:"selfEnrollmentWindow,omitempty"`
+	UpdatedAt            *time.Time   `json:"updatedAt,omitempty"`
 }
 
 func (s SignInPolicy) MarshalJSON() ([]byte, error) {
@@ -172,6 +173,13 @@ func (s *SignInPolicy) GetRules() []PolicyRule {
 	return s.Rules
 }
 
+func (s *SignInPolicy) GetSelfEnrollmentWindow() *string {
+	if s == nil {
+		return nil
+	}
+	return s.SelfEnrollmentWindow
+}
+
 func (s *SignInPolicy) GetUpdatedAt() *time.Time {
 	if s == nil {
 		return nil
@@ -194,7 +202,8 @@ type SignInPolicyInput struct {
 	//  priority applies.
 	Priority *int `json:"priority,omitempty"`
 	// The ordered rule cascade, evaluated top to bottom.
-	Rules []PolicyRule `json:"rules,omitempty"`
+	Rules                []PolicyRule `json:"rules,omitempty"`
+	SelfEnrollmentWindow *string      `json:"selfEnrollmentWindow,omitempty"`
 }
 
 func (s *SignInPolicyInput) GetAllowedMfaTypes() []AllowedMfaTypes {
@@ -237,4 +246,11 @@ func (s *SignInPolicyInput) GetRules() []PolicyRule {
 		return nil
 	}
 	return s.Rules
+}
+
+func (s *SignInPolicyInput) GetSelfEnrollmentWindow() *string {
+	if s == nil {
+		return nil
+	}
+	return s.SelfEnrollmentWindow
 }

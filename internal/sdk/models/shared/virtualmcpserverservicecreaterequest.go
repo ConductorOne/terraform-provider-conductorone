@@ -2,10 +2,35 @@
 
 package shared
 
-// VirtualMCPServerServiceCreateRequest creates an active Virtual MCP Server
+// InitialState - Initial lifecycle state. Omitted or ACTIVE creates an active server.
 //
-//	with Raw tool presentation and either a mapped source or explicit tool
-//	assignments.
+//	DISABLED creates a server that denies connections until it is enabled.
+type InitialState string
+
+const (
+	InitialStateVirtualMcpServerStateUnspecified InitialState = "VIRTUAL_MCP_SERVER_STATE_UNSPECIFIED"
+	InitialStateVirtualMcpServerStateActive      InitialState = "VIRTUAL_MCP_SERVER_STATE_ACTIVE"
+	InitialStateVirtualMcpServerStateDisabled    InitialState = "VIRTUAL_MCP_SERVER_STATE_DISABLED"
+)
+
+func (e InitialState) ToPointer() *InitialState {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *InitialState) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "VIRTUAL_MCP_SERVER_STATE_UNSPECIFIED", "VIRTUAL_MCP_SERVER_STATE_ACTIVE", "VIRTUAL_MCP_SERVER_STATE_DISABLED":
+			return true
+		}
+	}
+	return false
+}
+
+// VirtualMCPServerServiceCreateRequest creates a Virtual MCP Server with Raw
+//
+//	tool presentation and either a mapped source or explicit tool assignments.
 //
 // This message contains a oneof named composition. Only a single field of the following list may be set at a time:
 //   - mappedSource
@@ -15,7 +40,10 @@ type VirtualMCPServerServiceCreateRequest struct {
 	AllowPersonalSources *bool                    `json:"allowPersonalSources,omitempty"`
 	AssignedTools        *VirtualMCPAssignedTools `json:"assignedTools,omitempty"`
 	// Human-readable name shown to administrators and users.
-	DisplayName  *string                 `json:"displayName,omitempty"`
+	DisplayName *string `json:"displayName,omitempty"`
+	// Initial lifecycle state. Omitted or ACTIVE creates an active server.
+	//  DISABLED creates a server that denies connections until it is enabled.
+	InitialState *InitialState           `json:"initialState,omitempty"`
 	MappedSource *VirtualMCPMappedSource `json:"mappedSource,omitempty"`
 	Presentation *VirtualMCPPresentation `json:"presentation,omitempty"`
 	// When true, require an active ConductorOne-managed device in addition to
@@ -23,6 +51,10 @@ type VirtualMCPServerServiceCreateRequest struct {
 	RequireDeviceTrust *bool `json:"requireDeviceTrust,omitempty"`
 	// When true, require DPoP proof-of-possession for OAuth access tokens.
 	RequireDpop *bool `json:"requireDpop,omitempty"`
+	// When true, ConductorOne does not automatically grant the new server's `use`
+	//  entitlement to the members of the mapped source's birthright access profile.
+	//  Valid only with mapped_source. Defaults to false.
+	SkipAutomaticAccess *bool `json:"skipAutomaticAccess,omitempty"`
 	// Initial canonical lowercase route segment, unique for the tenant.
 	Slug *string `json:"slug,omitempty"`
 }
@@ -46,6 +78,13 @@ func (v *VirtualMCPServerServiceCreateRequest) GetDisplayName() *string {
 		return nil
 	}
 	return v.DisplayName
+}
+
+func (v *VirtualMCPServerServiceCreateRequest) GetInitialState() *InitialState {
+	if v == nil {
+		return nil
+	}
+	return v.InitialState
 }
 
 func (v *VirtualMCPServerServiceCreateRequest) GetMappedSource() *VirtualMCPMappedSource {
@@ -74,6 +113,13 @@ func (v *VirtualMCPServerServiceCreateRequest) GetRequireDpop() *bool {
 		return nil
 	}
 	return v.RequireDpop
+}
+
+func (v *VirtualMCPServerServiceCreateRequest) GetSkipAutomaticAccess() *bool {
+	if v == nil {
+		return nil
+	}
+	return v.SkipAutomaticAccess
 }
 
 func (v *VirtualMCPServerServiceCreateRequest) GetSlug() *string {

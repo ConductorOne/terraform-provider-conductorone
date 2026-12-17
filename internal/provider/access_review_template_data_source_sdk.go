@@ -36,6 +36,7 @@ func (r *AccessReviewTemplateDataSourceModel) RefreshFromSharedAccessReviewTempl
 		}
 		r.AutoGenerateReport = types.BoolPointerValue(resp.AutoGenerateReport)
 		r.AutoStartCampaign = types.BoolPointerValue(resp.AutoStartCampaign)
+		r.AutoSubmitPendingOnClose = types.BoolPointerValue(resp.AutoSubmitPendingOnClose)
 		if resp.CampaignSchedule == nil {
 			r.CampaignSchedule = nil
 		} else {
@@ -190,6 +191,14 @@ func (r *AccessReviewTemplateDataSourceModel) RefreshFromSharedAccessReviewTempl
 			r.NotificationConfig.SendReminders = types.BoolPointerValue(resp.NotificationConfig.SendReminders)
 		}
 		r.Occurrences = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(resp.Occurrences))
+		if resp.OwnerIds != nil {
+			r.OwnerIds = make([]types.String, 0, len(resp.OwnerIds))
+			for _, v := range resp.OwnerIds {
+				r.OwnerIds = append(r.OwnerIds, types.StringValue(v))
+			}
+		} else {
+			r.OwnerIds = nil
+		}
 		r.PolicyID = types.StringPointerValue(resp.PolicyID)
 		if resp.RecurrenceRule == nil {
 			r.RecurrenceRule = nil
@@ -299,6 +308,20 @@ func (r *AccessReviewTemplateDataSourceModel) RefreshFromSharedAccessReviewTempl
 				r.Scope.AppSelectionCriteria = nil
 			} else {
 				r.Scope.AppSelectionCriteria = &tfTypes.AppSelectionCriteriaScope{}
+				if resp.Scope.AppSelectionCriteria.AnnotationMatches != nil {
+					r.Scope.AppSelectionCriteria.AnnotationMatches = []tfTypes.AnnotationMatch{}
+
+					for _, annotationMatchesItem := range resp.Scope.AppSelectionCriteria.AnnotationMatches {
+						var annotationMatches tfTypes.AnnotationMatch
+
+						annotationMatches.Key = types.StringPointerValue(annotationMatchesItem.Key)
+						annotationMatches.Value = types.StringPointerValue(annotationMatchesItem.Value)
+
+						r.Scope.AppSelectionCriteria.AnnotationMatches = append(r.Scope.AppSelectionCriteria.AnnotationMatches, annotationMatches)
+					}
+				} else {
+					r.Scope.AppSelectionCriteria.AnnotationMatches = nil
+				}
 				if resp.Scope.AppSelectionCriteria.AppIds != nil {
 					r.Scope.AppSelectionCriteria.AppIds = make([]types.String, 0, len(resp.Scope.AppSelectionCriteria.AppIds))
 					for _, v := range resp.Scope.AppSelectionCriteria.AppIds {
@@ -314,6 +337,20 @@ func (r *AccessReviewTemplateDataSourceModel) RefreshFromSharedAccessReviewTempl
 					}
 				} else {
 					r.Scope.AppSelectionCriteria.ComplianceFrameworkAttributeValueIds = nil
+				}
+				if resp.Scope.AppSelectionCriteria.ResourceProfileMatches != nil {
+					r.Scope.AppSelectionCriteria.ResourceProfileMatches = []tfTypes.ResourceProfileMatch{}
+
+					for _, resourceProfileMatchesItem := range resp.Scope.AppSelectionCriteria.ResourceProfileMatches {
+						var resourceProfileMatches tfTypes.ResourceProfileMatch
+
+						resourceProfileMatches.Key = types.StringPointerValue(resourceProfileMatchesItem.Key)
+						resourceProfileMatches.Value = types.StringPointerValue(resourceProfileMatchesItem.Value)
+
+						r.Scope.AppSelectionCriteria.ResourceProfileMatches = append(r.Scope.AppSelectionCriteria.ResourceProfileMatches, resourceProfileMatches)
+					}
+				} else {
+					r.Scope.AppSelectionCriteria.ResourceProfileMatches = nil
 				}
 				if resp.Scope.AppSelectionCriteria.ResourceTypeRefs != nil {
 					r.Scope.AppSelectionCriteria.ResourceTypeRefs = []tfTypes.ResourceTypeRef{}
@@ -343,6 +380,77 @@ func (r *AccessReviewTemplateDataSourceModel) RefreshFromSharedAccessReviewTempl
 			} else {
 				r.Scope.CelExpression = &tfTypes.CelExpressionScope{}
 				r.Scope.CelExpression.Expression = types.StringPointerValue(resp.Scope.CelExpression.Expression)
+			}
+			if resp.Scope.ExcludedAppSelectionCriteria == nil {
+				r.Scope.ExcludedAppSelectionCriteria = nil
+			} else {
+				r.Scope.ExcludedAppSelectionCriteria = &tfTypes.AppSelectionCriteriaScope{}
+				if resp.Scope.ExcludedAppSelectionCriteria.AnnotationMatches != nil {
+					r.Scope.ExcludedAppSelectionCriteria.AnnotationMatches = []tfTypes.AnnotationMatch{}
+
+					for _, annotationMatchesItem1 := range resp.Scope.ExcludedAppSelectionCriteria.AnnotationMatches {
+						var annotationMatches1 tfTypes.AnnotationMatch
+
+						annotationMatches1.Key = types.StringPointerValue(annotationMatchesItem1.Key)
+						annotationMatches1.Value = types.StringPointerValue(annotationMatchesItem1.Value)
+
+						r.Scope.ExcludedAppSelectionCriteria.AnnotationMatches = append(r.Scope.ExcludedAppSelectionCriteria.AnnotationMatches, annotationMatches1)
+					}
+				} else {
+					r.Scope.ExcludedAppSelectionCriteria.AnnotationMatches = nil
+				}
+				if resp.Scope.ExcludedAppSelectionCriteria.AppIds != nil {
+					r.Scope.ExcludedAppSelectionCriteria.AppIds = make([]types.String, 0, len(resp.Scope.ExcludedAppSelectionCriteria.AppIds))
+					for _, v := range resp.Scope.ExcludedAppSelectionCriteria.AppIds {
+						r.Scope.ExcludedAppSelectionCriteria.AppIds = append(r.Scope.ExcludedAppSelectionCriteria.AppIds, types.StringValue(v))
+					}
+				} else {
+					r.Scope.ExcludedAppSelectionCriteria.AppIds = nil
+				}
+				if resp.Scope.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds != nil {
+					r.Scope.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds = make([]types.String, 0, len(resp.Scope.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds))
+					for _, v := range resp.Scope.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds {
+						r.Scope.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds = append(r.Scope.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds, types.StringValue(v))
+					}
+				} else {
+					r.Scope.ExcludedAppSelectionCriteria.ComplianceFrameworkAttributeValueIds = nil
+				}
+				if resp.Scope.ExcludedAppSelectionCriteria.ResourceProfileMatches != nil {
+					r.Scope.ExcludedAppSelectionCriteria.ResourceProfileMatches = []tfTypes.ResourceProfileMatch{}
+
+					for _, resourceProfileMatchesItem1 := range resp.Scope.ExcludedAppSelectionCriteria.ResourceProfileMatches {
+						var resourceProfileMatches1 tfTypes.ResourceProfileMatch
+
+						resourceProfileMatches1.Key = types.StringPointerValue(resourceProfileMatchesItem1.Key)
+						resourceProfileMatches1.Value = types.StringPointerValue(resourceProfileMatchesItem1.Value)
+
+						r.Scope.ExcludedAppSelectionCriteria.ResourceProfileMatches = append(r.Scope.ExcludedAppSelectionCriteria.ResourceProfileMatches, resourceProfileMatches1)
+					}
+				} else {
+					r.Scope.ExcludedAppSelectionCriteria.ResourceProfileMatches = nil
+				}
+				if resp.Scope.ExcludedAppSelectionCriteria.ResourceTypeRefs != nil {
+					r.Scope.ExcludedAppSelectionCriteria.ResourceTypeRefs = []tfTypes.ResourceTypeRef{}
+
+					for _, resourceTypeRefsItem1 := range resp.Scope.ExcludedAppSelectionCriteria.ResourceTypeRefs {
+						var resourceTypeRefs1 tfTypes.ResourceTypeRef
+
+						resourceTypeRefs1.AppID = types.StringPointerValue(resourceTypeRefsItem1.AppID)
+						resourceTypeRefs1.ID = types.StringPointerValue(resourceTypeRefsItem1.ID)
+
+						r.Scope.ExcludedAppSelectionCriteria.ResourceTypeRefs = append(r.Scope.ExcludedAppSelectionCriteria.ResourceTypeRefs, resourceTypeRefs1)
+					}
+				} else {
+					r.Scope.ExcludedAppSelectionCriteria.ResourceTypeRefs = nil
+				}
+				if resp.Scope.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds != nil {
+					r.Scope.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds = make([]types.String, 0, len(resp.Scope.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds))
+					for _, v := range resp.Scope.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds {
+						r.Scope.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds = append(r.Scope.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds, types.StringValue(v))
+					}
+				} else {
+					r.Scope.ExcludedAppSelectionCriteria.RiskLevelAttributeValueIds = nil
+				}
 			}
 			if resp.Scope.ExcludedResourceTypeSelections == nil {
 				r.Scope.ExcludedResourceTypeSelections = nil
@@ -404,6 +512,7 @@ func (r *AccessReviewTemplateDataSourceModel) RefreshFromSharedAccessReviewTempl
 				} else {
 					r.Scope.GrantsByCriteria.TypeFilter = types.StringNull()
 				}
+				r.Scope.GrantsByCriteria.UsedWithinLast = types.StringPointerValue(resp.Scope.GrantsByCriteria.UsedWithinLast)
 			}
 			if resp.Scope.PrincipalTypeFilter != nil {
 				r.Scope.PrincipalTypeFilter = types.StringValue(string(*resp.Scope.PrincipalTypeFilter))
@@ -518,7 +627,7 @@ func (r *AccessReviewTemplateDataSourceModel) RefreshFromSharedAccessReviewTempl
 		if resp.SignatureConfig == nil {
 			r.SignatureConfig = nil
 		} else {
-			r.SignatureConfig = &tfTypes.ReviewSignatureConfig{}
+			r.SignatureConfig = &tfTypes.SignatureConfigReviewSignatureConfig{}
 			r.SignatureConfig.MeaningOfSignature = types.StringPointerValue(resp.SignatureConfig.MeaningOfSignature)
 			r.SignatureConfig.RequireSignature = types.BoolPointerValue(resp.SignatureConfig.RequireSignature)
 			r.SignatureConfig.StepUpProviderID = types.StringPointerValue(resp.SignatureConfig.StepUpProviderID)
@@ -528,6 +637,7 @@ func (r *AccessReviewTemplateDataSourceModel) RefreshFromSharedAccessReviewTempl
 			r.SlackChannel = nil
 		} else {
 			r.SlackChannel = &tfTypes.SlackChannel{}
+			r.SlackChannel.AllowPrivateChannelFallback = types.BoolPointerValue(resp.SlackChannel.AllowPrivateChannelFallback)
 			r.SlackChannel.ChannelID = types.StringPointerValue(resp.SlackChannel.ChannelID)
 			r.SlackChannel.Description = types.StringPointerValue(resp.SlackChannel.Description)
 			r.SlackChannel.IsChannelID = types.BoolPointerValue(resp.SlackChannel.IsChannelID)

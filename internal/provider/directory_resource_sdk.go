@@ -273,11 +273,87 @@ func (r *DirectoryResourceModel) ToSharedDirectoryServiceCreateRequest(ctx conte
 			MatchCases: matchCases,
 		}
 	}
+	var mergeRules *shared.DirectoryMergeRuleList
+	if r.MergeRules != nil {
+		var rules []shared.DirectoryMergeRuleInput
+		if r.MergeRules.Rules != nil {
+			rules = make([]shared.DirectoryMergeRuleInput, 0, len(r.MergeRules.Rules))
+			for rulesIndex := range r.MergeRules.Rules {
+				var builtin *shared.DirectoryMergeBuiltinRuleInput
+				if r.MergeRules.Rules[rulesIndex].Builtin != nil {
+					kind := new(shared.DirectoryMergeBuiltinRuleKind)
+					if !r.MergeRules.Rules[rulesIndex].Builtin.Kind.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Builtin.Kind.IsNull() {
+						*kind = shared.DirectoryMergeBuiltinRuleKind(r.MergeRules.Rules[rulesIndex].Builtin.Kind.ValueString())
+					} else {
+						kind = nil
+					}
+					builtin = &shared.DirectoryMergeBuiltinRuleInput{
+						Kind: kind,
+					}
+				}
+				var custom *shared.DirectoryMergeCustomRule
+				if r.MergeRules.Rules[rulesIndex].Custom != nil {
+					appUserKeyCel1 := new(string)
+					if !r.MergeRules.Rules[rulesIndex].Custom.AppUserKeyCel.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Custom.AppUserKeyCel.IsNull() {
+						*appUserKeyCel1 = r.MergeRules.Rules[rulesIndex].Custom.AppUserKeyCel.ValueString()
+					} else {
+						appUserKeyCel1 = nil
+					}
+					description := new(string)
+					if !r.MergeRules.Rules[rulesIndex].Custom.Description.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Custom.Description.IsNull() {
+						*description = r.MergeRules.Rules[rulesIndex].Custom.Description.ValueString()
+					} else {
+						description = nil
+					}
+					displayName := new(string)
+					if !r.MergeRules.Rules[rulesIndex].Custom.DisplayName.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Custom.DisplayName.IsNull() {
+						*displayName = r.MergeRules.Rules[rulesIndex].Custom.DisplayName.ValueString()
+					} else {
+						displayName = nil
+					}
+					userKeyCel1 := new(string)
+					if !r.MergeRules.Rules[rulesIndex].Custom.UserKeyCel.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Custom.UserKeyCel.IsNull() {
+						*userKeyCel1 = r.MergeRules.Rules[rulesIndex].Custom.UserKeyCel.ValueString()
+					} else {
+						userKeyCel1 = nil
+					}
+					custom = &shared.DirectoryMergeCustomRule{
+						AppUserKeyCel: appUserKeyCel1,
+						Description:   description,
+						DisplayName:   displayName,
+						UserKeyCel:    userKeyCel1,
+					}
+				}
+				enabled := new(bool)
+				if !r.MergeRules.Rules[rulesIndex].Enabled.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Enabled.IsNull() {
+					*enabled = r.MergeRules.Rules[rulesIndex].Enabled.ValueBool()
+				} else {
+					enabled = nil
+				}
+				id := new(string)
+				if !r.MergeRules.Rules[rulesIndex].ID.IsUnknown() && !r.MergeRules.Rules[rulesIndex].ID.IsNull() {
+					*id = r.MergeRules.Rules[rulesIndex].ID.ValueString()
+				} else {
+					id = nil
+				}
+				rules = append(rules, shared.DirectoryMergeRuleInput{
+					Builtin: builtin,
+					Custom:  custom,
+					Enabled: enabled,
+					ID:      id,
+				})
+			}
+		}
+		mergeRules = &shared.DirectoryMergeRuleList{
+			Rules: rules,
+		}
+	}
 	out := shared.DirectoryServiceCreateRequest{
 		All:           all,
 		AppID:         appID,
 		CelExpression: celExpression,
 		MergeConfig:   mergeConfig,
+		MergeRules:    mergeRules,
 	}
 
 	return &out, diags
@@ -330,10 +406,86 @@ func (r *DirectoryResourceModel) ToSharedDirectoryServiceUpdateRequest(ctx conte
 			MatchCases: matchCases,
 		}
 	}
+	var mergeRules *shared.DirectoryMergeRuleList
+	if r.MergeRules != nil {
+		var rules []shared.DirectoryMergeRuleInput
+		if r.MergeRules.Rules != nil {
+			rules = make([]shared.DirectoryMergeRuleInput, 0, len(r.MergeRules.Rules))
+			for rulesIndex := range r.MergeRules.Rules {
+				var builtin *shared.DirectoryMergeBuiltinRuleInput
+				if r.MergeRules.Rules[rulesIndex].Builtin != nil {
+					kind := new(shared.DirectoryMergeBuiltinRuleKind)
+					if !r.MergeRules.Rules[rulesIndex].Builtin.Kind.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Builtin.Kind.IsNull() {
+						*kind = shared.DirectoryMergeBuiltinRuleKind(r.MergeRules.Rules[rulesIndex].Builtin.Kind.ValueString())
+					} else {
+						kind = nil
+					}
+					builtin = &shared.DirectoryMergeBuiltinRuleInput{
+						Kind: kind,
+					}
+				}
+				var custom *shared.DirectoryMergeCustomRule
+				if r.MergeRules.Rules[rulesIndex].Custom != nil {
+					appUserKeyCel1 := new(string)
+					if !r.MergeRules.Rules[rulesIndex].Custom.AppUserKeyCel.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Custom.AppUserKeyCel.IsNull() {
+						*appUserKeyCel1 = r.MergeRules.Rules[rulesIndex].Custom.AppUserKeyCel.ValueString()
+					} else {
+						appUserKeyCel1 = nil
+					}
+					description := new(string)
+					if !r.MergeRules.Rules[rulesIndex].Custom.Description.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Custom.Description.IsNull() {
+						*description = r.MergeRules.Rules[rulesIndex].Custom.Description.ValueString()
+					} else {
+						description = nil
+					}
+					displayName := new(string)
+					if !r.MergeRules.Rules[rulesIndex].Custom.DisplayName.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Custom.DisplayName.IsNull() {
+						*displayName = r.MergeRules.Rules[rulesIndex].Custom.DisplayName.ValueString()
+					} else {
+						displayName = nil
+					}
+					userKeyCel1 := new(string)
+					if !r.MergeRules.Rules[rulesIndex].Custom.UserKeyCel.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Custom.UserKeyCel.IsNull() {
+						*userKeyCel1 = r.MergeRules.Rules[rulesIndex].Custom.UserKeyCel.ValueString()
+					} else {
+						userKeyCel1 = nil
+					}
+					custom = &shared.DirectoryMergeCustomRule{
+						AppUserKeyCel: appUserKeyCel1,
+						Description:   description,
+						DisplayName:   displayName,
+						UserKeyCel:    userKeyCel1,
+					}
+				}
+				enabled := new(bool)
+				if !r.MergeRules.Rules[rulesIndex].Enabled.IsUnknown() && !r.MergeRules.Rules[rulesIndex].Enabled.IsNull() {
+					*enabled = r.MergeRules.Rules[rulesIndex].Enabled.ValueBool()
+				} else {
+					enabled = nil
+				}
+				id := new(string)
+				if !r.MergeRules.Rules[rulesIndex].ID.IsUnknown() && !r.MergeRules.Rules[rulesIndex].ID.IsNull() {
+					*id = r.MergeRules.Rules[rulesIndex].ID.ValueString()
+				} else {
+					id = nil
+				}
+				rules = append(rules, shared.DirectoryMergeRuleInput{
+					Builtin: builtin,
+					Custom:  custom,
+					Enabled: enabled,
+					ID:      id,
+				})
+			}
+		}
+		mergeRules = &shared.DirectoryMergeRuleList{
+			Rules: rules,
+		}
+	}
 	out := shared.DirectoryServiceUpdateRequest{
 		All:           all,
 		CelExpression: celExpression,
 		MergeConfig:   mergeConfig,
+		MergeRules:    mergeRules,
 	}
 
 	return &out, diags

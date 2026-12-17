@@ -126,6 +126,10 @@ func (r *IntegrationSlackResourceModel) ToDeleteSDKType() *shared.ConnectorServi
 }
 
 func (r *IntegrationSlackResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationSlackResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

@@ -138,6 +138,10 @@ func (r *IntegrationGitlabResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationGitlabResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGitlabResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -172,15 +176,20 @@ func (r *IntegrationGitlabResourceModel) RefreshFromGetResponse(resp *shared.Con
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "gitlab_group"); ok {
-					r.GitlabGroup = types.StringValue(val)
+				if _, ok := configValues["gitlab_group"]; ok || importing {
+					if val, ok := getStringValue(values, "gitlab_group"); ok {
+						r.GitlabGroup = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "gitlab_url"); ok {
-					r.GitlabUrl = types.StringValue(val)
+				if _, ok := configValues["gitlab_url"]; ok || importing {
+					if val, ok := getStringValue(values, "gitlab_url"); ok {
+						r.GitlabUrl = types.StringValue(val)
+					}
 				}
 
 			}
@@ -223,15 +232,20 @@ func (r *IntegrationGitlabResourceModel) RefreshFromCreateResponse(resp *shared.
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "gitlab_group"); ok {
-					r.GitlabGroup = types.StringValue(val)
+				if _, ok := configValues["gitlab_group"]; ok {
+					if val, ok := getStringValue(values, "gitlab_group"); ok {
+						r.GitlabGroup = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "gitlab_url"); ok {
-					r.GitlabUrl = types.StringValue(val)
+				if _, ok := configValues["gitlab_url"]; ok {
+					if val, ok := getStringValue(values, "gitlab_url"); ok {
+						r.GitlabUrl = types.StringValue(val)
+					}
 				}
 
 			}

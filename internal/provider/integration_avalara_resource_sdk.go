@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -138,6 +139,10 @@ func (r *IntegrationAvalaraResourceModel) ToDeleteSDKType() *shared.ConnectorSer
 }
 
 func (r *IntegrationAvalaraResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationAvalaraResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -172,15 +177,21 @@ func (r *IntegrationAvalaraResourceModel) RefreshFromGetResponse(resp *shared.Co
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "avalara_username"); ok {
-					r.AvalaraUsername = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["avalara_username"]; ok || importing {
+					if val, ok := getStringValue(values, "avalara_username"); ok {
+						r.AvalaraUsername = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "avalara_environment"); ok {
-					r.AvalaraEnvironment = types.StringValue(val)
+				if _, ok := configValues["avalara_environment"]; ok || importing {
+					if val, ok := getStringValue(values, "avalara_environment"); ok {
+						r.AvalaraEnvironment = types.StringValue(val)
+					}
 				}
 
 			}
@@ -223,18 +234,40 @@ func (r *IntegrationAvalaraResourceModel) RefreshFromCreateResponse(resp *shared
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "avalara_username"); ok {
-					r.AvalaraUsername = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["avalara_username"]; ok {
+					if val, ok := getStringValue(values, "avalara_username"); ok {
+						r.AvalaraUsername = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "avalara_environment"); ok {
-					r.AvalaraEnvironment = types.StringValue(val)
+				if _, ok := configValues["avalara_environment"]; ok {
+					if val, ok := getStringValue(values, "avalara_environment"); ok {
+						r.AvalaraEnvironment = types.StringValue(val)
+					}
 				}
 
 			}
 		}
 	}
+}
+
+func (r *IntegrationAvalaraResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"avalara_environment": "environment",
+		"avalara_username":    "username",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

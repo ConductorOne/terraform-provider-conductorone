@@ -10,6 +10,7 @@ import (
 	speakeasy_stringplanmodifier "github.com/conductorone/terraform-provider-conductorone/internal/planmodifiers/stringplanmodifier"
 	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -401,12 +402,17 @@ func (r *ConnectorOwnerUserResource) Schema(ctx context.Context, req resource.Sc
 						},
 						Description: `A list of objects mapped based on managerId attribute mappings configured in the system.`,
 					},
+					"merged_into_user_id": schema.StringAttribute{
+						Computed:    true,
+						Description: `The ID of the user this user was merged into. Set only on a deleted user that was merged into another user.`,
+					},
 					"origin": schema.StringAttribute{
 						Computed:    true,
 						Description: `The origin of the user, describing who owns the user's lifecycle.`,
 					},
-					"profile": schema.SingleNestedAttribute{
-						Computed: true,
+					"profile": schema.MapAttribute{
+						Computed:    true,
+						ElementType: jsontypes.NormalizedType{},
 					},
 					"role_ids": schema.ListAttribute{
 						Computed:    true,

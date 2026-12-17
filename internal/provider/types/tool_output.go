@@ -12,5 +12,5 @@ type ToolOutput struct {
 	Number     types.Float64          `queryParam:"inline" tfsdk:"number"`
 	ArrayOfAny []jsontypes.Normalized `queryParam:"inline" tfsdk:"array_of_any"`
 	Boolean    types.Bool             `queryParam:"inline" tfsdk:"boolean"`
-	Three      *Three                 `queryParam:"inline" tfsdk:"three"`
+	Three      *ToolOutput3           `queryParam:"inline" tfsdk:"three"`
 }

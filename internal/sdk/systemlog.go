@@ -35,6 +35,18 @@ func newSystemLog(rootSDK *ConductoroneAPI, sdkConfig config.SDKConfiguration, h
 //
 //	This endpoint should be used to synchronize the
 //	system log events to external systems.
+//	Events are ordered by event ID and may be replayed; consumers should
+//	deduplicate by event ID. Events that arrive after the visibility horizon
+//	and behind a saved cursor can be missed.
+//
+//	To synchronize events, send each next_page_token as page_token until
+//	next_page_token is empty. When polling_checkpoint is present, save the
+//	latest value after processing the response and send it as page_token on
+//	the next poll. The checkpoint may be returned even when the list is empty.
+//	For ongoing polling, omit until and until_event_uid; a checkpoint from a
+//	bounded traversal retains its original bounds.
+//	Checkpoint availability depends on the system log reader enabled for the
+//	tenant; clients should continue to support responses without a checkpoint.
 func (s *SystemLog) ListEvents(ctx context.Context, request *shared.SystemLogServiceListEventsRequest, opts ...operations.Option) (*operations.C1APISystemlogV1SystemLogServiceListEventsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

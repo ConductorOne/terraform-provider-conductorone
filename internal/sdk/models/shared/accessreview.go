@@ -60,11 +60,12 @@ func (e *AutoCloseDecision) IsExact() bool {
 type DefaultView string
 
 const (
-	DefaultViewAccessReviewViewTypeUnspecified  DefaultView = "ACCESS_REVIEW_VIEW_TYPE_UNSPECIFIED"
-	DefaultViewAccessReviewViewTypeByApp        DefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_APP"
-	DefaultViewAccessReviewViewTypeByUser       DefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_USER"
-	DefaultViewAccessReviewViewTypeUnstructured DefaultView = "ACCESS_REVIEW_VIEW_TYPE_UNSTRUCTURED"
-	DefaultViewAccessReviewViewTypeByResource   DefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_RESOURCE"
+	DefaultViewAccessReviewViewTypeUnspecified     DefaultView = "ACCESS_REVIEW_VIEW_TYPE_UNSPECIFIED"
+	DefaultViewAccessReviewViewTypeByApp           DefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_APP"
+	DefaultViewAccessReviewViewTypeByUser          DefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_USER"
+	DefaultViewAccessReviewViewTypeUnstructured    DefaultView = "ACCESS_REVIEW_VIEW_TYPE_UNSTRUCTURED"
+	DefaultViewAccessReviewViewTypeByResource      DefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_RESOURCE"
+	DefaultViewAccessReviewViewTypeByAccessProfile DefaultView = "ACCESS_REVIEW_VIEW_TYPE_BY_ACCESS_PROFILE"
 )
 
 func (e DefaultView) ToPointer() *DefaultView {
@@ -75,7 +76,7 @@ func (e DefaultView) ToPointer() *DefaultView {
 func (e *DefaultView) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "ACCESS_REVIEW_VIEW_TYPE_UNSPECIFIED", "ACCESS_REVIEW_VIEW_TYPE_BY_APP", "ACCESS_REVIEW_VIEW_TYPE_BY_USER", "ACCESS_REVIEW_VIEW_TYPE_UNSTRUCTURED", "ACCESS_REVIEW_VIEW_TYPE_BY_RESOURCE":
+		case "ACCESS_REVIEW_VIEW_TYPE_UNSPECIFIED", "ACCESS_REVIEW_VIEW_TYPE_BY_APP", "ACCESS_REVIEW_VIEW_TYPE_BY_USER", "ACCESS_REVIEW_VIEW_TYPE_UNSTRUCTURED", "ACCESS_REVIEW_VIEW_TYPE_BY_RESOURCE", "ACCESS_REVIEW_VIEW_TYPE_BY_ACCESS_PROFILE":
 			return true
 		}
 	}
@@ -90,6 +91,7 @@ type ErrorState string
 const (
 	ErrorStateAccessReviewErrorStateUnspecified               ErrorState = "ACCESS_REVIEW_ERROR_STATE_UNSPECIFIED"
 	ErrorStateAccessReviewErrorStateSelectionQuotaExceedError ErrorState = "ACCESS_REVIEW_ERROR_STATE_SELECTION_QUOTA_EXCEED_ERROR"
+	ErrorStateAccessReviewErrorStateDuplicationFailed         ErrorState = "ACCESS_REVIEW_ERROR_STATE_DUPLICATION_FAILED"
 )
 
 func (e ErrorState) ToPointer() *ErrorState {
@@ -100,14 +102,16 @@ func (e ErrorState) ToPointer() *ErrorState {
 func (e *ErrorState) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "ACCESS_REVIEW_ERROR_STATE_UNSPECIFIED", "ACCESS_REVIEW_ERROR_STATE_SELECTION_QUOTA_EXCEED_ERROR":
+		case "ACCESS_REVIEW_ERROR_STATE_UNSPECIFIED", "ACCESS_REVIEW_ERROR_STATE_SELECTION_QUOTA_EXCEED_ERROR", "ACCESS_REVIEW_ERROR_STATE_DUPLICATION_FAILED":
 			return true
 		}
 	}
 	return false
 }
 
-// AccessReviewScopeType - this sets the scope type for the access review
+// AccessReviewScopeType - How the campaign's scope is defined, such as by entitlements or by users.
+//
+//	See AccessReviewScopeType for the available values.
 type AccessReviewScopeType string
 
 const (
@@ -152,6 +156,7 @@ const (
 	AccessReviewStateAccessReviewStateResettingPolicies             AccessReviewState = "ACCESS_REVIEW_STATE_RESETTING_POLICIES"
 	AccessReviewStateAccessReviewStateCopyingSetupEntitlements      AccessReviewState = "ACCESS_REVIEW_STATE_COPYING_SETUP_ENTITLEMENTS"
 	AccessReviewStateAccessReviewStateCopyingResourceTypeSelections AccessReviewState = "ACCESS_REVIEW_STATE_COPYING_RESOURCE_TYPE_SELECTIONS"
+	AccessReviewStateAccessReviewStateClosing                       AccessReviewState = "ACCESS_REVIEW_STATE_CLOSING"
 )
 
 func (e AccessReviewState) ToPointer() *AccessReviewState {
@@ -162,7 +167,7 @@ func (e AccessReviewState) ToPointer() *AccessReviewState {
 func (e *AccessReviewState) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "ACCESS_REVIEW_STATE_UNSPECIFIED", "ACCESS_REVIEW_STATE_OPEN", "ACCESS_REVIEW_STATE_CLOSED", "ACCESS_REVIEW_STATE_PENDING", "ACCESS_REVIEW_STATE_REVIEW", "ACCESS_REVIEW_STATE_PREPARING", "ACCESS_REVIEW_STATE_STARTING", "ACCESS_REVIEW_STATE_DRAFT", "ACCESS_REVIEW_STATE_DELETING", "ACCESS_REVIEW_STATE_DELETED", "ACCESS_REVIEW_STATE_RESETTING_POLICIES", "ACCESS_REVIEW_STATE_COPYING_SETUP_ENTITLEMENTS", "ACCESS_REVIEW_STATE_COPYING_RESOURCE_TYPE_SELECTIONS":
+		case "ACCESS_REVIEW_STATE_UNSPECIFIED", "ACCESS_REVIEW_STATE_OPEN", "ACCESS_REVIEW_STATE_CLOSED", "ACCESS_REVIEW_STATE_PENDING", "ACCESS_REVIEW_STATE_REVIEW", "ACCESS_REVIEW_STATE_PREPARING", "ACCESS_REVIEW_STATE_STARTING", "ACCESS_REVIEW_STATE_DRAFT", "ACCESS_REVIEW_STATE_DELETING", "ACCESS_REVIEW_STATE_DELETED", "ACCESS_REVIEW_STATE_RESETTING_POLICIES", "ACCESS_REVIEW_STATE_COPYING_SETUP_ENTITLEMENTS", "ACCESS_REVIEW_STATE_COPYING_RESOURCE_TYPE_SELECTIONS", "ACCESS_REVIEW_STATE_CLOSING":
 			return true
 		}
 	}
@@ -190,12 +195,18 @@ type AccessReview struct {
 	// When true, selections are automatically resolved if the entitlement grant no longer exists.
 	AutoResolve *bool `json:"autoResolve,omitempty"`
 	// Auto-start configuration
-	AutoStartCampaign        *bool                     `json:"autoStartCampaign,omitempty"`
+	AutoStartCampaign *bool `json:"autoStartCampaign,omitempty"`
+	// When true, reviewers' pending (decided-but-unsubmitted) decisions are
+	//  automatically submitted when the campaign closes. Cannot be enabled when
+	//  signature_config.require_signature is true.
+	//  Enabling requires complete reviewer tracking. Frozen once closing begins.
+	AutoSubmitPendingOnClose *bool                     `json:"autoSubmitPendingOnClose,omitempty"`
 	Bindings                 *BindingObjectSetup       `json:"bindings,omitempty"`
 	CampaignHealth           *CampaignHealthSnapshot   `json:"campaignHealth,omitempty"`
 	CampaignInsights         *CampaignInsights         `json:"campaignInsights,omitempty"`
 	CampaignSchedule         *CampaignSchedule         `json:"campaignSchedule,omitempty"`
 	ClosedAt                 *time.Time                `json:"closedAt,omitempty"`
+	ClosingStartedAt         *time.Time                `json:"closingStartedAt,omitempty"`
 	ColumnConfig             *AccessReviewColumnConfig `json:"columnConfig,omitempty"`
 	CompletionDate           *time.Time                `json:"completionDate,omitempty"`
 	ConnectorSourcesFrozenAt *time.Time                `json:"connectorSourcesFrozenAt,omitempty"`
@@ -230,7 +241,8 @@ type AccessReview struct {
 	ReviewerAttributeConfig *ReviewerAttributeConfig `json:"reviewerAttributeConfig,omitempty"`
 	ScheduledStartDate      *time.Time               `json:"scheduledStartDate,omitempty"`
 	Scope                   *AccessReviewScope       `json:"scope,omitempty"`
-	// this sets the scope type for the access review
+	// How the campaign's scope is defined, such as by entitlements or by users.
+	//  See AccessReviewScopeType for the available values.
 	ScopeType *AccessReviewScopeType `json:"scopeType,omitempty"`
 	ScopeV2   *AccessReviewScopeV2   `json:"scopeV2,omitempty"`
 	// Internal version counter incremented when the campaign scope changes.
@@ -306,6 +318,13 @@ func (a *AccessReview) GetAutoStartCampaign() *bool {
 	return a.AutoStartCampaign
 }
 
+func (a *AccessReview) GetAutoSubmitPendingOnClose() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.AutoSubmitPendingOnClose
+}
+
 func (a *AccessReview) GetBindings() *BindingObjectSetup {
 	if a == nil {
 		return nil
@@ -339,6 +358,13 @@ func (a *AccessReview) GetClosedAt() *time.Time {
 		return nil
 	}
 	return a.ClosedAt
+}
+
+func (a *AccessReview) GetClosingStartedAt() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.ClosingStartedAt
 }
 
 func (a *AccessReview) GetColumnConfig() *AccessReviewColumnConfig {
@@ -579,7 +605,12 @@ type AccessReviewInput struct {
 	// When true, selections are automatically resolved if the entitlement grant no longer exists.
 	AutoResolve *bool `json:"autoResolve,omitempty"`
 	// Auto-start configuration
-	AutoStartCampaign        *bool                     `json:"autoStartCampaign,omitempty"`
+	AutoStartCampaign *bool `json:"autoStartCampaign,omitempty"`
+	// When true, reviewers' pending (decided-but-unsubmitted) decisions are
+	//  automatically submitted when the campaign closes. Cannot be enabled when
+	//  signature_config.require_signature is true.
+	//  Enabling requires complete reviewer tracking. Frozen once closing begins.
+	AutoSubmitPendingOnClose *bool                     `json:"autoSubmitPendingOnClose,omitempty"`
 	Bindings                 *BindingObjectSetup       `json:"bindings,omitempty"`
 	CampaignHealth           *CampaignHealthSnapshot   `json:"campaignHealth,omitempty"`
 	CampaignInsights         *CampaignInsights         `json:"campaignInsights,omitempty"`
@@ -615,7 +646,8 @@ type AccessReviewInput struct {
 	ReviewerAttributeConfig *ReviewerAttributeConfig `json:"reviewerAttributeConfig,omitempty"`
 	ScheduledStartDate      *time.Time               `json:"scheduledStartDate,omitempty"`
 	Scope                   *AccessReviewScope       `json:"scope,omitempty"`
-	// this sets the scope type for the access review
+	// How the campaign's scope is defined, such as by entitlements or by users.
+	//  See AccessReviewScopeType for the available values.
 	ScopeType *AccessReviewScopeType `json:"scopeType,omitempty"`
 	ScopeV2   *AccessReviewScopeV2   `json:"scopeV2,omitempty"`
 	// Internal version counter incremented when the campaign scope changes.
@@ -688,6 +720,13 @@ func (a *AccessReviewInput) GetAutoStartCampaign() *bool {
 		return nil
 	}
 	return a.AutoStartCampaign
+}
+
+func (a *AccessReviewInput) GetAutoSubmitPendingOnClose() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.AutoSubmitPendingOnClose
 }
 
 func (a *AccessReviewInput) GetBindings() *BindingObjectSetup {

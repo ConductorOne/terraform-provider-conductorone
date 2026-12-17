@@ -132,6 +132,10 @@ func (r *IntegrationFreshdeskResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationFreshdeskResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationFreshdeskResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -166,11 +170,14 @@ func (r *IntegrationFreshdeskResourceModel) RefreshFromGetResponse(resp *shared.
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "domain"); ok {
-					r.Domain = types.StringValue(val)
+				if _, ok := configValues["domain"]; ok || importing {
+					if val, ok := getStringValue(values, "domain"); ok {
+						r.Domain = types.StringValue(val)
+					}
 				}
 
 			}
@@ -213,11 +220,14 @@ func (r *IntegrationFreshdeskResourceModel) RefreshFromCreateResponse(resp *shar
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "domain"); ok {
-					r.Domain = types.StringValue(val)
+				if _, ok := configValues["domain"]; ok {
+					if val, ok := getStringValue(values, "domain"); ok {
+						r.Domain = types.StringValue(val)
+					}
 				}
 
 			}

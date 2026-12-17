@@ -26,11 +26,21 @@ resource "conductorone_access_conflict" "my_access_conflict" {
       ]
     }
     slack_notifications = {
-      channel_id   = "...my_channel_id..."
-      channel_name = "...my_channel_name..."
-      enabled      = true
+      allow_private_channel_fallback = true
+      channel_id                     = "...my_channel_id..."
+      channel_name                   = "...my_channel_name..."
+      enabled                        = true
     }
   }
+  rule = {
+    holds_a_without_b = {
+      # ...
+    }
+    holds_both = {
+      # ...
+    }
+  }
+  severity = "FINDING_SEVERITY_UNSPECIFIED"
 }
 ```
 
@@ -45,6 +55,16 @@ resource "conductorone_access_conflict" "my_access_conflict" {
 
 - `description` (String) An optional description explaining the purpose of this Separation of Duty rule.
 - `notification_config` (Attributes) The NotificationConfig message. (see [below for nested schema](#nestedatt--notification_config))
+- `rule` (Attributes) The rule a conflict monitor detects. A rule's entitlement lists are set
+ through the monitor's entitlement bindings (groups A and B).
+
+This message contains a oneof named type. Only a single field of the following list may be set at a time:
+  - holdsBoth
+  - holdsAWithoutB (see [below for nested schema](#nestedatt--rule))
+- `severity` (String) Configured severity for new findings. Defaults to medium when unset.
+ The value is stored, but monitor responses and new findings use medium until
+ configured severity is enabled for your tenant.
+possible known values include one of ["FINDING_SEVERITY_UNSPECIFIED", "FINDING_SEVERITY_INFO", "FINDING_SEVERITY_LOW", "FINDING_SEVERITY_MEDIUM", "FINDING_SEVERITY_HIGH", "FINDING_SEVERITY_CRITICAL"]
 
 ### Read-Only
 
@@ -53,8 +73,9 @@ resource "conductorone_access_conflict" "my_access_conflict" {
 - `entitlement_set_a_id` (String) The identifier of entitlement set A in the conflict rule.
 - `entitlement_set_b_id` (String) The identifier of entitlement set B in the conflict rule.
 - `id` (String) The unique identifier of this conflict monitor.
-- `negate_group_b` (Boolean) When true, the rule flags users who are in set A but NOT in set B ("is not
- in"), instead of the default A-and-B intersection.
+- `negate_group_b` (Boolean, Deprecated) Deprecated: use rule. Read only when rule is unset. When true, the rule
+ flags users who are in set A but NOT in set B ("is not in"), instead of
+ the default A-and-B intersection.
 - `updated_at` (String)
 
 <a id="nestedatt--notification_config"></a>
@@ -79,6 +100,24 @@ Optional:
 
 Optional:
 
+- `allow_private_channel_fallback` (Boolean) Allow a private channel retry if Slack restricts public channel creation. Defaults to false.
 - `channel_id` (String) The channelId field.
 - `channel_name` (String) The channelName field.
 - `enabled` (Boolean) The enabled field.
+
+
+
+<a id="nestedatt--rule"></a>
+### Nested Schema for `rule`
+
+Optional:
+
+- `holds_a_without_b` (Attributes) A conflict when the user holds anything in group A and nothing in group B. (see [below for nested schema](#nestedatt--rule--holds_a_without_b))
+- `holds_both` (Attributes) A conflict when the user holds anything in group A and anything in group B. (see [below for nested schema](#nestedatt--rule--holds_both))
+
+<a id="nestedatt--rule--holds_a_without_b"></a>
+### Nested Schema for `rule.holds_a_without_b`
+
+
+<a id="nestedatt--rule--holds_both"></a>
+### Nested Schema for `rule.holds_both`

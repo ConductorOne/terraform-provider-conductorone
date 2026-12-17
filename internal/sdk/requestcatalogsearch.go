@@ -170,9 +170,9 @@ func (s *RequestCatalogSearch) SearchRequestableCredentialOfferings(ctx context.
 }
 
 // SearchEntitlements - Search Entitlements
-// Search request catalogs based on filters specified in the request body.
+// Search entitlements available to the signed-in user through access profiles, ordered by application ID and entitlement ID.
 //
-//	Rows are heavy (each entitlement carries its user bindings) — request a small page_size (≤10) and set expand_mask to only the paths you need; broad expansion inlines whole related objects and bloats the response.
+//	Results are paginated; continue with next_page_token even when a page is short or empty. Set expand_mask to only the related objects you need.
 func (s *RequestCatalogSearch) SearchEntitlements(ctx context.Context, request *shared.RequestCatalogSearchServiceSearchEntitlementsRequest, opts ...operations.Option) (*operations.C1APIRequestcatalogV1RequestCatalogSearchServiceSearchEntitlementsResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

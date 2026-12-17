@@ -23,6 +23,10 @@ type EdgeServiceGetInferenceUsageSummaryRollupResponse struct {
 	TotalInputTokens *string `json:"totalInputTokens,omitempty"`
 	// The totalOutputTokens field.
 	TotalOutputTokens *string `json:"totalOutputTokens,omitempty"`
+	// Prompt tokens in the window: input plus cache write, plus cache read for
+	//  providers that report input excluding cached tokens. The denominator of the
+	//  cache hit rate (total_cache_read_tokens / total_prompt_tokens).
+	TotalPromptTokens *string `json:"totalPromptTokens,omitempty"`
 	// The totalRequests field.
 	TotalRequests *string `json:"totalRequests,omitempty"`
 }
@@ -88,6 +92,13 @@ func (e *EdgeServiceGetInferenceUsageSummaryRollupResponse) GetTotalOutputTokens
 		return nil
 	}
 	return e.TotalOutputTokens
+}
+
+func (e *EdgeServiceGetInferenceUsageSummaryRollupResponse) GetTotalPromptTokens() *string {
+	if e == nil {
+		return nil
+	}
+	return e.TotalPromptTokens
 }
 
 func (e *EdgeServiceGetInferenceUsageSummaryRollupResponse) GetTotalRequests() *string {

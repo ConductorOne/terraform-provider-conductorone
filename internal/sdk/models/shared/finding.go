@@ -106,6 +106,8 @@ func (e *FindingState) IsExact() bool {
 //   - shadowApp
 //   - mcpGatewayToolCallRisk
 //   - edgeFinding
+//   - accessConflict
+//   - connectorHostOutdated
 //
 // This message contains a oneof named target. Only a single field of the following list may be set at a time:
 //   - identityUserTarget
@@ -129,7 +131,11 @@ func (e *FindingState) IsExact() bool {
 //   - shadowMcpEvidence
 //   - mcpGatewayToolCallRiskEvidence
 //   - edgeFindingEvidence
+//   - accessConflictEvidence
+//   - connectorHostOutdatedEvidence
 type Finding struct {
+	AccessConflict         *AccessConflictType     `json:"accessConflict,omitempty"`
+	AccessConflictEvidence *AccessConflictEvidence `json:"accessConflictEvidence,omitempty"`
 	// Bounded key/value metadata bag. Limits: ≤16 entries; keys 1-128 chars
 	//  matching ^[A-Za-z][A-Za-z0-9._/-]{0,127}$; values 0-256 chars; total
 	//  serialized ≤4096 bytes. Keys matching ^c1/ are reserved. Also readable
@@ -144,6 +150,8 @@ type Finding struct {
 	AssigneeIdentityUserID            *string                                `json:"assigneeIdentityUserId,omitempty"`
 	ComputedOwner                     *FindingOwnerRef                       `json:"computedOwner,omitempty"`
 	ConnectorAnomalyDetectionDisabled *ConnectorAnomalyDetectionDisabledType `json:"connectorAnomalyDetectionDisabled,omitempty"`
+	ConnectorHostOutdated             *ConnectorHostOutdatedType             `json:"connectorHostOutdated,omitempty"`
+	ConnectorHostOutdatedEvidence     *ConnectorHostOutdatedEvidence         `json:"connectorHostOutdatedEvidence,omitempty"`
 	ConnectorSyncFailing              *ConnectorSyncFailingType              `json:"connectorSyncFailing,omitempty"`
 	ConnectorSyncFailingEvidence      *ConnectorSyncFailingEvidence          `json:"connectorSyncFailingEvidence,omitempty"`
 	ConnectorTarget                   *ConnectorTarget                       `json:"connectorTarget,omitempty"`
@@ -240,6 +248,20 @@ func (f *Finding) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (f *Finding) GetAccessConflict() *AccessConflictType {
+	if f == nil {
+		return nil
+	}
+	return f.AccessConflict
+}
+
+func (f *Finding) GetAccessConflictEvidence() *AccessConflictEvidence {
+	if f == nil {
+		return nil
+	}
+	return f.AccessConflictEvidence
+}
+
 func (f *Finding) GetAnnotations() map[string]string {
 	if f == nil {
 		return nil
@@ -294,6 +316,20 @@ func (f *Finding) GetConnectorAnomalyDetectionDisabled() *ConnectorAnomalyDetect
 		return nil
 	}
 	return f.ConnectorAnomalyDetectionDisabled
+}
+
+func (f *Finding) GetConnectorHostOutdated() *ConnectorHostOutdatedType {
+	if f == nil {
+		return nil
+	}
+	return f.ConnectorHostOutdated
+}
+
+func (f *Finding) GetConnectorHostOutdatedEvidence() *ConnectorHostOutdatedEvidence {
+	if f == nil {
+		return nil
+	}
+	return f.ConnectorHostOutdatedEvidence
 }
 
 func (f *Finding) GetConnectorSyncFailing() *ConnectorSyncFailingType {

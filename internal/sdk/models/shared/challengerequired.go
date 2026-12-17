@@ -32,6 +32,10 @@ func (e *ChallengeRequiredTypes) IsExact() bool {
 }
 
 // ChallengeRequired asks for an additional factor before the sign-in completes.
+//
+//	Deprecated: Sign-in policies use Allow with a floor_level or Deny.
+//
+// Deprecated: This will be removed in a future release, please migrate away from it as soon as possible.
 type ChallengeRequired struct {
 	// The credential types that may satisfy the challenge.
 	Types []ChallengeRequiredTypes `json:"types,omitempty"`

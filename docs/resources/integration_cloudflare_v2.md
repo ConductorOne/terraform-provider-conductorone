@@ -70,3 +70,22 @@ Optional:
 - `account_id_v2` (String) Account ID
 - `api_key_v2` (String, Sensitive) API key
 - `email` (String) Email ID
+
+## Import
+
+Use the application ID and connector ID to import an existing integration. Credentials stay unset in imported state. If you set them in Terraform configuration, applying the configuration sends them to ConductorOne.
+
+Terraform 1.5 and later support an import block.
+
+```terraform
+import {
+  to = conductorone_integration_cloudflare_v2.cloudflare_v2
+  id = jsonencode({ app_id = "APP_ID", id = "CONNECTOR_ID" })
+}
+```
+
+You can also import from the command line.
+
+```shell
+terraform import conductorone_integration_cloudflare_v2.cloudflare_v2 '{"app_id":"APP_ID","id":"CONNECTOR_ID"}'
+```

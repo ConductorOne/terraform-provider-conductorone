@@ -73,7 +73,8 @@ type SignInPolicyServiceCreateRequest struct {
 	//  priority applies.
 	Priority *int `json:"priority,omitempty"`
 	// The ordered rule cascade.
-	Rules []PolicyRule `json:"rules,omitempty"`
+	Rules                []PolicyRule `json:"rules,omitempty"`
+	SelfEnrollmentWindow *string      `json:"selfEnrollmentWindow,omitempty"`
 }
 
 func (s *SignInPolicyServiceCreateRequest) GetAllowedMfaTypes() []SignInPolicyServiceCreateRequestAllowedMfaTypes {
@@ -116,4 +117,11 @@ func (s *SignInPolicyServiceCreateRequest) GetRules() []PolicyRule {
 		return nil
 	}
 	return s.Rules
+}
+
+func (s *SignInPolicyServiceCreateRequest) GetSelfEnrollmentWindow() *string {
+	if s == nil {
+		return nil
+	}
+	return s.SelfEnrollmentWindow
 }

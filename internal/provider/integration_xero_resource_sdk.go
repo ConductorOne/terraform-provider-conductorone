@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 
 	"time"
 
@@ -132,6 +133,10 @@ func (r *IntegrationXeroResourceModel) ToDeleteSDKType() *shared.ConnectorServic
 }
 
 func (r *IntegrationXeroResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationXeroResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -166,11 +171,15 @@ func (r *IntegrationXeroResourceModel) RefreshFromGetResponse(resp *shared.Conne
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "xero_client_id"); ok {
-					r.XeroClientId = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["xero_client_id"]; ok || importing {
+					if val, ok := getStringValue(values, "xero_client_id"); ok {
+						r.XeroClientId = types.StringValue(val)
+					}
 				}
 
 			}
@@ -213,14 +222,33 @@ func (r *IntegrationXeroResourceModel) RefreshFromCreateResponse(resp *shared.Co
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "xero_client_id"); ok {
-					r.XeroClientId = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["xero_client_id"]; ok {
+					if val, ok := getStringValue(values, "xero_client_id"); ok {
+						r.XeroClientId = types.StringValue(val)
+					}
 				}
 
 			}
 		}
 	}
+}
+
+func (r *IntegrationXeroResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"xero_client_id": "xero-client-id",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

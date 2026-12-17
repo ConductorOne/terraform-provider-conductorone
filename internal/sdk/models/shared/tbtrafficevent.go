@@ -272,6 +272,8 @@ type TBTrafficEvent struct {
 	ObservationStatus *string `json:"observationStatus,omitempty"`
 	// The outcome field.
 	Outcome *TBTrafficEventOutcome `json:"outcome,omitempty"`
+	// Class of the root inference flow. Empty for provider attempts.
+	OutcomeClass *string `json:"outcomeClass,omitempty"`
 	// The outputTokens field.
 	OutputTokens *string `json:"outputTokens,omitempty"`
 	// Structured parse of verdict_reasons, one entry per verdict_reasons entry
@@ -295,7 +297,8 @@ type TBTrafficEvent struct {
 	//  rows and on rows written before Time Bandit recorded it.
 	ReasonCode *string `json:"reasonCode,omitempty"`
 	// The requestAuthority field.
-	RequestAuthority *string `json:"requestAuthority,omitempty"`
+	RequestAuthority   *string                      `json:"requestAuthority,omitempty"`
+	RequestDiagnostics *TBTrafficRequestDiagnostics `json:"requestDiagnostics,omitempty"`
 	// The output-token cap this provider attempt asked for; 0 when the request
 	//  set none or the row predates Time Bandit recording it.
 	RequestedMaxOutputTokens *string `json:"requestedMaxOutputTokens,omitempty"`
@@ -584,6 +587,13 @@ func (t *TBTrafficEvent) GetOutcome() *TBTrafficEventOutcome {
 	return t.Outcome
 }
 
+func (t *TBTrafficEvent) GetOutcomeClass() *string {
+	if t == nil {
+		return nil
+	}
+	return t.OutcomeClass
+}
+
 func (t *TBTrafficEvent) GetOutputTokens() *string {
 	if t == nil {
 		return nil
@@ -631,6 +641,13 @@ func (t *TBTrafficEvent) GetRequestAuthority() *string {
 		return nil
 	}
 	return t.RequestAuthority
+}
+
+func (t *TBTrafficEvent) GetRequestDiagnostics() *TBTrafficRequestDiagnostics {
+	if t == nil {
+		return nil
+	}
+	return t.RequestDiagnostics
 }
 
 func (t *TBTrafficEvent) GetRequestedMaxOutputTokens() *string {

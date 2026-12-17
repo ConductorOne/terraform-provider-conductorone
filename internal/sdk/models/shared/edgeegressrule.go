@@ -79,7 +79,34 @@ func (e *ExemptResponseCredentialKinds) IsExact() bool {
 	return false
 }
 
-// EdgeEgressRule is one ordered row of an Edge's egress access policy.
+// ResponseInspectionProfile - Response-body inspection override, only applied to ALLOW rules.
+//
+//	Unspecified inherits the Edge's profile; DENY and AUTHZEN clear this field.
+//	Requests always use strict inspection.
+type ResponseInspectionProfile string
+
+const (
+	ResponseInspectionProfileEdgeResponseInspectionProfileUnspecified ResponseInspectionProfile = "EDGE_RESPONSE_INSPECTION_PROFILE_UNSPECIFIED"
+	ResponseInspectionProfileEdgeResponseInspectionProfileStrict      ResponseInspectionProfile = "EDGE_RESPONSE_INSPECTION_PROFILE_STRICT"
+	ResponseInspectionProfileEdgeResponseInspectionProfileWebBalanced ResponseInspectionProfile = "EDGE_RESPONSE_INSPECTION_PROFILE_WEB_BALANCED"
+)
+
+func (e ResponseInspectionProfile) ToPointer() *ResponseInspectionProfile {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *ResponseInspectionProfile) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "EDGE_RESPONSE_INSPECTION_PROFILE_UNSPECIFIED", "EDGE_RESPONSE_INSPECTION_PROFILE_STRICT", "EDGE_RESPONSE_INSPECTION_PROFILE_WEB_BALANCED":
+			return true
+		}
+	}
+	return false
+}
+
+// The EdgeEgressRule message.
 //
 // This message contains a oneof named pdp. Only a single field of the following list may be set at a time:
 //   - authzen
@@ -120,8 +147,13 @@ type EdgeEgressRule struct {
 	//  Bandit uses its fleet default (1 MiB). A body above the limit is still
 	//  refused (fail closed) and is never forwarded uninspected. Only meaningful
 	//  on ALLOW rules. Applies whether or not skip_content_inspection is set.
-	MaxInspectedBodyBytes *string              `json:"maxInspectedBodyBytes,omitempty"`
-	Principal             *EdgeEgressPrincipal `json:"principal,omitempty"`
+	MaxInspectedBodyBytes *string                 `json:"maxInspectedBodyBytes,omitempty"`
+	Principal             *EdgeEgressPrincipal    `json:"principal,omitempty"`
+	Request               *EdgeEgressRequestMatch `json:"request,omitempty"`
+	// Response-body inspection override, only applied to ALLOW rules.
+	//  Unspecified inherits the Edge's profile; DENY and AUTHZEN clear this field.
+	//  Requests always use strict inspection.
+	ResponseInspectionProfile *ResponseInspectionProfile `json:"responseInspectionProfile,omitempty"`
 	// When true, decoding is optional for destinations matching this rule; inspection
 	//  is not. Despite the name, this does NOT skip content inspection: every detector,
 	//  guardrail and header scan still runs and any finding still denies. It only
@@ -196,6 +228,20 @@ func (e *EdgeEgressRule) GetPrincipal() *EdgeEgressPrincipal {
 		return nil
 	}
 	return e.Principal
+}
+
+func (e *EdgeEgressRule) GetRequest() *EdgeEgressRequestMatch {
+	if e == nil {
+		return nil
+	}
+	return e.Request
+}
+
+func (e *EdgeEgressRule) GetResponseInspectionProfile() *ResponseInspectionProfile {
+	if e == nil {
+		return nil
+	}
+	return e.ResponseInspectionProfile
 }
 
 func (e *EdgeEgressRule) GetSkipContentInspection() *bool {

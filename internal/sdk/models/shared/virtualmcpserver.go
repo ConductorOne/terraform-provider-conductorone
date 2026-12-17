@@ -52,6 +52,10 @@ type VirtualMCPServer struct {
 	RequireDeviceTrust *bool `json:"requireDeviceTrust,omitempty"`
 	// When true, require DPoP proof-of-possession for OAuth access tokens.
 	RequireDpop *bool `json:"requireDpop,omitempty"`
+	// When true, ConductorOne does not automatically grant this server's `use`
+	//  entitlement to the members of the mapped source's birthright access profile.
+	//  Set at create time only.
+	SkipAutomaticAccess *bool `json:"skipAutomaticAccess,omitempty"`
 	// Current canonical lowercase route segment, unique for the tenant. Renaming
 	//  preserves the previous slug as a deprecated alias until it is reused.
 	Slug *string `json:"slug,omitempty"`
@@ -135,6 +139,13 @@ func (v *VirtualMCPServer) GetRequireDpop() *bool {
 		return nil
 	}
 	return v.RequireDpop
+}
+
+func (v *VirtualMCPServer) GetSkipAutomaticAccess() *bool {
+	if v == nil {
+		return nil
+	}
+	return v.SkipAutomaticAccess
 }
 
 func (v *VirtualMCPServer) GetSlug() *string {

@@ -126,6 +126,10 @@ func (r *IntegrationCloudamqpResourceModel) ToDeleteSDKType() *shared.ConnectorS
 }
 
 func (r *IntegrationCloudamqpResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationCloudamqpResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

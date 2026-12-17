@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -159,6 +160,10 @@ func (r *IntegrationJiraCloudV2ResourceModel) ToDeleteSDKType() *shared.Connecto
 }
 
 func (r *IntegrationJiraCloudV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationJiraCloudV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -197,15 +202,20 @@ func (r *IntegrationJiraCloudV2ResourceModel) RefreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "jiracloud_domain"); ok {
-					r.JiracloudDomain = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["jiracloud_domain"]; ok || importing {
+					if val, ok := getStringValue(values, "jiracloud_domain"); ok {
+						r.JiracloudDomain = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "jiracloud_username"); ok {
-					r.JiracloudUsername = types.StringValue(val)
+				if _, ok := configValues["jiracloud_username"]; ok || importing {
+					if val, ok := getStringValue(values, "jiracloud_username"); ok {
+						r.JiracloudUsername = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["enable_external_ticket_provisioning"]; ok {
+				if _, ok := configValues["enable_external_ticket_provisioning"]; ok || importing {
 					if val, ok := getStringValue(values, "enable_external_ticket_provisioning"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -214,19 +224,21 @@ func (r *IntegrationJiraCloudV2ResourceModel) RefreshFromGetResponse(resp *share
 					}
 				}
 
-				if val, ok := getStringValue(values, "jiracloud_project_keys"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["jiracloud_project_keys"]; ok || importing {
+					if val, ok := getStringValue(values, "jiracloud_project_keys"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.JiracloudProjectKeys = valLists
 					}
-					r.JiracloudProjectKeys = valLists
 				}
 
-				if _, ok := configValues["jiracloud_skip_project_participants"]; ok {
+				if _, ok := configValues["jiracloud_skip_project_participants"]; ok || importing {
 					if val, ok := getStringValue(values, "jiracloud_skip_project_participants"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -279,12 +291,17 @@ func (r *IntegrationJiraCloudV2ResourceModel) RefreshFromCreateResponse(resp *sh
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "jiracloud_domain"); ok {
-					r.JiracloudDomain = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["jiracloud_domain"]; ok {
+					if val, ok := getStringValue(values, "jiracloud_domain"); ok {
+						r.JiracloudDomain = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "jiracloud_username"); ok {
-					r.JiracloudUsername = types.StringValue(val)
+				if _, ok := configValues["jiracloud_username"]; ok {
+					if val, ok := getStringValue(values, "jiracloud_username"); ok {
+						r.JiracloudUsername = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["enable_external_ticket_provisioning"]; ok {
@@ -296,16 +313,18 @@ func (r *IntegrationJiraCloudV2ResourceModel) RefreshFromCreateResponse(resp *sh
 					}
 				}
 
-				if val, ok := getStringValue(values, "jiracloud_project_keys"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["jiracloud_project_keys"]; ok {
+					if val, ok := getStringValue(values, "jiracloud_project_keys"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.JiracloudProjectKeys = valLists
 					}
-					r.JiracloudProjectKeys = valLists
 				}
 
 				if _, ok := configValues["jiracloud_skip_project_participants"]; ok {
@@ -320,4 +339,23 @@ func (r *IntegrationJiraCloudV2ResourceModel) RefreshFromCreateResponse(resp *sh
 			}
 		}
 	}
+}
+
+func (r *IntegrationJiraCloudV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"enable_external_ticket_provisioning": "ticketing",
+		"jiracloud_domain":                    "jira-url",
+		"jiracloud_project_keys":              "jira-project-keys",
+		"jiracloud_skip_project_participants": "skip-project-participants",
+		"jiracloud_username":                  "jira-email",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

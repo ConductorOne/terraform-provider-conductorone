@@ -44,6 +44,7 @@ type AutomationResourceModel struct {
 	Context                            *tfTypes.AutomationContext                  `tfsdk:"context"`
 	CreatedAt                          types.String                                `tfsdk:"created_at"`
 	CurrentVersion                     types.String                                `tfsdk:"current_version"`
+	DeletedAt                          types.String                                `tfsdk:"-"`
 	Description                        types.String                                `tfsdk:"description"`
 	DisplayName                        types.String                                `tfsdk:"display_name"`
 	DraftAutomationSteps               []tfTypes.AutomationStep                    `tfsdk:"draft_automation_steps"`
@@ -54,6 +55,7 @@ type AutomationResourceModel struct {
 	LastExecutedAt                     types.String                                `tfsdk:"last_executed_at"`
 	PrimaryTriggerType                 types.String                                `tfsdk:"primary_trigger_type"`
 	Triggers                           []tfTypes.AutomationTrigger                 `tfsdk:"triggers"`
+	UpdatedAt                          types.String                                `tfsdk:"updated_at"`
 	WebhookCapabilityURL               types.String                                `tfsdk:"webhook_capability_url"`
 	WebhookHmacSecret                  types.String                                `tfsdk:"webhook_hmac_secret"`
 }
@@ -1139,6 +1141,11 @@ func (r *AutomationResource) Schema(ctx context.Context, req resource.SchemaRequ
 							Computed: true,
 							Optional: true,
 							Attributes: map[string]schema.Attribute{
+								"allow_private_channel_fallback": schema.BoolAttribute{
+									Computed:    true,
+									Optional:    true,
+									Description: `Allow a private channel retry if Slack restricts public channel creation. Defaults to false.`,
+								},
 								"body": schema.StringAttribute{
 									Computed:    true,
 									Optional:    true,
@@ -2694,6 +2701,11 @@ func (r *AutomationResource) Schema(ctx context.Context, req resource.SchemaRequ
 							Computed: true,
 							Optional: true,
 							Attributes: map[string]schema.Attribute{
+								"allow_private_channel_fallback": schema.BoolAttribute{
+									Computed:    true,
+									Optional:    true,
+									Description: `Allow a private channel retry if Slack restricts public channel creation. Defaults to false.`,
+								},
 								"body": schema.StringAttribute{
 									Computed:    true,
 									Optional:    true,
@@ -4590,6 +4602,9 @@ func (r *AutomationResource) Schema(ctx context.Context, req resource.SchemaRequ
 				},
 				Description: `Triggers that determine when the automation runs.`,
 			},
+			"updated_at": schema.StringAttribute{
+				Computed: true,
+			},
 			"webhook_capability_url": schema.StringAttribute{
 				Computed: true,
 				MarkdownDescription: `One-time absolute webhook URL for capability URL authentication, shown once at creation time.` + "\n" +
@@ -4735,6 +4750,11 @@ func (r *AutomationResource) Read(ctx context.Context, req resource.ReadRequest,
 	resp.Diagnostics.Append(data.RefreshFromSharedGetAutomationResponse(ctx, res.GetAutomationResponse)...)
 
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if !data.DeletedAt.IsNull() {
+		resp.State.RemoveResource(ctx)
 		return
 	}
 

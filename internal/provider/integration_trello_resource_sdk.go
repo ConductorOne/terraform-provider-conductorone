@@ -141,6 +141,10 @@ func (r *IntegrationTrelloResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationTrelloResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationTrelloResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -175,23 +179,28 @@ func (r *IntegrationTrelloResourceModel) RefreshFromGetResponse(resp *shared.Con
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "api-key"); ok {
-					r.ApiKey = types.StringValue(val)
+				if _, ok := configValues["api-key"]; ok || importing {
+					if val, ok := getStringValue(values, "api-key"); ok {
+						r.ApiKey = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "organizations"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["organizations"]; ok || importing {
+					if val, ok := getStringValue(values, "organizations"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.Organizations = valLists
 					}
-					r.Organizations = valLists
 				}
 
 			}
@@ -234,23 +243,28 @@ func (r *IntegrationTrelloResourceModel) RefreshFromCreateResponse(resp *shared.
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "api-key"); ok {
-					r.ApiKey = types.StringValue(val)
+				if _, ok := configValues["api-key"]; ok {
+					if val, ok := getStringValue(values, "api-key"); ok {
+						r.ApiKey = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "organizations"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["organizations"]; ok {
+					if val, ok := getStringValue(values, "organizations"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.Organizations = valLists
 					}
-					r.Organizations = valLists
 				}
 
 			}

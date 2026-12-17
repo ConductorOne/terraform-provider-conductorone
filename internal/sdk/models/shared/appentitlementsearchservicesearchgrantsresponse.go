@@ -8,9 +8,9 @@ type AppEntitlementSearchServiceSearchGrantsResponseExpanded struct {
 
 // The AppEntitlementSearchServiceSearchGrantsResponse message.
 type AppEntitlementSearchServiceSearchGrantsResponse struct {
-	// The expanded field.
+	// The objects requested by expand_mask, shared by every item in list. Empty when expand_mask is not set.
 	Expanded []AppEntitlementSearchServiceSearchGrantsResponseExpanded `json:"expanded,omitempty"`
-	// The list field.
+	// The grants. Each entitlement's app_path, app_resource_type_path, and app_resource_path point into the top-level expanded array.
 	List []AppEntitlementWithUserBinding `json:"list,omitempty"`
 	// The nextPageToken field.
 	NextPageToken *string `json:"nextPageToken,omitempty"`

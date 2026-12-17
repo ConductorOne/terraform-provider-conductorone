@@ -4,6 +4,24 @@
 
 [See the docs for usage information](./docs)
 
+## Regenerate the provider locally
+
+From a checkout, run `make help` to see the available commands. Generation
+requires Go, Terraform, the Speakeasy version pinned in
+[`.speakeasy/workflow.yaml`](.speakeasy/workflow.yaml), and `SPEAKEASY_API_KEY`.
+On Linux, `make install-speakeasy` installs the pinned CLI into `bin/`.
+
+```sh
+make refresh-and-gen        # Refresh from Insulator and regenerate the provider and docs
+make gen                    # Use the existing pin, including any edits to overlay.yaml
+make generate-docs          # Update docs after registering a resource or data source
+```
+
+These commands leave the changes in your checkout for review. The scheduled
+GitHub Actions workflow uses the same refresh and generation targets, then
+opens a PR with separate commits for the inputs and generated output. See the
+[maintainer guide](CLAUDE.md#code-generation) for registration and review steps.
+
 <!-- Start SDK Example Usage -->
 ## Testing the provider locally
 
@@ -73,6 +91,7 @@ For an example of how to implement this, refer to the [c1TokenSource.Token()](ht
 * [conductorone_connector_owner_user](docs/resources/connector_owner_user.md)
 * [conductorone_credential_inventory_policy](docs/resources/credential_inventory_policy.md)
 * [conductorone_custom_app_entitlement](docs/resources/custom_app_entitlement.md)
+* [conductorone_custom_role](docs/resources/custom_role.md)
 * [conductorone_directory](docs/resources/directory.md)
 * [conductorone_function](docs/resources/function.md)
 * [conductorone_function_tag](docs/resources/function_tag.md)
@@ -83,6 +102,7 @@ For an example of how to implement this, refer to the [c1TokenSource.Token()](ht
 * [conductorone_risk_level](docs/resources/risk_level.md)
 * [conductorone_session_policy](docs/resources/session_policy.md)
 * [conductorone_sign_in_policy](docs/resources/sign_in_policy.md)
+* [conductorone_step_up_provider](docs/resources/step_up_provider.md)
 * [conductorone_task_grant](docs/resources/task_grant.md)
 * [conductorone_task_offboarding](docs/resources/task_offboarding.md)
 * [conductorone_task_revoke](docs/resources/task_revoke.md)
@@ -206,6 +226,7 @@ C1 API: The C1 API is a HTTP API for managing C1 resources.
 <!-- $toc-max-depth=2 -->
 * [ConductorOne Terraform Provider](#conductorone-terraform-provider)
   * [Usage](#usage)
+  * [Regenerate the provider locally](#regenerate-the-provider-locally)
   * [Testing the provider locally](#testing-the-provider-locally)
   * [Authentication](#authentication)
   * [Available Resources and Data Sources](#available-resources-and-data-sources)
@@ -226,7 +247,7 @@ terraform {
   required_providers {
     conductorone = {
       source  = "conductorone/conductorone"
-      version = "1.8.0"
+      version = "1.11.0"
     }
   }
 }

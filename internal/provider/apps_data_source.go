@@ -159,6 +159,11 @@ func (r *AppsDataSource) Schema(ctx context.Context, req datasource.SchemaReques
 							Computed:    true,
 							Description: `When enabled, resource ownership is sourced from the connector.`,
 						},
+						"entitlements_use_resource_description": schema.BoolAttribute{
+							Computed: true,
+							MarkdownDescription: `When true, entitlements in this app default their description to their resource's description from the` + "\n" +
+								` connector. Entitlements whose description was manually edited keep that text.`,
+						},
 						"grant_policy_id": schema.StringAttribute{
 							Computed:    true,
 							Description: `The ID of the Grant Policy associated with this App.`,
@@ -183,6 +188,16 @@ func (r *AppsDataSource) Schema(ctx context.Context, req datasource.SchemaReques
 							Computed:    true,
 							Description: `The isManuallyManaged field.`,
 						},
+						"login_url": schema.StringAttribute{
+							Computed: true,
+							MarkdownDescription: `An HTTPS URL that users with access to the app can open from the app catalog to sign in to the app.` + "\n" +
+								` Returned only to app owners and system owners.`,
+						},
+						"login_url_visible": schema.BoolAttribute{
+							Computed: true,
+							MarkdownDescription: `When true, the app catalog shows login_url to users who currently have access to the app. Defaults to false.` + "\n" +
+								` Returned only to app owners and system owners.`,
+						},
 						"match_baton_ref": schema.SingleNestedAttribute{
 							Computed: true,
 							Attributes: map[string]schema.Attribute{
@@ -203,8 +218,9 @@ func (r *AppsDataSource) Schema(ctx context.Context, req datasource.SchemaReques
 							Description: `AppMatchBatonRef identifies the connector application that should adopt a manually-created application during uplift.`,
 						},
 						"monthly_cost_usd": schema.Int32Attribute{
-							Computed:    true,
-							Description: `The cost of an app per-seat, so that total cost can be calculated by the grant count.`,
+							Computed: true,
+							MarkdownDescription: `The cost of an app per-seat, so that total cost can be calculated by the grant count.` + "\n" +
+								` Must be between 0 and 1,000,000 (USD per seat per month). On update, -1 resets the cost to its default.`,
 						},
 						"parent_app_id": schema.StringAttribute{
 							Computed:    true,

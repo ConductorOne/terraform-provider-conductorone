@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"time"
 
@@ -168,6 +169,10 @@ func (r *IntegrationAwsV2ResourceModel) ToDeleteSDKType() *shared.ConnectorServi
 }
 
 func (r *IntegrationAwsV2ResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationAwsV2ResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -206,15 +211,18 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromGetResponse(resp *shared.Conn
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if val, ok := getStringValue(values, "aws_external_id"); ok {
 					r.AwsExternalId = types.StringValue(val)
 				}
 
-				if val, ok := getStringValue(values, "aws_role_arn"); ok {
-					r.AwsRoleArn = types.StringValue(val)
+				if _, ok := configValues["aws_role_arn"]; ok || importing {
+					if val, ok := getStringValue(values, "aws_role_arn"); ok {
+						r.AwsRoleArn = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["aws_orgs_enable"]; ok {
+				if _, ok := configValues["aws_orgs_enable"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_orgs_enable"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -223,7 +231,7 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromGetResponse(resp *shared.Conn
 					}
 				}
 
-				if _, ok := configValues["aws_sso_enable"]; ok {
+				if _, ok := configValues["aws_sso_enable"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_sso_enable"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -232,11 +240,13 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromGetResponse(resp *shared.Conn
 					}
 				}
 
-				if val, ok := getStringValue(values, "aws_sso_region"); ok {
-					r.AwsSsoRegion = types.StringValue(val)
+				if _, ok := configValues["aws_sso_region"]; ok || importing {
+					if val, ok := getStringValue(values, "aws_sso_region"); ok {
+						r.AwsSsoRegion = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["aws_sso_scim_enable"]; ok {
+				if _, ok := configValues["aws_sso_scim_enable"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_sso_scim_enable"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -245,11 +255,13 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromGetResponse(resp *shared.Conn
 					}
 				}
 
-				if val, ok := getStringValue(values, "aws_sso_scim_endpoint"); ok {
-					r.AwsSsoScimEndpoint = types.StringValue(val)
+				if _, ok := configValues["aws_sso_scim_endpoint"]; ok || importing {
+					if val, ok := getStringValue(values, "aws_sso_scim_endpoint"); ok {
+						r.AwsSsoScimEndpoint = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["aws_sync_secrets"]; ok {
+				if _, ok := configValues["aws_sync_secrets"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_sync_secrets"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -302,12 +314,15 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromCreateResponse(resp *shared.C
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if val, ok := getStringValue(values, "aws_external_id"); ok {
 					r.AwsExternalId = types.StringValue(val)
 				}
 
-				if val, ok := getStringValue(values, "aws_role_arn"); ok {
-					r.AwsRoleArn = types.StringValue(val)
+				if _, ok := configValues["aws_role_arn"]; ok {
+					if val, ok := getStringValue(values, "aws_role_arn"); ok {
+						r.AwsRoleArn = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["aws_orgs_enable"]; ok {
@@ -328,8 +343,10 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromCreateResponse(resp *shared.C
 					}
 				}
 
-				if val, ok := getStringValue(values, "aws_sso_region"); ok {
-					r.AwsSsoRegion = types.StringValue(val)
+				if _, ok := configValues["aws_sso_region"]; ok {
+					if val, ok := getStringValue(values, "aws_sso_region"); ok {
+						r.AwsSsoRegion = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["aws_sso_scim_enable"]; ok {
@@ -341,8 +358,10 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromCreateResponse(resp *shared.C
 					}
 				}
 
-				if val, ok := getStringValue(values, "aws_sso_scim_endpoint"); ok {
-					r.AwsSsoScimEndpoint = types.StringValue(val)
+				if _, ok := configValues["aws_sso_scim_endpoint"]; ok {
+					if val, ok := getStringValue(values, "aws_sso_scim_endpoint"); ok {
+						r.AwsSsoScimEndpoint = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["aws_sync_secrets"]; ok {
@@ -357,4 +376,24 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromCreateResponse(resp *shared.C
 			}
 		}
 	}
+}
+
+func (r *IntegrationAwsV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"aws_external_id":  "external-id",
+		"aws_orgs_enable":  "global-aws-orgs-enabled",
+		"aws_role_arn":     "role-arn",
+		"aws_sso_enable":   "global-aws-sso-enabled",
+		"aws_sso_region":   "global-aws-sso-region",
+		"aws_sync_secrets": "sync-secrets",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

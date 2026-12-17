@@ -50,7 +50,7 @@ func (s *GoLinkSearch) Search(ctx context.Context, request *shared.GoLinkSearchS
 	} else {
 		baseURL = *o.ServerURL
 	}
-	opURL, err := url.JoinPath(baseURL, "/api/v1/golinks/search")
+	opURL, err := url.JoinPath(baseURL, "/api/v1/shortlinks/search")
 	if err != nil {
 		return nil, fmt.Errorf("error generating URL: %w", err)
 	}

@@ -9,6 +9,8 @@ description: |-
 
 Tailscale Integration Resource
 
+~> **Deprecated:** the Tailscale v1 connector this resource targets has been retired in ConductorOne, and creating one now fails with `400 connector is retired`. Use [`conductorone_integration_tailscale_v2`](integration_tailscale_v2) instead.
+
 This resource allows you to configure an instance of the tailscale integration in ConductorOne.
 It is always associated with an application. Optionally you can specify the list of users who are owners of the integration.
 If owners are not specified, the integration will be owned by the user who created the resource.
@@ -45,3 +47,22 @@ resource "conductorone_integration_tailscale" "tailscale" {
 - `deleted_at` (String) The time this integration was deleted.
 - `id` (String) The ID of this integration.
 - `updated_at` (String) The time this integration was last updated.
+
+## Import
+
+Use the application ID and connector ID to import an existing integration. Credentials stay unset in imported state. If you set them in Terraform configuration, applying the configuration sends them to ConductorOne.
+
+Terraform 1.5 and later support an import block.
+
+```terraform
+import {
+  to = conductorone_integration_tailscale.tailscale
+  id = jsonencode({ app_id = "APP_ID", id = "CONNECTOR_ID" })
+}
+```
+
+You can also import from the command line.
+
+```shell
+terraform import conductorone_integration_tailscale.tailscale '{"app_id":"APP_ID","id":"CONNECTOR_ID"}'
+```

@@ -39,6 +39,10 @@ func (c *Config) GetAdditionalProperties() any {
 	return c.AdditionalProperties
 }
 
+// TestingConfig - Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+type TestingConfig struct {
+}
+
 // A Connector is used to sync objects into Apps
 type Connector struct {
 	// The id of the app the connector is associated with.
@@ -78,8 +82,11 @@ type Connector struct {
 	// The category of the connector sync that was disabled.
 	SyncDisabledCategory *string `json:"syncDisabledCategory,omitempty"`
 	// The reason the connector sync was disabled.
-	SyncDisabledReason *string    `json:"syncDisabledReason,omitempty"`
-	UpdatedAt          *time.Time `json:"updatedAt,omitempty"`
+	SyncDisabledReason *string `json:"syncDisabledReason,omitempty"`
+	// Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+	TestingConfig          *TestingConfig `json:"testingConfig,omitempty"`
+	TestingConfigUpdatedAt *time.Time     `json:"testingConfigUpdatedAt,omitempty"`
+	UpdatedAt              *time.Time     `json:"updatedAt,omitempty"`
 	// The userIds field is used to define the integration owners of the connector.
 	UserIds []string `json:"userIds,omitempty"`
 }
@@ -256,6 +263,20 @@ func (c *Connector) GetSyncDisabledReason() *string {
 	return c.SyncDisabledReason
 }
 
+func (c *Connector) GetTestingConfig() *TestingConfig {
+	if c == nil {
+		return nil
+	}
+	return c.TestingConfig
+}
+
+func (c *Connector) GetTestingConfigUpdatedAt() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.TestingConfigUpdatedAt
+}
+
 func (c *Connector) GetUpdatedAt() *time.Time {
 	if c == nil {
 		return nil
@@ -302,6 +323,8 @@ type ConnectorInput struct {
 	SyncDisabledCategory *string `json:"syncDisabledCategory,omitempty"`
 	// The reason the connector sync was disabled.
 	SyncDisabledReason *string `json:"syncDisabledReason,omitempty"`
+	// Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+	TestingConfig *TestingConfig `json:"testingConfig,omitempty"`
 	// The userIds field is used to define the integration owners of the connector.
 	UserIds []string `json:"userIds,omitempty"`
 }
@@ -423,6 +446,13 @@ func (c *ConnectorInput) GetSyncDisabledReason() *string {
 		return nil
 	}
 	return c.SyncDisabledReason
+}
+
+func (c *ConnectorInput) GetTestingConfig() *TestingConfig {
+	if c == nil {
+		return nil
+	}
+	return c.TestingConfig
 }
 
 func (c *ConnectorInput) GetUserIds() []string {

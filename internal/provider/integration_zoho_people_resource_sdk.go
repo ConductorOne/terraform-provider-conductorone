@@ -144,6 +144,10 @@ func (r *IntegrationZohoPeopleResourceModel) ToDeleteSDKType() *shared.Connector
 }
 
 func (r *IntegrationZohoPeopleResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationZohoPeopleResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -178,15 +182,20 @@ func (r *IntegrationZohoPeopleResourceModel) RefreshFromGetResponse(resp *shared
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "zoho-client-id"); ok {
-					r.ZohoClientId = types.StringValue(val)
+				if _, ok := configValues["zoho-client-id"]; ok || importing {
+					if val, ok := getStringValue(values, "zoho-client-id"); ok {
+						r.ZohoClientId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "domain-account"); ok {
-					r.DomainAccount = types.StringValue(val)
+				if _, ok := configValues["domain-account"]; ok || importing {
+					if val, ok := getStringValue(values, "domain-account"); ok {
+						r.DomainAccount = types.StringValue(val)
+					}
 				}
 
 			}
@@ -229,15 +238,20 @@ func (r *IntegrationZohoPeopleResourceModel) RefreshFromCreateResponse(resp *sha
 		r.UserIds = append(r.UserIds, types.StringValue(v))
 	}
 
+	configValues := r.populateConfig()
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "zoho-client-id"); ok {
-					r.ZohoClientId = types.StringValue(val)
+				if _, ok := configValues["zoho-client-id"]; ok {
+					if val, ok := getStringValue(values, "zoho-client-id"); ok {
+						r.ZohoClientId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "domain-account"); ok {
-					r.DomainAccount = types.StringValue(val)
+				if _, ok := configValues["domain-account"]; ok {
+					if val, ok := getStringValue(values, "domain-account"); ok {
+						r.DomainAccount = types.StringValue(val)
+					}
 				}
 
 			}

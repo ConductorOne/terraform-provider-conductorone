@@ -2,24 +2,24 @@
 
 package shared
 
-// Decision - What to do with paused executions. UNSPECIFIED means clear the breaker
+// ClearAutomationCircuitBreakerRequestDecision - What to do with paused executions. UNSPECIFIED means clear the breaker
 //
 //	only (backward-compatible default). RUN or CANCEL creates a bulk action
 //	to resolve them asynchronously.
-type Decision string
+type ClearAutomationCircuitBreakerRequestDecision string
 
 const (
-	DecisionPausedExecutionDecisionUnspecified Decision = "PAUSED_EXECUTION_DECISION_UNSPECIFIED"
-	DecisionPausedExecutionDecisionRun         Decision = "PAUSED_EXECUTION_DECISION_RUN"
-	DecisionPausedExecutionDecisionCancel      Decision = "PAUSED_EXECUTION_DECISION_CANCEL"
+	ClearAutomationCircuitBreakerRequestDecisionPausedExecutionDecisionUnspecified ClearAutomationCircuitBreakerRequestDecision = "PAUSED_EXECUTION_DECISION_UNSPECIFIED"
+	ClearAutomationCircuitBreakerRequestDecisionPausedExecutionDecisionRun         ClearAutomationCircuitBreakerRequestDecision = "PAUSED_EXECUTION_DECISION_RUN"
+	ClearAutomationCircuitBreakerRequestDecisionPausedExecutionDecisionCancel      ClearAutomationCircuitBreakerRequestDecision = "PAUSED_EXECUTION_DECISION_CANCEL"
 )
 
-func (e Decision) ToPointer() *Decision {
+func (e ClearAutomationCircuitBreakerRequestDecision) ToPointer() *ClearAutomationCircuitBreakerRequestDecision {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Decision) IsExact() bool {
+func (e *ClearAutomationCircuitBreakerRequestDecision) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "PAUSED_EXECUTION_DECISION_UNSPECIFIED", "PAUSED_EXECUTION_DECISION_RUN", "PAUSED_EXECUTION_DECISION_CANCEL":
@@ -34,12 +34,12 @@ type ClearAutomationCircuitBreakerRequest struct {
 	// What to do with paused executions. UNSPECIFIED means clear the breaker
 	//  only (backward-compatible default). RUN or CANCEL creates a bulk action
 	//  to resolve them asynchronously.
-	Decision *Decision `json:"decision,omitempty"`
+	Decision *ClearAutomationCircuitBreakerRequestDecision `json:"decision,omitempty"`
 	// Admin-supplied reason when decision is CANCEL. Up to 1024 bytes.
 	Reason *string `json:"reason,omitempty"`
 }
 
-func (c *ClearAutomationCircuitBreakerRequest) GetDecision() *Decision {
+func (c *ClearAutomationCircuitBreakerRequest) GetDecision() *ClearAutomationCircuitBreakerRequestDecision {
 	if c == nil {
 		return nil
 	}

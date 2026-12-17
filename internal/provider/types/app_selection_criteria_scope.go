@@ -7,8 +7,10 @@ import (
 )
 
 type AppSelectionCriteriaScope struct {
-	AppIds                               []types.String    `tfsdk:"app_ids"`
-	ComplianceFrameworkAttributeValueIds []types.String    `tfsdk:"compliance_framework_attribute_value_ids"`
-	ResourceTypeRefs                     []ResourceTypeRef `tfsdk:"resource_type_refs"`
-	RiskLevelAttributeValueIds           []types.String    `tfsdk:"risk_level_attribute_value_ids"`
+	AnnotationMatches                    []AnnotationMatch      `tfsdk:"annotation_matches"`
+	AppIds                               []types.String         `tfsdk:"app_ids"`
+	ComplianceFrameworkAttributeValueIds []types.String         `tfsdk:"compliance_framework_attribute_value_ids"`
+	ResourceProfileMatches               []ResourceProfileMatch `tfsdk:"resource_profile_matches"`
+	ResourceTypeRefs                     []ResourceTypeRef      `tfsdk:"resource_type_refs"`
+	RiskLevelAttributeValueIds           []types.String         `tfsdk:"risk_level_attribute_value_ids"`
 }

@@ -597,6 +597,7 @@ func (r *AutomationResourceModel) RefreshFromSharedAutomation(ctx context.Contex
 					automationSteps.SendSlackMessage = nil
 				} else {
 					automationSteps.SendSlackMessage = &tfTypes.SendSlackMessage{}
+					automationSteps.SendSlackMessage.AllowPrivateChannelFallback = types.BoolPointerValue(automationStepsItem.SendSlackMessage.AllowPrivateChannelFallback)
 					automationSteps.SendSlackMessage.Body = types.StringPointerValue(automationStepsItem.SendSlackMessage.Body)
 					automationSteps.SendSlackMessage.ChannelIsID = types.BoolPointerValue(automationStepsItem.SendSlackMessage.ChannelIsID)
 					automationSteps.SendSlackMessage.ChannelName = types.StringPointerValue(automationStepsItem.SendSlackMessage.ChannelName)
@@ -811,6 +812,7 @@ func (r *AutomationResourceModel) RefreshFromSharedAutomation(ctx context.Contex
 		}
 		r.CreatedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.CreatedAt))
 		r.CurrentVersion = types.StringPointerValue(resp.CurrentVersion)
+		r.DeletedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.DeletedAt))
 		r.Description = types.StringPointerValue(resp.Description)
 		r.DisplayName = types.StringPointerValue(resp.DisplayName)
 		if resp.DraftAutomationSteps != nil {
@@ -1386,6 +1388,7 @@ func (r *AutomationResourceModel) RefreshFromSharedAutomation(ctx context.Contex
 					draftAutomationSteps.SendSlackMessage = nil
 				} else {
 					draftAutomationSteps.SendSlackMessage = &tfTypes.SendSlackMessage{}
+					draftAutomationSteps.SendSlackMessage.AllowPrivateChannelFallback = types.BoolPointerValue(draftAutomationStepsItem.SendSlackMessage.AllowPrivateChannelFallback)
 					draftAutomationSteps.SendSlackMessage.Body = types.StringPointerValue(draftAutomationStepsItem.SendSlackMessage.Body)
 					draftAutomationSteps.SendSlackMessage.ChannelIsID = types.BoolPointerValue(draftAutomationStepsItem.SendSlackMessage.ChannelIsID)
 					draftAutomationSteps.SendSlackMessage.ChannelName = types.StringPointerValue(draftAutomationStepsItem.SendSlackMessage.ChannelName)
@@ -2432,6 +2435,7 @@ func (r *AutomationResourceModel) RefreshFromSharedAutomation(ctx context.Contex
 		} else {
 			r.Triggers = nil
 		}
+		r.UpdatedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.UpdatedAt))
 		r.WebhookHmacSecret = types.StringPointerValue(resp.WebhookHmacSecret)
 	}
 
@@ -3616,6 +3620,12 @@ func (r *AutomationResourceModel) ToSharedAutomationInput(ctx context.Context) (
 			}
 			var sendSlackMessage *shared.SendSlackMessage
 			if r.AutomationSteps[automationStepsIndex].SendSlackMessage != nil {
+				allowPrivateChannelFallback := new(bool)
+				if !r.AutomationSteps[automationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.IsUnknown() && !r.AutomationSteps[automationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.IsNull() {
+					*allowPrivateChannelFallback = r.AutomationSteps[automationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.ValueBool()
+				} else {
+					allowPrivateChannelFallback = nil
+				}
 				body1 := new(string)
 				if !r.AutomationSteps[automationStepsIndex].SendSlackMessage.Body.IsUnknown() && !r.AutomationSteps[automationStepsIndex].SendSlackMessage.Body.IsNull() {
 					*body1 = r.AutomationSteps[automationStepsIndex].SendSlackMessage.Body.ValueString()
@@ -3668,13 +3678,14 @@ func (r *AutomationResourceModel) ToSharedAutomationInput(ctx context.Context) (
 					}
 				}
 				sendSlackMessage = &shared.SendSlackMessage{
-					Body:           body1,
-					ChannelIsID:    channelIsID,
-					ChannelName:    channelName,
-					ChannelNameCel: channelNameCel,
-					UseSubjectUser: useSubjectUser6,
-					UserIdsCel:     userIdsCel2,
-					UserRefs:       userRefs2,
+					AllowPrivateChannelFallback: allowPrivateChannelFallback,
+					Body:                        body1,
+					ChannelIsID:                 channelIsID,
+					ChannelName:                 channelName,
+					ChannelNameCel:              channelNameCel,
+					UseSubjectUser:              useSubjectUser6,
+					UserIdsCel:                  userIdsCel2,
+					UserRefs:                    userRefs2,
 				}
 			}
 			var setCredential *shared.SetCredential
@@ -4129,12 +4140,6 @@ func (r *AutomationResourceModel) ToSharedAutomationInput(ctx context.Context) (
 		contextVar2 = &shared.AutomationContext{
 			Context: contextVar3,
 		}
-	}
-	createdAt := new(time.Time)
-	if !r.CreatedAt.IsUnknown() && !r.CreatedAt.IsNull() {
-		*createdAt, _ = time.Parse(time.RFC3339Nano, r.CreatedAt.ValueString())
-	} else {
-		createdAt = nil
 	}
 	currentVersion := new(string)
 	if !r.CurrentVersion.IsUnknown() && !r.CurrentVersion.IsNull() {
@@ -5217,6 +5222,12 @@ func (r *AutomationResourceModel) ToSharedAutomationInput(ctx context.Context) (
 			}
 			var sendSlackMessage1 *shared.SendSlackMessage
 			if r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage != nil {
+				allowPrivateChannelFallback1 := new(bool)
+				if !r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.IsUnknown() && !r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.IsNull() {
+					*allowPrivateChannelFallback1 = r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.ValueBool()
+				} else {
+					allowPrivateChannelFallback1 = nil
+				}
 				body3 := new(string)
 				if !r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.Body.IsUnknown() && !r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.Body.IsNull() {
 					*body3 = r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.Body.ValueString()
@@ -5269,13 +5280,14 @@ func (r *AutomationResourceModel) ToSharedAutomationInput(ctx context.Context) (
 					}
 				}
 				sendSlackMessage1 = &shared.SendSlackMessage{
-					Body:           body3,
-					ChannelIsID:    channelIsId1,
-					ChannelName:    channelName1,
-					ChannelNameCel: channelNameCel1,
-					UseSubjectUser: useSubjectUser17,
-					UserIdsCel:     userIdsCel6,
-					UserRefs:       userRefs6,
+					AllowPrivateChannelFallback: allowPrivateChannelFallback1,
+					Body:                        body3,
+					ChannelIsID:                 channelIsId1,
+					ChannelName:                 channelName1,
+					ChannelNameCel:              channelNameCel1,
+					UseSubjectUser:              useSubjectUser17,
+					UserIdsCel:                  userIdsCel6,
+					UserRefs:                    userRefs6,
 				}
 			}
 			var setCredential1 *shared.SetCredential
@@ -7156,7 +7168,6 @@ func (r *AutomationResourceModel) ToSharedAutomationInput(ctx context.Context) (
 		CircuitBreakerMax:    circuitBreakerMax,
 		CircuitBreakerPeriod: circuitBreakerPeriod,
 		Context:              contextVar2,
-		CreatedAt:            createdAt,
 		CurrentVersion:       currentVersion,
 		Description:          description,
 		DisplayName:          displayName,
@@ -8252,6 +8263,12 @@ func (r *AutomationResourceModel) ToSharedAutomationsCreateAutomationRequest(ctx
 			}
 			var sendSlackMessage *shared.SendSlackMessage
 			if r.AutomationSteps[automationStepsIndex].SendSlackMessage != nil {
+				allowPrivateChannelFallback := new(bool)
+				if !r.AutomationSteps[automationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.IsUnknown() && !r.AutomationSteps[automationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.IsNull() {
+					*allowPrivateChannelFallback = r.AutomationSteps[automationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.ValueBool()
+				} else {
+					allowPrivateChannelFallback = nil
+				}
 				body1 := new(string)
 				if !r.AutomationSteps[automationStepsIndex].SendSlackMessage.Body.IsUnknown() && !r.AutomationSteps[automationStepsIndex].SendSlackMessage.Body.IsNull() {
 					*body1 = r.AutomationSteps[automationStepsIndex].SendSlackMessage.Body.ValueString()
@@ -8304,13 +8321,14 @@ func (r *AutomationResourceModel) ToSharedAutomationsCreateAutomationRequest(ctx
 					}
 				}
 				sendSlackMessage = &shared.SendSlackMessage{
-					Body:           body1,
-					ChannelIsID:    channelIsID,
-					ChannelName:    channelName,
-					ChannelNameCel: channelNameCel,
-					UseSubjectUser: useSubjectUser6,
-					UserIdsCel:     userIdsCel2,
-					UserRefs:       userRefs2,
+					AllowPrivateChannelFallback: allowPrivateChannelFallback,
+					Body:                        body1,
+					ChannelIsID:                 channelIsID,
+					ChannelName:                 channelName,
+					ChannelNameCel:              channelNameCel,
+					UseSubjectUser:              useSubjectUser6,
+					UserIdsCel:                  userIdsCel2,
+					UserRefs:                    userRefs2,
 				}
 			}
 			var setCredential *shared.SetCredential
@@ -9808,6 +9826,12 @@ func (r *AutomationResourceModel) ToSharedAutomationsCreateAutomationRequest(ctx
 			}
 			var sendSlackMessage1 *shared.SendSlackMessage
 			if r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage != nil {
+				allowPrivateChannelFallback1 := new(bool)
+				if !r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.IsUnknown() && !r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.IsNull() {
+					*allowPrivateChannelFallback1 = r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.AllowPrivateChannelFallback.ValueBool()
+				} else {
+					allowPrivateChannelFallback1 = nil
+				}
 				body3 := new(string)
 				if !r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.Body.IsUnknown() && !r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.Body.IsNull() {
 					*body3 = r.DraftAutomationSteps[draftAutomationStepsIndex].SendSlackMessage.Body.ValueString()
@@ -9860,13 +9884,14 @@ func (r *AutomationResourceModel) ToSharedAutomationsCreateAutomationRequest(ctx
 					}
 				}
 				sendSlackMessage1 = &shared.SendSlackMessage{
-					Body:           body3,
-					ChannelIsID:    channelIsId1,
-					ChannelName:    channelName1,
-					ChannelNameCel: channelNameCel1,
-					UseSubjectUser: useSubjectUser17,
-					UserIdsCel:     userIdsCel6,
-					UserRefs:       userRefs6,
+					AllowPrivateChannelFallback: allowPrivateChannelFallback1,
+					Body:                        body3,
+					ChannelIsID:                 channelIsId1,
+					ChannelName:                 channelName1,
+					ChannelNameCel:              channelNameCel1,
+					UseSubjectUser:              useSubjectUser17,
+					UserIdsCel:                  userIdsCel6,
+					UserRefs:                    userRefs6,
 				}
 			}
 			var setCredential1 *shared.SetCredential

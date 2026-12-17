@@ -7,5 +7,6 @@ import (
 )
 
 type DependentOn struct {
+	Dependencies         []Dependency   `tfsdk:"dependencies"`
 	DependencyFieldNames []types.String `tfsdk:"dependency_field_names"`
 }

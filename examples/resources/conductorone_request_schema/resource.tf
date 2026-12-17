@@ -17,6 +17,14 @@ resource "conductorone_request_schema" "my_request_schema" {
         # ...
       }
       dependent_on = {
+        dependencies = [
+          {
+            field_name = "...my_field_name..."
+            values = [
+              "..."
+            ]
+          }
+        ]
         dependency_field_names = [
           "..."
         ]
@@ -127,7 +135,8 @@ resource "conductorone_request_schema" "my_request_schema" {
             resource_type_id = "...my_resource_type_id..."
           }
         }
-        placeholder = "...my_placeholder..."
+        placeholder         = "...my_placeholder..."
+        regex_error_message = "...my_regex_error_message..."
         rules = {
           address      = true
           const        = "...my_const..."
@@ -183,6 +192,7 @@ resource "conductorone_request_schema" "my_request_schema" {
           is_required    = false
           validate_empty = false
         }
+        secret = true
       }
       user_config = {
         input_transformation_cel = "...my_input_transformation_cel..."

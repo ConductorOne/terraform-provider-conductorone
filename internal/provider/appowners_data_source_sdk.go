@@ -4,10 +4,12 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
 	"github.com/conductorone/terraform-provider-conductorone/internal/provider/typeconvert"
 	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/operations"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/shared"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -213,15 +215,18 @@ func (r *AppOwnersDataSourceModel) RefreshFromSharedListAppOwnersResponse(ctx co
 				} else {
 					list.ManagerSources = nil
 				}
+				list.MergedIntoUserID = types.StringPointerValue(listItem.MergedIntoUserID)
 				if listItem.Origin != nil {
 					list.Origin = types.StringValue(string(*listItem.Origin))
 				} else {
 					list.Origin = types.StringNull()
 				}
-				if listItem.Profile == nil {
-					list.Profile = nil
-				} else {
-					list.Profile = &tfTypes.UserProfile{}
+				if listItem.Profile != nil {
+					list.Profile = make(map[string]jsontypes.Normalized, len(listItem.Profile))
+					for key, value := range listItem.Profile {
+						result, _ := json.Marshal(value)
+						list.Profile[key] = jsontypes.NewNormalizedValue(string(result))
+					}
 				}
 				if listItem.RoleIds != nil {
 					list.RoleIds = make([]types.String, 0, len(listItem.RoleIds))

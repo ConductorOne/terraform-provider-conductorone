@@ -31,39 +31,39 @@ func (e *Category) IsExact() bool {
 	return false
 }
 
-// Code - Stable reason identifier for rendering, diagnostics, and tests.
-type Code string
+// RequestCatalogTypeChangeImpactCode - Stable reason identifier for rendering, diagnostics, and tests.
+type RequestCatalogTypeChangeImpactCode string
 
 const (
-	CodeRequestCatalogTypeChangeImpactCodeUnspecified                       Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_UNSPECIFIED"
-	CodeRequestCatalogTypeChangeImpactCodeSameType                          Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_SAME_TYPE"
-	CodeRequestCatalogTypeChangeImpactCodeCurrentTypeUnspecified            Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CURRENT_TYPE_UNSPECIFIED"
-	CodeRequestCatalogTypeChangeImpactCodeCurrentTypeUnknown                Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CURRENT_TYPE_UNKNOWN"
-	CodeRequestCatalogTypeChangeImpactCodeMembershipEntitlementMissing      Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_ENTITLEMENT_MISSING"
-	CodeRequestCatalogTypeChangeImpactCodePublished                         Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_PUBLISHED"
-	CodeRequestCatalogTypeChangeImpactCodeVisibleToEveryone                 Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_VISIBLE_TO_EVERYONE"
-	CodeRequestCatalogTypeChangeImpactCodeVisibilityBindings                Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_VISIBILITY_BINDINGS"
-	CodeRequestCatalogTypeChangeImpactCodeRequestBundle                     Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_REQUEST_BUNDLE"
-	CodeRequestCatalogTypeChangeImpactCodeEnrollmentBehavior                Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_ENROLLMENT_BEHAVIOR"
-	CodeRequestCatalogTypeChangeImpactCodeUnenrollmentBehavior              Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_UNENROLLMENT_BEHAVIOR"
-	CodeRequestCatalogTypeChangeImpactCodeUnenrollmentEntitlementBehavior   Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_UNENROLLMENT_ENTITLEMENT_BEHAVIOR"
-	CodeRequestCatalogTypeChangeImpactCodeMembershipRequestSchema           Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_REQUEST_SCHEMA"
-	CodeRequestCatalogTypeChangeImpactCodeMembershipRequestDefaultsOverride Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_REQUEST_DEFAULTS_OVERRIDE"
-	CodeRequestCatalogTypeChangeImpactCodeBundleAutomation                  Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_BUNDLE_AUTOMATION"
-	CodeRequestCatalogTypeChangeImpactCodeMembershipEntitlementAutomation   Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_ENTITLEMENT_AUTOMATION"
-	CodeRequestCatalogTypeChangeImpactCodeAutomationExclusions              Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_AUTOMATION_EXCLUSIONS"
-	CodeRequestCatalogTypeChangeImpactCodeEnrolledMembers                   Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_ENROLLED_MEMBERS"
-	CodeRequestCatalogTypeChangeImpactCodeCatalogMembershipGrants           Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CATALOG_MEMBERSHIP_GRANTS"
-	CodeRequestCatalogTypeChangeImpactCodeRoleMembershipEntitlements        Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_ROLE_MEMBERSHIP_ENTITLEMENTS"
-	CodeRequestCatalogTypeChangeImpactCodeContainingCatalogs                Code = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CONTAINING_CATALOGS"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeUnspecified                       RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_UNSPECIFIED"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeSameType                          RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_SAME_TYPE"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeCurrentTypeUnspecified            RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CURRENT_TYPE_UNSPECIFIED"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeCurrentTypeUnknown                RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CURRENT_TYPE_UNKNOWN"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeMembershipEntitlementMissing      RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_ENTITLEMENT_MISSING"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodePublished                         RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_PUBLISHED"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeVisibleToEveryone                 RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_VISIBLE_TO_EVERYONE"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeVisibilityBindings                RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_VISIBILITY_BINDINGS"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeRequestBundle                     RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_REQUEST_BUNDLE"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeEnrollmentBehavior                RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_ENROLLMENT_BEHAVIOR"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeUnenrollmentBehavior              RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_UNENROLLMENT_BEHAVIOR"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeUnenrollmentEntitlementBehavior   RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_UNENROLLMENT_ENTITLEMENT_BEHAVIOR"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeMembershipRequestSchema           RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_REQUEST_SCHEMA"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeMembershipRequestDefaultsOverride RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_REQUEST_DEFAULTS_OVERRIDE"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeBundleAutomation                  RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_BUNDLE_AUTOMATION"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeMembershipEntitlementAutomation   RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_ENTITLEMENT_AUTOMATION"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeAutomationExclusions              RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_AUTOMATION_EXCLUSIONS"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeEnrolledMembers                   RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_ENROLLED_MEMBERS"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeCatalogMembershipGrants           RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CATALOG_MEMBERSHIP_GRANTS"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeRoleMembershipEntitlements        RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_ROLE_MEMBERSHIP_ENTITLEMENTS"
+	RequestCatalogTypeChangeImpactCodeRequestCatalogTypeChangeImpactCodeContainingCatalogs                RequestCatalogTypeChangeImpactCode = "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CONTAINING_CATALOGS"
 )
 
-func (e Code) ToPointer() *Code {
+func (e RequestCatalogTypeChangeImpactCode) ToPointer() *RequestCatalogTypeChangeImpactCode {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Code) IsExact() bool {
+func (e *RequestCatalogTypeChangeImpactCode) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_UNSPECIFIED", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_SAME_TYPE", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CURRENT_TYPE_UNSPECIFIED", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CURRENT_TYPE_UNKNOWN", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_ENTITLEMENT_MISSING", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_PUBLISHED", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_VISIBLE_TO_EVERYONE", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_VISIBILITY_BINDINGS", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_REQUEST_BUNDLE", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_ENROLLMENT_BEHAVIOR", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_UNENROLLMENT_BEHAVIOR", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_UNENROLLMENT_ENTITLEMENT_BEHAVIOR", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_REQUEST_SCHEMA", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_REQUEST_DEFAULTS_OVERRIDE", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_BUNDLE_AUTOMATION", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_MEMBERSHIP_ENTITLEMENT_AUTOMATION", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_AUTOMATION_EXCLUSIONS", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_ENROLLED_MEMBERS", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CATALOG_MEMBERSHIP_GRANTS", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_ROLE_MEMBERSHIP_ENTITLEMENTS", "REQUEST_CATALOG_TYPE_CHANGE_IMPACT_CODE_CONTAINING_CATALOGS":
@@ -78,7 +78,7 @@ type RequestCatalogTypeChangeImpact struct {
 	// How the target type treats the current state.
 	Category *Category `json:"category,omitempty"`
 	// Stable reason identifier for rendering, diagnostics, and tests.
-	Code *Code `json:"code,omitempty"`
+	Code *RequestCatalogTypeChangeImpactCode `json:"code,omitempty"`
 	// Number of affected objects. Zero means the impact describes one setting.
 	Count *string `json:"count,omitempty"`
 	// True when count reached the service safety bound and is a lower bound.
@@ -95,7 +95,7 @@ func (r *RequestCatalogTypeChangeImpact) GetCategory() *Category {
 	return r.Category
 }
 
-func (r *RequestCatalogTypeChangeImpact) GetCode() *Code {
+func (r *RequestCatalogTypeChangeImpact) GetCode() *RequestCatalogTypeChangeImpactCode {
 	if r == nil {
 		return nil
 	}

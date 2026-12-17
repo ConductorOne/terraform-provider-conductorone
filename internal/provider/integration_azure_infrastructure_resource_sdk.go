@@ -168,6 +168,10 @@ func (r *IntegrationAzureInfrastructureResourceModel) ToDeleteSDKType() *shared.
 }
 
 func (r *IntegrationAzureInfrastructureResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationAzureInfrastructureResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -206,15 +210,19 @@ func (r *IntegrationAzureInfrastructureResourceModel) RefreshFromGetResponse(res
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "azure-client-id"); ok {
-					r.AzureClientId = types.StringValue(val)
+				if _, ok := configValues["azure-client-id"]; ok || importing {
+					if val, ok := getStringValue(values, "azure-client-id"); ok {
+						r.AzureClientId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "azure-tenant-id"); ok {
-					r.AzureTenantId = types.StringValue(val)
+				if _, ok := configValues["azure-tenant-id"]; ok || importing {
+					if val, ok := getStringValue(values, "azure-tenant-id"); ok {
+						r.AzureTenantId = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["mailboxSettings"]; ok {
+				if _, ok := configValues["mailboxSettings"]; ok || importing {
 					if val, ok := getStringValue(values, "mailboxSettings"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -223,7 +231,7 @@ func (r *IntegrationAzureInfrastructureResourceModel) RefreshFromGetResponse(res
 					}
 				}
 
-				if _, ok := configValues["skip-ad-groups"]; ok {
+				if _, ok := configValues["skip-ad-groups"]; ok || importing {
 					if val, ok := getStringValue(values, "skip-ad-groups"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -232,11 +240,13 @@ func (r *IntegrationAzureInfrastructureResourceModel) RefreshFromGetResponse(res
 					}
 				}
 
-				if val, ok := getStringValue(values, "graph-domain"); ok {
-					r.GraphDomain = types.StringValue(val)
+				if _, ok := configValues["graph-domain"]; ok || importing {
+					if val, ok := getStringValue(values, "graph-domain"); ok {
+						r.GraphDomain = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["skip-unused-roles"]; ok {
+				if _, ok := configValues["skip-unused-roles"]; ok || importing {
 					if val, ok := getStringValue(values, "skip-unused-roles"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -245,7 +255,7 @@ func (r *IntegrationAzureInfrastructureResourceModel) RefreshFromGetResponse(res
 					}
 				}
 
-				if _, ok := configValues["skip-sync-storage-containers"]; ok {
+				if _, ok := configValues["skip-sync-storage-containers"]; ok || importing {
 					if val, ok := getStringValue(values, "skip-sync-storage-containers"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -298,12 +308,16 @@ func (r *IntegrationAzureInfrastructureResourceModel) RefreshFromCreateResponse(
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "azure-client-id"); ok {
-					r.AzureClientId = types.StringValue(val)
+				if _, ok := configValues["azure-client-id"]; ok {
+					if val, ok := getStringValue(values, "azure-client-id"); ok {
+						r.AzureClientId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "azure-tenant-id"); ok {
-					r.AzureTenantId = types.StringValue(val)
+				if _, ok := configValues["azure-tenant-id"]; ok {
+					if val, ok := getStringValue(values, "azure-tenant-id"); ok {
+						r.AzureTenantId = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["mailboxSettings"]; ok {
@@ -324,8 +338,10 @@ func (r *IntegrationAzureInfrastructureResourceModel) RefreshFromCreateResponse(
 					}
 				}
 
-				if val, ok := getStringValue(values, "graph-domain"); ok {
-					r.GraphDomain = types.StringValue(val)
+				if _, ok := configValues["graph-domain"]; ok {
+					if val, ok := getStringValue(values, "graph-domain"); ok {
+						r.GraphDomain = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["skip-unused-roles"]; ok {

@@ -126,6 +126,10 @@ func (r *IntegrationGoogleBigqueryResourceModel) ToDeleteSDKType() *shared.Conne
 }
 
 func (r *IntegrationGoogleBigqueryResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGoogleBigqueryResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}

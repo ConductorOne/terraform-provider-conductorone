@@ -10,4 +10,5 @@ type TaskActionInstance struct {
 	BatonResourceActionRef *BatonResourceActionRef `tfsdk:"baton_resource_action_ref"`
 	ConnectorActionRef     *ConnectorActionRef     `tfsdk:"connector_action_ref"`
 	DisplayName            types.String            `tfsdk:"display_name"`
+	RequestInstructions    types.String            `tfsdk:"request_instructions"`
 }

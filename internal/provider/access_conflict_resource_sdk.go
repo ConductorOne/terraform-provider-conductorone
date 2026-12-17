@@ -47,10 +47,31 @@ func (r *AccessConflictResourceModel) RefreshFromSharedConflictMonitor(ctx conte
 				r.NotificationConfig.SlackNotifications = nil
 			} else {
 				r.NotificationConfig.SlackNotifications = &tfTypes.SlackNotifications{}
+				r.NotificationConfig.SlackNotifications.AllowPrivateChannelFallback = types.BoolPointerValue(resp.NotificationConfig.SlackNotifications.AllowPrivateChannelFallback)
 				r.NotificationConfig.SlackNotifications.ChannelID = types.StringPointerValue(resp.NotificationConfig.SlackNotifications.ChannelID)
 				r.NotificationConfig.SlackNotifications.ChannelName = types.StringPointerValue(resp.NotificationConfig.SlackNotifications.ChannelName)
 				r.NotificationConfig.SlackNotifications.Enabled = types.BoolPointerValue(resp.NotificationConfig.SlackNotifications.Enabled)
 			}
+		}
+		if resp.Rule == nil {
+			r.Rule = nil
+		} else {
+			r.Rule = &tfTypes.ConflictMonitorRule{}
+			if resp.Rule.HoldsAWithoutB == nil {
+				r.Rule.HoldsAWithoutB = nil
+			} else {
+				r.Rule.HoldsAWithoutB = &tfTypes.ConflictMonitorHoldsAWithoutBRule{}
+			}
+			if resp.Rule.HoldsBoth == nil {
+				r.Rule.HoldsBoth = nil
+			} else {
+				r.Rule.HoldsBoth = &tfTypes.ConflictMonitorHoldsBothRule{}
+			}
+		}
+		if resp.Severity != nil {
+			r.Severity = types.StringValue(string(*resp.Severity))
+		} else {
+			r.Severity = types.StringNull()
 		}
 		r.UpdatedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.UpdatedAt))
 	}
@@ -149,6 +170,12 @@ func (r *AccessConflictResourceModel) ToSharedConflictMonitorCreateRequest(ctx c
 		}
 		var slackNotifications *shared.SlackNotifications
 		if r.NotificationConfig.SlackNotifications != nil {
+			allowPrivateChannelFallback := new(bool)
+			if !r.NotificationConfig.SlackNotifications.AllowPrivateChannelFallback.IsUnknown() && !r.NotificationConfig.SlackNotifications.AllowPrivateChannelFallback.IsNull() {
+				*allowPrivateChannelFallback = r.NotificationConfig.SlackNotifications.AllowPrivateChannelFallback.ValueBool()
+			} else {
+				allowPrivateChannelFallback = nil
+			}
 			channelID := new(string)
 			if !r.NotificationConfig.SlackNotifications.ChannelID.IsUnknown() && !r.NotificationConfig.SlackNotifications.ChannelID.IsNull() {
 				*channelID = r.NotificationConfig.SlackNotifications.ChannelID.ValueString()
@@ -168,9 +195,10 @@ func (r *AccessConflictResourceModel) ToSharedConflictMonitorCreateRequest(ctx c
 				enabled1 = nil
 			}
 			slackNotifications = &shared.SlackNotifications{
-				ChannelID:   channelID,
-				ChannelName: channelName,
-				Enabled:     enabled1,
+				AllowPrivateChannelFallback: allowPrivateChannelFallback,
+				ChannelID:                   channelID,
+				ChannelName:                 channelName,
+				Enabled:                     enabled1,
 			}
 		}
 		notificationConfig = &shared.AccessConflictNotificationConfig{
@@ -178,10 +206,33 @@ func (r *AccessConflictResourceModel) ToSharedConflictMonitorCreateRequest(ctx c
 			SlackNotifications: slackNotifications,
 		}
 	}
+	var rule *shared.ConflictMonitorRule
+	if r.Rule != nil {
+		var holdsAWithoutB *shared.ConflictMonitorHoldsAWithoutBRule
+		if r.Rule.HoldsAWithoutB != nil {
+			holdsAWithoutB = &shared.ConflictMonitorHoldsAWithoutBRule{}
+		}
+		var holdsBoth *shared.ConflictMonitorHoldsBothRule
+		if r.Rule.HoldsBoth != nil {
+			holdsBoth = &shared.ConflictMonitorHoldsBothRule{}
+		}
+		rule = &shared.ConflictMonitorRule{
+			HoldsAWithoutB: holdsAWithoutB,
+			HoldsBoth:      holdsBoth,
+		}
+	}
+	severity := new(shared.Severity)
+	if !r.Severity.IsUnknown() && !r.Severity.IsNull() {
+		*severity = shared.Severity(r.Severity.ValueString())
+	} else {
+		severity = nil
+	}
 	out := shared.ConflictMonitorCreateRequest{
 		Description:        description,
 		DisplayName:        displayName,
 		NotificationConfig: notificationConfig,
+		Rule:               rule,
+		Severity:           severity,
 	}
 
 	return &out, diags
@@ -240,6 +291,12 @@ func (r *AccessConflictResourceModel) ToSharedConflictMonitorUpdateRequest(ctx c
 		}
 		var slackNotifications *shared.SlackNotifications
 		if r.NotificationConfig.SlackNotifications != nil {
+			allowPrivateChannelFallback := new(bool)
+			if !r.NotificationConfig.SlackNotifications.AllowPrivateChannelFallback.IsUnknown() && !r.NotificationConfig.SlackNotifications.AllowPrivateChannelFallback.IsNull() {
+				*allowPrivateChannelFallback = r.NotificationConfig.SlackNotifications.AllowPrivateChannelFallback.ValueBool()
+			} else {
+				allowPrivateChannelFallback = nil
+			}
 			channelID := new(string)
 			if !r.NotificationConfig.SlackNotifications.ChannelID.IsUnknown() && !r.NotificationConfig.SlackNotifications.ChannelID.IsNull() {
 				*channelID = r.NotificationConfig.SlackNotifications.ChannelID.ValueString()
@@ -259,9 +316,10 @@ func (r *AccessConflictResourceModel) ToSharedConflictMonitorUpdateRequest(ctx c
 				enabled1 = nil
 			}
 			slackNotifications = &shared.SlackNotifications{
-				ChannelID:   channelID,
-				ChannelName: channelName,
-				Enabled:     enabled1,
+				AllowPrivateChannelFallback: allowPrivateChannelFallback,
+				ChannelID:                   channelID,
+				ChannelName:                 channelName,
+				Enabled:                     enabled1,
 			}
 		}
 		notificationConfig = &shared.AccessConflictNotificationConfig{
@@ -269,11 +327,34 @@ func (r *AccessConflictResourceModel) ToSharedConflictMonitorUpdateRequest(ctx c
 			SlackNotifications: slackNotifications,
 		}
 	}
+	var rule *shared.ConflictMonitorRule
+	if r.Rule != nil {
+		var holdsAWithoutB *shared.ConflictMonitorHoldsAWithoutBRule
+		if r.Rule.HoldsAWithoutB != nil {
+			holdsAWithoutB = &shared.ConflictMonitorHoldsAWithoutBRule{}
+		}
+		var holdsBoth *shared.ConflictMonitorHoldsBothRule
+		if r.Rule.HoldsBoth != nil {
+			holdsBoth = &shared.ConflictMonitorHoldsBothRule{}
+		}
+		rule = &shared.ConflictMonitorRule{
+			HoldsAWithoutB: holdsAWithoutB,
+			HoldsBoth:      holdsBoth,
+		}
+	}
+	severity := new(shared.ConflictMonitorUpdateRequestSeverity)
+	if !r.Severity.IsUnknown() && !r.Severity.IsNull() {
+		*severity = shared.ConflictMonitorUpdateRequestSeverity(r.Severity.ValueString())
+	} else {
+		severity = nil
+	}
 	out := shared.ConflictMonitorUpdateRequest{
 		Description:        description,
 		DisplayName:        displayName,
 		NegateGroupB:       negateGroupB,
 		NotificationConfig: notificationConfig,
+		Rule:               rule,
+		Severity:           severity,
 	}
 
 	return &out, diags

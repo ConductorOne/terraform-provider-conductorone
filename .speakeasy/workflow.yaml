@@ -3,11 +3,7 @@ speakeasyVersion: 1.762.0
 sources:
     my-source:
         inputs:
-            - location: ./openapi.yaml
-        overlays:
-            - location: ./overlay.yaml
-        registry:
-            location: registry.speakeasyapi.dev/conductor-one/conductorone/my-source
+            - location: ./openapi-applied.yaml
 targets:
     conductorone-terraform:
         target: terraform

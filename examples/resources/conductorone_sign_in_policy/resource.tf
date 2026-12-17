@@ -67,6 +67,7 @@ resource "conductorone_sign_in_policy" "my_signinpolicy" {
       }
     }
   ]
+  self_enrollment_window = "...my_self_enrollment_window..."
   sign_in_policy_service_delete_request = {
     # ...
   }

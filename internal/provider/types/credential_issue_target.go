@@ -7,11 +7,12 @@ import (
 )
 
 type CredentialIssueTarget struct {
-	Duration           types.String   `tfsdk:"duration"`
-	IdentityAppUserID  types.String   `tfsdk:"identity_app_user_id"`
-	IdentityResourceID types.String   `tfsdk:"identity_resource_id"`
-	IdentityUserID     types.String   `tfsdk:"identity_user_id"`
-	OfferingID         types.String   `tfsdk:"offering_id"`
-	RequestCatalogID   types.String   `tfsdk:"request_catalog_id"`
-	Scopes             []types.String `tfsdk:"scopes"`
+	Duration           types.String                    `tfsdk:"duration"`
+	FixedArgs          *CredentialIssueTargetFixedArgs `tfsdk:"fixed_args"`
+	IdentityAppUserID  types.String                    `tfsdk:"identity_app_user_id"`
+	IdentityResourceID types.String                    `tfsdk:"identity_resource_id"`
+	IdentityUserID     types.String                    `tfsdk:"identity_user_id"`
+	OfferingID         types.String                    `tfsdk:"offering_id"`
+	RequestCatalogID   types.String                    `tfsdk:"request_catalog_id"`
+	Scopes             []types.String                  `tfsdk:"scopes"`
 }

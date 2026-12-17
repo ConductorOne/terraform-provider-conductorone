@@ -7,7 +7,8 @@ import (
 )
 
 type SlackNotifications struct {
-	ChannelID   types.String `tfsdk:"channel_id"`
-	ChannelName types.String `tfsdk:"channel_name"`
-	Enabled     types.Bool   `tfsdk:"enabled"`
+	AllowPrivateChannelFallback types.Bool   `tfsdk:"allow_private_channel_fallback"`
+	ChannelID                   types.String `tfsdk:"channel_id"`
+	ChannelName                 types.String `tfsdk:"channel_name"`
+	Enabled                     types.Bool   `tfsdk:"enabled"`
 }

@@ -1508,7 +1508,9 @@ func (r *PolicyResource) Schema(ctx context.Context, req resource.SchemaRequest,
 						},
 					},
 				},
-				Description: `Conditional routing rules. See the Policy message for details on evaluation order.`,
+				MarkdownDescription: `Conditional routing rules. See the Policy message for details on evaluation order.` + "\n" +
+					` The public Create API enforces the tenant's conditional-rules-per-policy quota` + "\n" +
+					` (default 16), excluding the baseline. Contact support to adjust this tenant quota.`,
 			},
 			"scope": schema.SingleNestedAttribute{
 				Computed: true,

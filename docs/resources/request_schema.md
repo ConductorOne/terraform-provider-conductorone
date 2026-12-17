@@ -34,6 +34,14 @@ resource "conductorone_request_schema" "my_request_schema" {
         # ...
       }
       dependent_on = {
+        dependencies = [
+          {
+            field_name = "...my_field_name..."
+            values = [
+              "..."
+            ]
+          }
+        ]
         dependency_field_names = [
           "..."
         ]
@@ -144,7 +152,8 @@ resource "conductorone_request_schema" "my_request_schema" {
             resource_type_id = "...my_resource_type_id..."
           }
         }
-        placeholder = "...my_placeholder..."
+        placeholder         = "...my_placeholder..."
+        regex_error_message = "...my_regex_error_message..."
         rules = {
           address      = true
           const        = "...my_const..."
@@ -200,6 +209,7 @@ resource "conductorone_request_schema" "my_request_schema" {
           is_required    = false
           validate_empty = false
         }
+        secret = true
       }
       user_config = {
         input_transformation_cel = "...my_input_transformation_cel..."
@@ -219,7 +229,7 @@ resource "conductorone_request_schema" "my_request_schema" {
 - `description` (String) An optional description of the request schema's purpose.
 - `field_groups` (Attributes List) Logical groupings of fields for display purposes. (see [below for nested schema](#nestedatt--field_groups))
 - `field_relationships` (Attributes List) Dependencies between fields that control conditional visibility or validation. (see [below for nested schema](#nestedatt--field_relationships))
-- `fields` (Attributes List) The form fields that users must fill out when requesting access. (see [below for nested schema](#nestedatt--fields))
+- `fields` (Attributes List) The form fields that users must fill out when requesting access. Fields are optional; a form with no fields can still control whether the justification field is shown. (see [below for nested schema](#nestedatt--fields))
 - `justification_visibility` (String) Controls whether the justification field is shown or hidden on the request form. possible known values include one of ["JUSTIFICATION_VISIBILITY_UNSPECIFIED", "JUSTIFICATION_VISIBILITY_SHOW", "JUSTIFICATION_VISIBILITY_HIDE"]
 - `name` (String) The human-readable name for the request schema.
 
@@ -246,8 +256,8 @@ Optional:
 Optional:
 
 - `at_least_one` (Attributes) The AtLeastOne message. (see [below for nested schema](#nestedatt--field_relationships--at_least_one))
-- `dependent_on` (Attributes) DependentOn means the fields in field_names are only valid if all fields
- in dependency_field_names are also present (see [below for nested schema](#nestedatt--field_relationships--dependent_on))
+- `dependent_on` (Attributes) DependentOn means the fields in field_names are only valid if every
+ dependency is satisfied (see [below for nested schema](#nestedatt--field_relationships--dependent_on))
 - `field_names` (List of String) The names of the fields that share this relationship
 - `mutually_exclusive` (Attributes) The MutuallyExclusive message. (see [below for nested schema](#nestedatt--field_relationships--mutually_exclusive))
 - `required_together` (Attributes) The RequiredTogether message. (see [below for nested schema](#nestedatt--field_relationships--required_together))
@@ -261,7 +271,17 @@ Optional:
 
 Optional:
 
-- `dependency_field_names` (List of String) The fields that must be present for the primary field_names to be valid
+- `dependencies` (Attributes List) The fields that must all be satisfied for the primary field_names to be valid (see [below for nested schema](#nestedatt--field_relationships--dependent_on--dependencies))
+- `dependency_field_names` (List of String, Deprecated) Deprecated: use dependencies. Each name is read as a presence-only dependency.
+
+<a id="nestedatt--field_relationships--dependent_on--dependencies"></a>
+### Nested Schema for `field_relationships.dependent_on.dependencies`
+
+Optional:
+
+- `field_name` (String) The fieldName field.
+- `values` (List of String) Empty means the field only needs to be filled
+
 
 
 <a id="nestedatt--field_relationships--mutually_exclusive"></a>
@@ -446,6 +466,7 @@ This message contains a oneof named type. Only a single field of the following l
   - resourcePicker
   - c1UserPicker (see [below for nested schema](#nestedatt--fields--string_field--picker_field))
 - `placeholder` (String) The placeholder field.
+- `regex_error_message` (String) Shown when the value does not match rules.pattern. Empty uses the default message.
 - `rules` (Attributes) StringRules describe the constraints applied to `string` values
 
 This message contains a oneof named well_known. Only a single field of the following list may be set at a time:
@@ -652,6 +673,8 @@ Optional:
 
 - `default_value` (Map of String) The defaultValue field.
 - `rules` (Attributes) The StringMapRules message. (see [below for nested schema](#nestedatt--fields--string_map_field--rules))
+- `secret` (Boolean) If secret, the map's values are write-only and rendered masked. Keys stay
+ readable.
 
 <a id="nestedatt--fields--string_map_field--rules"></a>
 ### Nested Schema for `fields.string_map_field.rules`

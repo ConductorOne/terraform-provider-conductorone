@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -182,6 +183,10 @@ func (r *IntegrationAzureDevopsResourceModel) ToDeleteSDKType() *shared.Connecto
 }
 
 func (r *IntegrationAzureDevopsResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationAzureDevopsResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -220,99 +225,84 @@ func (r *IntegrationAzureDevopsResourceModel) RefreshFromGetResponse(resp *share
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "azure_devops_group_oauth" {
+					if groupName == "azure_devops_group_oauth" || groupName == "azure-devops-group-oauth" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["organization_url"] = types.StringType
+						attributeValues["organization_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "organization_url"); ok {
-							attributeTypes["organization_url"] = types.StringType
 							attributeValues["organization_url"] = types.StringValue(val)
 						}
-
+						attributeTypes["azure_devops_tenant_id"] = types.StringType
+						attributeValues["azure_devops_tenant_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "azure_devops_tenant_id"); ok {
-							attributeTypes["azure_devops_tenant_id"] = types.StringType
 							attributeValues["azure_devops_tenant_id"] = types.StringValue(val)
 						}
-
+						attributeTypes["oauth2_client_cred_grant_client_id"] = types.StringType
+						attributeValues["oauth2_client_cred_grant_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "oauth2_client_cred_grant_client_id"); ok {
-							attributeTypes["oauth2_client_cred_grant_client_id"] = types.StringType
 							attributeValues["oauth2_client_cred_grant_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["oauth2_client_cred_grant_client_secret"] = types.StringType
+						attributeValues["oauth2_client_cred_grant_client_secret"] = types.StringNull()
 						if sv, ok := configValues["oauth2_client_cred_grant_client_secret"].(string); ok {
 							attributeValues["oauth2_client_cred_grant_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["oauth2_client_cred_grant_client_secret"] = types.StringNull()
 						}
-						if _, ok := configValues["sync_teams"]; ok {
+						attributeTypes["sync_teams"] = types.BoolType
+						attributeValues["sync_teams"] = types.BoolNull()
+						if _, ok := configValues["sync_teams"]; ok || importing {
 							if val, ok := getStringValue(values, "sync_teams"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["sync_teams"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["sync_teams"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["sync_teams"] = types.BoolType
-							attributeValues["sync_teams"] = types.BoolNull()
 						}
-						if _, ok := configValues["sync_organization"]; ok {
+						attributeTypes["sync_organization"] = types.BoolType
+						attributeValues["sync_organization"] = types.BoolNull()
+						if _, ok := configValues["sync_organization"]; ok || importing {
 							if val, ok := getStringValue(values, "sync_organization"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["sync_organization"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["sync_organization"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["sync_organization"] = types.BoolType
-							attributeValues["sync_organization"] = types.BoolNull()
 						}
 						r.AzureDevopsGroupOauth = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "azure_devops_group_pat" {
+					if groupName == "azure_devops_group_pat" || groupName == "azure-devops-group-pat" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["organization_url"] = types.StringType
+						attributeValues["organization_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "organization_url"); ok {
-							attributeTypes["organization_url"] = types.StringType
 							attributeValues["organization_url"] = types.StringValue(val)
 						}
-
 						attributeTypes["personal_access_token"] = types.StringType
+						attributeValues["personal_access_token"] = types.StringNull()
 						if sv, ok := configValues["personal_access_token"].(string); ok {
 							attributeValues["personal_access_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["personal_access_token"] = types.StringNull()
 						}
-						if _, ok := configValues["sync_teams"]; ok {
+						attributeTypes["sync_teams"] = types.BoolType
+						attributeValues["sync_teams"] = types.BoolNull()
+						if _, ok := configValues["sync_teams"]; ok || importing {
 							if val, ok := getStringValue(values, "sync_teams"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["sync_teams"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["sync_teams"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["sync_teams"] = types.BoolType
-							attributeValues["sync_teams"] = types.BoolNull()
 						}
-						if _, ok := configValues["sync_organization"]; ok {
+						attributeTypes["sync_organization"] = types.BoolType
+						attributeValues["sync_organization"] = types.BoolNull()
+						if _, ok := configValues["sync_organization"]; ok || importing {
 							if val, ok := getStringValue(values, "sync_organization"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["sync_organization"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["sync_organization"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["sync_organization"] = types.BoolType
-							attributeValues["sync_organization"] = types.BoolNull()
 						}
 						r.AzureDevopsGroupPat = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -362,99 +352,84 @@ func (r *IntegrationAzureDevopsResourceModel) RefreshFromCreateResponse(resp *sh
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
+				values = r.withConfigFieldAliases(values)
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "azure_devops_group_oauth" {
+					if groupName == "azure_devops_group_oauth" || groupName == "azure-devops-group-oauth" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["organization_url"] = types.StringType
+						attributeValues["organization_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "organization_url"); ok {
-							attributeTypes["organization_url"] = types.StringType
 							attributeValues["organization_url"] = types.StringValue(val)
 						}
-
+						attributeTypes["azure_devops_tenant_id"] = types.StringType
+						attributeValues["azure_devops_tenant_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "azure_devops_tenant_id"); ok {
-							attributeTypes["azure_devops_tenant_id"] = types.StringType
 							attributeValues["azure_devops_tenant_id"] = types.StringValue(val)
 						}
-
+						attributeTypes["oauth2_client_cred_grant_client_id"] = types.StringType
+						attributeValues["oauth2_client_cred_grant_client_id"] = types.StringNull()
 						if val, ok := getStringValue(values, "oauth2_client_cred_grant_client_id"); ok {
-							attributeTypes["oauth2_client_cred_grant_client_id"] = types.StringType
 							attributeValues["oauth2_client_cred_grant_client_id"] = types.StringValue(val)
 						}
-
 						attributeTypes["oauth2_client_cred_grant_client_secret"] = types.StringType
+						attributeValues["oauth2_client_cred_grant_client_secret"] = types.StringNull()
 						if sv, ok := configValues["oauth2_client_cred_grant_client_secret"].(string); ok {
 							attributeValues["oauth2_client_cred_grant_client_secret"] = types.StringValue(sv)
-						} else {
-							attributeValues["oauth2_client_cred_grant_client_secret"] = types.StringNull()
 						}
+						attributeTypes["sync_teams"] = types.BoolType
+						attributeValues["sync_teams"] = types.BoolNull()
 						if _, ok := configValues["sync_teams"]; ok {
 							if val, ok := getStringValue(values, "sync_teams"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["sync_teams"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["sync_teams"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["sync_teams"] = types.BoolType
-							attributeValues["sync_teams"] = types.BoolNull()
 						}
+						attributeTypes["sync_organization"] = types.BoolType
+						attributeValues["sync_organization"] = types.BoolNull()
 						if _, ok := configValues["sync_organization"]; ok {
 							if val, ok := getStringValue(values, "sync_organization"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["sync_organization"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["sync_organization"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["sync_organization"] = types.BoolType
-							attributeValues["sync_organization"] = types.BoolNull()
 						}
 						r.AzureDevopsGroupOauth = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
 				}
 
 				if groupName, ok := getStringValue(values, "C1_selected_field_group_name"); ok {
-					if groupName == "azure_devops_group_pat" {
+					if groupName == "azure_devops_group_pat" || groupName == "azure-devops-group-pat" {
 						attributeTypes := make(map[string]attr.Type, len(values))
 						attributeValues := make(map[string]attr.Value, len(values))
-
+						attributeTypes["organization_url"] = types.StringType
+						attributeValues["organization_url"] = types.StringNull()
 						if val, ok := getStringValue(values, "organization_url"); ok {
-							attributeTypes["organization_url"] = types.StringType
 							attributeValues["organization_url"] = types.StringValue(val)
 						}
-
 						attributeTypes["personal_access_token"] = types.StringType
+						attributeValues["personal_access_token"] = types.StringNull()
 						if sv, ok := configValues["personal_access_token"].(string); ok {
 							attributeValues["personal_access_token"] = types.StringValue(sv)
-						} else {
-							attributeValues["personal_access_token"] = types.StringNull()
 						}
+						attributeTypes["sync_teams"] = types.BoolType
+						attributeValues["sync_teams"] = types.BoolNull()
 						if _, ok := configValues["sync_teams"]; ok {
 							if val, ok := getStringValue(values, "sync_teams"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["sync_teams"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["sync_teams"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["sync_teams"] = types.BoolType
-							attributeValues["sync_teams"] = types.BoolNull()
 						}
+						attributeTypes["sync_organization"] = types.BoolType
+						attributeValues["sync_organization"] = types.BoolNull()
 						if _, ok := configValues["sync_organization"]; ok {
 							if val, ok := getStringValue(values, "sync_organization"); ok {
-								bv, err := strconv.ParseBool(val)
-								if err == nil {
-									attributeTypes["sync_organization"] = types.BoolType
+								if bv, err := strconv.ParseBool(val); err == nil {
 									attributeValues["sync_organization"] = types.BoolValue(bv)
 								}
 							}
-						} else {
-							attributeTypes["sync_organization"] = types.BoolType
-							attributeValues["sync_organization"] = types.BoolNull()
 						}
 						r.AzureDevopsGroupPat = types.ObjectValueMust(attributeTypes, attributeValues)
 					}
@@ -463,4 +438,22 @@ func (r *IntegrationAzureDevopsResourceModel) RefreshFromCreateResponse(resp *sh
 			}
 		}
 	}
+}
+
+func (r *IntegrationAzureDevopsResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"azure_devops_tenant_id": "azure-devops-tenant-id",
+		"organization_url":       "organization-url",
+		"sync_organization":      "sync-organization",
+		"sync_teams":             "sync-teams",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

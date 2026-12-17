@@ -3,6 +3,7 @@ package provider
 
 import (
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -189,6 +190,10 @@ func (r *IntegrationGcpGwsResourceModel) ToDeleteSDKType() *shared.ConnectorServ
 }
 
 func (r *IntegrationGcpGwsResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationGcpGwsResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -227,19 +232,26 @@ func (r *IntegrationGcpGwsResourceModel) RefreshFromGetResponse(resp *shared.Con
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "customer_id"); ok {
-					r.CustomerId = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["customer_id"]; ok || importing {
+					if val, ok := getStringValue(values, "customer_id"); ok {
+						r.CustomerId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "domain"); ok {
-					r.Domain = types.StringValue(val)
+				if _, ok := configValues["domain"]; ok || importing {
+					if val, ok := getStringValue(values, "domain"); ok {
+						r.Domain = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "administrator_email"); ok {
-					r.AdministratorEmail = types.StringValue(val)
+				if _, ok := configValues["administrator_email"]; ok || importing {
+					if val, ok := getStringValue(values, "administrator_email"); ok {
+						r.AdministratorEmail = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["skip_system_accounts"]; ok {
+				if _, ok := configValues["skip_system_accounts"]; ok || importing {
 					if val, ok := getStringValue(values, "skip_system_accounts"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -248,7 +260,7 @@ func (r *IntegrationGcpGwsResourceModel) RefreshFromGetResponse(resp *shared.Con
 					}
 				}
 
-				if _, ok := configValues["skip_default_projects"]; ok {
+				if _, ok := configValues["skip_default_projects"]; ok || importing {
 					if val, ok := getStringValue(values, "skip_default_projects"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -257,7 +269,7 @@ func (r *IntegrationGcpGwsResourceModel) RefreshFromGetResponse(resp *shared.Con
 					}
 				}
 
-				if _, ok := configValues["sync_secrets"]; ok {
+				if _, ok := configValues["sync_secrets"]; ok || importing {
 					if val, ok := getStringValue(values, "sync_secrets"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -266,19 +278,21 @@ func (r *IntegrationGcpGwsResourceModel) RefreshFromGetResponse(resp *shared.Con
 					}
 				}
 
-				if val, ok := getStringValue(values, "project_ids"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["project_ids"]; ok || importing {
+					if val, ok := getStringValue(values, "project_ids"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.ProjectIds = valLists
 					}
-					r.ProjectIds = valLists
 				}
 
-				if _, ok := configValues["enable-workforce-identity-federation"]; ok {
+				if _, ok := configValues["enable-workforce-identity-federation"]; ok || importing {
 					if val, ok := getStringValue(values, "enable-workforce-identity-federation"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -287,12 +301,16 @@ func (r *IntegrationGcpGwsResourceModel) RefreshFromGetResponse(resp *shared.Con
 					}
 				}
 
-				if val, ok := getStringValue(values, "workforce-identity-pool-id"); ok {
-					r.WorkforceIdentityPoolId = types.StringValue(val)
+				if _, ok := configValues["workforce-identity-pool-id"]; ok || importing {
+					if val, ok := getStringValue(values, "workforce-identity-pool-id"); ok {
+						r.WorkforceIdentityPoolId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "workforce-identity-pool-provider-id"); ok {
-					r.WorkforceIdentityPoolProviderId = types.StringValue(val)
+				if _, ok := configValues["workforce-identity-pool-provider-id"]; ok || importing {
+					if val, ok := getStringValue(values, "workforce-identity-pool-provider-id"); ok {
+						r.WorkforceIdentityPoolProviderId = types.StringValue(val)
+					}
 				}
 
 			}
@@ -339,16 +357,23 @@ func (r *IntegrationGcpGwsResourceModel) RefreshFromCreateResponse(resp *shared.
 	if resp.Config != nil && *resp.Config.AtType == envConfigType {
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
-				if val, ok := getStringValue(values, "customer_id"); ok {
-					r.CustomerId = types.StringValue(val)
+				values = r.withConfigFieldAliases(values)
+				if _, ok := configValues["customer_id"]; ok {
+					if val, ok := getStringValue(values, "customer_id"); ok {
+						r.CustomerId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "domain"); ok {
-					r.Domain = types.StringValue(val)
+				if _, ok := configValues["domain"]; ok {
+					if val, ok := getStringValue(values, "domain"); ok {
+						r.Domain = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "administrator_email"); ok {
-					r.AdministratorEmail = types.StringValue(val)
+				if _, ok := configValues["administrator_email"]; ok {
+					if val, ok := getStringValue(values, "administrator_email"); ok {
+						r.AdministratorEmail = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["skip_system_accounts"]; ok {
@@ -378,16 +403,18 @@ func (r *IntegrationGcpGwsResourceModel) RefreshFromCreateResponse(resp *shared.
 					}
 				}
 
-				if val, ok := getStringValue(values, "project_ids"); ok {
-					var valLists []types.String
-					tmpList := strings.Split(val, ",")
-					for _, item := range tmpList {
-						item = strings.TrimSpace(item)
-						if item != "" {
-							valLists = append(valLists, types.StringValue(item))
+				if _, ok := configValues["project_ids"]; ok {
+					if val, ok := getStringValue(values, "project_ids"); ok {
+						var valLists []types.String
+						tmpList := strings.Split(val, ",")
+						for _, item := range tmpList {
+							item = strings.TrimSpace(item)
+							if item != "" {
+								valLists = append(valLists, types.StringValue(item))
+							}
 						}
+						r.ProjectIds = valLists
 					}
-					r.ProjectIds = valLists
 				}
 
 				if _, ok := configValues["enable-workforce-identity-federation"]; ok {
@@ -399,15 +426,39 @@ func (r *IntegrationGcpGwsResourceModel) RefreshFromCreateResponse(resp *shared.
 					}
 				}
 
-				if val, ok := getStringValue(values, "workforce-identity-pool-id"); ok {
-					r.WorkforceIdentityPoolId = types.StringValue(val)
+				if _, ok := configValues["workforce-identity-pool-id"]; ok {
+					if val, ok := getStringValue(values, "workforce-identity-pool-id"); ok {
+						r.WorkforceIdentityPoolId = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "workforce-identity-pool-provider-id"); ok {
-					r.WorkforceIdentityPoolProviderId = types.StringValue(val)
+				if _, ok := configValues["workforce-identity-pool-provider-id"]; ok {
+					if val, ok := getStringValue(values, "workforce-identity-pool-provider-id"); ok {
+						r.WorkforceIdentityPoolProviderId = types.StringValue(val)
+					}
 				}
 
 			}
 		}
 	}
+}
+
+func (r *IntegrationGcpGwsResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
+	normalized := maps.Clone(values)
+	for name, alias := range map[string]string{
+		"administrator_email":   "admin-email",
+		"customer_id":           "customer-id",
+		"project_ids":           "project-filter",
+		"skip_default_projects": "skip-default-projects",
+		"skip_system_accounts":  "skip-system-accounts",
+		"sync_secrets":          "sync-secrets",
+	} {
+		if _, exists := values[name]; exists {
+			continue
+		}
+		if value, exists := values[alias]; exists {
+			normalized[name] = value
+		}
+	}
+	return normalized
 }

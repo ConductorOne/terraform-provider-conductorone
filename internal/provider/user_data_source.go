@@ -7,6 +7,7 @@ import (
 	"fmt"
 	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -68,12 +69,13 @@ type UserDataSourceModel struct {
 	ManagerIds              []types.String                        `tfsdk:"manager_ids"`
 	ManagerSources          []tfTypes.UserAttributeMappingSource  `tfsdk:"manager_sources"`
 	ManagersPath            types.String                          `tfsdk:"managers_path"`
+	MergedIntoUserID        types.String                          `tfsdk:"merged_into_user_id"`
 	NextPageToken           types.String                          `tfsdk:"next_page_token"`
 	Origin                  types.String                          `tfsdk:"origin"`
 	Origins                 []types.String                        `tfsdk:"origins"`
 	PageSize                types.Int32                           `tfsdk:"page_size"`
 	PageToken               types.String                          `tfsdk:"page_token"`
-	Profile                 *tfTypes.UserProfile                  `tfsdk:"profile"`
+	Profile                 map[string]jsontypes.Normalized       `tfsdk:"profile"`
 	Query                   types.String                          `tfsdk:"query"`
 	Read                    types.Bool                            `tfsdk:"read"`
 	Refs                    []tfTypes.UserRef                     `tfsdk:"refs"`
@@ -496,6 +498,10 @@ func (r *UserDataSource) Schema(ctx context.Context, req datasource.SchemaReques
 				Computed:    true,
 				Description: `JSONPATH expression indicating the location of the user objects that managed the current user in the expanded array.`,
 			},
+			"merged_into_user_id": schema.StringAttribute{
+				Computed:    true,
+				Description: `The ID of the user this user was merged into. Set only on a deleted user that was merged into another user.`,
+			},
 			"next_page_token": schema.StringAttribute{
 				Computed:    true,
 				Description: `The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of nextPageToken shown on the previous page.`,
@@ -517,8 +523,9 @@ func (r *UserDataSource) Schema(ctx context.Context, req datasource.SchemaReques
 				Optional:    true,
 				Description: `The pageToken field.`,
 			},
-			"profile": schema.SingleNestedAttribute{
-				Computed: true,
+			"profile": schema.MapAttribute{
+				Computed:    true,
+				ElementType: jsontypes.NormalizedType{},
 			},
 			"query": schema.StringAttribute{
 				Optional:    true,

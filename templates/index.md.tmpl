@@ -21,6 +21,55 @@ Use the navigation to the left to read about the available resources.
 
 {{ .SchemaMarkdown | trimspace }}
 
+## Changelog
+
+### 1.11.0
+
+#### Import existing integrations
+
+All 149 integration resource types support import. Use the ConductorOne application ID as `app_id` and the connector ID as `id`. The first refresh loads connector settings into state. Credentials remain unset after import. If you configure credentials in Terraform, applying that configuration sends them to ConductorOne. [Integration import changes](https://github.com/ConductorOne/terraform-provider-conductorone/pull/289)
+
+Terraform 1.5 and later support an import block. Define the matching integration resource in your configuration and import into its address.
+
+```terraform
+import {
+  to = conductorone_integration_okta.okta
+  id = jsonencode({ app_id = "APP_ID", id = "CONNECTOR_ID" })
+}
+```
+
+You can also import from the command line.
+
+```shell
+terraform import conductorone_integration_okta.okta '{"app_id":"APP_ID","id":"CONNECTOR_ID"}'
+```
+
+Run `terraform plan` after importing to review any differences between your configuration and the existing integration before applying.
+
+#### Read connector settings consistently
+
+Integration refresh accepts both ConductorOne and Baton names for connector fields and authentication groups. If the API returns both names, the provider uses the value under the Terraform schema name. Missing optional fields inside a group can remain unset in state. This fixes refresh and plan issues when connector responses use alternate names, including Cloudflare and GitHub v2 settings. [Connector refresh changes](https://github.com/ConductorOne/terraform-provider-conductorone/pull/289)
+
+#### Clear access review template signature settings
+
+Remove `signature_config` from an existing `conductorone_access_review_template`, or set it to `null`, to clear the saved e-signature settings on apply. Terraform now plans the removal, and the provider includes it in the API update mask when prior state contains the block. Updates to templates that never set a signature configuration continue to omit that field from the mask. [Signature configuration fix](https://github.com/ConductorOne/terraform-provider-conductorone/pull/280)
+
+If e-signature was disabled after a template saved a signature configuration, the API can return HTTP 403 when you try to clear it. When upgrading from v1.4.3, use `signature_config` in place of `review_signature_config` in your configuration.
+
+#### Read custom user profile fields
+
+The `conductorone_user` and `conductorone_users` data sources populate `profile` with the fields returned by ConductorOne. Nested user profiles on owner resources and data sources use the same representation. See [User profile values](#user-profile-values) for the upgrade details. [Provider refresh](https://github.com/ConductorOne/terraform-provider-conductorone/pull/292)
+
+#### Auto-submit pending access-review decisions
+
+Set `auto_submit_pending_on_close = true` on a `conductorone_access_review_template` to submit pending reviewer decisions when campaigns from that template close. The option requires complete reviewer tracking and is incompatible with `signature_config.require_signature = true`. [Provider refresh](https://github.com/ConductorOne/terraform-provider-conductorone/pull/292)
+
+#### Keep access profile references stable
+
+In-place metadata edits to a `conductorone_access_profile`, such as changing its description, keep the existing ID known during planning. Visibility bindings that reference the profile can stay in place when their own configuration is unchanged. [Access profile identity fix](https://github.com/ConductorOne/terraform-provider-conductorone/pull/275)
+
+For earlier versions, see the [provider release history](https://github.com/ConductorOne/terraform-provider-conductorone/releases) and the breaking changes below.
+
 ## Limitations
 
 ### Secrets and Terraform state
@@ -38,6 +87,18 @@ to inject secrets using something like the [vault provider](https://registry.ter
 
 
 ## Breaking changes
+
+### 1.11.0
+
+#### User profile values
+
+`profile` changes from an empty object schema to a map of JSON-encoded strings. Update typed module inputs or outputs that expect an object, and decode each field you read. For example, use the following expression when the profile has a `department` field.
+
+```terraform
+try(jsondecode(data.conductorone_user.example.profile["department"]), null)
+```
+
+Each value is encoded separately, so a field can contain a string, number, boolean, list, or object. [Provider refresh](https://github.com/ConductorOne/terraform-provider-conductorone/pull/292)
 
 ### 1.5.0
 
@@ -82,6 +143,51 @@ The provision-policy member renames in the table also apply to `conductorone_cus
 | `conductorone_custom_app_entitlement.provision_policy.manual.assignee` | `user_provisioner` | `users` |
 
 `conductorone_app_entitlement` keeps its existing `*_provision` and `provisioner_assignment` block names for backward compatibility.
+
+`conductorone_automation` (`automation_steps[]`, `draft_automation_steps[]`, `triggers[]`, `draft_triggers[]`) also renames a number of oneof member attributes:
+
+| Resource path | v1.4.x attribute | v1.5.0+ attribute |
+|---|---|---|
+| `conductorone_automation` | `automation_context` | `context` |
+| `conductorone_automation` | `disabled_reason_circuit_breaker` | `circuit_breaker` |
+| `conductorone_automation.automation_steps.run_automation` | `automation_context` | `context` |
+| `conductorone_automation.automation_steps.create_revoke_tasks_v2` | `entitlement_exclusion_criteria` | `exclusion_criteria` |
+| `conductorone_automation.automation_steps.create_revoke_tasks_v2` | `entitlement_exclusion_list` | `exclusion_list` |
+| `conductorone_automation.automation_steps.create_revoke_tasks_v2` | `entitlement_exclusion_list_cel` | `exclusion_list_cel` |
+| `conductorone_automation.automation_steps.create_revoke_tasks_v2` | `entitlement_exclusion_none` | `exclusion_none` |
+| `conductorone_automation.automation_steps.create_revoke_tasks_v2` | `entitlement_inclusion_access_only` | `inclusion_access_only` |
+| `conductorone_automation.automation_steps.create_revoke_tasks_v2` | `entitlement_inclusion_all` | `inclusion_all` |
+| `conductorone_automation.automation_steps.create_revoke_tasks_v2` | `entitlement_inclusion_criteria` | `inclusion_criteria` |
+| `conductorone_automation.automation_steps.create_revoke_tasks_v2` | `entitlement_inclusion_list` | `inclusion_list` |
+| `conductorone_automation.automation_steps.create_revoke_tasks_v2` | `entitlement_inclusion_list_cel` | `inclusion_list_cel` |
+| `conductorone_automation.automation_steps.grant_entitlements` | `grant_entitlement_exclusion_criteria` | `exclusion_criteria` |
+| `conductorone_automation.automation_steps.grant_entitlements` | `grant_entitlement_exclusion_list` | `exclusion_list` |
+| `conductorone_automation.automation_steps.grant_entitlements` | `grant_entitlement_exclusion_list_cel` | `exclusion_list_cel` |
+| `conductorone_automation.automation_steps.grant_entitlements` | `grant_entitlement_exclusion_none` | `exclusion_none` |
+| `conductorone_automation.automation_steps.grant_entitlements` | `grant_entitlement_inclusion_criteria` | `inclusion_criteria` |
+| `conductorone_automation.automation_steps.grant_entitlements` | `grant_entitlement_inclusion_list` | `inclusion_list` |
+| `conductorone_automation.automation_steps.grant_entitlements` | `grant_entitlement_inclusion_list_cel` | `inclusion_list_cel` |
+| `conductorone_automation.automation_steps.generate_password` | `generate_password_policy` | `policy` |
+| `conductorone_automation.automation_steps.task_action` | `close_action` | `close` |
+| `conductorone_automation.automation_steps.task_action` | `reassign_action` | `reassign` |
+| `conductorone_automation.automation_steps.remove_from_delegation` | `user_ref1` | `replacement_user_ref` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `access_conflict_trigger` | `access_conflict` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `app_user_created_trigger` | `app_user_created` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `app_user_updated_trigger` | `app_user_updated` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `grant_deleted_trigger` | `grant_deleted` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `grant_found_trigger` | `grant_found` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `schedule_trigger` | `schedule` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `schedule_trigger_app_user` | `schedule_app_user` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `schedule_trigger_no_user` | `schedule_no_user` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `usage_based_revocation_trigger` | `usage_based_revocation` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `user_created_trigger` | `user_created` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `user_profile_change_trigger` | `user_profile_change` |
+| `conductorone_automation` (`triggers[]`, `draft_triggers[]`) | `webhook_automation_trigger` | `webhook` |
+| `conductorone_automation.triggers.webhook` | `webhook_listener_auth_capability_url` | `capability_url` |
+| `conductorone_automation.triggers.webhook` | `webhook_listener_auth_hmac` | `hmac` |
+| `conductorone_automation.triggers.webhook` | `webhook_listener_auth_jwt` | `jwt` |
+
+`grant_entitlements` and `create_revoke_tasks_v2` end up with identically-named `inclusion_list` / `exclusion_list` / `inclusion_criteria` / etc. attributes after this rename — the step type itself, not an attribute prefix, now disambiguates which block you're in.
 
 ### 1.3.0
 

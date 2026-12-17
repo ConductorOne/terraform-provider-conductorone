@@ -184,6 +184,10 @@ func (r *IntegrationArtifactoryResourceModel) ToDeleteSDKType() *shared.Connecto
 }
 
 func (r *IntegrationArtifactoryResourceModel) RefreshFromGetResponse(resp *shared.Connector) {
+	r.refreshFromGetResponse(resp, false)
+}
+
+func (r *IntegrationArtifactoryResourceModel) refreshFromGetResponse(resp *shared.Connector, importing bool) {
 	if resp == nil {
 		return
 	}
@@ -223,23 +227,31 @@ func (r *IntegrationArtifactoryResourceModel) RefreshFromGetResponse(resp *share
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if val, ok := getStringValue(values, "log-level"); ok {
-					r.LogLevel = types.StringValue(val)
+				if _, ok := configValues["log-level"]; ok || importing {
+					if val, ok := getStringValue(values, "log-level"); ok {
+						r.LogLevel = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "otel-collector-endpoint"); ok {
-					r.OtelCollectorEndpoint = types.StringValue(val)
+				if _, ok := configValues["otel-collector-endpoint"]; ok || importing {
+					if val, ok := getStringValue(values, "otel-collector-endpoint"); ok {
+						r.OtelCollectorEndpoint = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "otel-collector-endpoint-tls-cert"); ok {
-					r.OtelCollectorEndpointTlsCert = types.StringValue(val)
+				if _, ok := configValues["otel-collector-endpoint-tls-cert"]; ok || importing {
+					if val, ok := getStringValue(values, "otel-collector-endpoint-tls-cert"); ok {
+						r.OtelCollectorEndpointTlsCert = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "otel-collector-endpoint-tls-cert-path"); ok {
-					r.OtelCollectorEndpointTlsCertPath = types.StringValue(val)
+				if _, ok := configValues["otel-collector-endpoint-tls-cert-path"]; ok || importing {
+					if val, ok := getStringValue(values, "otel-collector-endpoint-tls-cert-path"); ok {
+						r.OtelCollectorEndpointTlsCertPath = types.StringValue(val)
+					}
 				}
 
-				if _, ok := configValues["otel-collector-endpoint-tls-insecure"]; ok {
+				if _, ok := configValues["otel-collector-endpoint-tls-insecure"]; ok || importing {
 					if val, ok := getStringValue(values, "otel-collector-endpoint-tls-insecure"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -248,7 +260,7 @@ func (r *IntegrationArtifactoryResourceModel) RefreshFromGetResponse(resp *share
 					}
 				}
 
-				if _, ok := configValues["otel-logging-disabled"]; ok {
+				if _, ok := configValues["otel-logging-disabled"]; ok || importing {
 					if val, ok := getStringValue(values, "otel-logging-disabled"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -257,7 +269,7 @@ func (r *IntegrationArtifactoryResourceModel) RefreshFromGetResponse(resp *share
 					}
 				}
 
-				if _, ok := configValues["otel-tracing-disabled"]; ok {
+				if _, ok := configValues["otel-tracing-disabled"]; ok || importing {
 					if val, ok := getStringValue(values, "otel-tracing-disabled"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
@@ -311,20 +323,28 @@ func (r *IntegrationArtifactoryResourceModel) RefreshFromCreateResponse(resp *sh
 		if config, ok := resp.Config.AdditionalProperties.(map[string]interface{}); ok {
 			if values, ok := config["configuration"].(map[string]interface{}); ok {
 
-				if val, ok := getStringValue(values, "log-level"); ok {
-					r.LogLevel = types.StringValue(val)
+				if _, ok := configValues["log-level"]; ok {
+					if val, ok := getStringValue(values, "log-level"); ok {
+						r.LogLevel = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "otel-collector-endpoint"); ok {
-					r.OtelCollectorEndpoint = types.StringValue(val)
+				if _, ok := configValues["otel-collector-endpoint"]; ok {
+					if val, ok := getStringValue(values, "otel-collector-endpoint"); ok {
+						r.OtelCollectorEndpoint = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "otel-collector-endpoint-tls-cert"); ok {
-					r.OtelCollectorEndpointTlsCert = types.StringValue(val)
+				if _, ok := configValues["otel-collector-endpoint-tls-cert"]; ok {
+					if val, ok := getStringValue(values, "otel-collector-endpoint-tls-cert"); ok {
+						r.OtelCollectorEndpointTlsCert = types.StringValue(val)
+					}
 				}
 
-				if val, ok := getStringValue(values, "otel-collector-endpoint-tls-cert-path"); ok {
-					r.OtelCollectorEndpointTlsCertPath = types.StringValue(val)
+				if _, ok := configValues["otel-collector-endpoint-tls-cert-path"]; ok {
+					if val, ok := getStringValue(values, "otel-collector-endpoint-tls-cert-path"); ok {
+						r.OtelCollectorEndpointTlsCertPath = types.StringValue(val)
+					}
 				}
 
 				if _, ok := configValues["otel-collector-endpoint-tls-insecure"]; ok {

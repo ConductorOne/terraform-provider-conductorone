@@ -68,6 +68,7 @@ func (r *AppsDataSourceModel) RefreshFromSharedSearchAppsResponse(ctx context.Co
 				list.Description = types.StringPointerValue(listItem.Description)
 				list.DisplayName = types.StringPointerValue(listItem.DisplayName)
 				list.EnableConnectorSourcedOwnership = types.BoolPointerValue(listItem.EnableConnectorSourcedOwnership)
+				list.EntitlementsUseResourceDescription = types.BoolPointerValue(listItem.EntitlementsUseResourceDescription)
 				list.GrantPolicyID = types.StringPointerValue(listItem.GrantPolicyID)
 				list.ID = types.StringPointerValue(listItem.ID)
 				if listItem.IdentityMatching != nil {
@@ -78,6 +79,8 @@ func (r *AppsDataSourceModel) RefreshFromSharedSearchAppsResponse(ctx context.Co
 				list.Instructions = types.StringPointerValue(listItem.Instructions)
 				list.IsDirectory = types.BoolPointerValue(listItem.IsDirectory)
 				list.IsManuallyManaged = types.BoolPointerValue(listItem.IsManuallyManaged)
+				list.LoginURL = types.StringPointerValue(listItem.LoginURL)
+				list.LoginURLVisible = types.BoolPointerValue(listItem.LoginURLVisible)
 				if listItem.MatchBatonRef == nil {
 					list.MatchBatonRef = nil
 				} else {
