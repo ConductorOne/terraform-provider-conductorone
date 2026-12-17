@@ -76825,6 +76825,7 @@ paths:
         - 404
       x-speakeasy-group: MCPServer
       x-speakeasy-name-override: Register
+      x-speakeasy-terraform-ignore: true
   /api/v1/apps/{app_id}/mcp_servers/{connector_id}:
     delete:
       description: |-
@@ -76864,6 +76865,7 @@ paths:
         - 404
       x-speakeasy-group: MCPServer
       x-speakeasy-name-override: Delete
+      x-speakeasy-terraform-ignore: true
     get:
       description: Get retrieves a single MCP server.
       operationId: c1.api.ai_governance.v1.MCPServerService.Get
@@ -76894,6 +76896,7 @@ paths:
         - 404
       x-speakeasy-group: MCPServer
       x-speakeasy-name-override: Get
+      x-speakeasy-terraform-ignore: true
     post:
       description: Update modifies an existing MCP server's editable fields.
       operationId: c1.api.ai_governance.v1.MCPServerService.Update
@@ -76929,6 +76932,7 @@ paths:
         - 404
       x-speakeasy-group: MCPServer
       x-speakeasy-name-override: Update
+      x-speakeasy-terraform-ignore: true
   /api/v1/apps/{app_id}/mcp_servers/{connector_id}/credentials:
     post:
       description: UpdateCredentials replaces the auth config and/or config fields for an MCP server.
