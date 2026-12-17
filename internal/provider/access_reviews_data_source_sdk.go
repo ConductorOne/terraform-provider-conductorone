@@ -45,6 +45,7 @@ func (r *AccessReviewsDataSourceModel) RefreshFromSharedAccessReviewServiceListR
 					list.AccessReview.AutoGenerateReport = types.BoolPointerValue(listItem.AccessReview.AutoGenerateReport)
 					list.AccessReview.AutoResolve = types.BoolPointerValue(listItem.AccessReview.AutoResolve)
 					list.AccessReview.AutoStartCampaign = types.BoolPointerValue(listItem.AccessReview.AutoStartCampaign)
+					list.AccessReview.AutoSubmitPendingOnClose = types.BoolPointerValue(listItem.AccessReview.AutoSubmitPendingOnClose)
 					if listItem.AccessReview.Bindings == nil {
 						list.AccessReview.Bindings = nil
 					} else {
@@ -91,6 +92,7 @@ func (r *AccessReviewsDataSourceModel) RefreshFromSharedAccessReviewServiceListR
 						list.AccessReview.CampaignSchedule.Timezone = types.StringPointerValue(listItem.AccessReview.CampaignSchedule.Timezone)
 					}
 					list.AccessReview.ClosedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(listItem.AccessReview.ClosedAt))
+					list.AccessReview.ClosingStartedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(listItem.AccessReview.ClosingStartedAt))
 					if listItem.AccessReview.ColumnConfig == nil {
 						list.AccessReview.ColumnConfig = nil
 					} else {

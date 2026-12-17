@@ -272,11 +272,16 @@ This message contains a oneof named access_profiles_scope. Only a single field o
 - `auto_generate_report` (Boolean) The autoGenerateReport field.
 - `auto_resolve` (Boolean) When true, selections are automatically resolved if the entitlement grant no longer exists.
 - `auto_start_campaign` (Boolean) Auto-start configuration
+- `auto_submit_pending_on_close` (Boolean) When true, reviewers' pending (decided-but-unsubmitted) decisions are
+ automatically submitted when the campaign closes. Cannot be enabled when
+ signature_config.require_signature is true.
+ Enabling requires complete reviewer tracking. Frozen once closing begins.
 - `bindings` (Attributes) The BindingObjectSetup message. (see [below for nested schema](#nestedatt--bindings))
 - `campaign_health` (Attributes) Campaign health snapshot. Read-only; updated by backend maintenance processors. (see [below for nested schema](#nestedatt--campaign_health))
 - `campaign_insights` (Attributes) AI-generated campaign insights (markdown). Read-only; set by backend when campaign is closed. (see [below for nested schema](#nestedatt--campaign_insights))
 - `campaign_schedule` (Attributes) When a campaign is created, opened and closed. One timezone governs all three. (see [below for nested schema](#nestedatt--campaign_schedule))
 - `closed_at` (String)
+- `closing_started_at` (String)
 - `column_config` (Attributes) Configuration for which columns are visible in the reviewer task list. (see [below for nested schema](#nestedatt--column_config))
 - `connector_sources_frozen_at` (String)
 - `created_at` (String)

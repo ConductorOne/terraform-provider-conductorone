@@ -2,25 +2,25 @@
 
 package shared
 
-// MCPAutomaticAccessProvisioningAccessLevel - The system toolset granted through automatic access, independently of requestable access.
+// AccessLevel - The system toolset granted through automatic access, independently of requestable access.
 //
 //	Unspecified inherits the legacy shared access_level, then defaults to Read tools.
-type MCPAutomaticAccessProvisioningAccessLevel string
+type AccessLevel string
 
 const (
-	MCPAutomaticAccessProvisioningAccessLevelMcpSystemToolsetUnspecified MCPAutomaticAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_UNSPECIFIED"
-	MCPAutomaticAccessProvisioningAccessLevelMcpSystemToolsetRead        MCPAutomaticAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_READ"
-	MCPAutomaticAccessProvisioningAccessLevelMcpSystemToolsetAllApproved MCPAutomaticAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_ALL_APPROVED"
-	MCPAutomaticAccessProvisioningAccessLevelMcpSystemToolsetCustom      MCPAutomaticAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_CUSTOM"
-	MCPAutomaticAccessProvisioningAccessLevelMcpSystemToolsetWrite       MCPAutomaticAccessProvisioningAccessLevel = "MCP_SYSTEM_TOOLSET_WRITE"
+	AccessLevelMcpSystemToolsetUnspecified AccessLevel = "MCP_SYSTEM_TOOLSET_UNSPECIFIED"
+	AccessLevelMcpSystemToolsetRead        AccessLevel = "MCP_SYSTEM_TOOLSET_READ"
+	AccessLevelMcpSystemToolsetAllApproved AccessLevel = "MCP_SYSTEM_TOOLSET_ALL_APPROVED"
+	AccessLevelMcpSystemToolsetCustom      AccessLevel = "MCP_SYSTEM_TOOLSET_CUSTOM"
+	AccessLevelMcpSystemToolsetWrite       AccessLevel = "MCP_SYSTEM_TOOLSET_WRITE"
 )
 
-func (e MCPAutomaticAccessProvisioningAccessLevel) ToPointer() *MCPAutomaticAccessProvisioningAccessLevel {
+func (e AccessLevel) ToPointer() *AccessLevel {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *MCPAutomaticAccessProvisioningAccessLevel) IsExact() bool {
+func (e *AccessLevel) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "MCP_SYSTEM_TOOLSET_UNSPECIFIED", "MCP_SYSTEM_TOOLSET_READ", "MCP_SYSTEM_TOOLSET_ALL_APPROVED", "MCP_SYSTEM_TOOLSET_CUSTOM", "MCP_SYSTEM_TOOLSET_WRITE":
@@ -34,7 +34,7 @@ func (e *MCPAutomaticAccessProvisioningAccessLevel) IsExact() bool {
 type MCPAutomaticAccessProvisioning struct {
 	// The system toolset granted through automatic access, independently of requestable access.
 	//  Unspecified inherits the legacy shared access_level, then defaults to Read tools.
-	AccessLevel *MCPAutomaticAccessProvisioningAccessLevel `json:"accessLevel,omitempty"`
+	AccessLevel *AccessLevel `json:"accessLevel,omitempty"`
 	// Requires JML for membership automation.
 	Enabled *bool `json:"enabled,omitempty"`
 	// For config updates in Custom mode, replaces the attached toolsets. Empty removes all toolset access.
@@ -42,7 +42,7 @@ type MCPAutomaticAccessProvisioning struct {
 	ToolsetIds []string `json:"toolsetIds,omitempty"`
 }
 
-func (m *MCPAutomaticAccessProvisioning) GetAccessLevel() *MCPAutomaticAccessProvisioningAccessLevel {
+func (m *MCPAutomaticAccessProvisioning) GetAccessLevel() *AccessLevel {
 	if m == nil {
 		return nil
 	}

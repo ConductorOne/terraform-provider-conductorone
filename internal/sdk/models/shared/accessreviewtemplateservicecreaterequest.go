@@ -130,8 +130,10 @@ type AccessReviewTemplateServiceCreateRequest struct {
 	// auto generate report when campaign is closed
 	AutoGenerateReport *bool `json:"autoGenerateReport,omitempty"`
 	// The autoStartCampaign field.
-	AutoStartCampaign *bool                     `json:"autoStartCampaign,omitempty"`
-	ColumnConfig      *AccessReviewColumnConfig `json:"columnConfig,omitempty"`
+	AutoStartCampaign *bool `json:"autoStartCampaign,omitempty"`
+	// Auto-submit pending decisions when campaigns from this template close.
+	AutoSubmitPendingOnClose *bool                     `json:"autoSubmitPendingOnClose,omitempty"`
+	ColumnConfig             *AccessReviewColumnConfig `json:"columnConfig,omitempty"`
 	// The defaultView field.
 	DefaultView *AccessReviewTemplateServiceCreateRequestDefaultView `json:"defaultView,omitempty"`
 	// An optional description providing context about the template.
@@ -208,6 +210,13 @@ func (a *AccessReviewTemplateServiceCreateRequest) GetAutoStartCampaign() *bool 
 		return nil
 	}
 	return a.AutoStartCampaign
+}
+
+func (a *AccessReviewTemplateServiceCreateRequest) GetAutoSubmitPendingOnClose() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.AutoSubmitPendingOnClose
 }
 
 func (a *AccessReviewTemplateServiceCreateRequest) GetColumnConfig() *AccessReviewColumnConfig {

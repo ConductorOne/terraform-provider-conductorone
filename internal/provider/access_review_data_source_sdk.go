@@ -31,6 +31,7 @@ func (r *AccessReviewDataSourceModel) RefreshFromSharedAccessReview(ctx context.
 		r.AutoGenerateReport = types.BoolPointerValue(resp.AutoGenerateReport)
 		r.AutoResolve = types.BoolPointerValue(resp.AutoResolve)
 		r.AutoStartCampaign = types.BoolPointerValue(resp.AutoStartCampaign)
+		r.AutoSubmitPendingOnClose = types.BoolPointerValue(resp.AutoSubmitPendingOnClose)
 		if resp.Bindings == nil {
 			r.Bindings = nil
 		} else {
@@ -77,6 +78,7 @@ func (r *AccessReviewDataSourceModel) RefreshFromSharedAccessReview(ctx context.
 			r.CampaignSchedule.Timezone = types.StringPointerValue(resp.CampaignSchedule.Timezone)
 		}
 		r.ClosedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.ClosedAt))
+		r.ClosingStartedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.ClosingStartedAt))
 		if resp.ColumnConfig == nil {
 			r.ColumnConfig = nil
 		} else {

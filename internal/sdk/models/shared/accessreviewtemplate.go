@@ -180,10 +180,14 @@ type AccessReviewTemplate struct {
 	AutoGenerateReport *bool `json:"autoGenerateReport,omitempty"`
 	// Auto-start configuration
 	//  next_scheduled_campaign_at will be used as the scheduled start date
-	AutoStartCampaign *bool                     `json:"autoStartCampaign,omitempty"`
-	CampaignSchedule  *CampaignSchedule         `json:"campaignSchedule,omitempty"`
-	ColumnConfig      *AccessReviewColumnConfig `json:"columnConfig,omitempty"`
-	CreatedAt         *time.Time                `json:"createdAt,omitempty"`
+	AutoStartCampaign *bool `json:"autoStartCampaign,omitempty"`
+	// Auto-submit pending decisions when the campaign closes.
+	//  Copied to campaigns created from this template. Cannot be enabled when
+	//  signature_config.require_signature is true.
+	AutoSubmitPendingOnClose *bool                     `json:"autoSubmitPendingOnClose,omitempty"`
+	CampaignSchedule         *CampaignSchedule         `json:"campaignSchedule,omitempty"`
+	ColumnConfig             *AccessReviewColumnConfig `json:"columnConfig,omitempty"`
+	CreatedAt                *time.Time                `json:"createdAt,omitempty"`
 	// The defaultView field.
 	DefaultView *AccessReviewTemplateDefaultView `json:"defaultView,omitempty"`
 	DeletedAt   *time.Time                       `json:"deletedAt,omitempty"`
@@ -279,6 +283,13 @@ func (a *AccessReviewTemplate) GetAutoStartCampaign() *bool {
 		return nil
 	}
 	return a.AutoStartCampaign
+}
+
+func (a *AccessReviewTemplate) GetAutoSubmitPendingOnClose() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.AutoSubmitPendingOnClose
 }
 
 func (a *AccessReviewTemplate) GetCampaignSchedule() *CampaignSchedule {
@@ -492,9 +503,13 @@ type AccessReviewTemplateInput struct {
 	AutoGenerateReport *bool `json:"autoGenerateReport,omitempty"`
 	// Auto-start configuration
 	//  next_scheduled_campaign_at will be used as the scheduled start date
-	AutoStartCampaign *bool                     `json:"autoStartCampaign,omitempty"`
-	CampaignSchedule  *CampaignSchedule         `json:"campaignSchedule,omitempty"`
-	ColumnConfig      *AccessReviewColumnConfig `json:"columnConfig,omitempty"`
+	AutoStartCampaign *bool `json:"autoStartCampaign,omitempty"`
+	// Auto-submit pending decisions when the campaign closes.
+	//  Copied to campaigns created from this template. Cannot be enabled when
+	//  signature_config.require_signature is true.
+	AutoSubmitPendingOnClose *bool                     `json:"autoSubmitPendingOnClose,omitempty"`
+	CampaignSchedule         *CampaignSchedule         `json:"campaignSchedule,omitempty"`
+	ColumnConfig             *AccessReviewColumnConfig `json:"columnConfig,omitempty"`
 	// The defaultView field.
 	DefaultView *AccessReviewTemplateDefaultView `json:"defaultView,omitempty"`
 	// An optional description providing context about this template.
@@ -588,6 +603,13 @@ func (a *AccessReviewTemplateInput) GetAutoStartCampaign() *bool {
 		return nil
 	}
 	return a.AutoStartCampaign
+}
+
+func (a *AccessReviewTemplateInput) GetAutoSubmitPendingOnClose() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.AutoSubmitPendingOnClose
 }
 
 func (a *AccessReviewTemplateInput) GetCampaignSchedule() *CampaignSchedule {

@@ -3,41 +3,42 @@
 package types
 
 import (
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 type User struct {
-	CreatedAt               types.String                 `tfsdk:"created_at"`
-	DelegatedUserID         types.String                 `tfsdk:"delegated_user_id"`
-	DeletedAt               types.String                 `tfsdk:"deleted_at"`
-	Department              types.String                 `tfsdk:"department"`
-	DepartmentSources       []UserAttributeMappingSource `tfsdk:"department_sources"`
-	DirectoryIds            []types.String               `tfsdk:"directory_ids"`
-	DirectoryStatus         types.String                 `tfsdk:"directory_status"`
-	DirectoryStatusSources  []UserAttributeMappingSource `tfsdk:"directory_status_sources"`
-	DisplayName             types.String                 `tfsdk:"display_name"`
-	Email                   types.String                 `tfsdk:"email"`
-	EmailSources            []UserAttributeMappingSource `tfsdk:"email_sources"`
-	Emails                  []types.String               `tfsdk:"emails"`
-	EmployeeIDSources       []UserAttributeMappingSource `tfsdk:"employee_id_sources"`
-	EmployeeIds             []types.String               `tfsdk:"employee_ids"`
-	EmploymentStatus        types.String                 `tfsdk:"employment_status"`
-	EmploymentStatusSources []UserAttributeMappingSource `tfsdk:"employment_status_sources"`
-	EmploymentType          types.String                 `tfsdk:"employment_type"`
-	EmploymentTypeSources   []UserAttributeMappingSource `tfsdk:"employment_type_sources"`
-	ID                      types.String                 `tfsdk:"id"`
-	JobTitle                types.String                 `tfsdk:"job_title"`
-	JobTitleSources         []UserAttributeMappingSource `tfsdk:"job_title_sources"`
-	ManagerIds              []types.String               `tfsdk:"manager_ids"`
-	ManagerSources          []UserAttributeMappingSource `tfsdk:"manager_sources"`
-	MergedIntoUserID        types.String                 `tfsdk:"merged_into_user_id"`
-	Origin                  types.String                 `tfsdk:"origin"`
-	Profile                 *UserProfile                 `tfsdk:"profile"`
-	RoleIds                 []types.String               `tfsdk:"role_ids"`
-	Status                  types.String                 `tfsdk:"status"`
-	Type                    types.String                 `tfsdk:"type"`
-	UpdatedAt               types.String                 `tfsdk:"updated_at"`
-	Username                types.String                 `tfsdk:"username"`
-	UsernameSources         []UserAttributeMappingSource `tfsdk:"username_sources"`
-	Usernames               []types.String               `tfsdk:"usernames"`
+	CreatedAt               types.String                    `tfsdk:"created_at"`
+	DelegatedUserID         types.String                    `tfsdk:"delegated_user_id"`
+	DeletedAt               types.String                    `tfsdk:"deleted_at"`
+	Department              types.String                    `tfsdk:"department"`
+	DepartmentSources       []UserAttributeMappingSource    `tfsdk:"department_sources"`
+	DirectoryIds            []types.String                  `tfsdk:"directory_ids"`
+	DirectoryStatus         types.String                    `tfsdk:"directory_status"`
+	DirectoryStatusSources  []UserAttributeMappingSource    `tfsdk:"directory_status_sources"`
+	DisplayName             types.String                    `tfsdk:"display_name"`
+	Email                   types.String                    `tfsdk:"email"`
+	EmailSources            []UserAttributeMappingSource    `tfsdk:"email_sources"`
+	Emails                  []types.String                  `tfsdk:"emails"`
+	EmployeeIDSources       []UserAttributeMappingSource    `tfsdk:"employee_id_sources"`
+	EmployeeIds             []types.String                  `tfsdk:"employee_ids"`
+	EmploymentStatus        types.String                    `tfsdk:"employment_status"`
+	EmploymentStatusSources []UserAttributeMappingSource    `tfsdk:"employment_status_sources"`
+	EmploymentType          types.String                    `tfsdk:"employment_type"`
+	EmploymentTypeSources   []UserAttributeMappingSource    `tfsdk:"employment_type_sources"`
+	ID                      types.String                    `tfsdk:"id"`
+	JobTitle                types.String                    `tfsdk:"job_title"`
+	JobTitleSources         []UserAttributeMappingSource    `tfsdk:"job_title_sources"`
+	ManagerIds              []types.String                  `tfsdk:"manager_ids"`
+	ManagerSources          []UserAttributeMappingSource    `tfsdk:"manager_sources"`
+	MergedIntoUserID        types.String                    `tfsdk:"merged_into_user_id"`
+	Origin                  types.String                    `tfsdk:"origin"`
+	Profile                 map[string]jsontypes.Normalized `tfsdk:"profile"`
+	RoleIds                 []types.String                  `tfsdk:"role_ids"`
+	Status                  types.String                    `tfsdk:"status"`
+	Type                    types.String                    `tfsdk:"type"`
+	UpdatedAt               types.String                    `tfsdk:"updated_at"`
+	Username                types.String                    `tfsdk:"username"`
+	UsernameSources         []UserAttributeMappingSource    `tfsdk:"username_sources"`
+	Usernames               []types.String                  `tfsdk:"usernames"`
 }

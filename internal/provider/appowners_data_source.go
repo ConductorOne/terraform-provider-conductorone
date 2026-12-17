@@ -7,6 +7,7 @@ import (
 	"fmt"
 	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -380,8 +381,9 @@ func (r *AppOwnersDataSource) Schema(ctx context.Context, req datasource.SchemaR
 							Computed:    true,
 							Description: `The origin of the user, describing who owns the user's lifecycle.`,
 						},
-						"profile": schema.SingleNestedAttribute{
-							Computed: true,
+						"profile": schema.MapAttribute{
+							Computed:    true,
+							ElementType: jsontypes.NormalizedType{},
 						},
 						"role_ids": schema.ListAttribute{
 							Computed:    true,

@@ -37,6 +37,7 @@ func (r *AccessReviewTemplateResourceModel) RefreshFromSharedAccessReviewTemplat
 		}
 		r.AutoGenerateReport = types.BoolPointerValue(resp.AutoGenerateReport)
 		r.AutoStartCampaign = types.BoolPointerValue(resp.AutoStartCampaign)
+		r.AutoSubmitPendingOnClose = types.BoolPointerValue(resp.AutoSubmitPendingOnClose)
 		if resp.CampaignSchedule == nil {
 			r.CampaignSchedule = nil
 		} else {
@@ -795,6 +796,12 @@ func (r *AccessReviewTemplateResourceModel) ToSharedAccessReviewTemplateInput(ct
 		*autoStartCampaign = r.AutoStartCampaign.ValueBool()
 	} else {
 		autoStartCampaign = nil
+	}
+	autoSubmitPendingOnClose := new(bool)
+	if !r.AutoSubmitPendingOnClose.IsUnknown() && !r.AutoSubmitPendingOnClose.IsNull() {
+		*autoSubmitPendingOnClose = r.AutoSubmitPendingOnClose.ValueBool()
+	} else {
+		autoSubmitPendingOnClose = nil
 	}
 	var campaignSchedule *shared.CampaignSchedule
 	if r.CampaignSchedule != nil {
@@ -1795,6 +1802,7 @@ func (r *AccessReviewTemplateResourceModel) ToSharedAccessReviewTemplateInput(ct
 		AutoCloseDecision:              autoCloseDecision,
 		AutoGenerateReport:             autoGenerateReport,
 		AutoStartCampaign:              autoStartCampaign,
+		AutoSubmitPendingOnClose:       autoSubmitPendingOnClose,
 		CampaignSchedule:               campaignSchedule,
 		ColumnConfig:                   columnConfig,
 		DefaultView:                    defaultView,
@@ -1868,6 +1876,12 @@ func (r *AccessReviewTemplateResourceModel) ToSharedAccessReviewTemplateServiceC
 		*autoStartCampaign = r.AutoStartCampaign.ValueBool()
 	} else {
 		autoStartCampaign = nil
+	}
+	autoSubmitPendingOnClose := new(bool)
+	if !r.AutoSubmitPendingOnClose.IsUnknown() && !r.AutoSubmitPendingOnClose.IsNull() {
+		*autoSubmitPendingOnClose = r.AutoSubmitPendingOnClose.ValueBool()
+	} else {
+		autoSubmitPendingOnClose = nil
 	}
 	var columnConfig *shared.AccessReviewColumnConfig
 	if r.ColumnConfig != nil {
@@ -2644,6 +2658,7 @@ func (r *AccessReviewTemplateResourceModel) ToSharedAccessReviewTemplateServiceC
 		AutoCloseDecision:              autoCloseDecision,
 		AutoGenerateReport:             autoGenerateReport,
 		AutoStartCampaign:              autoStartCampaign,
+		AutoSubmitPendingOnClose:       autoSubmitPendingOnClose,
 		ColumnConfig:                   columnConfig,
 		DefaultView:                    defaultView,
 		Description:                    description,
