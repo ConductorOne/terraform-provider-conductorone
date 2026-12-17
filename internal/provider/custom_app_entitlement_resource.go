@@ -1779,6 +1779,7 @@ func (r *CustomAppEntitlementResource) Read(ctx context.Context, req resource.Re
 		resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res.RawResponse))
 		return
 	}
+	priorDeprovisionerPolicy := data.DeprovisionerPolicy
 	resp.Diagnostics.Append(data.RefreshFromSharedGetAppEntitlementResponse(ctx, res.GetAppEntitlementResponse)...)
 
 	if resp.Diagnostics.HasError() {
@@ -1788,6 +1789,10 @@ func (r *CustomAppEntitlementResource) Read(ctx context.Context, req resource.Re
 	if !data.DeletedAt.IsNull() {
 		resp.State.RemoveResource(ctx)
 		return
+	}
+
+	if priorDeprovisionerPolicy != nil && data.DeprovisionerPolicy != nil {
+		data.DeprovisionerPolicy.MultiStep = preserveManualAssigneeStyle(priorDeprovisionerPolicy.MultiStep, data.DeprovisionerPolicy.MultiStep)
 	}
 
 	// Save updated data into Terraform state
