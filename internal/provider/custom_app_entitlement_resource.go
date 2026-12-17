@@ -1712,13 +1712,14 @@ func (r *CustomAppEntitlementResource) Read(ctx context.Context, req resource.Re
 		return
 	}
 	priorDeprovisionerPolicy := data.DeprovisionerPolicy
+	priorProvisionerPolicy := data.ProvisionerPolicy
 	resp.Diagnostics.Append(data.RefreshFromSharedGetAppEntitlementResponse(ctx, res.GetAppEntitlementResponse)...)
 
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	syncCustomEntitlementPolicyAliases(data)
+	syncCustomEntitlementPolicyAliases(data, priorProvisionerPolicy)
 
 	if !data.DeletedAt.IsNull() {
 		resp.State.RemoveResource(ctx)
