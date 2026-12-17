@@ -30,15 +30,17 @@ Co-authored-by: c1-squire-dev[bot] <c1-squire-dev[bot]@users.noreply.github.com>
  	resp.Diagnostics.Append(requestDiags...)
  
  	if resp.Diagnostics.HasError() {
-@@ -1707,6 +1714,7 @@
- 		return
- 	}
- 	resp.Diagnostics.Append(data.RefreshFromSharedGetAppEntitlementResponse(ctx, res.GetAppEntitlementResponse)...)
-+	syncCustomEntitlementPolicyAliases(data)
+@@ -1711,7 +1718,9 @@
+  	if resp.Diagnostics.HasError() {
+  		return
+  	}
  
- 	if resp.Diagnostics.HasError() {
- 		return
-@@ -1740,7 +1748,13 @@
++	syncCustomEntitlementPolicyAliases(data)
++
+  	if !data.DeletedAt.IsNull() {
+  		resp.State.RemoveResource(ctx)
+  		return
+@@ -1740,7 +1749,13 @@
  		return
  	}
  
