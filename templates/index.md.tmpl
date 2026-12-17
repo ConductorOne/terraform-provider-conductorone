@@ -56,6 +56,18 @@ Remove `signature_config` from an existing `conductorone_access_review_template`
 
 If e-signature was disabled after a template saved a signature configuration, the API can return HTTP 403 when you try to clear it. When upgrading from v1.4.3, use `signature_config` in place of `review_signature_config` in your configuration.
 
+#### Read custom user profile fields
+
+The `conductorone_user` and `conductorone_users` data sources populate `profile` with the fields returned by ConductorOne. Nested user profiles on owner resources and data sources use the same representation. See [User profile values](#user-profile-values) for the upgrade details. [Provider refresh](https://github.com/ConductorOne/terraform-provider-conductorone/pull/292)
+
+#### Auto-submit pending access-review decisions
+
+Set `auto_submit_pending_on_close = true` on a `conductorone_access_review_template` to submit pending reviewer decisions when campaigns from that template close. The option requires complete reviewer tracking and is incompatible with `signature_config.require_signature = true`. [Provider refresh](https://github.com/ConductorOne/terraform-provider-conductorone/pull/292)
+
+#### Keep access profile references stable
+
+In-place metadata edits to a `conductorone_access_profile`, such as changing its description, keep the existing ID known during planning. Visibility bindings that reference the profile can stay in place when their own configuration is unchanged. [Access profile identity fix](https://github.com/ConductorOne/terraform-provider-conductorone/pull/275)
+
 For earlier versions, see the [provider release history](https://github.com/ConductorOne/terraform-provider-conductorone/releases) and the breaking changes below.
 
 ## Limitations
@@ -75,6 +87,18 @@ to inject secrets using something like the [vault provider](https://registry.ter
 
 
 ## Breaking changes
+
+### 1.11.0
+
+#### User profile values
+
+`profile` changes from an empty object schema to a map of JSON-encoded strings. Update typed module inputs or outputs that expect an object, and decode each field you read. For example, use the following expression when the profile has a `department` field.
+
+```terraform
+try(jsondecode(data.conductorone_user.example.profile["department"]), null)
+```
+
+Each value is encoded separately, so a field can contain a string, number, boolean, list, or object. [Provider refresh](https://github.com/ConductorOne/terraform-provider-conductorone/pull/292)
 
 ### 1.5.0
 
