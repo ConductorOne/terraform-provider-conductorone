@@ -2170,6 +2170,13 @@ components:
         autoStartCampaign:
           description: Auto-start configuration
           type: boolean
+        autoSubmitPendingOnClose:
+          description: |-
+            When true, reviewers' pending (decided-but-unsubmitted) decisions are
+             automatically submitted when the campaign closes. Cannot be enabled when
+             signature_config.require_signature is true.
+             Enabling requires complete reviewer tracking. Frozen once closing begins.
+          type: boolean
         bindings:
           oneOf:
             - $ref: '#/components/schemas/c1.api.accessreview.v1.BindingObjectSetup'
@@ -2188,6 +2195,12 @@ components:
             - type: "null"
         closedAt:
           format: date-time
+          type:
+            - string
+            - "null"
+        closingStartedAt:
+          format: date-time
+          readOnly: true
           type:
             - string
             - "null"
@@ -3711,6 +3724,12 @@ components:
             Auto-start configuration
              next_scheduled_campaign_at will be used as the scheduled start date
           type: boolean
+        autoSubmitPendingOnClose:
+          description: |-
+            Auto-submit pending decisions when the campaign closes.
+             Copied to campaigns created from this template. Cannot be enabled when
+             signature_config.require_signature is true.
+          type: boolean
         campaignSchedule:
           oneOf:
             - $ref: '#/components/schemas/c1.api.accessreview.v1.CampaignSchedule'
@@ -3996,6 +4015,9 @@ components:
           type: boolean
         autoStartCampaign:
           description: The autoStartCampaign field.
+          type: boolean
+        autoSubmitPendingOnClose:
+          description: Auto-submit pending decisions when campaigns from this template close.
           type: boolean
         columnConfig:
           oneOf:
@@ -7205,12 +7227,14 @@ components:
             AWS secret access key. Sealed by the backend on write; never returned on
              read.
           type: string
+          x-speakeasy-param-sensitive: true
         sessionToken:
           description: |-
             Optional AWS session token. Set only when the credential is a
              short-lived STS temporary credential. Static IAM-user keys leave this
              empty.
           type: string
+          x-speakeasy-param-sensitive: true
       title: Mcp Server Auth Aws Sig V 4
       type: object
       x-speakeasy-name-override: MCPServerAuthAWSSigV4
@@ -7225,6 +7249,7 @@ components:
             Password. Sealed before storage; never returned on read.
              ignore_empty for the same PER_USER reason as username above.
           type: string
+          x-speakeasy-param-sensitive: true
         username:
           description: |-
             Username. Sent in plaintext over TLS; stored unsealed on the
@@ -7242,6 +7267,7 @@ components:
         token:
           description: The bearer token value.
           type: string
+          x-speakeasy-param-sensitive: true
       title: Mcp Server Auth Bearer Token
       type: object
       x-speakeasy-name-override: MCPServerAuthBearerToken
@@ -7254,6 +7280,7 @@ components:
         headerValue:
           description: HTTP header value.
           type: string
+          x-speakeasy-param-sensitive: true
       title: Mcp Server Auth Custom Header
       type: object
       x-speakeasy-name-override: MCPServerAuthCustomHeader
@@ -7266,6 +7293,7 @@ components:
         credentialsJson:
           description: Raw JSON content of the Google service account key file.
           type: string
+          x-speakeasy-param-sensitive: true
         scopes:
           description: OAuth2 scopes to request when exchanging the JWT for an access token.
           items:
@@ -7305,6 +7333,7 @@ components:
         clientSecret:
           description: OAuth2 client secret. Required for CLIENT_CREDENTIALS mode; not used for JWT_BEARER mode.
           type: string
+          x-speakeasy-param-sensitive: true
         codeChallengeMethodsSupported:
           description: |-
             PKCE code challenge methods supported by the authorization server, as
@@ -7353,6 +7382,7 @@ components:
         jwtPrivateKey:
           description: PEM-encoded RSA private key (plaintext in API; sealed before storage).
           type: string
+          x-speakeasy-param-sensitive: true
         jwtSubject:
           description: Optional subject for domain-wide delegation.
           type: string
@@ -7401,6 +7431,7 @@ components:
              client_id_mode, "none" may be set on write to declare a pre-registered
              public client (PKCE-only, no client_secret); any other value is rejected.
           type: string
+          x-speakeasy-terraform-ignore: true
         tokenUrl:
           description: |-
             OAuth2 token endpoint URL. Required for all modes when creating or
@@ -7775,6 +7806,7 @@ components:
         url:
           description: The HTTP endpoint URL of the external MCP server (HTTPS required).
           type: string
+          x-speakeasy-param-force-new: true
       title: Mcp Server External Config
       type: object
       x-speakeasy-name-override: MCPServerExternalConfig
@@ -7810,6 +7842,7 @@ components:
             Extra config field values keyed by catalog config field name.
              Sent as plaintext over TLS; the backend seals secret fields based on catalog schema.
           type: object
+          x-speakeasy-param-sensitive: true
         customHeader:
           oneOf:
             - $ref: '#/components/schemas/c1.api.ai_governance.v1.MCPServerAuthCustomHeader'
@@ -7823,6 +7856,7 @@ components:
             Opaque catalog entry ID (27-character KSUID). Obtain valid IDs from the
              ListCatalog or GetCatalog RPCs.
           type: string
+          x-speakeasy-param-force-new: true
         none:
           oneOf:
             - $ref: '#/components/schemas/c1.api.ai_governance.v1.MCPServerAuthNone'
@@ -7843,6 +7877,7 @@ components:
         sourceAppId:
           description: Source app ID (optional, for connector-backed servers).
           type: string
+          x-speakeasy-param-force-new: true
         tokenSharing:
           description: |-
             Token sharing model for the configured auth method. SHARED means the
@@ -7880,6 +7915,7 @@ components:
       type: object
       x-speakeasy-entity: MCP Server
       x-speakeasy-name-override: MCPServerServiceDeleteRequest
+      x-speakeasy-terraform-ignore: true
     c1.api.ai_governance.v1.MCPServerServiceDeleteResponse:
       description: MCPServerServiceDeleteResponse confirms deletion.
       title: Mcp Server Service Delete Response
@@ -8027,6 +8063,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/c1.api.ai_governance.v1.MCPAccessProvisioningConfig'
             - type: "null"
+          x-speakeasy-terraform-ignore: true
         acknowledgedFindingIds:
           description: |-
             finding_ids from the diagnostic the admin acknowledged. Each must cover a
@@ -8079,6 +8116,7 @@ components:
             - MCP_SERVER_TYPE_EXTERNAL
           type: string
           x-speakeasy-unknown-values: allow
+          x-speakeasy-param-force-new: true
         toolEnablement:
           oneOf:
             - $ref: '#/components/schemas/c1.api.ai_governance.v1.MCPToolEnablementConfig'
@@ -8129,6 +8167,7 @@ components:
           type:
             - array
             - "null"
+          x-speakeasy-terraform-ignore: true
       title: Mcp Server Service Register Request
       type: object
       x-speakeasy-entity: MCP Server
@@ -8665,6 +8704,7 @@ components:
             - MCP_SERVER_TYPE_EXTERNAL
           type: string
           x-speakeasy-unknown-values: allow
+          x-speakeasy-param-force-new: true
         sourceAppId:
           description: Source app ID (hosted servers only).
           type: string
@@ -66073,7 +66113,7 @@ components:
           type: string
           x-speakeasy-unknown-values: allow
         profile:
-          additionalProperties: false
+          additionalProperties: true
           readOnly: true
           type:
             - object

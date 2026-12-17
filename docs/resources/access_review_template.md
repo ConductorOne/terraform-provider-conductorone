@@ -19,10 +19,11 @@ resource "conductorone_access_review_template" "my_access_review_template" {
   annotations = {
     key = "value"
   }
-  auto_close_campaign  = false
-  auto_close_decision  = "CLOSE_DECISION_NO_ACTION"
-  auto_generate_report = false
-  auto_start_campaign  = true
+  auto_close_campaign          = false
+  auto_close_decision          = "CLOSE_DECISION_NO_ACTION"
+  auto_generate_report         = false
+  auto_start_campaign          = true
+  auto_submit_pending_on_close = true
   column_config = {
     columns = [
       "ACCESS_REVIEW_TASK_COLUMN_COMPLIANCE_FRAMEWORK"
@@ -264,6 +265,7 @@ resource "conductorone_access_review_template" "my_access_review_template" {
 - `auto_close_decision` (String) The autoCloseDecision field. possible known values include one of ["CLOSE_DECISION_UNSPECIFIED", "CLOSE_DECISION_REVOKED", "CLOSE_DECISION_SKIP", "CLOSE_DECISION_NO_ACTION"]
 - `auto_generate_report` (Boolean) auto generate report when campaign is closed
 - `auto_start_campaign` (Boolean) The autoStartCampaign field.
+- `auto_submit_pending_on_close` (Boolean) Auto-submit pending decisions when campaigns from this template close.
 - `column_config` (Attributes) Configuration for which columns are visible in the reviewer task list. (see [below for nested schema](#nestedatt--column_config))
 - `default_view` (String) The defaultView field. possible known values include one of ["ACCESS_REVIEW_VIEW_TYPE_UNSPECIFIED", "ACCESS_REVIEW_VIEW_TYPE_BY_APP", "ACCESS_REVIEW_VIEW_TYPE_BY_USER", "ACCESS_REVIEW_VIEW_TYPE_UNSTRUCTURED", "ACCESS_REVIEW_VIEW_TYPE_BY_RESOURCE", "ACCESS_REVIEW_VIEW_TYPE_BY_ACCESS_PROFILE"]
 - `description` (String) An optional description providing context about the template.

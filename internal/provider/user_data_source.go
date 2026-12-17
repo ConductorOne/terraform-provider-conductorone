@@ -7,6 +7,7 @@ import (
 	"fmt"
 	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -74,7 +75,7 @@ type UserDataSourceModel struct {
 	Origins                 []types.String                        `tfsdk:"origins"`
 	PageSize                types.Int32                           `tfsdk:"page_size"`
 	PageToken               types.String                          `tfsdk:"page_token"`
-	Profile                 *tfTypes.UserProfile                  `tfsdk:"profile"`
+	Profile                 map[string]jsontypes.Normalized       `tfsdk:"profile"`
 	Query                   types.String                          `tfsdk:"query"`
 	Read                    types.Bool                            `tfsdk:"read"`
 	Refs                    []tfTypes.UserRef                     `tfsdk:"refs"`
@@ -522,8 +523,9 @@ func (r *UserDataSource) Schema(ctx context.Context, req datasource.SchemaReques
 				Optional:    true,
 				Description: `The pageToken field.`,
 			},
-			"profile": schema.SingleNestedAttribute{
-				Computed: true,
+			"profile": schema.MapAttribute{
+				Computed:    true,
+				ElementType: jsontypes.NormalizedType{},
 			},
 			"query": schema.StringAttribute{
 				Optional:    true,

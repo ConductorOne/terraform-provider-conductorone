@@ -57,9 +57,6 @@ func (e *Origin) IsExact() bool {
 	return false
 }
 
-type UserProfile struct {
-}
-
 // UserStatus1 - The status of the user in the system.
 type UserStatus1 string
 
@@ -160,8 +157,8 @@ type User struct {
 	// The ID of the user this user was merged into. Set only on a deleted user that was merged into another user.
 	MergedIntoUserID *string `json:"mergedIntoUserId,omitempty"`
 	// The origin of the user, describing who owns the user's lifecycle.
-	Origin  *Origin      `json:"origin,omitempty"`
-	Profile *UserProfile `json:"profile,omitempty"`
+	Origin  *Origin        `json:"origin,omitempty"`
+	Profile map[string]any `json:"profile,omitempty"`
 	// A list of unique identifiers that maps to ConductorOne's user roles let you assign users permissions tailored to the work they do in the software.
 	RoleIds []string `json:"roleIds,omitempty"`
 	// The status of the user in the system.
@@ -363,7 +360,7 @@ func (u *User) GetOrigin() *Origin {
 	return u.Origin
 }
 
-func (u *User) GetProfile() *UserProfile {
+func (u *User) GetProfile() map[string]any {
 	if u == nil {
 		return nil
 	}

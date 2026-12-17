@@ -4,10 +4,11 @@ resource "conductorone_access_review_template" "my_access_review_template" {
   annotations = {
     key = "value"
   }
-  auto_close_campaign  = false
-  auto_close_decision  = "CLOSE_DECISION_NO_ACTION"
-  auto_generate_report = false
-  auto_start_campaign  = true
+  auto_close_campaign          = false
+  auto_close_decision          = "CLOSE_DECISION_NO_ACTION"
+  auto_generate_report         = false
+  auto_start_campaign          = true
+  auto_submit_pending_on_close = true
   column_config = {
     columns = [
       "ACCESS_REVIEW_TASK_COLUMN_COMPLIANCE_FRAMEWORK"

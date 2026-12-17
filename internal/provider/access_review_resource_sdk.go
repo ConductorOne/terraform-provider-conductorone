@@ -32,6 +32,7 @@ func (r *AccessReviewResourceModel) RefreshFromSharedAccessReview(ctx context.Co
 		r.AutoGenerateReport = types.BoolPointerValue(resp.AutoGenerateReport)
 		r.AutoResolve = types.BoolPointerValue(resp.AutoResolve)
 		r.AutoStartCampaign = types.BoolPointerValue(resp.AutoStartCampaign)
+		r.AutoSubmitPendingOnClose = types.BoolPointerValue(resp.AutoSubmitPendingOnClose)
 		if resp.Bindings == nil {
 			r.Bindings = nil
 		} else {
@@ -78,6 +79,7 @@ func (r *AccessReviewResourceModel) RefreshFromSharedAccessReview(ctx context.Co
 			r.CampaignSchedule.Timezone = types.StringPointerValue(resp.CampaignSchedule.Timezone)
 		}
 		r.ClosedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.ClosedAt))
+		r.ClosingStartedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.ClosingStartedAt))
 		if resp.ColumnConfig == nil {
 			r.ColumnConfig = nil
 		} else {
@@ -917,6 +919,12 @@ func (r *AccessReviewResourceModel) ToSharedAccessReviewInput(ctx context.Contex
 		*autoStartCampaign = r.AutoStartCampaign.ValueBool()
 	} else {
 		autoStartCampaign = nil
+	}
+	autoSubmitPendingOnClose := new(bool)
+	if !r.AutoSubmitPendingOnClose.IsUnknown() && !r.AutoSubmitPendingOnClose.IsNull() {
+		*autoSubmitPendingOnClose = r.AutoSubmitPendingOnClose.ValueBool()
+	} else {
+		autoSubmitPendingOnClose = nil
 	}
 	var bindings *shared.BindingObjectSetup
 	if r.Bindings != nil {
@@ -2004,6 +2012,7 @@ func (r *AccessReviewResourceModel) ToSharedAccessReviewInput(ctx context.Contex
 		AutoGenerateReport:             autoGenerateReport,
 		AutoResolve:                    autoResolve,
 		AutoStartCampaign:              autoStartCampaign,
+		AutoSubmitPendingOnClose:       autoSubmitPendingOnClose,
 		Bindings:                       bindings,
 		CampaignHealth:                 campaignHealth,
 		CampaignInsights:               campaignInsights,

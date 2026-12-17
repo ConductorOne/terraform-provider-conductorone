@@ -4,10 +4,12 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
 	"github.com/conductorone/terraform-provider-conductorone/internal/provider/typeconvert"
 	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/operations"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/shared"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -220,10 +222,12 @@ func (r *ConnectorOwnerUserDataSourceModel) RefreshFromSharedConnectorOwnerUser(
 		} else {
 			r.User.Origin = types.StringNull()
 		}
-		if resp.User.Profile == nil {
-			r.User.Profile = nil
-		} else {
-			r.User.Profile = &tfTypes.UserProfile{}
+		if resp.User.Profile != nil {
+			r.User.Profile = make(map[string]jsontypes.Normalized, len(resp.User.Profile))
+			for key, value := range resp.User.Profile {
+				result, _ := json.Marshal(value)
+				r.User.Profile[key] = jsontypes.NewNormalizedValue(string(result))
+			}
 		}
 		if resp.User.RoleIds != nil {
 			r.User.RoleIds = make([]types.String, 0, len(resp.User.RoleIds))

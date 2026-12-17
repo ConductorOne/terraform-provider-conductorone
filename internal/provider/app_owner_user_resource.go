@@ -10,6 +10,7 @@ import (
 	speakeasy_stringplanmodifier "github.com/conductorone/terraform-provider-conductorone/internal/planmodifiers/stringplanmodifier"
 	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -400,8 +401,9 @@ func (r *AppOwnerUserResource) Schema(ctx context.Context, req resource.SchemaRe
 						Computed:    true,
 						Description: `The origin of the user, describing who owns the user's lifecycle.`,
 					},
-					"profile": schema.SingleNestedAttribute{
-						Computed: true,
+					"profile": schema.MapAttribute{
+						Computed:    true,
+						ElementType: jsontypes.NormalizedType{},
 					},
 					"role_ids": schema.ListAttribute{
 						Computed:    true,

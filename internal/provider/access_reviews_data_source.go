@@ -90,6 +90,13 @@ func (r *AccessReviewsDataSource) Schema(ctx context.Context, req datasource.Sch
 									Computed:    true,
 									Description: `Auto-start configuration`,
 								},
+								"auto_submit_pending_on_close": schema.BoolAttribute{
+									Computed: true,
+									MarkdownDescription: `When true, reviewers' pending (decided-but-unsubmitted) decisions are` + "\n" +
+										` automatically submitted when the campaign closes. Cannot be enabled when` + "\n" +
+										` signature_config.require_signature is true.` + "\n" +
+										` Enabling requires complete reviewer tracking. Frozen once closing begins.`,
+								},
 								"bindings": schema.SingleNestedAttribute{
 									Computed:    true,
 									Description: `The BindingObjectSetup message.`,
@@ -175,6 +182,9 @@ func (r *AccessReviewsDataSource) Schema(ctx context.Context, req datasource.Sch
 									Description: `When a campaign is created, opened and closed. One timezone governs all three.`,
 								},
 								"closed_at": schema.StringAttribute{
+									Computed: true,
+								},
+								"closing_started_at": schema.StringAttribute{
 									Computed: true,
 								},
 								"column_config": schema.SingleNestedAttribute{

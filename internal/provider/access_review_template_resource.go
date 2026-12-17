@@ -42,6 +42,7 @@ type AccessReviewTemplateResourceModel struct {
 	AutoCloseDecision              types.String                        `tfsdk:"auto_close_decision"`
 	AutoGenerateReport             types.Bool                          `tfsdk:"auto_generate_report"`
 	AutoStartCampaign              types.Bool                          `tfsdk:"auto_start_campaign"`
+	AutoSubmitPendingOnClose       types.Bool                          `tfsdk:"auto_submit_pending_on_close"`
 	CampaignSchedule               *tfTypes.CampaignSchedule           `tfsdk:"campaign_schedule"`
 	ColumnConfig                   *tfTypes.AccessReviewColumnConfig   `tfsdk:"column_config"`
 	CreatedAt                      types.String                        `tfsdk:"created_at"`
@@ -119,6 +120,11 @@ func (r *AccessReviewTemplateResource) Schema(ctx context.Context, req resource.
 				Computed:    true,
 				Optional:    true,
 				Description: `The autoStartCampaign field.`,
+			},
+			"auto_submit_pending_on_close": schema.BoolAttribute{
+				Computed:    true,
+				Optional:    true,
+				Description: `Auto-submit pending decisions when campaigns from this template close.`,
 			},
 			"campaign_schedule": schema.SingleNestedAttribute{
 				Computed: true,

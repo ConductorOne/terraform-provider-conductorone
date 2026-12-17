@@ -36,6 +36,7 @@ type AccessReviewTemplateDataSourceModel struct {
 	AutoCloseDecision              types.String                                  `tfsdk:"auto_close_decision"`
 	AutoGenerateReport             types.Bool                                    `tfsdk:"auto_generate_report"`
 	AutoStartCampaign              types.Bool                                    `tfsdk:"auto_start_campaign"`
+	AutoSubmitPendingOnClose       types.Bool                                    `tfsdk:"auto_submit_pending_on_close"`
 	CampaignSchedule               *tfTypes.CampaignSchedule                     `tfsdk:"campaign_schedule"`
 	ColumnConfig                   *tfTypes.AccessReviewColumnConfig             `tfsdk:"column_config"`
 	CreatedAt                      types.String                                  `tfsdk:"created_at"`
@@ -111,6 +112,12 @@ func (r *AccessReviewTemplateDataSource) Schema(ctx context.Context, req datasou
 				Computed: true,
 				MarkdownDescription: `Auto-start configuration` + "\n" +
 					` next_scheduled_campaign_at will be used as the scheduled start date`,
+			},
+			"auto_submit_pending_on_close": schema.BoolAttribute{
+				Computed: true,
+				MarkdownDescription: `Auto-submit pending decisions when the campaign closes.` + "\n" +
+					` Copied to campaigns created from this template. Cannot be enabled when` + "\n" +
+					` signature_config.require_signature is true.`,
 			},
 			"campaign_schedule": schema.SingleNestedAttribute{
 				Computed: true,

@@ -36,11 +36,13 @@ type AccessReviewDataSourceModel struct {
 	AutoGenerateReport             types.Bool                                       `tfsdk:"auto_generate_report"`
 	AutoResolve                    types.Bool                                       `tfsdk:"auto_resolve"`
 	AutoStartCampaign              types.Bool                                       `tfsdk:"auto_start_campaign"`
+	AutoSubmitPendingOnClose       types.Bool                                       `tfsdk:"auto_submit_pending_on_close"`
 	Bindings                       *tfTypes.BindingObjectSetup                      `tfsdk:"bindings"`
 	CampaignHealth                 *tfTypes.CampaignHealthSnapshot                  `tfsdk:"campaign_health"`
 	CampaignInsights               *tfTypes.CampaignInsights                        `tfsdk:"campaign_insights"`
 	CampaignSchedule               *tfTypes.CampaignSchedule                        `tfsdk:"campaign_schedule"`
 	ClosedAt                       types.String                                     `tfsdk:"closed_at"`
+	ClosingStartedAt               types.String                                     `tfsdk:"closing_started_at"`
 	ColumnConfig                   *tfTypes.AccessReviewColumnConfig                `tfsdk:"column_config"`
 	CompletionDate                 types.String                                     `tfsdk:"completion_date"`
 	ConnectorSourcesFrozenAt       types.String                                     `tfsdk:"connector_sources_frozen_at"`
@@ -120,6 +122,13 @@ func (r *AccessReviewDataSource) Schema(ctx context.Context, req datasource.Sche
 			"auto_start_campaign": schema.BoolAttribute{
 				Computed:    true,
 				Description: `Auto-start configuration`,
+			},
+			"auto_submit_pending_on_close": schema.BoolAttribute{
+				Computed: true,
+				MarkdownDescription: `When true, reviewers' pending (decided-but-unsubmitted) decisions are` + "\n" +
+					` automatically submitted when the campaign closes. Cannot be enabled when` + "\n" +
+					` signature_config.require_signature is true.` + "\n" +
+					` Enabling requires complete reviewer tracking. Frozen once closing begins.`,
 			},
 			"bindings": schema.SingleNestedAttribute{
 				Computed:    true,
@@ -206,6 +215,9 @@ func (r *AccessReviewDataSource) Schema(ctx context.Context, req datasource.Sche
 				Description: `When a campaign is created, opened and closed. One timezone governs all three.`,
 			},
 			"closed_at": schema.StringAttribute{
+				Computed: true,
+			},
+			"closing_started_at": schema.StringAttribute{
 				Computed: true,
 			},
 			"column_config": schema.SingleNestedAttribute{

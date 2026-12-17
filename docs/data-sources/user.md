@@ -133,7 +133,7 @@ data "conductorone_user" "my_user" {
 - `merged_into_user_id` (String) The ID of the user this user was merged into. Set only on a deleted user that was merged into another user.
 - `next_page_token` (String) The nextPageToken is shown for the next page if the number of results is larger than the max page size. The server returns one page of results and the nextPageToken until all results are retreived. To retrieve the next page, use the same request and append a pageToken field with the value of nextPageToken shown on the previous page.
 - `origin` (String) The origin of the user, describing who owns the user's lifecycle.
-- `profile` (Attributes) (see [below for nested schema](#nestedatt--profile))
+- `profile` (Map of String)
 - `read` (Boolean) The read field.
 - `roles_path` (String) JSONPATH expression indicating the location of the roles of the current user in the expanded array.
 - `status` (String) The status of the user in the system.
@@ -258,10 +258,6 @@ Read-Only:
 - `priority` (Number) Lower number = higher precedence; sources[0] is the winning source.
 - `user_attribute_mapping_id` (String) The userAttributeMappingId field.
 - `value` (String) The value field.
-
-
-<a id="nestedatt--profile"></a>
-### Nested Schema for `profile`
 
 
 <a id="nestedatt--username_sources"></a>

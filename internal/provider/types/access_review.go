@@ -14,11 +14,13 @@ type AccessReview struct {
 	AutoGenerateReport             types.Bool                  `tfsdk:"auto_generate_report"`
 	AutoResolve                    types.Bool                  `tfsdk:"auto_resolve"`
 	AutoStartCampaign              types.Bool                  `tfsdk:"auto_start_campaign"`
+	AutoSubmitPendingOnClose       types.Bool                  `tfsdk:"auto_submit_pending_on_close"`
 	Bindings                       *BindingObjectSetup         `tfsdk:"bindings"`
 	CampaignHealth                 *CampaignHealthSnapshot     `tfsdk:"campaign_health"`
 	CampaignInsights               *CampaignInsights           `tfsdk:"campaign_insights"`
 	CampaignSchedule               *CampaignSchedule           `tfsdk:"campaign_schedule"`
 	ClosedAt                       types.String                `tfsdk:"closed_at"`
+	ClosingStartedAt               types.String                `tfsdk:"closing_started_at"`
 	ColumnConfig                   *AccessReviewColumnConfig   `tfsdk:"column_config"`
 	CompletionDate                 types.String                `tfsdk:"completion_date"`
 	ConnectorSourcesFrozenAt       types.String                `tfsdk:"connector_sources_frozen_at"`

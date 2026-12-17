@@ -36,6 +36,7 @@ func (r *AccessReviewTemplateDataSourceModel) RefreshFromSharedAccessReviewTempl
 		}
 		r.AutoGenerateReport = types.BoolPointerValue(resp.AutoGenerateReport)
 		r.AutoStartCampaign = types.BoolPointerValue(resp.AutoStartCampaign)
+		r.AutoSubmitPendingOnClose = types.BoolPointerValue(resp.AutoSubmitPendingOnClose)
 		if resp.CampaignSchedule == nil {
 			r.CampaignSchedule = nil
 		} else {

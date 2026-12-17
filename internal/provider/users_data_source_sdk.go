@@ -4,9 +4,11 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
 	"github.com/conductorone/terraform-provider-conductorone/internal/provider/typeconvert"
 	tfTypes "github.com/conductorone/terraform-provider-conductorone/internal/provider/types"
 	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/models/shared"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -270,10 +272,12 @@ func (r *UsersDataSourceModel) RefreshFromSharedSearchUsersResponse(ctx context.
 					} else {
 						list.User.Origin = types.StringNull()
 					}
-					if listItem.User.Profile == nil {
-						list.User.Profile = nil
-					} else {
-						list.User.Profile = &tfTypes.UserProfile{}
+					if listItem.User.Profile != nil {
+						list.User.Profile = make(map[string]jsontypes.Normalized, len(listItem.User.Profile))
+						for key1, value1 := range listItem.User.Profile {
+							result, _ := json.Marshal(value1)
+							list.User.Profile[key1] = jsontypes.NewNormalizedValue(string(result))
+						}
 					}
 					if listItem.User.RoleIds != nil {
 						if list.User.RoleIds == nil {
