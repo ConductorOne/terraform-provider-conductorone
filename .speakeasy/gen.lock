@@ -5,14 +5,14 @@ management:
   docVersion: 0.1.0-alpha
   speakeasyVersion: 1.762.0
   generationVersion: 2.882.0
-  releaseVersion: 1.10.2
-  configChecksum: 409764b3a3abe5a259d0bc9f4a5dfae1
+  releaseVersion: 1.11.0
+  configChecksum: 71aae6279640bd15367ec92f2e28afd2
   repoURL: https://github.com/ConductorOne/terraform-provider-conductorone.git
   installationURL: https://github.com/ConductorOne/terraform-provider-conductorone
 persistentEdits:
-  generation_id: a4199e63-693c-4fa0-9051-03acaea2d342
-  pristine_commit_hash: 42f3722f999903fdc6b3531f25841f2b5a59b0ac
-  pristine_tree_hash: 55307922b05c692665ca87d9114ed49cdbb26ce3
+  generation_id: b782b9dc-2cfb-435f-8d24-79557909983a
+  pristine_commit_hash: fe508fa94807ec9a11c1c8fe171c385901646d53
+  pristine_tree_hash: ea64de271d528077e3c64af1a487e0255c53897e
 features:
   terraform:
     additionalDependencies: 0.1.0
@@ -271,8 +271,8 @@ trackedFiles:
     pristine_git_object: cbbe422a1a74c6c026e9648210d723901bd6aaf2
   examples/provider/provider.tf:
     id: 954e955c0240
-    last_write_checksum: sha1:418483248377a5486931ec535249cdbf002ea5c5
-    pristine_git_object: 76fed91b416bbb0ed924c042896f687bc7ce6a7d
+    last_write_checksum: sha1:7761393b65b9124fda0f15f3a2ec8fb0d99a4afd
+    pristine_git_object: 3751460c2d01a391643e9bb1975ab70636edeff6
   examples/resources/conductorone_access_conflict/import-by-string-id.tf:
     id: 75fb8f5a6d65
     last_write_checksum: sha1:82d79ecc5a7d6ab27f4f9f9234e220e0e9f65914
@@ -3915,8 +3915,8 @@ trackedFiles:
     pristine_git_object: 950073c46b2164f496352859e7fac73ba5c099d7
   internal/sdk/conductoroneapi.go:
     id: 84087b0a6f93
-    last_write_checksum: sha1:49badc93bf42b23b33ca3daa64c28ea6084ad2fa
-    pristine_git_object: 06b149acc5a0ca281c361eb837dd8f872c1fa852
+    last_write_checksum: sha1:3ad67c936c97c2a98b6c51e14883a06cde049a74
+    pristine_git_object: ff221076557d0df4d4bbafc895a94d402f3738f7
   internal/sdk/connector.go:
     id: 41e2af88fe9e
     last_write_checksum: sha1:bc8f8808941bbcc8c589245ff8967c2ec35df524
