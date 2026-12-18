@@ -150,8 +150,8 @@ func TestIndependentIGA5240ImportedPolicyUnrelatedUpdate(t *testing.T) {
 	if !ok || manual["instructions"] != "retain" {
 		t.Fatalf("deprovisioner changed: %s", updateBody)
 	}
-	if _, ok := body["updateMask"]; ok {
-		t.Fatalf("mask unexpectedly included: %s", updateBody)
+	if body["updateMask"] != "displayName" {
+		t.Fatalf("expected a displayName-only mask: %s", updateBody)
 	}
 	var result CustomAppEntitlementResourceModel
 	if d := out.State.Get(ctx, &result); d.HasError() || result.ID.ValueString() != "ent1" {

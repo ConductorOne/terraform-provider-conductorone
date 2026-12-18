@@ -1,9 +1,9 @@
-Subject: Preserve in-place entitlement policy updates and multi-step state
+Subject: Keep entitlement policy updates in place and field scoped
 
-Keep both provisioning aliases writable, sync their refreshed values, and preserve equivalent multi-step JSON.
+Keep both provisioning aliases writable, preserve equivalent multi-step JSON, and send masks for changed fields.
 
 diff --git a/internal/provider/custom_app_entitlement_resource.go b/internal/provider/custom_app_entitlement_resource.go
-index 72ff39c9..4aff7953 100644
+index 72ff39c9..8d301a6b 100644
 --- a/internal/provider/custom_app_entitlement_resource.go
 +++ b/internal/provider/custom_app_entitlement_resource.go
 @@ -17,13 +17,10 @@ import (
@@ -769,7 +769,7 @@ index 72ff39c9..4aff7953 100644
  }
  
  func (r *CustomAppEntitlementResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-@@ -1811,11 +1751,17 @@ func (r *CustomAppEntitlementResource) Update(ctx context.Context, req resource.
+@@ -1811,16 +1751,30 @@ func (r *CustomAppEntitlementResource) Update(ctx context.Context, req resource.
  	resp.Diagnostics.Append(pruneCustomAppEntitlementPolicyOneofs(ctx, req.Config, data)...)
  	if resp.Diagnostics.HasError() {
  		return
@@ -788,7 +788,20 @@ index 72ff39c9..4aff7953 100644
  	if resp.Diagnostics.HasError() {
  		return
  	}
-@@ -1843,10 +1789,12 @@ func (r *CustomAppEntitlementResource) Update(ctx context.Context, req resource.
++	resp.Diagnostics.Append(setCustomEntitlementUpdateMask(ctx, req.State, &writeData, request.UpdateAppEntitlementRequest)...)
++	if resp.Diagnostics.HasError() {
++		return
++	}
++	if request.UpdateAppEntitlementRequest.UpdateMask == nil {
++		resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
++		return
++	}
+ 	res, err := r.client.AppEntitlements.Update(ctx, *request)
+ 	if err != nil {
+ 		resp.Diagnostics.AddError("failure to invoke API", err.Error())
+ 		if res != nil && res.RawResponse != nil {
+ 			resp.Diagnostics.AddError("unexpected http request/response", debugResponse(res.RawResponse))
+@@ -1843,10 +1797,12 @@ func (r *CustomAppEntitlementResource) Update(ctx context.Context, req resource.
  
  	if resp.Diagnostics.HasError() {
  		return
