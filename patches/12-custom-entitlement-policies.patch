@@ -1,27 +1,14 @@
-Subject: [PATCH] Keep the legacy provision policy alias and make provision_policy writable
+Subject: Preserve in-place entitlement policy updates and multi-step state
 
-The custom entitlement exposed two Terraform attributes for one API field: the
-create-only provision_policy projection and the entity's computed
-provisioner_policy. The update serializer built the request from the server-read
-mirror, so a configured policy never reached the API, and every node of the
-create-only subtree carried a replacement modifier, so a newly configured policy
-planned a destroy/recreate.
-
-This keeps the public surface intact. The entity's computed provisioner_policy
-stays exactly where it was - same path, same nested types and flags - and is
-marked deprecated as a read-only mirror of the same server policy.
-provision_policy becomes the sole configured write source: its replacement
-modifiers are removed, the replacement wording is dropped from its descriptions,
-and the update request is built from the configured value, serialized under the
-entity's wire name provisionerPolicy. Create is unchanged.
-
-Co-authored-by: c1-squire-dev[bot] <c1-squire-dev[bot]@users.noreply.github.com>
+Keep both provisioning aliases writable, sync their refreshed values, and preserve equivalent multi-step JSON.
 
 diff --git a/internal/provider/custom_app_entitlement_resource.go b/internal/provider/custom_app_entitlement_resource.go
-index 0c60bde4..c5f49bba 100644
+index 72ff39c9..4aff7953 100644
 --- a/internal/provider/custom_app_entitlement_resource.go
 +++ b/internal/provider/custom_app_entitlement_resource.go
-@@ -19,9 +19,6 @@ import (
+@@ -17,13 +17,10 @@ import (
+ 	"github.com/hashicorp/terraform-plugin-framework-validators/objectvalidator"
+ 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
  	"github.com/hashicorp/terraform-plugin-framework/path"
  	"github.com/hashicorp/terraform-plugin-framework/resource"
  	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -31,7 +18,11 @@ index 0c60bde4..c5f49bba 100644
  	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
  	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
  	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
-@@ -668,66 +665,52 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 	"github.com/hashicorp/terraform-plugin-framework/types"
+ 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
+@@ -664,189 +661,165 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 				Description: `Whether to override the app-level access request defaults for this entitlement.`,
+ 			},
  			"provision_policy": schema.SingleNestedAttribute{
  				Computed: true,
  				Optional: true,
@@ -103,7 +94,8 @@ index 0c60bde4..c5f49bba 100644
  									speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  								},
  								Attributes: map[string]schema.Attribute{
-@@ -736,34 +719,30 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 									"config": schema.StringAttribute{
+ 										CustomType: jsontypes.NormalizedType{},
  										Computed:   true,
  										Optional:   true,
  										PlanModifiers: []planmodifier.String{
@@ -141,7 +133,7 @@ index 0c60bde4..c5f49bba 100644
  											speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  										},
  										Attributes: map[string]schema.Attribute{
-@@ -771,23 +750,21 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 											"vault_ids": schema.ListAttribute{
  												Computed: true,
  												Optional: true,
  												PlanModifiers: []planmodifier.List{
@@ -168,7 +160,7 @@ index 0c60bde4..c5f49bba 100644
  									},
  								},
  								MarkdownDescription: `The AccountProvision message.` + "\n" +
-@@ -795,13 +772,12 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 									`` + "\n" +
  									`This message contains a oneof named storage_type. Only a single field of the following list may be set at a time:` + "\n" +
  									`  - saveToVault` + "\n" +
  									`  - doNotSave` + "\n" +
@@ -183,7 +175,7 @@ index 0c60bde4..c5f49bba 100644
  									speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  								},
  								Attributes: map[string]schema.Attribute{
-@@ -809,21 +785,19 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 									"connector_id": schema.StringAttribute{
  										Computed: true,
  										Optional: true,
  										PlanModifiers: []planmodifier.String{
@@ -207,7 +199,7 @@ index 0c60bde4..c5f49bba 100644
  									speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  								},
  								Attributes: map[string]schema.Attribute{
-@@ -831,13 +805,12 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 									"connector_id": schema.StringAttribute{
  										Computed: true,
  										Optional: true,
  										PlanModifiers: []planmodifier.String{
@@ -223,7 +215,8 @@ index 0c60bde4..c5f49bba 100644
  							},
  						},
  						MarkdownDescription: `Indicates that a connector should perform the provisioning. This object has no fields.` + "\n" +
-@@ -846,7 +819,7 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 							`` + "\n" +
+ 							`This message contains a oneof named provision_type. Only a single field of the following list may be set at a time:` + "\n" +
  							`  - defaultBehavior` + "\n" +
  							`  - account` + "\n" +
  							`  - deleteAccount` + "\n" +
@@ -232,7 +225,11 @@ index 0c60bde4..c5f49bba 100644
  						Validators: []validator.Object{
  							objectvalidator.ConflictsWith(path.Expressions{
  								path.MatchRelative().AtParent().AtName("delegated"),
-@@ -859,30 +832,25 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 								path.MatchRelative().AtParent().AtName("external_ticket"),
+ 								path.MatchRelative().AtParent().AtName("manual"),
+@@ -855,34 +828,29 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 							}...),
+ 						},
  					},
  					"delegated": schema.SingleNestedAttribute{
  						Optional: true,
@@ -266,7 +263,11 @@ index 0c60bde4..c5f49bba 100644
  						Validators: []validator.Object{
  							objectvalidator.ConflictsWith(path.Expressions{
  								path.MatchRelative().AtParent().AtName("connector"),
-@@ -897,7 +865,6 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 								path.MatchRelative().AtParent().AtName("external_ticket"),
+ 								path.MatchRelative().AtParent().AtName("manual"),
+@@ -893,70 +861,61 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 					},
+ 					"device_placement": schema.SingleNestedAttribute{
  						Computed: true,
  						Optional: true,
  						PlanModifiers: []planmodifier.Object{
@@ -274,7 +275,7 @@ index 0c60bde4..c5f49bba 100644
  							speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  						},
  						Attributes: map[string]schema.Attribute{
-@@ -905,58 +872,50 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 							"vault_boundary_id": schema.StringAttribute{
  								Computed: true,
  								Optional: true,
  								PlanModifiers: []planmodifier.String{
@@ -340,7 +341,11 @@ index 0c60bde4..c5f49bba 100644
  						Validators: []validator.Object{
  							objectvalidator.ConflictsWith(path.Expressions{
  								path.MatchRelative().AtParent().AtName("connector"),
-@@ -969,15 +928,11 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 								path.MatchRelative().AtParent().AtName("delegated"),
+ 								path.MatchRelative().AtParent().AtName("manual"),
+@@ -965,229 +924,204 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 							}...),
+ 						},
  					},
  					"manual": schema.SingleNestedAttribute{
  						Optional: true,
@@ -356,7 +361,7 @@ index 0c60bde4..c5f49bba 100644
  									speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  								},
  								Attributes: map[string]schema.Attribute{
-@@ -985,7 +940,6 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 									"app_owners": schema.SingleNestedAttribute{
  										Computed: true,
  										Optional: true,
  										PlanModifiers: []planmodifier.Object{
@@ -364,7 +369,7 @@ index 0c60bde4..c5f49bba 100644
  											speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  										},
  										Attributes: map[string]schema.Attribute{
-@@ -993,29 +947,26 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 											"allow_reassignment": schema.BoolAttribute{
  												Computed: true,
  												Optional: true,
  												PlanModifiers: []planmodifier.Bool{
@@ -397,7 +402,7 @@ index 0c60bde4..c5f49bba 100644
  											speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  										},
  										Attributes: map[string]schema.Attribute{
-@@ -1023,29 +974,26 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 											"allow_reassignment": schema.BoolAttribute{
  												Computed: true,
  												Optional: true,
  												PlanModifiers: []planmodifier.Bool{
@@ -430,7 +435,7 @@ index 0c60bde4..c5f49bba 100644
  											speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  										},
  										Attributes: map[string]schema.Attribute{
-@@ -1053,39 +1001,35 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 											"allow_reassignment": schema.BoolAttribute{
  												Computed: true,
  												Optional: true,
  												PlanModifiers: []planmodifier.Bool{
@@ -474,7 +479,7 @@ index 0c60bde4..c5f49bba 100644
  											speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  										},
  										Attributes: map[string]schema.Attribute{
-@@ -1093,47 +1037,42 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 											"allow_reassignment": schema.BoolAttribute{
  												Computed: true,
  												Optional: true,
  												PlanModifiers: []planmodifier.Bool{
@@ -527,7 +532,7 @@ index 0c60bde4..c5f49bba 100644
  											speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  										},
  										Attributes: map[string]schema.Attribute{
-@@ -1141,29 +1080,26 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 											"allow_reassignment": schema.BoolAttribute{
  												Computed: true,
  												Optional: true,
  												PlanModifiers: []planmodifier.Bool{
@@ -560,7 +565,7 @@ index 0c60bde4..c5f49bba 100644
  											speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
  										},
  										Attributes: map[string]schema.Attribute{
-@@ -1171,23 +1107,21 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 											"allow_reassignment": schema.BoolAttribute{
  												Computed: true,
  												Optional: true,
  												PlanModifiers: []planmodifier.Bool{
@@ -587,7 +592,11 @@ index 0c60bde4..c5f49bba 100644
  									},
  								},
  								MarkdownDescription: `ProvisionerAssignment defines how a provisioner is dynamically assigned.` + "\n" +
-@@ -1199,31 +1133,29 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 									`` + "\n" +
+ 									`This message contains a oneof named typ. Only a single field of the following list may be set at a time:` + "\n" +
+@@ -1195,35 +1129,33 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 									`  - appOwners` + "\n" +
+ 									`  - group` + "\n" +
  									`  - manager` + "\n" +
  									`  - expression` + "\n" +
  									`  - entitlementOwners` + "\n" +
@@ -623,7 +632,11 @@ index 0c60bde4..c5f49bba 100644
  						Validators: []validator.Object{
  							objectvalidator.ConflictsWith(path.Expressions{
  								path.MatchRelative().AtParent().AtName("connector"),
-@@ -1235,12 +1167,9 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 								path.MatchRelative().AtParent().AtName("delegated"),
+ 								path.MatchRelative().AtParent().AtName("external_ticket"),
+@@ -1231,16 +1163,13 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 								path.MatchRelative().AtParent().AtName("webhook"),
+ 							}...),
  						},
  					},
  					"multi_step": schema.StringAttribute{
@@ -639,7 +652,11 @@ index 0c60bde4..c5f49bba 100644
  						Validators: []validator.String{
  							stringvalidator.ConflictsWith(path.Expressions{
  								path.MatchRelative().AtParent().AtName("connector"),
-@@ -1255,28 +1184,23 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 								path.MatchRelative().AtParent().AtName("delegated"),
+ 								path.MatchRelative().AtParent().AtName("external_ticket"),
+@@ -1251,32 +1180,27 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 					},
+ 					"unconfigured": schema.SingleNestedAttribute{
  						Computed: true,
  						Optional: true,
  						PlanModifiers: []planmodifier.Object{
@@ -671,7 +688,11 @@ index 0c60bde4..c5f49bba 100644
  						Validators: []validator.Object{
  							objectvalidator.ConflictsWith(path.Expressions{
  								path.MatchRelative().AtParent().AtName("connector"),
-@@ -1300,10 +1224,11 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 								path.MatchRelative().AtParent().AtName("delegated"),
+ 								path.MatchRelative().AtParent().AtName("external_ticket"),
+@@ -1296,14 +1220,15 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 					`  - multiStep` + "\n" +
+ 					`  - externalTicket` + "\n" +
  					`  - unconfigured` + "\n" +
  					`  - action` + "\n" +
  					`  - devicePlacement` + "\n" +
@@ -685,11 +706,108 @@ index 0c60bde4..c5f49bba 100644
  				Attributes: map[string]schema.Attribute{
  					"action": schema.SingleNestedAttribute{
  						Computed: true,
+ 						Attributes: map[string]schema.Attribute{
+ 							"action_name": schema.StringAttribute{
+@@ -1647,10 +1572,11 @@ func (r *CustomAppEntitlementResource) Schema(ctx context.Context, req resource.
+ 			"updated_at": schema.StringAttribute{
+ 				Computed: true,
+ 			},
+ 		},
+ 	}
++	resp.Diagnostics.Append(configureCustomEntitlementPolicyAliases(&resp.Schema)...)
+ }
+ 
+ func (r *CustomAppEntitlementResource) Configure(ctx context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+ 	// Prevent panic if the provider has not been configured.
+ 	if req.ProviderData == nil {
+@@ -1687,11 +1613,17 @@ func (r *CustomAppEntitlementResource) Create(ctx context.Context, req resource.
+ 
+ 	if resp.Diagnostics.HasError() {
+ 		return
+ 	}
+ 
+-	request, requestDiags := data.ToOperationsC1APIAppV1AppEntitlementsCreateRequest(ctx)
++	writeData := *data
++	resp.Diagnostics.Append(selectCustomEntitlementPolicyForWrite(ctx, req.Config, &writeData)...)
++	if resp.Diagnostics.HasError() {
++		return
++	}
++
++	request, requestDiags := writeData.ToOperationsC1APIAppV1AppEntitlementsCreateRequest(ctx)
+ 	resp.Diagnostics.Append(requestDiags...)
+ 
+ 	if resp.Diagnostics.HasError() {
+ 		return
+ 	}
+@@ -1777,21 +1709,29 @@ func (r *CustomAppEntitlementResource) Read(ctx context.Context, req resource.Re
+ 	}
+ 	if !(res.GetAppEntitlementResponse != nil) {
+ 		resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res.RawResponse))
+ 		return
+ 	}
++	priorDeprovisionerPolicy := data.DeprovisionerPolicy
++	priorProvisionerPolicy := data.ProvisionerPolicy
+ 	resp.Diagnostics.Append(data.RefreshFromSharedGetAppEntitlementResponse(ctx, res.GetAppEntitlementResponse)...)
+ 
+ 	if resp.Diagnostics.HasError() {
+ 		return
+ 	}
+ 
++	syncCustomEntitlementPolicyAliases(data, priorProvisionerPolicy)
++
+ 	if !data.DeletedAt.IsNull() {
+ 		resp.State.RemoveResource(ctx)
+ 		return
+ 	}
+ 
++	if priorDeprovisionerPolicy != nil && data.DeprovisionerPolicy != nil {
++		data.DeprovisionerPolicy.MultiStep = preserveManualAssigneeStyle(priorDeprovisionerPolicy.MultiStep, data.DeprovisionerPolicy.MultiStep)
++	}
++
+ 	// Save updated data into Terraform state
+ 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+ }
+ 
+ func (r *CustomAppEntitlementResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+@@ -1811,11 +1751,17 @@ func (r *CustomAppEntitlementResource) Update(ctx context.Context, req resource.
+ 	resp.Diagnostics.Append(pruneCustomAppEntitlementPolicyOneofs(ctx, req.Config, data)...)
+ 	if resp.Diagnostics.HasError() {
+ 		return
+ 	}
+ 
+-	request, requestDiags := data.ToOperationsC1APIAppV1AppEntitlementsUpdateRequest(ctx)
++	writeData := *data
++	resp.Diagnostics.Append(selectCustomEntitlementPolicyForWrite(ctx, req.Config, &writeData)...)
++	if resp.Diagnostics.HasError() {
++		return
++	}
++
++	request, requestDiags := writeData.ToOperationsC1APIAppV1AppEntitlementsUpdateRequest(ctx)
+ 	resp.Diagnostics.Append(requestDiags...)
+ 
+ 	if resp.Diagnostics.HasError() {
+ 		return
+ 	}
+@@ -1843,10 +1789,12 @@ func (r *CustomAppEntitlementResource) Update(ctx context.Context, req resource.
+ 
+ 	if resp.Diagnostics.HasError() {
+ 		return
+ 	}
+ 
++	syncCustomEntitlementPolicyAliases(data, nil)
++
+ 	resp.Diagnostics.Append(refreshPlan(ctx, plan, &data)...)
+ 
+ 	if resp.Diagnostics.HasError() {
+ 		return
+ 	}
 diff --git a/internal/provider/custom_app_entitlement_resource_sdk.go b/internal/provider/custom_app_entitlement_resource_sdk.go
 index f20a2940..ce6e7ee3 100644
 --- a/internal/provider/custom_app_entitlement_resource_sdk.go
 +++ b/internal/provider/custom_app_entitlement_resource_sdk.go
-@@ -788,30 +788,30 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+@@ -786,34 +786,34 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 		*overrideAccessRequestsDefaults = r.OverrideAccessRequestsDefaults.ValueBool()
+ 	} else {
  		overrideAccessRequestsDefaults = nil
  	}
  	var provisionerPolicy *shared.ProvisionPolicy
@@ -730,7 +848,11 @@ index f20a2940..ce6e7ee3 100644
  			} else {
  				displayName1 = nil
  			}
-@@ -823,30 +823,30 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 			action = &shared.ActionProvision{
+ 				ActionName:  actionName,
+@@ -821,43 +821,43 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 				ConnectorID: connectorID,
+ 				DisplayName: displayName1,
  			}
  		}
  		var connector *shared.ConnectorProvision
@@ -773,7 +895,7 @@ index f20a2940..ce6e7ee3 100644
  						}
  					}
  					saveToVault = &shared.SaveToVault{
-@@ -854,8 +854,8 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 						VaultIds: vaultIds,
  					}
  				}
  				schemaID := new(string)
@@ -784,7 +906,11 @@ index f20a2940..ce6e7ee3 100644
  				} else {
  					schemaID = nil
  				}
-@@ -868,10 +868,10 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 				account = &shared.AccountProvision{
+ 					Config:      config,
+@@ -866,26 +866,26 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 					SaveToVault: saveToVault,
+ 					SchemaID:    schemaID,
  				}
  			}
  			var defaultBehavior *shared.DefaultBehavior
@@ -798,7 +924,8 @@ index f20a2940..ce6e7ee3 100644
  				} else {
  					connectorId2 = nil
  				}
-@@ -880,10 +880,10 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 				defaultBehavior = &shared.DefaultBehavior{
+ 					ConnectorID: connectorId2,
  				}
  			}
  			var deleteAccount *shared.DeleteAccount
@@ -812,7 +939,11 @@ index f20a2940..ce6e7ee3 100644
  				} else {
  					connectorId3 = nil
  				}
-@@ -898,16 +898,16 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 				deleteAccount = &shared.DeleteAccount{
+ 					ConnectorID: connectorId3,
+@@ -896,63 +896,63 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 				DefaultBehavior: defaultBehavior,
+ 				DeleteAccount:   deleteAccount,
  			}
  		}
  		var delegated *shared.DelegatedProvision
@@ -834,7 +965,9 @@ index f20a2940..ce6e7ee3 100644
  			} else {
  				entitlementID = nil
  			}
-@@ -917,10 +917,10 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 			delegated = &shared.DelegatedProvision{
+ 				AppID:         appId2,
+ 				EntitlementID: entitlementID,
  			}
  		}
  		var devicePlacement *shared.DevicePlacementProvision
@@ -848,7 +981,8 @@ index f20a2940..ce6e7ee3 100644
  			} else {
  				vaultBoundaryID = nil
  			}
-@@ -929,28 +929,28 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 			devicePlacement = &shared.DevicePlacementProvision{
+ 				VaultBoundaryID: vaultBoundaryID,
  			}
  		}
  		var externalTicket *shared.ExternalTicketProvision
@@ -886,7 +1020,11 @@ index f20a2940..ce6e7ee3 100644
  			} else {
  				instructions = nil
  			}
-@@ -962,22 +962,22 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 			externalTicket = &shared.ExternalTicketProvision{
+ 				AppID:                             appId3,
+@@ -960,148 +960,148 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 				ExternalTicketProvisionerConfigID: externalTicketProvisionerConfigID,
+ 				Instructions:                      instructions,
  			}
  		}
  		var manual *shared.ManualProvision
@@ -918,7 +1056,8 @@ index f20a2940..ce6e7ee3 100644
  						}
  					}
  					appOwners = &shared.AppOwnerProvisioner{
-@@ -986,18 +986,18 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 						AllowReassignment: allowReassignment,
+ 						FallbackUserIds:   fallbackUserIds,
  					}
  				}
  				var entitlementOwners *shared.EntitlementOwnerProvisioner
@@ -944,7 +1083,8 @@ index f20a2940..ce6e7ee3 100644
  						}
  					}
  					entitlementOwners = &shared.EntitlementOwnerProvisioner{
-@@ -1006,25 +1006,25 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 						AllowReassignment: allowReassignment1,
+ 						FallbackUserIds:   fallbackUserIds1,
  					}
  				}
  				var expression *shared.ExpressionProvisioner
@@ -981,7 +1121,9 @@ index f20a2940..ce6e7ee3 100644
  						}
  					}
  					expression = &shared.ExpressionProvisioner{
-@@ -1034,30 +1034,30 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 						AllowReassignment: allowReassignment2,
+ 						Expressions:       expressions,
+ 						FallbackUserIds:   fallbackUserIds2,
  					}
  				}
  				var group *shared.GroupProvisioner
@@ -1023,7 +1165,10 @@ index f20a2940..ce6e7ee3 100644
  						}
  					}
  					group = &shared.GroupProvisioner{
-@@ -1068,18 +1068,18 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 						AllowReassignment: allowReassignment3,
+ 						AppGroupID:        appGroupID,
+ 						AppID:             appId4,
+ 						FallbackUserIds:   fallbackUserIds3,
  					}
  				}
  				var manager *shared.ManagerProvisioner
@@ -1049,7 +1194,8 @@ index f20a2940..ce6e7ee3 100644
  						}
  					}
  					manager = &shared.ManagerProvisioner{
-@@ -1088,18 +1088,18 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 						AllowReassignment: allowReassignment4,
+ 						FallbackUserIds:   fallbackUserIds4,
  					}
  				}
  				var users *shared.UserProvisioner
@@ -1075,7 +1221,11 @@ index f20a2940..ce6e7ee3 100644
  						}
  					}
  					users = &shared.UserProvisioner{
-@@ -1117,16 +1117,16 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 						AllowReassignment: allowReassignment5,
+ 						UserIds:           userIds,
+@@ -1115,41 +1115,41 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 					Manager:           manager,
+ 					Users:             users,
  				}
  			}
  			instructions1 := new(string)
@@ -1098,7 +1248,9 @@ index f20a2940..ce6e7ee3 100644
  				}
  			}
  			manual = &shared.ManualProvision{
-@@ -1136,18 +1136,18 @@ func (r *CustomAppEntitlementResourceModel) ToSharedAppEntitlementInput(ctx cont
+ 				Assignee:     assignee,
+ 				Instructions: instructions1,
+ 				UserIds:      userIds1,
  			}
  		}
  		var multiStep interface{}
@@ -1123,3 +1275,5 @@ index f20a2940..ce6e7ee3 100644
  			} else {
  				webhookID = nil
  			}
+ 			webhook = &shared.WebhookProvision{
+ 				WebhookID: webhookID,
