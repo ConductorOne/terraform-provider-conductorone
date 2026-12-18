@@ -52,7 +52,7 @@ provider "conductorone" {
 
 #### Update custom entitlement provisioning policies in place
 
-Changing a provisioning policy on `conductorone_custom_app_entitlement` now updates the existing entitlement and keeps its ID. Configure either `provision_policy` or `provisioner_policy` for the same API policy. Existing references to `provisioner_policy` receive the updated value on the same apply. Use `unconfigured = {}` inside the configured policy block to reset the policy. [Provisioning policy fix](https://github.com/ConductorOne/terraform-provider-conductorone/pull/264)
+Changing a provisioning policy on `conductorone_custom_app_entitlement` now updates the existing entitlement and keeps its ID. Configure either `provision_policy` or `provisioner_policy` for the same API policy. Existing references to `provisioner_policy` receive the updated value on the same apply. Use `unconfigured = {}` inside the configured policy block to reset the policy. Updates send a field mask for the fields being changed, so edits to grant policy, revoke policy, or duration leave the name and description intact. [Provisioning policy fix](https://github.com/ConductorOne/terraform-provider-conductorone/pull/264)
 
 #### Avoid repeated plans for multi-step policies
 
