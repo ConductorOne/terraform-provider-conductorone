@@ -11,6 +11,9 @@ import (
 type ServicePrincipalCredential struct {
 	// CIDR restrictions for this credential.
 	AllowSourceCidrs []string `json:"allowSourceCidrs,omitempty"`
+	// Optional plain-text error message shown when a request using this credential is blocked by allow_source_cidrs.
+	//  Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+	AllowSourceCidrsErrorMessage *string `json:"allowSourceCidrsErrorMessage,omitempty"`
 	// The full client ID in format: ${cutename}@${tenant}.${installation}/spc
 	ClientID  *string    `json:"clientId,omitempty"`
 	CreatedAt *time.Time `json:"createdAt,omitempty"`
@@ -44,6 +47,13 @@ func (s *ServicePrincipalCredential) GetAllowSourceCidrs() []string {
 		return nil
 	}
 	return s.AllowSourceCidrs
+}
+
+func (s *ServicePrincipalCredential) GetAllowSourceCidrsErrorMessage() *string {
+	if s == nil {
+		return nil
+	}
+	return s.AllowSourceCidrsErrorMessage
 }
 
 func (s *ServicePrincipalCredential) GetClientID() *string {

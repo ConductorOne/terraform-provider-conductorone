@@ -4681,6 +4681,11 @@ func (r *TaskOffboardingResourceModel) RefreshFromSharedTaskServiceCreateOffboar
 				} else {
 					r.TaskView.Task.RevocationTargets = nil
 				}
+				if resp.TaskView.Task.Source != nil {
+					r.TaskView.Task.Source = types.StringValue(string(*resp.TaskView.Task.Source))
+				} else {
+					r.TaskView.Task.Source = types.StringNull()
+				}
 				if resp.TaskView.Task.State != nil {
 					r.TaskView.Task.State = types.StringValue(string(*resp.TaskView.Task.State))
 				} else {
