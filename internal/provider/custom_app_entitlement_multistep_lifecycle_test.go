@@ -172,6 +172,22 @@ resource %q "test" {
 }
 `
 	address := resourceName + ".test"
+	const initialInstructions = "Revoke remaining credentials"
+	const updatedInstructions = "Revoke and rotate remaining credentials"
+	initialConfig := fmt.Sprintf(config, resourceName, identity, attribute, initialInstructions)
+	updatedConfig := fmt.Sprintf(config, resourceName, identity, attribute, updatedInstructions)
+	var initialCheck, updatedCheck tfresource.TestCheckFunc
+	if resourceName == "conductorone_custom_app_entitlement" && attribute == "provision_policy" {
+		mirrorOutput := fmt.Sprintf(`
+output "mirrored_step" {
+  value = jsondecode(%s.provisioner_policy.multi_step).provisionSteps[1].manual.instructions
+}
+`, address)
+		initialConfig += mirrorOutput
+		updatedConfig += mirrorOutput
+		initialCheck = tfresource.TestCheckOutput("mirrored_step", initialInstructions)
+		updatedCheck = tfresource.TestCheckOutput("mirrored_step", updatedInstructions)
+	}
 	updateChecks := noDriftAfterApply(t)
 	updateChecks.PreApply = []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)}
 	tfresource.Test(t, tfresource.TestCase{
@@ -180,11 +196,13 @@ resource %q "test" {
 		},
 		Steps: []tfresource.TestStep{
 			{
-				Config:           fmt.Sprintf(config, resourceName, identity, attribute, "Revoke remaining credentials"),
+				Config:           initialConfig,
+				Check:            initialCheck,
 				ConfigPlanChecks: noDriftAfterApply(t),
 			},
 			{
-				Config:           fmt.Sprintf(config, resourceName, identity, attribute, "Revoke and rotate remaining credentials"),
+				Config:           updatedConfig,
+				Check:            updatedCheck,
 				ConfigPlanChecks: updateChecks,
 			},
 		},

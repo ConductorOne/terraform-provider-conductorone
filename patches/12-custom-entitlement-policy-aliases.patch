@@ -61,3 +61,15 @@ Co-authored-by: c1-squire-dev[bot] <c1-squire-dev[bot]@users.noreply.github.com>
  	resp.Diagnostics.Append(requestDiags...)
  
  	if resp.Diagnostics.HasError() {
+@@ -1782,9 +1798,11 @@
+ 	resp.Diagnostics.Append(data.RefreshFromSharedUpdateAppEntitlementResponse(ctx, res.UpdateAppEntitlementResponse)...)
+ 
+ 	if resp.Diagnostics.HasError() {
+ 		return
+ 	}
+ 
++	syncCustomEntitlementPolicyAliases(data, nil)
++
+ 	resp.Diagnostics.Append(refreshPlan(ctx, plan, &data)...)
+ 
+ 	if resp.Diagnostics.HasError() {

@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"errors"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -9,23 +10,58 @@ import (
 
 var _ resource.ResourceWithModifyPlan = (*CustomAppEntitlementResource)(nil)
 
-// ModifyPlan removes spurious updates when the framework marks computed
-// policy fields unknown even though the configured values are unchanged.
-// Only restore unknowns when every configured value is known and the entire
-// resulting plan matches prior state; real changes and deferred config retain
-// their original plan.
+// ModifyPlan preserves unchanged plans and lets the API populate an
+// unconfigured alias when the configured provisioning policy changes.
 func (r *CustomAppEntitlementResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
 		return
 	}
-	_, diags := selectedCustomPolicyAlias(ctx, req.Config)
+	selected, diags := selectedCustomPolicyAlias(ctx, req.Config)
 	if diags.HasError() {
 		return
 	}
 	restored, ok := unchangedPolicyAliasPlan(req.Config.Raw, resp.Plan.Raw, req.State.Raw)
 	if ok {
 		resp.Plan.Raw = restored
+		return
 	}
+	if selected == "" {
+		return
+	}
+	planned, err := deferUnconfiguredPolicyAlias(req.Config.Raw, resp.Plan.Raw, req.State.Raw, selected)
+	if err != nil {
+		resp.Diagnostics.AddError("Could not plan provisioning policy aliases", err.Error())
+		return
+	}
+	resp.Plan.Raw = planned
+}
+
+// The API owns one provisioning policy. When that policy changes, the alias
+// absent from configuration must remain unknown so apply can publish its new
+// value from the response.
+func deferUnconfiguredPolicyAlias(config, plan, state tftypes.Value, selected string) (tftypes.Value, error) {
+	var configured, planned, prior map[string]tftypes.Value
+	if err := errors.Join(config.As(&configured), plan.As(&planned), state.As(&prior)); err != nil {
+		return plan, err
+	}
+
+	other := "provisioner_policy"
+	if selected == other {
+		other = "provision_policy"
+		// Keep the original alias unset when only the mirror exists in state.
+		if prior[other].IsNull() {
+			return plan, nil
+		}
+	}
+	previous := prior[selected]
+	if previous.IsNull() {
+		previous = prior[other]
+	}
+	if _, unchanged := unchangedPolicyAliasPlan(configured[selected], planned[selected], previous); unchanged {
+		return plan, nil
+	}
+	planned[other] = tftypes.NewValue(planned[other].Type(), tftypes.UnknownValue)
+	return tftypes.NewValue(plan.Type(), planned), nil
 }
 
 func unchangedPolicyAliasPlan(config, plan, state tftypes.Value) (tftypes.Value, bool) {
