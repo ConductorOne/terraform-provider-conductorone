@@ -1,0 +1,37 @@
+Subject: Preserve equivalent multi-step provisioning policies on refresh
+
+Keep Terraform policy state stable when C1 adds null manual assignees to otherwise equivalent JSON.
+
+diff --git a/internal/provider/policy_resource.go b/internal/provider/policy_resource.go
+index b66a762c..c937a19f 100644
+--- a/internal/provider/policy_resource.go
++++ b/internal/provider/policy_resource.go
+@@ -1672,25 +1672,28 @@ func (r *PolicyResource) Read(ctx context.Context, req resource.ReadRequest, res
+ 		resp.Diagnostics.AddError(fmt.Sprintf("unexpected response from API. Got an unexpected response code %v", res.StatusCode), debugResponse(res.RawResponse))
+ 		return
+ 	}
+ 	if !(res.GetPolicyResponse != nil) {
+ 		resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res.RawResponse))
+ 		return
+ 	}
++	priorPolicySteps := data.PolicySteps
+ 	resp.Diagnostics.Append(data.RefreshFromSharedGetPolicyResponse(ctx, res.GetPolicyResponse)...)
+ 
+ 	if resp.Diagnostics.HasError() {
+ 		return
+ 	}
+ 
+ 	if !data.DeletedAt.IsNull() {
+ 		resp.State.RemoveResource(ctx)
+ 		return
+ 	}
+ 
++	preservePolicyMultiStepState(priorPolicySteps, data.PolicySteps)
++
+ 	// Save updated data into Terraform state
+ 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+ }
+ 
+ func (r *PolicyResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+ 	var data *PolicyResourceModel
+ 	var plan types.Object
