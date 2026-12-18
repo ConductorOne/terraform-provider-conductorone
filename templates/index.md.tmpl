@@ -31,7 +31,7 @@ Changing a provisioning policy on `conductorone_custom_app_entitlement` now upda
 
 #### Avoid repeated plans for multi-step policies
 
-Terraform now treats an omitted manual assignee and `assignee: null` as equivalent in multi-step policy JSON. This applies to provisioning and deprovisioning on `conductorone_custom_app_entitlement` and `conductorone_app_entitlement`, and to multi-step provisioning in `conductorone_policy`. Changes to instructions, assignees, or step order still appear in the plan. [Entitlement fix](https://github.com/ConductorOne/terraform-provider-conductorone/pull/264) · [Policy refresh fix](https://github.com/ConductorOne/terraform-provider-conductorone/pull/294)
+Terraform now treats an omitted manual assignee and `assignee: null` as equivalent in multi-step policy JSON. This applies to provisioning and deprovisioning on `conductorone_custom_app_entitlement` and `conductorone_app_entitlement`, and to multi-step provisioning in `conductorone_policy`. Changes to instructions, assignees, or step order still appear in the plan. If an earlier refresh saved an explicit null that your configuration omits, one corrective apply may be needed. [Entitlement fix](https://github.com/ConductorOne/terraform-provider-conductorone/pull/264) · [Policy refresh fix](https://github.com/ConductorOne/terraform-provider-conductorone/pull/294)
 
 For earlier versions, see the [provider release history](https://github.com/ConductorOne/terraform-provider-conductorone/releases) and the breaking changes below.
 
