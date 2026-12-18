@@ -35,6 +35,8 @@ const (
 	UsableEdgeInferenceRouteNativeFormatEdgeInferenceNativeFormatOpenaiResponses   UsableEdgeInferenceRouteNativeFormat = "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES"
 	UsableEdgeInferenceRouteNativeFormatEdgeInferenceNativeFormatOpenaiChat        UsableEdgeInferenceRouteNativeFormat = "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT"
 	UsableEdgeInferenceRouteNativeFormatEdgeInferenceNativeFormatAnthropicMessages UsableEdgeInferenceRouteNativeFormat = "EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES"
+	UsableEdgeInferenceRouteNativeFormatEdgeInferenceNativeFormatOpenaiDecisions   UsableEdgeInferenceRouteNativeFormat = "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS"
+	UsableEdgeInferenceRouteNativeFormatEdgeInferenceNativeFormatTypesafeSystemone UsableEdgeInferenceRouteNativeFormat = "EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE"
 )
 
 func (e UsableEdgeInferenceRouteNativeFormat) ToPointer() *UsableEdgeInferenceRouteNativeFormat {
@@ -45,7 +47,7 @@ func (e UsableEdgeInferenceRouteNativeFormat) ToPointer() *UsableEdgeInferenceRo
 func (e *UsableEdgeInferenceRouteNativeFormat) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "EDGE_INFERENCE_NATIVE_FORMAT_UNSPECIFIED", "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES", "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT", "EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES":
+		case "EDGE_INFERENCE_NATIVE_FORMAT_UNSPECIFIED", "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES", "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT", "EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES", "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS", "EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE":
 			return true
 		}
 	}

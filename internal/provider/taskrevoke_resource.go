@@ -7733,6 +7733,10 @@ func (r *TaskRevokeResource) Schema(ctx context.Context, req resource.SchemaRequ
 								MarkdownDescription: `Ancestor entitlements that will also be revoked when this revoke task is approved.` + "\n" +
 									` Populated at ticket creation time for inherited grant revocations.`,
 							},
+							"source": schema.StringAttribute{
+								Computed:    true,
+								Description: `The channel through which this task was created.`,
+							},
 							"state": schema.StringAttribute{
 								Computed:    true,
 								Description: `The current state of the task as defined by the ` + "`" + `state_enum` + "`" + ``,

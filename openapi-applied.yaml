@@ -13514,6 +13514,71 @@ components:
       title: App User Service List Response
       type: object
       x-speakeasy-name-override: AppUserServiceListResponse
+    c1.api.app.v1.AppUserServiceLookupRequestInput:
+      description: The request to look up accounts in one application by a lookup key.
+      properties:
+        appUserStatuses:
+          description: A list of account statuses to restrict the results to. When empty, accounts with any status are returned.
+          items:
+            enum:
+              - STATUS_UNSPECIFIED
+              - STATUS_ENABLED
+              - STATUS_DISABLED
+              - STATUS_DELETED
+            type: string
+            x-speakeasy-unknown-values: allow
+          type:
+            - array
+            - "null"
+        expandMask:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.app.v1.AppUserExpandMask'
+            - type: "null"
+        key:
+          description: The name of a lookup key configured for the application.
+          type: string
+        pageSize:
+          description: The pageSize where 0 <= pageSize <= 100. Values < 10 will be set to 10. A value of 0 returns the default page size (currently 25)
+          format: int32
+          type: integer
+        pageToken:
+          description: The pageToken field.
+          type: string
+        value:
+          description: The value to match. Surrounding whitespace and case are ignored.
+          type: string
+      title: App User Service Lookup Request
+      type: object
+      x-speakeasy-name-override: AppUserServiceLookupRequest
+    c1.api.app.v1.AppUserServiceLookupResponse:
+      description: The accounts that matched a lookup, ordered by account ID.
+      properties:
+        expanded:
+          description: List of related objects.
+          items:
+            additionalProperties: false
+            description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+            properties: {}
+            type: object
+          type:
+            - array
+            - "null"
+        list:
+          description: The list of results containing up to X results, where X is the page size defined in the request.
+          items:
+            $ref: '#/components/schemas/c1.api.app.v1.AppUserView'
+          type:
+            - array
+            - "null"
+        nextPageToken:
+          description: |-
+            The nextPageToken is shown for the next page if the number of results is larger than the max page size.
+             The server returns one page of results and the nextPageToken until all results are retrieved.
+             To retrieve the next page, use the same request and append a pageToken field with the value of nextPageToken shown on the previous page.
+          type: string
+      title: App User Service Lookup Response
+      type: object
+      x-speakeasy-name-override: AppUserServiceLookupResponse
     c1.api.app.v1.AppUserServiceMergeRequestInput:
       description: The AppUserServiceMergeRequest names the app and the two app users to merge.
       properties:
@@ -29199,6 +29264,8 @@ components:
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT
             - EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES
+            - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS
+            - EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE
           type: string
           x-speakeasy-unknown-values: allow
         providerProfile:
@@ -29742,6 +29809,8 @@ components:
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT
             - EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES
+            - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS
+            - EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE
           type: string
           x-speakeasy-unknown-values: allow
         publication:
@@ -29889,6 +29958,8 @@ components:
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT
             - EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES
+            - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS
+            - EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE
           type: string
           x-speakeasy-unknown-values: allow
         region:
@@ -32972,6 +33043,8 @@ components:
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT
             - EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES
+            - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS
+            - EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE
           type: string
           x-speakeasy-unknown-values: allow
         pricing:
@@ -42004,6 +42077,11 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a request using this credential is blocked by allow_source_cidr.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          type: string
         clientId:
           description: The clientID of the credential.
           readOnly: true
@@ -42114,6 +42192,11 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a request using this credential is blocked by allow_source_cidr.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          type: string
         displayName:
           description: The display name for the new personal client.
           type: string
@@ -51111,6 +51194,12 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrsErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a request using this credential is blocked by allow_source_cidrs.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          readOnly: true
+          type: string
         clientId:
           description: 'The full client ID in format: ${cutename}@${tenant}.${installation}/spc'
           readOnly: true
@@ -51189,6 +51278,11 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrsErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a request using this credential is blocked by allow_source_cidrs.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          type: string
         displayName:
           description: The display name for the new credential.
           type: string
@@ -55110,8 +55204,15 @@ components:
       type: object
       x-speakeasy-name-override: C1BuiltInProviderConfig
     c1.api.settings.v1.CIDRRestriction:
-      description: CIDRRestriction defines an IP-based access restriction with an enable toggle and a list of allowed CIDRs.
+      description: CIDRRestriction defines an IP-based access restriction with an enable toggle, allowed CIDRs, and an optional custom error message.
       properties:
+        customErrorMessage:
+          description: |-
+            Optional plain-text error message shown to authenticated principals blocked by this restriction.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+             Note: configuring distinct messages on admin vs. user allowlists surfaces the matched
+             bucket's message to the blocked authenticated principal.
+          type: string
         enabled:
           description: Whether this CIDR restriction is enforced.
           type: boolean
@@ -61665,6 +61766,18 @@ components:
           type:
             - array
             - "null"
+        source:
+          description: The channel through which this task was created.
+          enum:
+            - SOURCE_UNSPECIFIED
+            - SOURCE_C1
+            - SOURCE_JIRA
+            - SOURCE_SLACK
+            - SOURCE_COPILOT_AGENTS
+            - SOURCE_SERVICENOW
+          readOnly: true
+          type: string
+          x-speakeasy-unknown-values: allow
         state:
           description: The current state of the task as defined by the `state_enum`
           enum:
@@ -63441,6 +63554,7 @@ components:
             - SOURCE_JIRA
             - SOURCE_SLACK
             - SOURCE_COPILOT_AGENTS
+            - SOURCE_SERVICENOW
           type: string
           x-speakeasy-unknown-values: allow
         stateChange:
@@ -67285,7 +67399,7 @@ components:
           description: The pagination token from a previous search response to fetch the next page.
           type: string
         query:
-          description: A text query to match against webhook names and descriptions.
+          description: A text query to match against webhook names.
           type: string
         refs:
           description: Optional set of webhook references to restrict the search to specific webhooks.
@@ -67656,6 +67770,11 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrsErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a token exchange matching this trust is blocked by allow_source_cidrs.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          type: string
         conditionExpression:
           description: |-
             CEL expression evaluated against JWT claims. Must return bool.
@@ -67957,6 +68076,11 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrsErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a token exchange matching this trust is blocked by allow_source_cidrs.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          type: string
         c1EdgeService:
           oneOf:
             - $ref: '#/components/schemas/c1.api.workload_federation.v1.C1EdgeService'
@@ -88148,6 +88272,54 @@ paths:
         - Local Directory
       x-speakeasy-group: LocalDirectoryMember
       x-speakeasy-name-override: ResetSignIn
+  /api/v1/lookup/apps/{app_id}/app_users:
+    post:
+      description: |-
+        Look up accounts in one application by the exact value of a lookup key.
+         Lookup keys are configured for the application by ConductorOne support; the
+         value is compared after trimming surrounding whitespace and ignoring case.
+
+         Results are as current as Search: an account created or changed by a sync
+         can be found by its new value a short time after the sync updates it, and
+         an account changed outside a sync is updated at the next sync.
+
+         The request fails with FAILED_PRECONDITION, rather than returning a result
+         that could be wrong, when the lookup key is not enabled, not configured, not
+         yet ready, or matches more than 1,000 accounts for one value. When the key's
+         data cannot confirm that no account has the value, a lookup whose first page is
+         empty, including when app_user_statuses excludes every match, also fails with
+         FAILED_PRECONDITION instead of returning an empty list; matching accounts are
+         still returned. Fall back to Search in either case.
+
+         The request fails with PERMISSION_DENIED for a user who can only see some
+         of the tenant's accounts. Use Search instead, which returns the accounts
+         that user can see.
+      operationId: c1.api.app.v1.AppUserService.Lookup
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema:
+            description: The ID of the application to look up accounts in.
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/c1.api.app.v1.AppUserServiceLookupRequestInput'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/c1.api.app.v1.AppUserServiceLookupResponse'
+          description: The accounts that matched a lookup, ordered by account ID.
+      summary: Lookup
+      tags:
+        - AppUsers
+      x-speakeasy-group: AppUser
+      x-speakeasy-name-override: Lookup
+      x-stability-level: draft
   /api/v1/mcp_server_catalog:
     get:
       description: ListCatalog returns all available MCP server catalog entries.
