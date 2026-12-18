@@ -1765,6 +1765,14 @@ func (r *CustomAppEntitlementResource) Update(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	resp.Diagnostics.Append(setCustomEntitlementUpdateMask(ctx, req.State, &writeData, request.UpdateAppEntitlementRequest)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if request.UpdateAppEntitlementRequest.UpdateMask == nil {
+		resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+		return
+	}
 	res, err := r.client.AppEntitlements.Update(ctx, *request)
 	if err != nil {
 		resp.Diagnostics.AddError("failure to invoke API", err.Error())
