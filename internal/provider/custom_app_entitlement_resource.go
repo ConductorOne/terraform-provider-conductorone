@@ -1791,6 +1791,8 @@ func (r *CustomAppEntitlementResource) Update(ctx context.Context, req resource.
 		return
 	}
 
+	syncCustomEntitlementPolicyAliases(data, nil)
+
 	resp.Diagnostics.Append(refreshPlan(ctx, plan, &data)...)
 
 	if resp.Diagnostics.HasError() {
