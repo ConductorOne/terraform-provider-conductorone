@@ -1676,6 +1676,7 @@ func (r *PolicyResource) Read(ctx context.Context, req resource.ReadRequest, res
 		resp.Diagnostics.AddError("unexpected response from API. Got an unexpected response body", debugResponse(res.RawResponse))
 		return
 	}
+	priorPolicySteps := data.PolicySteps
 	resp.Diagnostics.Append(data.RefreshFromSharedGetPolicyResponse(ctx, res.GetPolicyResponse)...)
 
 	if resp.Diagnostics.HasError() {
@@ -1686,6 +1687,8 @@ func (r *PolicyResource) Read(ctx context.Context, req resource.ReadRequest, res
 		resp.State.RemoveResource(ctx)
 		return
 	}
+
+	preservePolicyMultiStepState(priorPolicySteps, data.PolicySteps)
 
 	// Save updated data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

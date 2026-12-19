@@ -899,6 +899,8 @@ func (r *AppEntitlementResourceModel) ToUpdateSDKType() *shared.AppEntitlementIn
 	return &out
 }
 
+// RefreshFromGetResponse decodes API state after apply and during refresh.
+// The incoming model holds planned values after apply and prior state during refresh.
 func (r *AppEntitlementResourceModel) RefreshFromGetResponse(resp *shared.AppEntitlement) {
 	if resp != nil {
 		r.Alias = types.StringPointerValue(resp.Alias)
@@ -918,6 +920,7 @@ func (r *AppEntitlementResourceModel) RefreshFromGetResponse(resp *shared.AppEnt
 		if resp.DeprovisionerPolicy == nil {
 			r.DeprovisionerPolicy = nil
 		} else {
+			priorPolicy := r.DeprovisionerPolicy
 			r.DeprovisionerPolicy = &tfTypes.AppEntitlementProvisionPolicy{}
 			if resp.DeprovisionerPolicy.Action == nil {
 				r.DeprovisionerPolicy.ActionProvision = nil
@@ -1105,6 +1108,9 @@ func (r *AppEntitlementResourceModel) RefreshFromGetResponse(resp *shared.AppEnt
 			} else {
 				multiStepResult, _ := json.Marshal(resp.DeprovisionerPolicy.MultiStep)
 				r.DeprovisionerPolicy.MultiStep = jsontypes.NewNormalizedValue(string(multiStepResult))
+				if priorPolicy != nil {
+					r.DeprovisionerPolicy.MultiStep = preserveManualAssigneeStyle(priorPolicy.MultiStep, r.DeprovisionerPolicy.MultiStep)
+				}
 			}
 			if resp.DeprovisionerPolicy.Unconfigured == nil {
 				r.DeprovisionerPolicy.UnconfiguredProvision = nil
@@ -1138,6 +1144,7 @@ func (r *AppEntitlementResourceModel) RefreshFromGetResponse(resp *shared.AppEnt
 		if resp.ProvisionerPolicy == nil {
 			r.ProvisionPolicy = nil
 		} else {
+			priorPolicy := r.ProvisionPolicy
 			r.ProvisionPolicy = &tfTypes.AppEntitlementProvisionPolicy{}
 			if resp.ProvisionerPolicy.Action == nil {
 				r.ProvisionPolicy.ActionProvision = nil
@@ -1325,6 +1332,9 @@ func (r *AppEntitlementResourceModel) RefreshFromGetResponse(resp *shared.AppEnt
 			} else {
 				multiStepResult1, _ := json.Marshal(resp.ProvisionerPolicy.MultiStep)
 				r.ProvisionPolicy.MultiStep = jsontypes.NewNormalizedValue(string(multiStepResult1))
+				if priorPolicy != nil {
+					r.ProvisionPolicy.MultiStep = preserveManualAssigneeStyle(priorPolicy.MultiStep, r.ProvisionPolicy.MultiStep)
+				}
 			}
 			if resp.ProvisionerPolicy.Unconfigured == nil {
 				r.ProvisionPolicy.UnconfiguredProvision = nil
