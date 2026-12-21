@@ -53,6 +53,14 @@ to inject secrets using something like the [vault provider](https://registry.ter
 
 ## Breaking changes
 
+### Unreleased
+
+#### AWS v2 integration SCIM attributes
+
+`conductorone_integration_aws_v2` no longer has `aws_sso_scim_enable`, `aws_sso_scim_endpoint`, or `aws_sso_scim_access_token`. The AWS v2 connector does not accept these settings, so any create or update that set them failed with `unexpected field name aws_sso_scim_enable in config for schema: AWS`. Remove them from your configuration. Terraform drops them from existing state on the next refresh.
+
+The resource also adds the optional `aws_iam_assume_role_name` attribute, which sets the role assumed in child accounts. It defaults to `OrganizationAccountAccessRole`.
+
 ### 1.11.0
 
 #### User profile values

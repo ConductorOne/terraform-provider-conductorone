@@ -35,21 +35,19 @@ type IntegrationAwsV2Resource struct {
 
 // IntegrationAwsV2ResourceModel describes the resource data model.
 type IntegrationAwsV2ResourceModel struct {
-	AppID                 types.String   `tfsdk:"app_id"`
-	CreatedAt             types.String   `tfsdk:"created_at"`
-	DeletedAt             types.String   `tfsdk:"deleted_at"`
-	ID                    types.String   `tfsdk:"id"`
-	UpdatedAt             types.String   `tfsdk:"updated_at"`
-	UserIds               []types.String `tfsdk:"user_ids"`
-	AwsExternalId         types.String   `tfsdk:"aws_external_id"`
-	AwsRoleArn            types.String   `tfsdk:"aws_role_arn"`
-	AwsOrgsEnable         types.Bool     `tfsdk:"aws_orgs_enable"`
-	AwsSsoEnable          types.Bool     `tfsdk:"aws_sso_enable"`
-	AwsSsoRegion          types.String   `tfsdk:"aws_sso_region"`
-	AwsSsoScimEnable      types.Bool     `tfsdk:"aws_sso_scim_enable"`
-	AwsSsoScimEndpoint    types.String   `tfsdk:"aws_sso_scim_endpoint"`
-	AwsSsoScimAccessToken types.String   `tfsdk:"aws_sso_scim_access_token"`
-	AwsSyncSecrets        types.Bool     `tfsdk:"aws_sync_secrets"`
+	AppID                types.String   `tfsdk:"app_id"`
+	CreatedAt            types.String   `tfsdk:"created_at"`
+	DeletedAt            types.String   `tfsdk:"deleted_at"`
+	ID                   types.String   `tfsdk:"id"`
+	UpdatedAt            types.String   `tfsdk:"updated_at"`
+	UserIds              []types.String `tfsdk:"user_ids"`
+	AwsExternalId        types.String   `tfsdk:"aws_external_id"`
+	AwsRoleArn           types.String   `tfsdk:"aws_role_arn"`
+	AwsOrgsEnable        types.Bool     `tfsdk:"aws_orgs_enable"`
+	AwsSsoEnable         types.Bool     `tfsdk:"aws_sso_enable"`
+	AwsSsoRegion         types.String   `tfsdk:"aws_sso_region"`
+	AwsSyncSecrets       types.Bool     `tfsdk:"aws_sync_secrets"`
+	AwsIamAssumeRoleName types.String   `tfsdk:"aws_iam_assume_role_name"`
 }
 
 func (r *IntegrationAwsV2Resource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -119,22 +117,13 @@ func (r *IntegrationAwsV2Resource) Schema(ctx context.Context, req resource.Sche
 				Optional:    true,
 				Description: `Region for AWS IAM Identity Center (successor to AWS Single Sign-On)`,
 			},
-			"aws_sso_scim_enable": &schema.BoolAttribute{
-				Optional:    true,
-				Description: `Enable usage of the AWS IAM Identity Center SCIM API (successor to AWS Single Sign-On)`,
-			},
-			"aws_sso_scim_endpoint": &schema.StringAttribute{
-				Optional:    true,
-				Description: `SCIM endpoint for AWS IAM Identity Center (successor to AWS Single Sign-On)`,
-			},
-			"aws_sso_scim_access_token": &schema.StringAttribute{
-				Optional:    true,
-				Sensitive:   true,
-				Description: `SCIM access token for AWS IAM Identity Center (successor to AWS Single Sign-On)`,
-			},
 			"aws_sync_secrets": &schema.BoolAttribute{
 				Optional:    true,
 				Description: `Sync secrets`,
+			},
+			"aws_iam_assume_role_name": &schema.StringAttribute{
+				Optional:    true,
+				Description: `IAM assume role name (child IAM accounts)`,
 			},
 		},
 	}

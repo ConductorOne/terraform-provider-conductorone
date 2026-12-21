@@ -67,7 +67,12 @@ func (r *IntegrationAwsV2ResourceModel) ToUpdateSDKType() (*shared.ConnectorInpu
 	for key, configValue := range configValues {
 		configOut[key] = ""
 		if configValue != nil {
-			configOut[key] = makeStringValue(configValue)
+			mv := makeMapValue(configValue)
+			if mv != nil {
+				configOut[key] = mv
+			} else {
+				configOut[key] = makeStringValue(configValue)
+			}
 			configSet = true
 		}
 	}
@@ -114,28 +119,16 @@ func (r *IntegrationAwsV2ResourceModel) populateConfig() map[string]interface{} 
 		configValues["aws_sso_region"] = awsSsoRegion
 	}
 
-	awsSsoScimEnable := new(string)
-	if !r.AwsSsoScimEnable.IsUnknown() && !r.AwsSsoScimEnable.IsNull() {
-		*awsSsoScimEnable = strconv.FormatBool(r.AwsSsoScimEnable.ValueBool())
-		configValues["aws_sso_scim_enable"] = awsSsoScimEnable
-	}
-
-	awsSsoScimEndpoint := new(string)
-	if !r.AwsSsoScimEndpoint.IsUnknown() && !r.AwsSsoScimEndpoint.IsNull() {
-		*awsSsoScimEndpoint = r.AwsSsoScimEndpoint.ValueString()
-		configValues["aws_sso_scim_endpoint"] = awsSsoScimEndpoint
-	}
-
-	awsSsoScimAccessToken := new(string)
-	if !r.AwsSsoScimAccessToken.IsUnknown() && !r.AwsSsoScimAccessToken.IsNull() {
-		*awsSsoScimAccessToken = r.AwsSsoScimAccessToken.ValueString()
-		configValues["aws_sso_scim_access_token"] = awsSsoScimAccessToken
-	}
-
 	awsSyncSecrets := new(string)
 	if !r.AwsSyncSecrets.IsUnknown() && !r.AwsSyncSecrets.IsNull() {
 		*awsSyncSecrets = strconv.FormatBool(r.AwsSyncSecrets.ValueBool())
 		configValues["aws_sync_secrets"] = awsSyncSecrets
+	}
+
+	awsIamAssumeRoleName := new(string)
+	if !r.AwsIamAssumeRoleName.IsUnknown() && !r.AwsIamAssumeRoleName.IsNull() {
+		*awsIamAssumeRoleName = r.AwsIamAssumeRoleName.ValueString()
+		configValues["aws_iam_assume_role_name"] = awsIamAssumeRoleName
 	}
 
 	return configValues
@@ -148,7 +141,12 @@ func (r *IntegrationAwsV2ResourceModel) getConfig() (map[string]interface{}, boo
 	for key, configValue := range configValues {
 		configOut[key] = ""
 		if configValue != nil {
-			configOut[key] = makeStringValue(configValue)
+			mv := makeMapValue(configValue)
+			if mv != nil {
+				configOut[key] = mv
+			} else {
+				configOut[key] = makeStringValue(configValue)
+			}
 			configSet = true
 		}
 	}
@@ -246,27 +244,18 @@ func (r *IntegrationAwsV2ResourceModel) refreshFromGetResponse(resp *shared.Conn
 					}
 				}
 
-				if _, ok := configValues["aws_sso_scim_enable"]; ok || importing {
-					if val, ok := getStringValue(values, "aws_sso_scim_enable"); ok {
-						bv, err := strconv.ParseBool(val)
-						if err == nil {
-							r.AwsSsoScimEnable = types.BoolValue(bv)
-						}
-					}
-				}
-
-				if _, ok := configValues["aws_sso_scim_endpoint"]; ok || importing {
-					if val, ok := getStringValue(values, "aws_sso_scim_endpoint"); ok {
-						r.AwsSsoScimEndpoint = types.StringValue(val)
-					}
-				}
-
 				if _, ok := configValues["aws_sync_secrets"]; ok || importing {
 					if val, ok := getStringValue(values, "aws_sync_secrets"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
 							r.AwsSyncSecrets = types.BoolValue(bv)
 						}
+					}
+				}
+
+				if _, ok := configValues["aws_iam_assume_role_name"]; ok || importing {
+					if val, ok := getStringValue(values, "aws_iam_assume_role_name"); ok {
+						r.AwsIamAssumeRoleName = types.StringValue(val)
 					}
 				}
 
@@ -349,27 +338,18 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromCreateResponse(resp *shared.C
 					}
 				}
 
-				if _, ok := configValues["aws_sso_scim_enable"]; ok {
-					if val, ok := getStringValue(values, "aws_sso_scim_enable"); ok {
-						bv, err := strconv.ParseBool(val)
-						if err == nil {
-							r.AwsSsoScimEnable = types.BoolValue(bv)
-						}
-					}
-				}
-
-				if _, ok := configValues["aws_sso_scim_endpoint"]; ok {
-					if val, ok := getStringValue(values, "aws_sso_scim_endpoint"); ok {
-						r.AwsSsoScimEndpoint = types.StringValue(val)
-					}
-				}
-
 				if _, ok := configValues["aws_sync_secrets"]; ok {
 					if val, ok := getStringValue(values, "aws_sync_secrets"); ok {
 						bv, err := strconv.ParseBool(val)
 						if err == nil {
 							r.AwsSyncSecrets = types.BoolValue(bv)
 						}
+					}
+				}
+
+				if _, ok := configValues["aws_iam_assume_role_name"]; ok {
+					if val, ok := getStringValue(values, "aws_iam_assume_role_name"); ok {
+						r.AwsIamAssumeRoleName = types.StringValue(val)
 					}
 				}
 
@@ -381,12 +361,13 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromCreateResponse(resp *shared.C
 func (r *IntegrationAwsV2ResourceModel) withConfigFieldAliases(values map[string]interface{}) map[string]interface{} {
 	normalized := maps.Clone(values)
 	for name, alias := range map[string]string{
-		"aws_external_id":  "external-id",
-		"aws_orgs_enable":  "global-aws-orgs-enabled",
-		"aws_role_arn":     "role-arn",
-		"aws_sso_enable":   "global-aws-sso-enabled",
-		"aws_sso_region":   "global-aws-sso-region",
-		"aws_sync_secrets": "sync-secrets",
+		"aws_external_id":          "external-id",
+		"aws_iam_assume_role_name": "iam-assume-role-name",
+		"aws_orgs_enable":          "global-aws-orgs-enabled",
+		"aws_role_arn":             "role-arn",
+		"aws_sso_enable":           "global-aws-sso-enabled",
+		"aws_sso_region":           "global-aws-sso-region",
+		"aws_sync_secrets":         "sync-secrets",
 	} {
 		if _, exists := values[name]; exists {
 			continue
