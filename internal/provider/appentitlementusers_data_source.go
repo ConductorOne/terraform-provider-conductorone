@@ -190,6 +190,82 @@ func (r *AppEntitlementUsersDataSource) Schema(ctx context.Context, req datasour
 																		Computed:    true,
 																		Description: `The ID of the account the record was moved off.`,
 																	},
+																	"rules": schema.SingleNestedAttribute{
+																		Computed: true,
+																		Attributes: map[string]schema.Attribute{
+																			"rule_match": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"builtin": schema.StringAttribute{
+																						Computed: true,
+																						MarkdownDescription: `The built-in rule that matched.` + "\n" +
+																							`This field is part of the ` + "`" + `rule` + "`" + ` oneof.` + "\n" +
+																							`See the documentation for ` + "`" + `c1.api.app.v1.AppUserMergeRuleMatch` + "`" + ` for more details.`,
+																					},
+																					"cel": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"description": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `Optional. What the rule is for. Empty in AppUserSourceReasonRuleMatch.`,
+																							},
+																							"display_name": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `The rule's name, shown in the rules list. Unique among the app's rules, ignoring case.` + "\n" +
+																									` Empty for rules saved before names existed. In AppUserSourceReasonRuleMatch, the name` + "\n" +
+																									` the rule had when it matched; empty for matches recorded before names were recorded.`,
+																							},
+																							"existing_app_user_key_cel": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `The expression evaluated against each existing account. Required.`,
+																							},
+																							"incoming_key_cel": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `The expression evaluated against the incoming account record.`,
+																							},
+																						},
+																						MarkdownDescription: `A rule that matches when both CEL expressions produce the same key. Each expression` + "\n" +
+																							` reads the variable ` + "`" + `account` + "`" + ` and returns a string or a list of strings; an empty key` + "\n" +
+																							` never matches.`,
+																					},
+																					"matched_field": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The field that produced the value, when known.`,
+																					},
+																					"matched_key": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The value both accounts produced.`,
+																					},
+																					"rule_display_name": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The rule's name when it ran. Empty for built-in rules and for rules without a name.`,
+																					},
+																					"rule_id": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The ID of the rule.`,
+																					},
+																				},
+																				MarkdownDescription: `The merge rule that paired two accounts.` + "\n" +
+																					`` + "\n" +
+																					`This message contains a oneof named rule. Only a single field of the following list may be set at a time:` + "\n" +
+																					`  - builtin` + "\n" +
+																					`  - cel`,
+																			},
+																			"rule_set_version": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The version of the application's merge rules the pair was found with.`,
+																			},
+																			"survivor_chosen_by": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `How the kept account was chosen.`,
+																			},
+																			"survivor_chosen_by_user_id": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The ID of the user who chose the kept account. Set only when survivor_chosen_by is REVIEWER.`,
+																			},
+																		},
+																		Description: `Why a rules merge plan paired two accounts and which one it keeps.`,
+																	},
 																},
 																Description: `The merge that moved a record onto its account.`,
 															},
