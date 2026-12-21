@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "c1_revision": "e0658e587dbdc2ddcddd3535f7d18f88c6539921",
+  "c1_revision": "74eaa4b7c30caebb380cb17245b5debb7e530c3b",
   "apigw_version": "v0.7.0",
-  "source_sha256": "167fb5e11096393c493c57dd8c13d7013858a51228cbebdebccbe099cac36d20",
-  "openapi_sha256": "167fb5e11096393c493c57dd8c13d7013858a51228cbebdebccbe099cac36d20",
+  "source_sha256": "5fbfaa0c71e4216f0ae7d60f0dcd4997cd2421194636adb41999d06a1247ded3",
+  "openapi_sha256": "5fbfaa0c71e4216f0ae7d60f0dcd4997cd2421194636adb41999d06a1247ded3",
   "overlays": [
     {
       "path": "c1/api/accessreview/v1/accessreview.pb.access_review_template_service.terraform_overlay.yaml",
