@@ -482,6 +482,26 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 									fields.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem.StringField.TextField.Multiline)
 									fields.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem.StringField.TextField.Suffix)
 								}
+								if fieldsItem.StringField.TextFieldWithPresets == nil {
+									fields.StringField.TextFieldWithPresets = nil
+								} else {
+									fields.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+									fields.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem.StringField.TextFieldWithPresets.Multiline)
+									if fieldsItem.StringField.TextFieldWithPresets.Presets != nil {
+										fields.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+										for _, presetsItem := range fieldsItem.StringField.TextFieldWithPresets.Presets {
+											var presets tfTypes.TextFieldPreset
+
+											presets.DisplayName = types.StringPointerValue(presetsItem.DisplayName)
+											presets.Value = types.StringPointerValue(presetsItem.Value)
+
+											fields.StringField.TextFieldWithPresets.Presets = append(fields.StringField.TextFieldWithPresets.Presets, presets)
+										}
+									} else {
+										fields.StringField.TextFieldWithPresets.Presets = nil
+									}
+								}
 							}
 							if fieldsItem.StringMapField == nil {
 								fields.StringMapField = nil
@@ -1452,6 +1472,26 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 												fields1.StringField.TextField = &tfTypes.TextField{}
 												fields1.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem1.StringField.TextField.Multiline)
 												fields1.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem1.StringField.TextField.Suffix)
+											}
+											if fieldsItem1.StringField.TextFieldWithPresets == nil {
+												fields1.StringField.TextFieldWithPresets = nil
+											} else {
+												fields1.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+												fields1.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem1.StringField.TextFieldWithPresets.Multiline)
+												if fieldsItem1.StringField.TextFieldWithPresets.Presets != nil {
+													fields1.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+													for _, presetsItem1 := range fieldsItem1.StringField.TextFieldWithPresets.Presets {
+														var presets1 tfTypes.TextFieldPreset
+
+														presets1.DisplayName = types.StringPointerValue(presetsItem1.DisplayName)
+														presets1.Value = types.StringPointerValue(presetsItem1.Value)
+
+														fields1.StringField.TextFieldWithPresets.Presets = append(fields1.StringField.TextFieldWithPresets.Presets, presets1)
+													}
+												} else {
+													fields1.StringField.TextFieldWithPresets.Presets = nil
+												}
 											}
 										}
 										if fieldsItem1.StringMapField == nil {
@@ -2820,6 +2860,26 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 													fields2.StringField.TextField = &tfTypes.TextField{}
 													fields2.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem2.StringField.TextField.Multiline)
 													fields2.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem2.StringField.TextField.Suffix)
+												}
+												if fieldsItem2.StringField.TextFieldWithPresets == nil {
+													fields2.StringField.TextFieldWithPresets = nil
+												} else {
+													fields2.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+													fields2.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem2.StringField.TextFieldWithPresets.Multiline)
+													if fieldsItem2.StringField.TextFieldWithPresets.Presets != nil {
+														fields2.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+														for _, presetsItem2 := range fieldsItem2.StringField.TextFieldWithPresets.Presets {
+															var presets2 tfTypes.TextFieldPreset
+
+															presets2.DisplayName = types.StringPointerValue(presetsItem2.DisplayName)
+															presets2.Value = types.StringPointerValue(presetsItem2.Value)
+
+															fields2.StringField.TextFieldWithPresets.Presets = append(fields2.StringField.TextFieldWithPresets.Presets, presets2)
+														}
+													} else {
+														fields2.StringField.TextFieldWithPresets.Presets = nil
+													}
 												}
 											}
 											if fieldsItem2.StringMapField == nil {
@@ -4680,6 +4740,11 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 					}
 				} else {
 					r.TaskView.Task.RevocationTargets = nil
+				}
+				if resp.TaskView.Task.Source != nil {
+					r.TaskView.Task.Source = types.StringValue(string(*resp.TaskView.Task.Source))
+				} else {
+					r.TaskView.Task.Source = types.StringNull()
 				}
 				if resp.TaskView.Task.State != nil {
 					r.TaskView.Task.State = types.StringValue(string(*resp.TaskView.Task.State))

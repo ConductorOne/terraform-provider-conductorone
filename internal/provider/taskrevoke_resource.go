@@ -961,6 +961,34 @@ func (r *TaskRevokeResource) Schema(ctx context.Context, req resource.SchemaRequ
 															},
 															Description: `The TextField message.`,
 														},
+														"text_field_with_presets": schema.SingleNestedAttribute{
+															Computed: true,
+															Attributes: map[string]schema.Attribute{
+																"multiline": schema.BoolAttribute{
+																	Computed:    true,
+																	Description: `Render the input as a multiline textarea.`,
+																},
+																"presets": schema.ListNestedAttribute{
+																	Computed: true,
+																	NestedObject: schema.NestedAttributeObject{
+																		Attributes: map[string]schema.Attribute{
+																			"display_name": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `Optional label for the preset. Clients that don't support labels show the value.`,
+																			},
+																			"value": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `Text written into the field when the preset is picked.`,
+																			},
+																		},
+																	},
+																	Description: `The presets offered to the user, in display order.`,
+																},
+															},
+															MarkdownDescription: `TextFieldWithPresets renders a free-text input alongside a list of presets` + "\n" +
+																` that you define. Picking a preset fills the input, and the user can still` + "\n" +
+																` edit the text before submitting.`,
+														},
 													},
 													MarkdownDescription: `The StringField message.` + "\n" +
 														`` + "\n" +
@@ -969,7 +997,8 @@ func (r *TaskRevokeResource) Schema(ctx context.Context, req resource.SchemaRequ
 														`  - passwordField` + "\n" +
 														`  - selectField` + "\n" +
 														`  - pickerField` + "\n" +
-														`  - dateField`,
+														`  - dateField` + "\n" +
+														`  - textFieldWithPresets`,
 												},
 												"string_map_field": schema.SingleNestedAttribute{
 													Computed: true,
@@ -2575,6 +2604,34 @@ func (r *TaskRevokeResource) Schema(ctx context.Context, req resource.SchemaRequ
 																					},
 																					Description: `The TextField message.`,
 																				},
+																				"text_field_with_presets": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"multiline": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `Render the input as a multiline textarea.`,
+																						},
+																						"presets": schema.ListNestedAttribute{
+																							Computed: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"display_name": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `Optional label for the preset. Clients that don't support labels show the value.`,
+																									},
+																									"value": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `Text written into the field when the preset is picked.`,
+																									},
+																								},
+																							},
+																							Description: `The presets offered to the user, in display order.`,
+																						},
+																					},
+																					MarkdownDescription: `TextFieldWithPresets renders a free-text input alongside a list of presets` + "\n" +
+																						` that you define. Picking a preset fills the input, and the user can still` + "\n" +
+																						` edit the text before submitting.`,
+																				},
 																			},
 																			MarkdownDescription: `The StringField message.` + "\n" +
 																				`` + "\n" +
@@ -2583,7 +2640,8 @@ func (r *TaskRevokeResource) Schema(ctx context.Context, req resource.SchemaRequ
 																				`  - passwordField` + "\n" +
 																				`  - selectField` + "\n" +
 																				`  - pickerField` + "\n" +
-																				`  - dateField`,
+																				`  - dateField` + "\n" +
+																				`  - textFieldWithPresets`,
 																		},
 																		"string_map_field": schema.SingleNestedAttribute{
 																			Computed: true,
@@ -4894,6 +4952,34 @@ func (r *TaskRevokeResource) Schema(ctx context.Context, req resource.SchemaRequ
 																						},
 																						Description: `The TextField message.`,
 																					},
+																					"text_field_with_presets": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"multiline": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `Render the input as a multiline textarea.`,
+																							},
+																							"presets": schema.ListNestedAttribute{
+																								Computed: true,
+																								NestedObject: schema.NestedAttributeObject{
+																									Attributes: map[string]schema.Attribute{
+																										"display_name": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `Optional label for the preset. Clients that don't support labels show the value.`,
+																										},
+																										"value": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `Text written into the field when the preset is picked.`,
+																										},
+																									},
+																								},
+																								Description: `The presets offered to the user, in display order.`,
+																							},
+																						},
+																						MarkdownDescription: `TextFieldWithPresets renders a free-text input alongside a list of presets` + "\n" +
+																							` that you define. Picking a preset fills the input, and the user can still` + "\n" +
+																							` edit the text before submitting.`,
+																					},
 																				},
 																				MarkdownDescription: `The StringField message.` + "\n" +
 																					`` + "\n" +
@@ -4902,7 +4988,8 @@ func (r *TaskRevokeResource) Schema(ctx context.Context, req resource.SchemaRequ
 																					`  - passwordField` + "\n" +
 																					`  - selectField` + "\n" +
 																					`  - pickerField` + "\n" +
-																					`  - dateField`,
+																					`  - dateField` + "\n" +
+																					`  - textFieldWithPresets`,
 																			},
 																			"string_map_field": schema.SingleNestedAttribute{
 																				Computed: true,
@@ -7732,6 +7819,10 @@ func (r *TaskRevokeResource) Schema(ctx context.Context, req resource.SchemaRequ
 								},
 								MarkdownDescription: `Ancestor entitlements that will also be revoked when this revoke task is approved.` + "\n" +
 									` Populated at ticket creation time for inherited grant revocations.`,
+							},
+							"source": schema.StringAttribute{
+								Computed:    true,
+								Description: `The channel through which this task was created.`,
 							},
 							"state": schema.StringAttribute{
 								Computed:    true,

@@ -35,7 +35,7 @@ data "conductorone_webhook" "my_webhook" {
 
 - `page_size` (Number) The maximum number of webhooks to return per page.
 - `page_token` (String) The pagination token from a previous search response to fetch the next page.
-- `query` (String) A text query to match against webhook names and descriptions.
+- `query` (String) A text query to match against webhook names.
 - `refs` (Attributes List) Optional set of webhook references to restrict the search to specific webhooks. (see [below for nested schema](#nestedatt--refs))
 
 ### Read-Only

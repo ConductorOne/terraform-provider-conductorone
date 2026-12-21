@@ -64,6 +64,7 @@ const (
 	TaskAuditViewSourceSourceJira          TaskAuditViewSource = "SOURCE_JIRA"
 	TaskAuditViewSourceSourceSlack         TaskAuditViewSource = "SOURCE_SLACK"
 	TaskAuditViewSourceSourceCopilotAgents TaskAuditViewSource = "SOURCE_COPILOT_AGENTS"
+	TaskAuditViewSourceSourceServicenow    TaskAuditViewSource = "SOURCE_SERVICENOW"
 )
 
 func (e TaskAuditViewSource) ToPointer() *TaskAuditViewSource {
@@ -74,7 +75,7 @@ func (e TaskAuditViewSource) ToPointer() *TaskAuditViewSource {
 func (e *TaskAuditViewSource) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "SOURCE_UNSPECIFIED", "SOURCE_C1", "SOURCE_JIRA", "SOURCE_SLACK", "SOURCE_COPILOT_AGENTS":
+		case "SOURCE_UNSPECIFIED", "SOURCE_C1", "SOURCE_JIRA", "SOURCE_SLACK", "SOURCE_COPILOT_AGENTS", "SOURCE_SERVICENOW":
 			return true
 		}
 	}
@@ -152,8 +153,10 @@ func (e *TaskAuditViewSource) IsExact() bool {
 //   - accountDeleted
 //   - automationTriggered
 //   - actionOutcome
+//   - accountCreated
 type TaskAuditView struct {
 	AccessRequestOutcome                 *TaskAuditAccessRequestOutcome                 `json:"accessRequestOutcome,omitempty"`
+	AccountCreated                       *TaskAuditAccountCreated                       `json:"accountCreated,omitempty"`
 	AccountDeleted                       *TaskAuditAccountDeleted                       `json:"accountDeleted,omitempty"`
 	AccountLifecycleActionCreated        *TaskAuditAccountLifecycleActionCreated        `json:"accountLifecycleActionCreated,omitempty"`
 	AccountLifecycleActionFailed         *TaskAuditAccountLifecycleActionFailed         `json:"accountLifecycleActionFailed,omitempty"`
@@ -255,6 +258,13 @@ func (t *TaskAuditView) GetAccessRequestOutcome() *TaskAuditAccessRequestOutcome
 		return nil
 	}
 	return t.AccessRequestOutcome
+}
+
+func (t *TaskAuditView) GetAccountCreated() *TaskAuditAccountCreated {
+	if t == nil {
+		return nil
+	}
+	return t.AccountCreated
 }
 
 func (t *TaskAuditView) GetAccountDeleted() *TaskAuditAccountDeleted {
