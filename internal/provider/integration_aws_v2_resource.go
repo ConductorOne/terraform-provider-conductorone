@@ -35,19 +35,25 @@ type IntegrationAwsV2Resource struct {
 
 // IntegrationAwsV2ResourceModel describes the resource data model.
 type IntegrationAwsV2ResourceModel struct {
-	AppID                types.String   `tfsdk:"app_id"`
-	CreatedAt            types.String   `tfsdk:"created_at"`
-	DeletedAt            types.String   `tfsdk:"deleted_at"`
-	ID                   types.String   `tfsdk:"id"`
-	UpdatedAt            types.String   `tfsdk:"updated_at"`
-	UserIds              []types.String `tfsdk:"user_ids"`
-	AwsExternalId        types.String   `tfsdk:"aws_external_id"`
-	AwsRoleArn           types.String   `tfsdk:"aws_role_arn"`
-	AwsOrgsEnable        types.Bool     `tfsdk:"aws_orgs_enable"`
-	AwsSsoEnable         types.Bool     `tfsdk:"aws_sso_enable"`
-	AwsSsoRegion         types.String   `tfsdk:"aws_sso_region"`
-	AwsSyncSecrets       types.Bool     `tfsdk:"aws_sync_secrets"`
-	AwsIamAssumeRoleName types.String   `tfsdk:"aws_iam_assume_role_name"`
+	AppID                           types.String   `tfsdk:"app_id"`
+	CreatedAt                       types.String   `tfsdk:"created_at"`
+	DeletedAt                       types.String   `tfsdk:"deleted_at"`
+	ID                              types.String   `tfsdk:"id"`
+	UpdatedAt                       types.String   `tfsdk:"updated_at"`
+	UserIds                         []types.String `tfsdk:"user_ids"`
+	AwsExternalId                   types.String   `tfsdk:"aws_external_id"`
+	AwsRoleArn                      types.String   `tfsdk:"aws_role_arn"`
+	AwsOrgsEnable                   types.Bool     `tfsdk:"aws_orgs_enable"`
+	AwsSsoEnable                    types.Bool     `tfsdk:"aws_sso_enable"`
+	AwsSsoRegion                    types.String   `tfsdk:"aws_sso_region"`
+	AwsSyncSecrets                  types.Bool     `tfsdk:"aws_sync_secrets"`
+	AwsIamAssumeRoleName            types.String   `tfsdk:"aws_iam_assume_role_name"`
+	GlobalAwsCrossAccountIamEnabled types.Bool     `tfsdk:"global_aws_cross_account_iam_enabled"`
+	SyncSsoUserLastLogin            types.Bool     `tfsdk:"sync_sso_user_last_login"`
+	SyncIamUserConsoleAccess        types.Bool     `tfsdk:"sync_iam_user_console_access"`
+	SyncOnlyAttachedPolicies        types.Bool     `tfsdk:"sync_only_attached_policies"`
+	SyncResourceTags                types.Bool     `tfsdk:"sync_resource_tags"`
+	CreateAccountResourceType       types.String   `tfsdk:"create_account_resource_type"`
 }
 
 func (r *IntegrationAwsV2Resource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -124,6 +130,30 @@ func (r *IntegrationAwsV2Resource) Schema(ctx context.Context, req resource.Sche
 			"aws_iam_assume_role_name": &schema.StringAttribute{
 				Optional:    true,
 				Description: `IAM assume role name (child IAM accounts)`,
+			},
+			"global_aws_cross_account_iam_enabled": &schema.BoolAttribute{
+				Optional:    true,
+				Description: `Also sync cross-account IAM when Identity Center is enabled`,
+			},
+			"sync_sso_user_last_login": &schema.BoolAttribute{
+				Optional:    true,
+				Description: `Sync SSO User Last Login`,
+			},
+			"sync_iam_user_console_access": &schema.BoolAttribute{
+				Optional:    true,
+				Description: `Sync IAM User Console Access`,
+			},
+			"sync_only_attached_policies": &schema.BoolAttribute{
+				Optional:    true,
+				Description: `Sync Only Attached Policies`,
+			},
+			"sync_resource_tags": &schema.BoolAttribute{
+				Optional:    true,
+				Description: `Sync Resource Tags`,
+			},
+			"create_account_resource_type": &schema.StringAttribute{
+				Optional:    true,
+				Description: `Account Provisioning Target`,
 			},
 		},
 	}

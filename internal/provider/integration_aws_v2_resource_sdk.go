@@ -131,6 +131,42 @@ func (r *IntegrationAwsV2ResourceModel) populateConfig() map[string]interface{} 
 		configValues["aws_iam_assume_role_name"] = awsIamAssumeRoleName
 	}
 
+	globalAwsCrossAccountIamEnabled := new(string)
+	if !r.GlobalAwsCrossAccountIamEnabled.IsUnknown() && !r.GlobalAwsCrossAccountIamEnabled.IsNull() {
+		*globalAwsCrossAccountIamEnabled = strconv.FormatBool(r.GlobalAwsCrossAccountIamEnabled.ValueBool())
+		configValues["global-aws-cross-account-iam-enabled"] = globalAwsCrossAccountIamEnabled
+	}
+
+	syncSsoUserLastLogin := new(string)
+	if !r.SyncSsoUserLastLogin.IsUnknown() && !r.SyncSsoUserLastLogin.IsNull() {
+		*syncSsoUserLastLogin = strconv.FormatBool(r.SyncSsoUserLastLogin.ValueBool())
+		configValues["sync-sso-user-last-login"] = syncSsoUserLastLogin
+	}
+
+	syncIamUserConsoleAccess := new(string)
+	if !r.SyncIamUserConsoleAccess.IsUnknown() && !r.SyncIamUserConsoleAccess.IsNull() {
+		*syncIamUserConsoleAccess = strconv.FormatBool(r.SyncIamUserConsoleAccess.ValueBool())
+		configValues["sync-iam-user-console-access"] = syncIamUserConsoleAccess
+	}
+
+	syncOnlyAttachedPolicies := new(string)
+	if !r.SyncOnlyAttachedPolicies.IsUnknown() && !r.SyncOnlyAttachedPolicies.IsNull() {
+		*syncOnlyAttachedPolicies = strconv.FormatBool(r.SyncOnlyAttachedPolicies.ValueBool())
+		configValues["sync-only-attached-policies"] = syncOnlyAttachedPolicies
+	}
+
+	syncResourceTags := new(string)
+	if !r.SyncResourceTags.IsUnknown() && !r.SyncResourceTags.IsNull() {
+		*syncResourceTags = strconv.FormatBool(r.SyncResourceTags.ValueBool())
+		configValues["sync-resource-tags"] = syncResourceTags
+	}
+
+	createAccountResourceType := new(string)
+	if !r.CreateAccountResourceType.IsUnknown() && !r.CreateAccountResourceType.IsNull() {
+		*createAccountResourceType = r.CreateAccountResourceType.ValueString()
+		configValues["create-account-resource-type"] = createAccountResourceType
+	}
+
 	return configValues
 }
 
@@ -259,6 +295,57 @@ func (r *IntegrationAwsV2ResourceModel) refreshFromGetResponse(resp *shared.Conn
 					}
 				}
 
+				if _, ok := configValues["global-aws-cross-account-iam-enabled"]; ok || importing {
+					if val, ok := getStringValue(values, "global-aws-cross-account-iam-enabled"); ok {
+						bv, err := strconv.ParseBool(val)
+						if err == nil {
+							r.GlobalAwsCrossAccountIamEnabled = types.BoolValue(bv)
+						}
+					}
+				}
+
+				if _, ok := configValues["sync-sso-user-last-login"]; ok || importing {
+					if val, ok := getStringValue(values, "sync-sso-user-last-login"); ok {
+						bv, err := strconv.ParseBool(val)
+						if err == nil {
+							r.SyncSsoUserLastLogin = types.BoolValue(bv)
+						}
+					}
+				}
+
+				if _, ok := configValues["sync-iam-user-console-access"]; ok || importing {
+					if val, ok := getStringValue(values, "sync-iam-user-console-access"); ok {
+						bv, err := strconv.ParseBool(val)
+						if err == nil {
+							r.SyncIamUserConsoleAccess = types.BoolValue(bv)
+						}
+					}
+				}
+
+				if _, ok := configValues["sync-only-attached-policies"]; ok || importing {
+					if val, ok := getStringValue(values, "sync-only-attached-policies"); ok {
+						bv, err := strconv.ParseBool(val)
+						if err == nil {
+							r.SyncOnlyAttachedPolicies = types.BoolValue(bv)
+						}
+					}
+				}
+
+				if _, ok := configValues["sync-resource-tags"]; ok || importing {
+					if val, ok := getStringValue(values, "sync-resource-tags"); ok {
+						bv, err := strconv.ParseBool(val)
+						if err == nil {
+							r.SyncResourceTags = types.BoolValue(bv)
+						}
+					}
+				}
+
+				if _, ok := configValues["create-account-resource-type"]; ok || importing {
+					if val, ok := getStringValue(values, "create-account-resource-type"); ok {
+						r.CreateAccountResourceType = types.StringValue(val)
+					}
+				}
+
 			}
 		}
 	}
@@ -350,6 +437,57 @@ func (r *IntegrationAwsV2ResourceModel) RefreshFromCreateResponse(resp *shared.C
 				if _, ok := configValues["aws_iam_assume_role_name"]; ok {
 					if val, ok := getStringValue(values, "aws_iam_assume_role_name"); ok {
 						r.AwsIamAssumeRoleName = types.StringValue(val)
+					}
+				}
+
+				if _, ok := configValues["global-aws-cross-account-iam-enabled"]; ok {
+					if val, ok := getStringValue(values, "global-aws-cross-account-iam-enabled"); ok {
+						bv, err := strconv.ParseBool(val)
+						if err == nil {
+							r.GlobalAwsCrossAccountIamEnabled = types.BoolValue(bv)
+						}
+					}
+				}
+
+				if _, ok := configValues["sync-sso-user-last-login"]; ok {
+					if val, ok := getStringValue(values, "sync-sso-user-last-login"); ok {
+						bv, err := strconv.ParseBool(val)
+						if err == nil {
+							r.SyncSsoUserLastLogin = types.BoolValue(bv)
+						}
+					}
+				}
+
+				if _, ok := configValues["sync-iam-user-console-access"]; ok {
+					if val, ok := getStringValue(values, "sync-iam-user-console-access"); ok {
+						bv, err := strconv.ParseBool(val)
+						if err == nil {
+							r.SyncIamUserConsoleAccess = types.BoolValue(bv)
+						}
+					}
+				}
+
+				if _, ok := configValues["sync-only-attached-policies"]; ok {
+					if val, ok := getStringValue(values, "sync-only-attached-policies"); ok {
+						bv, err := strconv.ParseBool(val)
+						if err == nil {
+							r.SyncOnlyAttachedPolicies = types.BoolValue(bv)
+						}
+					}
+				}
+
+				if _, ok := configValues["sync-resource-tags"]; ok {
+					if val, ok := getStringValue(values, "sync-resource-tags"); ok {
+						bv, err := strconv.ParseBool(val)
+						if err == nil {
+							r.SyncResourceTags = types.BoolValue(bv)
+						}
+					}
+				}
+
+				if _, ok := configValues["create-account-resource-type"]; ok {
+					if val, ok := getStringValue(values, "create-account-resource-type"); ok {
+						r.CreateAccountResourceType = types.StringValue(val)
 					}
 				}
 
