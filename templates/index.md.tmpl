@@ -53,6 +53,24 @@ to inject secrets using something like the [vault provider](https://registry.ter
 
 ## Breaking changes
 
+### Unreleased
+
+#### AWS v2 integration settings
+
+`conductorone_integration_aws_v2` no longer has `aws_sso_scim_enable`, `aws_sso_scim_endpoint`, or `aws_sso_scim_access_token`. The AWS v2 connector does not accept these settings, so any create or update that set them failed with `unexpected field name aws_sso_scim_enable in config for schema: AWS`. Remove them from your configuration. Terraform drops them from existing state on the next refresh.
+
+The resource also adds optional attributes for the remaining AWS v2 connector settings. Each one is sent only when you set it, so leaving it out keeps the connector's default.
+
+| Attribute | Connector setting |
+|---|---|
+| `aws_iam_assume_role_name` | IAM assume role name for child accounts. Defaults to `OrganizationAccountAccessRole`. |
+| `global_aws_cross_account_iam_enabled` | Also sync cross-account IAM when Identity Center is enabled. Has no effect unless `aws_orgs_enable` and `aws_sso_enable` are both `true`. |
+| `sync_sso_user_last_login` | Sync SSO user last login. Requires `cloudtrail:LookupEvents`. |
+| `sync_iam_user_console_access` | Sync IAM user console access. |
+| `sync_only_attached_policies` | Sync only IAM managed policies that are attached to a user, role, or group. |
+| `sync_resource_tags` | Sync AWS resource tags as the `aws_tags` profile field. |
+| `create_account_resource_type` | Account provisioning target: `iam_user` (default) or `sso_user`. `sso_user` requires `aws_sso_enable`. |
+
 ### 1.11.0
 
 #### User profile values

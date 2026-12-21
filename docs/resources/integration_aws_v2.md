@@ -21,15 +21,19 @@ resource "conductorone_integration_aws_v2" "aws_v2" {
   user_ids = [
     conductorone_user.admin.id
   ]
-  aws_external_id           = "..."
-  aws_role_arn              = "..."
-  aws_orgs_enable           = false
-  aws_sso_enable            = false
-  aws_sso_region            = "..."
-  aws_sso_scim_enable       = false
-  aws_sso_scim_endpoint     = "..."
-  aws_sso_scim_access_token = "..."
-  aws_sync_secrets          = false
+  aws_external_id                      = "..."
+  aws_role_arn                         = "..."
+  aws_orgs_enable                      = false
+  aws_sso_enable                       = false
+  aws_sso_region                       = "..."
+  aws_sync_secrets                     = false
+  aws_iam_assume_role_name             = "..."
+  global_aws_cross_account_iam_enabled = false
+  sync_sso_user_last_login             = false
+  sync_iam_user_console_access         = false
+  sync_only_attached_policies          = false
+  sync_resource_tags                   = false
+  create_account_resource_type         = "..."
 }
 ```
 
@@ -42,14 +46,18 @@ resource "conductorone_integration_aws_v2" "aws_v2" {
 
 ### Optional
 
+- `aws_iam_assume_role_name` (String) IAM assume role name (child IAM accounts)
 - `aws_orgs_enable` (Boolean) Enable support for AWS Organizations
 - `aws_role_arn` (String) Role ARN
 - `aws_sso_enable` (Boolean) Enable support for AWS IAM Identity Center (successor to AWS Single Sign-On)
 - `aws_sso_region` (String) Region for AWS IAM Identity Center (successor to AWS Single Sign-On)
-- `aws_sso_scim_access_token` (String, Sensitive) SCIM access token for AWS IAM Identity Center (successor to AWS Single Sign-On)
-- `aws_sso_scim_enable` (Boolean) Enable usage of the AWS IAM Identity Center SCIM API (successor to AWS Single Sign-On)
-- `aws_sso_scim_endpoint` (String) SCIM endpoint for AWS IAM Identity Center (successor to AWS Single Sign-On)
 - `aws_sync_secrets` (Boolean) Sync secrets
+- `create_account_resource_type` (String) Account Provisioning Target
+- `global_aws_cross_account_iam_enabled` (Boolean) Also sync cross-account IAM when Identity Center is enabled
+- `sync_iam_user_console_access` (Boolean) Sync IAM User Console Access
+- `sync_only_attached_policies` (Boolean) Sync Only Attached Policies
+- `sync_resource_tags` (Boolean) Sync Resource Tags
+- `sync_sso_user_last_login` (Boolean) Sync SSO User Last Login
 - `user_ids` (List of String) A list of user IDs of who owns this integration. It defaults to the user who created the integration.
 
 ### Read-Only
