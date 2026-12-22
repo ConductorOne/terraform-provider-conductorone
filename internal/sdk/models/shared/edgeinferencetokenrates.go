@@ -4,12 +4,21 @@ package shared
 
 // EdgeInferenceTokenRates - Tenant-supplied rates in USD per million tokens.
 type EdgeInferenceTokenRates struct {
+	// Rate for prompt-cache writes. Omit to use the input rate.
+	CacheWriteUsd *float64 `json:"cacheWriteUsd,omitempty"`
 	// Rate for cached input. Omit to use the input rate.
 	CachedInputUsd *float64 `json:"cachedInputUsd,omitempty"`
 	// Rate for uncached input.
 	InputUsd *float64 `json:"inputUsd,omitempty"`
 	// Rate for output.
 	OutputUsd *float64 `json:"outputUsd,omitempty"`
+}
+
+func (e *EdgeInferenceTokenRates) GetCacheWriteUsd() *float64 {
+	if e == nil {
+		return nil
+	}
+	return e.CacheWriteUsd
 }
 
 func (e *EdgeInferenceTokenRates) GetCachedInputUsd() *float64 {

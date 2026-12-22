@@ -12,8 +12,11 @@ import (
 //	a tenant-level provider and defines a CEL condition for claim matching.
 type WorkloadFederationTrust struct {
 	// IP allowlist for token exchange requests matching this trust.
-	AllowSourceCidrs []string       `json:"allowSourceCidrs,omitempty"`
-	C1EdgeService    *C1EdgeService `json:"c1EdgeService,omitempty"`
+	AllowSourceCidrs []string `json:"allowSourceCidrs,omitempty"`
+	// Optional plain-text error message shown when a token exchange matching this trust is blocked by allow_source_cidrs.
+	//  Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+	AllowSourceCidrsErrorMessage *string        `json:"allowSourceCidrsErrorMessage,omitempty"`
+	C1EdgeService                *C1EdgeService `json:"c1EdgeService,omitempty"`
 	// The full client ID of the trust (e.g., "clever-fox-42195@acme.conductorone.com/wfe").
 	//  Used as the client_id parameter in RFC 8693 token exchange requests.
 	ClientID *string `json:"clientId,omitempty"`
@@ -57,6 +60,13 @@ func (w *WorkloadFederationTrust) GetAllowSourceCidrs() []string {
 		return nil
 	}
 	return w.AllowSourceCidrs
+}
+
+func (w *WorkloadFederationTrust) GetAllowSourceCidrsErrorMessage() *string {
+	if w == nil {
+		return nil
+	}
+	return w.AllowSourceCidrsErrorMessage
 }
 
 func (w *WorkloadFederationTrust) GetC1EdgeService() *C1EdgeService {
