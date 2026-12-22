@@ -98,7 +98,7 @@ func (r *WebhooksDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 			},
 			"query": schema.StringAttribute{
 				Optional:    true,
-				Description: `A text query to match against webhook names and descriptions.`,
+				Description: `A text query to match against webhook names.`,
 			},
 			"refs": schema.ListNestedAttribute{
 				Optional: true,

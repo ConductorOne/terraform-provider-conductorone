@@ -17,15 +17,17 @@ package shared
 //   - failed
 //   - revokePending
 //   - revoked
+//   - awaitingAssignee
 type RequestDetail struct {
 	// The account's display name, when an account was chosen.
-	AccountName *string         `json:"accountName,omitempty"`
-	Actions     *RequestActions `json:"actions,omitempty"`
-	Denied      *RequestDenied  `json:"denied,omitempty"`
-	Duration    *AccessDuration `json:"duration,omitempty"`
-	Expired     *RequestExpired `json:"expired,omitempty"`
-	Failed      *RequestFailed  `json:"failed,omitempty"`
-	Granted     *RequestGranted `json:"granted,omitempty"`
+	AccountName      *string                  `json:"accountName,omitempty"`
+	Actions          *RequestActions          `json:"actions,omitempty"`
+	AwaitingAssignee *RequestAwaitingAssignee `json:"awaitingAssignee,omitempty"`
+	Denied           *RequestDenied           `json:"denied,omitempty"`
+	Duration         *AccessDuration          `json:"duration,omitempty"`
+	Expired          *RequestExpired          `json:"expired,omitempty"`
+	Failed           *RequestFailed           `json:"failed,omitempty"`
+	Granted          *RequestGranted          `json:"granted,omitempty"`
 	// The justification given by the requester.
 	Justification    *string                  `json:"justification,omitempty"`
 	NeedsInformation *RequestNeedsInformation `json:"needsInformation,omitempty"`
@@ -51,6 +53,13 @@ func (r *RequestDetail) GetActions() *RequestActions {
 		return nil
 	}
 	return r.Actions
+}
+
+func (r *RequestDetail) GetAwaitingAssignee() *RequestAwaitingAssignee {
+	if r == nil {
+		return nil
+	}
+	return r.AwaitingAssignee
 }
 
 func (r *RequestDetail) GetDenied() *RequestDenied {
