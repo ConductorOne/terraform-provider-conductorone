@@ -10,6 +10,7 @@ package shared
 //   - selectField
 //   - pickerField
 //   - dateField
+//   - textFieldWithPresets
 type FormStringField struct {
 	DateField *DateField `json:"dateField,omitempty"`
 	// The defaultValue field.
@@ -19,10 +20,11 @@ type FormStringField struct {
 	// The placeholder field.
 	Placeholder *string `json:"placeholder,omitempty"`
 	// Shown when the value does not match rules.pattern. Empty uses the default message.
-	RegexErrorMessage *string      `json:"regexErrorMessage,omitempty"`
-	Rules             *StringRules `json:"rules,omitempty"`
-	SelectField       *SelectField `json:"selectField,omitempty"`
-	TextField         *TextField   `json:"textField,omitempty"`
+	RegexErrorMessage    *string               `json:"regexErrorMessage,omitempty"`
+	Rules                *StringRules          `json:"rules,omitempty"`
+	SelectField          *SelectField          `json:"selectField,omitempty"`
+	TextField            *TextField            `json:"textField,omitempty"`
+	TextFieldWithPresets *TextFieldWithPresets `json:"textFieldWithPresets,omitempty"`
 }
 
 func (f *FormStringField) GetDateField() *DateField {
@@ -86,4 +88,11 @@ func (f *FormStringField) GetTextField() *TextField {
 		return nil
 	}
 	return f.TextField
+}
+
+func (f *FormStringField) GetTextFieldWithPresets() *TextFieldWithPresets {
+	if f == nil {
+		return nil
+	}
+	return f.TextFieldWithPresets
 }

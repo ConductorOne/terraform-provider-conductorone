@@ -2,11 +2,9 @@
 
 package shared
 
-// EdgeServiceListInferencePricingHistoryResponse returns the synced pricing
-//
-//	history for the Edge's configured inference models.
+// EdgeServiceListInferencePricingHistoryResponse returns pricing history for current and retired inference models.
 type EdgeServiceListInferencePricingHistoryResponse struct {
-	// Pricing history entries for models configured on this Edge that have synced windows.
+	// Inference models on this Edge with pricing history.
 	Models []EdgeInferenceModelPricingHistory `json:"models,omitempty"`
 }
 

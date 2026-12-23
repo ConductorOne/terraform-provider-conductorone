@@ -21,6 +21,7 @@ const (
 	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimensionTbUsageAttributionDimensionModel       C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimension = "TB_USAGE_ATTRIBUTION_DIMENSION_MODEL"
 	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimensionTbUsageAttributionDimensionRoute       C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimension = "TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE"
 	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimensionTbUsageAttributionDimensionCallRole    C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimension = "TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE"
+	C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimensionTbUsageAttributionDimensionEdge        C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimension = "TB_USAGE_ATTRIBUTION_DIMENSION_EDGE"
 )
 
 func (e C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimension) ToPointer() *C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimension {
@@ -31,7 +32,7 @@ func (e C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimens
 func (e *C1APIEdgeV1EdgeServiceGetInferenceUsageAttributionRollupQueryParamDimension) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "TB_USAGE_ATTRIBUTION_DIMENSION_UNSPECIFIED", "TB_USAGE_ATTRIBUTION_DIMENSION_TEAM", "TB_USAGE_ATTRIBUTION_DIMENSION_APPLICATION", "TB_USAGE_ATTRIBUTION_DIMENSION_AGENT", "TB_USAGE_ATTRIBUTION_DIMENSION_COST_CENTER", "TB_USAGE_ATTRIBUTION_DIMENSION_USER", "TB_USAGE_ATTRIBUTION_DIMENSION_PROVIDER", "TB_USAGE_ATTRIBUTION_DIMENSION_MODEL", "TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE", "TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE":
+		case "TB_USAGE_ATTRIBUTION_DIMENSION_UNSPECIFIED", "TB_USAGE_ATTRIBUTION_DIMENSION_TEAM", "TB_USAGE_ATTRIBUTION_DIMENSION_APPLICATION", "TB_USAGE_ATTRIBUTION_DIMENSION_AGENT", "TB_USAGE_ATTRIBUTION_DIMENSION_COST_CENTER", "TB_USAGE_ATTRIBUTION_DIMENSION_USER", "TB_USAGE_ATTRIBUTION_DIMENSION_PROVIDER", "TB_USAGE_ATTRIBUTION_DIMENSION_MODEL", "TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE", "TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE", "TB_USAGE_ATTRIBUTION_DIMENSION_EDGE":
 			return true
 		}
 	}
