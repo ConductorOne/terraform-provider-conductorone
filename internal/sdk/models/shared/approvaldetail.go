@@ -2,6 +2,31 @@
 
 package shared
 
+// ApprovalDetailRecommendation - The decision ConductorOne recommends. Set only for an approval step while it is current and assigned to the caller.
+type ApprovalDetailRecommendation string
+
+const (
+	ApprovalDetailRecommendationRecommendationUnspecified ApprovalDetailRecommendation = "RECOMMENDATION_UNSPECIFIED"
+	ApprovalDetailRecommendationRecommendationApprove     ApprovalDetailRecommendation = "RECOMMENDATION_APPROVE"
+	ApprovalDetailRecommendationRecommendationDeny        ApprovalDetailRecommendation = "RECOMMENDATION_DENY"
+	ApprovalDetailRecommendationRecommendationReview      ApprovalDetailRecommendation = "RECOMMENDATION_REVIEW"
+)
+
+func (e ApprovalDetailRecommendation) ToPointer() *ApprovalDetailRecommendation {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *ApprovalDetailRecommendation) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "RECOMMENDATION_UNSPECIFIED", "RECOMMENDATION_APPROVE", "RECOMMENDATION_DENY", "RECOMMENDATION_REVIEW":
+			return true
+		}
+	}
+	return false
+}
+
 // ApprovalDetail - An approval with the context needed to act on it.
 //
 // This message contains a oneof named step_action. Only a single field of the following list may be set at a time:
@@ -18,11 +43,15 @@ type ApprovalDetail struct {
 	Context     []ApprovalContextItem  `json:"context,omitempty"`
 	Duration    *AccessDuration        `json:"duration,omitempty"`
 	Information *InformationStepAction `json:"information,omitempty"`
+	// Insights about the access, ordered most severe first. Only insights the caller can see are returned.
+	Insights []ServiceNowInsight `json:"insights,omitempty"`
 	// The requester's justification.
 	Justification *string                 `json:"justification,omitempty"`
 	Provisioning  *ProvisioningStepAction `json:"provisioning,omitempty"`
 	// True when a reason is required to reassign.
 	ReassignReasonRequired *bool `json:"reassignReasonRequired,omitempty"`
+	// The decision ConductorOne recommends. Set only for an approval step while it is current and assigned to the caller.
+	Recommendation *ApprovalDetailRecommendation `json:"recommendation,omitempty"`
 	// The request ID.
 	RequestID *string               `json:"requestId,omitempty"`
 	Step      *ServiceNowPolicyStep `json:"step,omitempty"`
@@ -71,6 +100,13 @@ func (a *ApprovalDetail) GetInformation() *InformationStepAction {
 	return a.Information
 }
 
+func (a *ApprovalDetail) GetInsights() []ServiceNowInsight {
+	if a == nil {
+		return nil
+	}
+	return a.Insights
+}
+
 func (a *ApprovalDetail) GetJustification() *string {
 	if a == nil {
 		return nil
@@ -90,6 +126,13 @@ func (a *ApprovalDetail) GetReassignReasonRequired() *bool {
 		return nil
 	}
 	return a.ReassignReasonRequired
+}
+
+func (a *ApprovalDetail) GetRecommendation() *ApprovalDetailRecommendation {
+	if a == nil {
+		return nil
+	}
+	return a.Recommendation
 }
 
 func (a *ApprovalDetail) GetRequestID() *string {

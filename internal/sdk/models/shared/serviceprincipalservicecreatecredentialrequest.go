@@ -7,6 +7,9 @@ type ServicePrincipalServiceCreateCredentialRequest struct {
 	// A list of CIDRs to restrict this credential to.
 	//  Accepts IPv4 (e.g. 10.0.0.0/24) or IPv6 (e.g. 2001:db8::/32) CIDRs.
 	AllowSourceCidrs []string `json:"allowSourceCidrs,omitempty"`
+	// Optional plain-text error message shown when a request using this credential is blocked by allow_source_cidrs.
+	//  Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+	AllowSourceCidrsErrorMessage *string `json:"allowSourceCidrsErrorMessage,omitempty"`
 	// The display name for the new credential.
 	DisplayName *string `json:"displayName,omitempty"`
 	Expires     *string `json:"expires,omitempty"`
@@ -21,6 +24,13 @@ func (s *ServicePrincipalServiceCreateCredentialRequest) GetAllowSourceCidrs() [
 		return nil
 	}
 	return s.AllowSourceCidrs
+}
+
+func (s *ServicePrincipalServiceCreateCredentialRequest) GetAllowSourceCidrsErrorMessage() *string {
+	if s == nil {
+		return nil
+	}
+	return s.AllowSourceCidrsErrorMessage
 }
 
 func (s *ServicePrincipalServiceCreateCredentialRequest) GetDisplayName() *string {
