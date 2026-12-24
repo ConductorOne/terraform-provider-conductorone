@@ -2,13 +2,25 @@
 
 package shared
 
-// CIDRRestriction defines an IP-based access restriction with an enable toggle and a list of allowed CIDRs.
+// CIDRRestriction defines an IP-based access restriction with an enable toggle, allowed CIDRs, and an optional custom error message.
 type CIDRRestriction struct {
+	// Optional plain-text error message shown to authenticated principals blocked by this restriction.
+	//  Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+	//  Note: configuring distinct messages on admin vs. user allowlists surfaces the matched
+	//  bucket's message to the blocked authenticated principal.
+	CustomErrorMessage *string `json:"customErrorMessage,omitempty"`
 	// Whether this CIDR restriction is enforced.
 	Enabled *bool `json:"enabled,omitempty"`
 	// The list of CIDR ranges that are allowed when the restriction is enabled.
 	//  Accepts IPv4 (e.g. 10.0.0.0/24) or IPv6 (e.g. 2001:db8::/32) CIDRs.
 	SourceCidr []string `json:"sourceCidr,omitempty"`
+}
+
+func (c *CIDRRestriction) GetCustomErrorMessage() *string {
+	if c == nil {
+		return nil
+	}
+	return c.CustomErrorMessage
 }
 
 func (c *CIDRRestriction) GetEnabled() *bool {

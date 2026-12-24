@@ -8,6 +8,7 @@ import (
 
 type ApprovedAction struct {
 	ApprovedAt          types.String              `tfsdk:"approved_at"`
+	DecisionForm        *DecisionFormSubmission   `tfsdk:"decision_form"`
 	Entitlements        []AppEntitlementReference `tfsdk:"entitlements"`
 	StepUpTransactionID types.String              `tfsdk:"step_up_transaction_id"`
 	UserID              types.String              `tfsdk:"user_id"`

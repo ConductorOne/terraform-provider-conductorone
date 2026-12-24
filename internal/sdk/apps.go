@@ -573,7 +573,9 @@ func (s *Apps) Get(ctx context.Context, request operations.C1APIAppV1AppsGetRequ
 }
 
 // Update
-// Update an existing app. Returns NOT_FOUND if the app has been deleted.
+// Update modifies mutable metadata on a decoy. The decoy variant is
+//
+//	fixed at Create -- rotate the secret with Rotate instead.
 func (s *Apps) Update(ctx context.Context, request operations.C1APIAppV1AppsUpdateRequest, opts ...operations.Option) (*operations.C1APIAppV1AppsUpdateResponse, error) {
 	o := operations.Options{}
 	supportedOptions := []string{

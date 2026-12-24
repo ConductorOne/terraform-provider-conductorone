@@ -887,6 +887,42 @@ func (r *RequestSchemaResource) Schema(ctx context.Context, req resource.SchemaR
 									},
 									Description: `The TextField message.`,
 								},
+								"text_field_with_presets": schema.SingleNestedAttribute{
+									Computed: true,
+									Optional: true,
+									Attributes: map[string]schema.Attribute{
+										"multiline": schema.BoolAttribute{
+											Computed:    true,
+											Optional:    true,
+											Description: `Render the input as a multiline textarea.`,
+										},
+										"presets": schema.ListNestedAttribute{
+											Computed: true,
+											Optional: true,
+											NestedObject: schema.NestedAttributeObject{
+												Validators: []validator.Object{
+													speakeasy_objectvalidators.NotNull(),
+												},
+												Attributes: map[string]schema.Attribute{
+													"display_name": schema.StringAttribute{
+														Computed:    true,
+														Optional:    true,
+														Description: `Optional label for the preset. Clients that don't support labels show the value.`,
+													},
+													"value": schema.StringAttribute{
+														Computed:    true,
+														Optional:    true,
+														Description: `Text written into the field when the preset is picked.`,
+													},
+												},
+											},
+											Description: `The presets offered to the user, in display order.`,
+										},
+									},
+									MarkdownDescription: `TextFieldWithPresets renders a free-text input alongside a list of presets` + "\n" +
+										` that you define. Picking a preset fills the input, and the user can still` + "\n" +
+										` edit the text before submitting.`,
+								},
 							},
 							MarkdownDescription: `The StringField message.` + "\n" +
 								`` + "\n" +
@@ -895,7 +931,8 @@ func (r *RequestSchemaResource) Schema(ctx context.Context, req resource.SchemaR
 								`  - passwordField` + "\n" +
 								`  - selectField` + "\n" +
 								`  - pickerField` + "\n" +
-								`  - dateField`,
+								`  - dateField` + "\n" +
+								`  - textFieldWithPresets`,
 						},
 						"string_map_field": schema.SingleNestedAttribute{
 							Computed: true,

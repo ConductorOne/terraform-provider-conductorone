@@ -11,7 +11,8 @@ type AppUserSourceReasonMerged struct {
 	// The ID of the merge batch the merge belonged to.
 	PlanID *string `json:"planId,omitempty"`
 	// The ID of the account the record was moved off.
-	PreviousAppUserID *string `json:"previousAppUserId,omitempty"`
+	PreviousAppUserID *string                    `json:"previousAppUserId,omitempty"`
+	Rules             *AppUserMergeRulesDecision `json:"rules,omitempty"`
 }
 
 func (a *AppUserSourceReasonMerged) GetActorUserID() *string {
@@ -40,4 +41,11 @@ func (a *AppUserSourceReasonMerged) GetPreviousAppUserID() *string {
 		return nil
 	}
 	return a.PreviousAppUserID
+}
+
+func (a *AppUserSourceReasonMerged) GetRules() *AppUserMergeRulesDecision {
+	if a == nil {
+		return nil
+	}
+	return a.Rules
 }

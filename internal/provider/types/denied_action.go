@@ -7,6 +7,7 @@ import (
 )
 
 type DeniedAction struct {
-	DeniedAt types.String `tfsdk:"denied_at"`
-	UserID   types.String `tfsdk:"user_id"`
+	DecisionForm *DecisionFormSubmission `tfsdk:"decision_form"`
+	DeniedAt     types.String            `tfsdk:"denied_at"`
+	UserID       types.String            `tfsdk:"user_id"`
 }
