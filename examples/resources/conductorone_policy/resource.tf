@@ -48,6 +48,8 @@ resource "conductorone_policy" "my_policy" {
               allow_self_approval        = false
               require_distinct_approvers = false
             }
+            approval_form_schema_id = "...my_approval_form_schema_id..."
+            denial_form_schema_id   = "...my_denial_form_schema_id..."
             entitlement_owners = {
               allow_self_approval = true
               fallback            = false

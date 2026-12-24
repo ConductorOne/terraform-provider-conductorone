@@ -8,7 +8,7 @@ type WebhooksSearchRequest struct {
 	PageSize *int `json:"pageSize,omitempty"`
 	// The pagination token from a previous search response to fetch the next page.
 	PageToken *string `json:"pageToken,omitempty"`
-	// A text query to match against webhook names and descriptions.
+	// A text query to match against webhook names.
 	Query *string `json:"query,omitempty"`
 	// Optional set of webhook references to restrict the search to specific webhooks.
 	Refs []WebhookRef `json:"refs,omitempty"`

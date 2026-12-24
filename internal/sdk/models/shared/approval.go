@@ -26,10 +26,14 @@ type Approval struct {
 	// List of users for whom this step can be reassigned.
 	AllowedReassignees []string          `json:"allowedReassignees,omitempty"`
 	AppOwners          *AppOwnerApproval `json:"appOwners,omitempty"`
+	// The ID of the form schema the approver fills in when approving. Used only when require_approval_reason is true.
+	ApprovalFormSchemaID *string `json:"approvalFormSchemaId,omitempty"`
 	// A field indicating whether this step is assigned.
-	Assigned          *bool                     `json:"assigned,omitempty"`
-	EntitlementOwners *EntitlementOwnerApproval `json:"entitlementOwners,omitempty"`
-	Escalation        *Escalation               `json:"escalation,omitempty"`
+	Assigned *bool `json:"assigned,omitempty"`
+	// The ID of the form schema the approver fills in when denying. Used only when require_denial_reason is true.
+	DenialFormSchemaID *string                   `json:"denialFormSchemaId,omitempty"`
+	EntitlementOwners  *EntitlementOwnerApproval `json:"entitlementOwners,omitempty"`
+	Escalation         *Escalation               `json:"escalation,omitempty"`
 	// Whether escalation is enabled for this step.
 	EscalationEnabled *bool               `json:"escalationEnabled,omitempty"`
 	Expression        *ExpressionApproval `json:"expression,omitempty"`
@@ -92,11 +96,25 @@ func (a *Approval) GetAppOwners() *AppOwnerApproval {
 	return a.AppOwners
 }
 
+func (a *Approval) GetApprovalFormSchemaID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ApprovalFormSchemaID
+}
+
 func (a *Approval) GetAssigned() *bool {
 	if a == nil {
 		return nil
 	}
 	return a.Assigned
+}
+
+func (a *Approval) GetDenialFormSchemaID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.DenialFormSchemaID
 }
 
 func (a *Approval) GetEntitlementOwners() *EntitlementOwnerApproval {

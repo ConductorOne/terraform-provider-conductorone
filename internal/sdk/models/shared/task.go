@@ -147,6 +147,33 @@ func (e *Recommendation) IsExact() bool {
 	return false
 }
 
+// TaskSource - The channel through which this task was created.
+type TaskSource string
+
+const (
+	TaskSourceSourceUnspecified   TaskSource = "SOURCE_UNSPECIFIED"
+	TaskSourceSourceC1            TaskSource = "SOURCE_C1"
+	TaskSourceSourceJira          TaskSource = "SOURCE_JIRA"
+	TaskSourceSourceSlack         TaskSource = "SOURCE_SLACK"
+	TaskSourceSourceCopilotAgents TaskSource = "SOURCE_COPILOT_AGENTS"
+	TaskSourceSourceServicenow    TaskSource = "SOURCE_SERVICENOW"
+)
+
+func (e TaskSource) ToPointer() *TaskSource {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *TaskSource) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "SOURCE_UNSPECIFIED", "SOURCE_C1", "SOURCE_JIRA", "SOURCE_SLACK", "SOURCE_COPILOT_AGENTS", "SOURCE_SERVICENOW":
+			return true
+		}
+	}
+	return false
+}
+
 // TaskState - The current state of the task as defined by the `state_enum`
 type TaskState string
 
@@ -215,6 +242,8 @@ type Task struct {
 	// Ancestor entitlements that will also be revoked when this revoke task is approved.
 	//  Populated at ticket creation time for inherited grant revocations.
 	RevocationTargets []TaskRevocationTarget `json:"revocationTargets,omitempty"`
+	// The channel through which this task was created.
+	Source *TaskSource `json:"source,omitempty"`
 	// The current state of the task as defined by the `state_enum`
 	State *TaskState `json:"state,omitempty"`
 	// An array of IDs belonging to Identity Users that are allowed to review this step in a task.
@@ -395,6 +424,13 @@ func (t *Task) GetRevocationTargets() []TaskRevocationTarget {
 		return nil
 	}
 	return t.RevocationTargets
+}
+
+func (t *Task) GetSource() *TaskSource {
+	if t == nil {
+		return nil
+	}
+	return t.Source
 }
 
 func (t *Task) GetState() *TaskState {

@@ -9,7 +9,8 @@ import (
 
 // ApprovedAction - The approved action indicates that the approvalinstance had an outcome of approved.
 type ApprovedAction struct {
-	ApprovedAt *time.Time `json:"approvedAt,omitempty"`
+	ApprovedAt   *time.Time              `json:"approvedAt,omitempty"`
+	DecisionForm *DecisionFormSubmission `json:"decisionForm,omitempty"`
 	// The entitlements that were approved. This will only ever be a list of one entitlement.
 	Entitlements []AppEntitlementReference `json:"entitlements,omitempty"`
 	// The ID of the step-up transaction that was used for this approval, if step-up was required.
@@ -34,6 +35,13 @@ func (a *ApprovedAction) GetApprovedAt() *time.Time {
 		return nil
 	}
 	return a.ApprovedAt
+}
+
+func (a *ApprovedAction) GetDecisionForm() *DecisionFormSubmission {
+	if a == nil {
+		return nil
+	}
+	return a.DecisionForm
 }
 
 func (a *ApprovedAction) GetEntitlements() []AppEntitlementReference {

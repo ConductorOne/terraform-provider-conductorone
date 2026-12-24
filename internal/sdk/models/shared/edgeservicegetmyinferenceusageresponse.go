@@ -7,23 +7,23 @@ import (
 	"time"
 )
 
-// Bucket - The bucket field.
-type Bucket string
+// EdgeServiceGetMyInferenceUsageResponseBucket - The bucket field.
+type EdgeServiceGetMyInferenceUsageResponseBucket string
 
 const (
-	BucketTbTimeBucketUnspecified    Bucket = "TB_TIME_BUCKET_UNSPECIFIED"
-	BucketTbTimeBucketHour           Bucket = "TB_TIME_BUCKET_HOUR"
-	BucketTbTimeBucketDay            Bucket = "TB_TIME_BUCKET_DAY"
-	BucketTbTimeBucketFiveMinutes    Bucket = "TB_TIME_BUCKET_FIVE_MINUTES"
-	BucketTbTimeBucketFifteenMinutes Bucket = "TB_TIME_BUCKET_FIFTEEN_MINUTES"
+	EdgeServiceGetMyInferenceUsageResponseBucketTbTimeBucketUnspecified    EdgeServiceGetMyInferenceUsageResponseBucket = "TB_TIME_BUCKET_UNSPECIFIED"
+	EdgeServiceGetMyInferenceUsageResponseBucketTbTimeBucketHour           EdgeServiceGetMyInferenceUsageResponseBucket = "TB_TIME_BUCKET_HOUR"
+	EdgeServiceGetMyInferenceUsageResponseBucketTbTimeBucketDay            EdgeServiceGetMyInferenceUsageResponseBucket = "TB_TIME_BUCKET_DAY"
+	EdgeServiceGetMyInferenceUsageResponseBucketTbTimeBucketFiveMinutes    EdgeServiceGetMyInferenceUsageResponseBucket = "TB_TIME_BUCKET_FIVE_MINUTES"
+	EdgeServiceGetMyInferenceUsageResponseBucketTbTimeBucketFifteenMinutes EdgeServiceGetMyInferenceUsageResponseBucket = "TB_TIME_BUCKET_FIFTEEN_MINUTES"
 )
 
-func (e Bucket) ToPointer() *Bucket {
+func (e EdgeServiceGetMyInferenceUsageResponseBucket) ToPointer() *EdgeServiceGetMyInferenceUsageResponseBucket {
 	return &e
 }
 
 // IsExact returns true if the value matches a known enum value, false otherwise.
-func (e *Bucket) IsExact() bool {
+func (e *EdgeServiceGetMyInferenceUsageResponseBucket) IsExact() bool {
 	if e != nil {
 		switch *e {
 		case "TB_TIME_BUCKET_UNSPECIFIED", "TB_TIME_BUCKET_HOUR", "TB_TIME_BUCKET_DAY", "TB_TIME_BUCKET_FIVE_MINUTES", "TB_TIME_BUCKET_FIFTEEN_MINUTES":
@@ -38,7 +38,7 @@ func (e *Bucket) IsExact() bool {
 //	usage totals and per-bucket breakdown rows.
 type EdgeServiceGetMyInferenceUsageResponse struct {
 	// The bucket field.
-	Bucket *Bucket `json:"bucket,omitempty"`
+	Bucket *EdgeServiceGetMyInferenceUsageResponseBucket `json:"bucket,omitempty"`
 	// ISO 8601 date of the latest tariff rate in the pricing catalog.
 	PricingAsOf *string `json:"pricingAsOf,omitempty"`
 	// The rows field.
@@ -59,7 +59,7 @@ func (e *EdgeServiceGetMyInferenceUsageResponse) UnmarshalJSON(data []byte) erro
 	return nil
 }
 
-func (e *EdgeServiceGetMyInferenceUsageResponse) GetBucket() *Bucket {
+func (e *EdgeServiceGetMyInferenceUsageResponse) GetBucket() *EdgeServiceGetMyInferenceUsageResponseBucket {
 	if e == nil {
 		return nil
 	}
