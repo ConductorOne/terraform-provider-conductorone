@@ -117,6 +117,41 @@ func (r *AppEntitlementUsersDataSourceModel) RefreshFromSharedListAppEntitlement
 										sources.Reason.Merged.MergeRecordID = types.StringPointerValue(sourcesItem.Reason.Merged.MergeRecordID)
 										sources.Reason.Merged.PlanID = types.StringPointerValue(sourcesItem.Reason.Merged.PlanID)
 										sources.Reason.Merged.PreviousAppUserID = types.StringPointerValue(sourcesItem.Reason.Merged.PreviousAppUserID)
+										if sourcesItem.Reason.Merged.Rules == nil {
+											sources.Reason.Merged.Rules = nil
+										} else {
+											sources.Reason.Merged.Rules = &tfTypes.AppUserMergeRulesDecision{}
+											if sourcesItem.Reason.Merged.Rules.RuleMatch == nil {
+												sources.Reason.Merged.Rules.RuleMatch = nil
+											} else {
+												sources.Reason.Merged.Rules.RuleMatch = &tfTypes.AppUserMergeRuleMatch{}
+												if sourcesItem.Reason.Merged.Rules.RuleMatch.Builtin != nil {
+													sources.Reason.Merged.Rules.RuleMatch.Builtin = types.StringValue(string(*sourcesItem.Reason.Merged.Rules.RuleMatch.Builtin))
+												} else {
+													sources.Reason.Merged.Rules.RuleMatch.Builtin = types.StringNull()
+												}
+												if sourcesItem.Reason.Merged.Rules.RuleMatch.Cel == nil {
+													sources.Reason.Merged.Rules.RuleMatch.Cel = nil
+												} else {
+													sources.Reason.Merged.Rules.RuleMatch.Cel = &tfTypes.AppUserMergeCelRule{}
+													sources.Reason.Merged.Rules.RuleMatch.Cel.Description = types.StringPointerValue(sourcesItem.Reason.Merged.Rules.RuleMatch.Cel.Description)
+													sources.Reason.Merged.Rules.RuleMatch.Cel.DisplayName = types.StringPointerValue(sourcesItem.Reason.Merged.Rules.RuleMatch.Cel.DisplayName)
+													sources.Reason.Merged.Rules.RuleMatch.Cel.ExistingAppUserKeyCel = types.StringPointerValue(sourcesItem.Reason.Merged.Rules.RuleMatch.Cel.ExistingAppUserKeyCel)
+													sources.Reason.Merged.Rules.RuleMatch.Cel.IncomingKeyCel = types.StringPointerValue(sourcesItem.Reason.Merged.Rules.RuleMatch.Cel.IncomingKeyCel)
+												}
+												sources.Reason.Merged.Rules.RuleMatch.MatchedField = types.StringPointerValue(sourcesItem.Reason.Merged.Rules.RuleMatch.MatchedField)
+												sources.Reason.Merged.Rules.RuleMatch.MatchedKey = types.StringPointerValue(sourcesItem.Reason.Merged.Rules.RuleMatch.MatchedKey)
+												sources.Reason.Merged.Rules.RuleMatch.RuleDisplayName = types.StringPointerValue(sourcesItem.Reason.Merged.Rules.RuleMatch.RuleDisplayName)
+												sources.Reason.Merged.Rules.RuleMatch.RuleID = types.StringPointerValue(sourcesItem.Reason.Merged.Rules.RuleMatch.RuleID)
+											}
+											sources.Reason.Merged.Rules.RuleSetVersion = types.StringPointerValue(sourcesItem.Reason.Merged.Rules.RuleSetVersion)
+											if sourcesItem.Reason.Merged.Rules.SurvivorChosenBy != nil {
+												sources.Reason.Merged.Rules.SurvivorChosenBy = types.StringValue(string(*sourcesItem.Reason.Merged.Rules.SurvivorChosenBy))
+											} else {
+												sources.Reason.Merged.Rules.SurvivorChosenBy = types.StringNull()
+											}
+											sources.Reason.Merged.Rules.SurvivorChosenByUserID = types.StringPointerValue(sourcesItem.Reason.Merged.Rules.SurvivorChosenByUserID)
+										}
 									}
 									sources.Reason.PlacedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(sourcesItem.Reason.PlacedAt))
 									if sourcesItem.Reason.ResourceIDMatch == nil {

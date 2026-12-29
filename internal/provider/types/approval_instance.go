@@ -8,8 +8,10 @@ import (
 
 type ApprovalInstance struct {
 	Approval           *Approval                `tfsdk:"approval"`
+	ApprovalForm       *RequestSchemaForm       `tfsdk:"approval_form"`
 	Approved           *ApprovedAction          `tfsdk:"approved"`
 	AssignedAt         types.String             `tfsdk:"assigned_at"`
+	DenialForm         *RequestSchemaForm       `tfsdk:"denial_form"`
 	Denied             *DeniedAction            `tfsdk:"denied"`
 	EscalationInstance *EscalationInstance      `tfsdk:"escalation_instance"`
 	Reassigned         *ReassignedAction        `tfsdk:"reassigned"`

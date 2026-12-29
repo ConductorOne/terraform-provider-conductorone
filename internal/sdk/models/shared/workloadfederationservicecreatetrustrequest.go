@@ -7,6 +7,9 @@ type WorkloadFederationServiceCreateTrustRequest struct {
 	// IP allowlist for token exchange requests matching this trust.
 	//  Accepts IPv4 (e.g. 10.0.0.0/24) or IPv6 (e.g. 2001:db8::/32) CIDRs.
 	AllowSourceCidrs []string `json:"allowSourceCidrs,omitempty"`
+	// Optional plain-text error message shown when a token exchange matching this trust is blocked by allow_source_cidrs.
+	//  Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+	AllowSourceCidrsErrorMessage *string `json:"allowSourceCidrsErrorMessage,omitempty"`
 	// CEL expression evaluated against JWT claims. Must return bool.
 	//  Compiled and validated before storage.
 	ConditionExpression *string `json:"conditionExpression,omitempty"`
@@ -27,6 +30,13 @@ func (w *WorkloadFederationServiceCreateTrustRequest) GetAllowSourceCidrs() []st
 		return nil
 	}
 	return w.AllowSourceCidrs
+}
+
+func (w *WorkloadFederationServiceCreateTrustRequest) GetAllowSourceCidrsErrorMessage() *string {
+	if w == nil {
+		return nil
+	}
+	return w.AllowSourceCidrsErrorMessage
 }
 
 func (w *WorkloadFederationServiceCreateTrustRequest) GetConditionExpression() *string {

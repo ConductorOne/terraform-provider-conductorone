@@ -7,6 +7,9 @@ type PersonalClientServiceCreateRequest struct {
 	// A list of CIDRs to restrict this credential to.
 	//  Accepts IPv4 (e.g. 10.0.0.0/24) or IPv6 (e.g. 2001:db8::/32) CIDRs.
 	AllowSourceCidr []string `json:"allowSourceCidr,omitempty"`
+	// Optional plain-text error message shown when a request using this credential is blocked by allow_source_cidr.
+	//  Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+	AllowSourceCidrErrorMessage *string `json:"allowSourceCidrErrorMessage,omitempty"`
 	// The display name for the new personal client.
 	DisplayName *string `json:"displayName,omitempty"`
 	Expires     *string `json:"expires,omitempty"`
@@ -19,6 +22,13 @@ func (p *PersonalClientServiceCreateRequest) GetAllowSourceCidr() []string {
 		return nil
 	}
 	return p.AllowSourceCidr
+}
+
+func (p *PersonalClientServiceCreateRequest) GetAllowSourceCidrErrorMessage() *string {
+	if p == nil {
+		return nil
+	}
+	return p.AllowSourceCidrErrorMessage
 }
 
 func (p *PersonalClientServiceCreateRequest) GetDisplayName() *string {
