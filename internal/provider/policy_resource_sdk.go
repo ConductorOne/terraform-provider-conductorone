@@ -157,7 +157,9 @@ func (r *PolicyResourceModel) RefreshFromSharedPolicy(ctx context.Context, resp 
 								steps.Approval.AppOwners.AllowSelfApproval = types.BoolPointerValue(stepsItem.Approval.AppOwners.AllowSelfApproval)
 								steps.Approval.AppOwners.RequireDistinctApprovers = types.BoolPointerValue(stepsItem.Approval.AppOwners.RequireDistinctApprovers)
 							}
+							steps.Approval.ApprovalFormSchemaID = types.StringPointerValue(stepsItem.Approval.ApprovalFormSchemaID)
 							steps.Approval.Assigned = types.BoolPointerValue(stepsItem.Approval.Assigned)
+							steps.Approval.DenialFormSchemaID = types.StringPointerValue(stepsItem.Approval.DenialFormSchemaID)
 							if stepsItem.Approval.EntitlementOwners == nil {
 								steps.Approval.EntitlementOwners = nil
 							} else {
@@ -1007,6 +1009,18 @@ func (r *PolicyResourceModel) ToSharedCreatePolicyRequest(ctx context.Context) (
 							RequireDistinctApprovers: requireDistinctApprovers,
 						}
 					}
+					approvalFormSchemaID := new(string)
+					if !r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.ApprovalFormSchemaID.IsUnknown() && !r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.ApprovalFormSchemaID.IsNull() {
+						*approvalFormSchemaID = r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.ApprovalFormSchemaID.ValueString()
+					} else {
+						approvalFormSchemaID = nil
+					}
+					denialFormSchemaID := new(string)
+					if !r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.DenialFormSchemaID.IsUnknown() && !r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.DenialFormSchemaID.IsNull() {
+						*denialFormSchemaID = r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.DenialFormSchemaID.ValueString()
+					} else {
+						denialFormSchemaID = nil
+					}
 					var entitlementOwners *shared.EntitlementOwnerApproval
 					if r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.EntitlementOwners != nil {
 						allowSelfApproval1 := new(bool)
@@ -1531,6 +1545,8 @@ func (r *PolicyResourceModel) ToSharedCreatePolicyRequest(ctx context.Context) (
 						AllowReassignment:         allowReassignment,
 						AllowedReassignees:        allowedReassignees,
 						AppOwners:                 appOwners,
+						ApprovalFormSchemaID:      approvalFormSchemaID,
+						DenialFormSchemaID:        denialFormSchemaID,
 						EntitlementOwners:         entitlementOwners,
 						Escalation:                escalation,
 						EscalationEnabled:         escalationEnabled,
@@ -2380,6 +2396,18 @@ func (r *PolicyResourceModel) ToSharedPolicyInput(ctx context.Context) (*shared.
 							RequireDistinctApprovers: requireDistinctApprovers,
 						}
 					}
+					approvalFormSchemaID := new(string)
+					if !r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.ApprovalFormSchemaID.IsUnknown() && !r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.ApprovalFormSchemaID.IsNull() {
+						*approvalFormSchemaID = r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.ApprovalFormSchemaID.ValueString()
+					} else {
+						approvalFormSchemaID = nil
+					}
+					denialFormSchemaID := new(string)
+					if !r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.DenialFormSchemaID.IsUnknown() && !r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.DenialFormSchemaID.IsNull() {
+						*denialFormSchemaID = r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.DenialFormSchemaID.ValueString()
+					} else {
+						denialFormSchemaID = nil
+					}
 					var entitlementOwners *shared.EntitlementOwnerApproval
 					if r.PolicySteps[policyStepsKey].Steps[stepsIndex].Approval.EntitlementOwners != nil {
 						allowSelfApproval1 := new(bool)
@@ -2904,6 +2932,8 @@ func (r *PolicyResourceModel) ToSharedPolicyInput(ctx context.Context) (*shared.
 						AllowReassignment:         allowReassignment,
 						AllowedReassignees:        allowedReassignees,
 						AppOwners:                 appOwners,
+						ApprovalFormSchemaID:      approvalFormSchemaID,
+						DenialFormSchemaID:        denialFormSchemaID,
 						EntitlementOwners:         entitlementOwners,
 						Escalation:                escalation,
 						EscalationEnabled:         escalationEnabled,

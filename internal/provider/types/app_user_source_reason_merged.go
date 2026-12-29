@@ -7,8 +7,9 @@ import (
 )
 
 type AppUserSourceReasonMerged struct {
-	ActorUserID       types.String `tfsdk:"actor_user_id"`
-	MergeRecordID     types.String `tfsdk:"merge_record_id"`
-	PlanID            types.String `tfsdk:"plan_id"`
-	PreviousAppUserID types.String `tfsdk:"previous_app_user_id"`
+	ActorUserID       types.String               `tfsdk:"actor_user_id"`
+	MergeRecordID     types.String               `tfsdk:"merge_record_id"`
+	PlanID            types.String               `tfsdk:"plan_id"`
+	PreviousAppUserID types.String               `tfsdk:"previous_app_user_id"`
+	Rules             *AppUserMergeRulesDecision `tfsdk:"rules"`
 }

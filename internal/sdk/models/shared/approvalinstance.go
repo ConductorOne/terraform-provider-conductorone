@@ -44,8 +44,10 @@ func (e *ApprovalInstanceState) IsExact() bool {
 //   - skipped
 type ApprovalInstance struct {
 	Approval           *Approval                `json:"approval,omitempty"`
+	ApprovalForm       *RequestSchemaForm       `json:"approvalForm,omitempty"`
 	Approved           *ApprovedAction          `json:"approved,omitempty"`
 	AssignedAt         *time.Time               `json:"assignedAt,omitempty"`
+	DenialForm         *RequestSchemaForm       `json:"denialForm,omitempty"`
 	Denied             *DeniedAction            `json:"denied,omitempty"`
 	EscalationInstance *EscalationInstance      `json:"escalationInstance,omitempty"`
 	Reassigned         *ReassignedAction        `json:"reassigned,omitempty"`
@@ -74,6 +76,13 @@ func (a *ApprovalInstance) GetApproval() *Approval {
 	return a.Approval
 }
 
+func (a *ApprovalInstance) GetApprovalForm() *RequestSchemaForm {
+	if a == nil {
+		return nil
+	}
+	return a.ApprovalForm
+}
+
 func (a *ApprovalInstance) GetApproved() *ApprovedAction {
 	if a == nil {
 		return nil
@@ -86,6 +95,13 @@ func (a *ApprovalInstance) GetAssignedAt() *time.Time {
 		return nil
 	}
 	return a.AssignedAt
+}
+
+func (a *ApprovalInstance) GetDenialForm() *RequestSchemaForm {
+	if a == nil {
+		return nil
+	}
+	return a.DenialForm
 }
 
 func (a *ApprovalInstance) GetDenied() *DeniedAction {

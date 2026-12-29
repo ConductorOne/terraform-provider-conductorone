@@ -9,7 +9,8 @@ import (
 
 // DeniedAction - The denied action indicates that the c1.api.policy.v1.ApprovalInstance had an outcome of denied.
 type DeniedAction struct {
-	DeniedAt *time.Time `json:"deniedAt,omitempty"`
+	DecisionForm *DecisionFormSubmission `json:"decisionForm,omitempty"`
+	DeniedAt     *time.Time              `json:"deniedAt,omitempty"`
 	// The UserID that denied this step.
 	UserID *string `json:"userId,omitempty"`
 }
@@ -23,6 +24,13 @@ func (d *DeniedAction) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (d *DeniedAction) GetDecisionForm() *DecisionFormSubmission {
+	if d == nil {
+		return nil
+	}
+	return d.DecisionForm
 }
 
 func (d *DeniedAction) GetDeniedAt() *time.Time {

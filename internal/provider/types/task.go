@@ -30,6 +30,7 @@ type Task struct {
 	Processing         types.String           `tfsdk:"processing"`
 	Recommendation     types.String           `tfsdk:"recommendation"`
 	RevocationTargets  []TaskRevocationTarget `tfsdk:"revocation_targets"`
+	Source             types.String           `tfsdk:"source"`
 	State              types.String           `tfsdk:"state"`
 	StepApproverIds    []types.String         `tfsdk:"step_approver_ids"`
 	Type               *TaskType              `tfsdk:"type"`
