@@ -482,6 +482,26 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 									fields.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem.StringField.TextField.Multiline)
 									fields.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem.StringField.TextField.Suffix)
 								}
+								if fieldsItem.StringField.TextFieldWithPresets == nil {
+									fields.StringField.TextFieldWithPresets = nil
+								} else {
+									fields.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+									fields.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem.StringField.TextFieldWithPresets.Multiline)
+									if fieldsItem.StringField.TextFieldWithPresets.Presets != nil {
+										fields.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+										for _, presetsItem := range fieldsItem.StringField.TextFieldWithPresets.Presets {
+											var presets tfTypes.TextFieldPreset
+
+											presets.DisplayName = types.StringPointerValue(presetsItem.DisplayName)
+											presets.Value = types.StringPointerValue(presetsItem.Value)
+
+											fields.StringField.TextFieldWithPresets.Presets = append(fields.StringField.TextFieldWithPresets.Presets, presets)
+										}
+									} else {
+										fields.StringField.TextFieldWithPresets.Presets = nil
+									}
+								}
 							}
 							if fieldsItem.StringMapField == nil {
 								fields.StringMapField = nil
@@ -686,7 +706,9 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 									r.TaskView.Task.Policy.Current.Approval.Approval.AppOwners.AllowSelfApproval = types.BoolPointerValue(resp.TaskView.Task.Policy.Current.Approval.Approval.AppOwners.AllowSelfApproval)
 									r.TaskView.Task.Policy.Current.Approval.Approval.AppOwners.RequireDistinctApprovers = types.BoolPointerValue(resp.TaskView.Task.Policy.Current.Approval.Approval.AppOwners.RequireDistinctApprovers)
 								}
+								r.TaskView.Task.Policy.Current.Approval.Approval.ApprovalFormSchemaID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Approval.ApprovalFormSchemaID)
 								r.TaskView.Task.Policy.Current.Approval.Approval.Assigned = types.BoolPointerValue(resp.TaskView.Task.Policy.Current.Approval.Approval.Assigned)
+								r.TaskView.Task.Policy.Current.Approval.Approval.DenialFormSchemaID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Approval.DenialFormSchemaID)
 								if resp.TaskView.Task.Policy.Current.Approval.Approval.EntitlementOwners == nil {
 									r.TaskView.Task.Policy.Current.Approval.Approval.EntitlementOwners = nil
 								} else {
@@ -968,139 +990,15 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 									r.TaskView.Task.Policy.Current.Approval.Approval.Webhook.WebhookID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Approval.Webhook.WebhookID)
 								}
 							}
-							if resp.TaskView.Task.Policy.Current.Approval.Approved == nil {
-								r.TaskView.Task.Policy.Current.Approval.Approved = nil
+							if resp.TaskView.Task.Policy.Current.Approval.ApprovalForm == nil {
+								r.TaskView.Task.Policy.Current.Approval.ApprovalForm = nil
 							} else {
-								r.TaskView.Task.Policy.Current.Approval.Approved = &tfTypes.ApprovedAction{}
-								r.TaskView.Task.Policy.Current.Approval.Approved.ApprovedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.Approved.ApprovedAt))
-								if resp.TaskView.Task.Policy.Current.Approval.Approved.Entitlements != nil {
-									r.TaskView.Task.Policy.Current.Approval.Approved.Entitlements = []tfTypes.AppEntitlementReference{}
+								r.TaskView.Task.Policy.Current.Approval.ApprovalForm = &tfTypes.RequestSchemaForm{}
+								r.TaskView.Task.Policy.Current.Approval.ApprovalForm.Description = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.ApprovalForm.Description)
+								if resp.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldGroups != nil {
+									r.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldGroups = []tfTypes.FormFieldGroup{}
 
-									for _, entitlementsItem := range resp.TaskView.Task.Policy.Current.Approval.Approved.Entitlements {
-										var entitlements tfTypes.AppEntitlementReference
-
-										entitlements.AppEntitlementID = types.StringPointerValue(entitlementsItem.AppEntitlementID)
-										entitlements.AppID = types.StringPointerValue(entitlementsItem.AppID)
-
-										r.TaskView.Task.Policy.Current.Approval.Approved.Entitlements = append(r.TaskView.Task.Policy.Current.Approval.Approved.Entitlements, entitlements)
-									}
-								} else {
-									r.TaskView.Task.Policy.Current.Approval.Approved.Entitlements = nil
-								}
-								r.TaskView.Task.Policy.Current.Approval.Approved.StepUpTransactionID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Approved.StepUpTransactionID)
-								r.TaskView.Task.Policy.Current.Approval.Approved.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Approved.UserID)
-							}
-							r.TaskView.Task.Policy.Current.Approval.AssignedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.AssignedAt))
-							if resp.TaskView.Task.Policy.Current.Approval.Denied == nil {
-								r.TaskView.Task.Policy.Current.Approval.Denied = nil
-							} else {
-								r.TaskView.Task.Policy.Current.Approval.Denied = &tfTypes.DeniedAction{}
-								r.TaskView.Task.Policy.Current.Approval.Denied.DeniedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.Denied.DeniedAt))
-								r.TaskView.Task.Policy.Current.Approval.Denied.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Denied.UserID)
-							}
-							if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance == nil {
-								r.TaskView.Task.Policy.Current.Approval.EscalationInstance = nil
-							} else {
-								r.TaskView.Task.Policy.Current.Approval.EscalationInstance = &tfTypes.EscalationInstance{}
-								r.TaskView.Task.Policy.Current.Approval.EscalationInstance.AlreadyEscalated = types.BoolPointerValue(resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.AlreadyEscalated)
-								if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.CancelTicket == nil {
-									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.CancelTicket = nil
-								} else {
-									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.CancelTicket = &tfTypes.EscalationInstanceCancelTicket{}
-								}
-								r.TaskView.Task.Policy.Current.Approval.EscalationInstance.EscalationComment = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.EscalationComment)
-								r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ExpiresAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ExpiresAt))
-								if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers == nil {
-									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers = nil
-								} else {
-									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers = &tfTypes.EscalationInstanceReassignToApprovers{}
-									if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds != nil {
-										r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds = make([]types.String, 0, len(resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds))
-										for _, v := range resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds {
-											r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds = append(r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds, types.StringValue(v))
-										}
-									} else {
-										r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds = nil
-									}
-								}
-								if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReplacePolicy == nil {
-									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReplacePolicy = nil
-								} else {
-									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReplacePolicy = &tfTypes.EscalationInstanceReplacePolicy{}
-									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReplacePolicy.PolicyID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReplacePolicy.PolicyID)
-								}
-								if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.SkipStep == nil {
-									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.SkipStep = nil
-								} else {
-									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.SkipStep = &tfTypes.EscalationInstanceSkipStep{}
-								}
-							}
-							if resp.TaskView.Task.Policy.Current.Approval.Reassigned == nil {
-								r.TaskView.Task.Policy.Current.Approval.Reassigned = nil
-							} else {
-								r.TaskView.Task.Policy.Current.Approval.Reassigned = &tfTypes.ReassignedAction{}
-								r.TaskView.Task.Policy.Current.Approval.Reassigned.NewPolicyStepID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Reassigned.NewPolicyStepID)
-								r.TaskView.Task.Policy.Current.Approval.Reassigned.ReassignedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.Reassigned.ReassignedAt))
-								r.TaskView.Task.Policy.Current.Approval.Reassigned.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Reassigned.UserID)
-							}
-							if resp.TaskView.Task.Policy.Current.Approval.ReassignedByError == nil {
-								r.TaskView.Task.Policy.Current.Approval.ReassignedByError = nil
-							} else {
-								r.TaskView.Task.Policy.Current.Approval.ReassignedByError = &tfTypes.ReassignedByErrorAction{}
-								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.Description = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.Description)
-								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErrorCode = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErrorCode)
-								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErroredAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErroredAt))
-								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErrorUserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErrorUserID)
-								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.NewPolicyStepID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.NewPolicyStepID)
-								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.ReassignedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.ReassignedAt))
-							}
-							if resp.TaskView.Task.Policy.Current.Approval.Restarted == nil {
-								r.TaskView.Task.Policy.Current.Approval.Restarted = nil
-							} else {
-								r.TaskView.Task.Policy.Current.Approval.Restarted = &tfTypes.RestartAction{}
-								r.TaskView.Task.Policy.Current.Approval.Restarted.OldPolicyStepID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Restarted.OldPolicyStepID)
-								r.TaskView.Task.Policy.Current.Approval.Restarted.RestartedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.Restarted.RestartedAt))
-								r.TaskView.Task.Policy.Current.Approval.Restarted.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Restarted.UserID)
-							}
-							if resp.TaskView.Task.Policy.Current.Approval.Skipped == nil {
-								r.TaskView.Task.Policy.Current.Approval.Skipped = nil
-							} else {
-								r.TaskView.Task.Policy.Current.Approval.Skipped = &tfTypes.SkippedAction{}
-								r.TaskView.Task.Policy.Current.Approval.Skipped.NewPolicyStepID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Skipped.NewPolicyStepID)
-								r.TaskView.Task.Policy.Current.Approval.Skipped.SkippedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.Skipped.SkippedAt))
-								r.TaskView.Task.Policy.Current.Approval.Skipped.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Skipped.UserID)
-							}
-							if resp.TaskView.Task.Policy.Current.Approval.State != nil {
-								r.TaskView.Task.Policy.Current.Approval.State = types.StringValue(string(*resp.TaskView.Task.Policy.Current.Approval.State))
-							} else {
-								r.TaskView.Task.Policy.Current.Approval.State = types.StringNull()
-							}
-						}
-						if resp.TaskView.Task.Policy.Current.Form == nil {
-							r.TaskView.Task.Policy.Current.Form = nil
-						} else {
-							r.TaskView.Task.Policy.Current.Form = &tfTypes.FormInstance{}
-							if resp.TaskView.Task.Policy.Current.Form.Completed == nil {
-								r.TaskView.Task.Policy.Current.Form.Completed = nil
-							} else {
-								r.TaskView.Task.Policy.Current.Form.Completed = &tfTypes.FormCompletedAction{}
-								r.TaskView.Task.Policy.Current.Form.Completed.CompletedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Form.Completed.CompletedAt))
-								r.TaskView.Task.Policy.Current.Form.Completed.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Form.Completed.UserID)
-							}
-							if resp.TaskView.Task.Policy.Current.Form.Data == nil {
-								r.TaskView.Task.Policy.Current.Form.Data = nil
-							} else {
-								r.TaskView.Task.Policy.Current.Form.Data = &tfTypes.FormInstanceData{}
-							}
-							if resp.TaskView.Task.Policy.Current.Form.Form == nil {
-								r.TaskView.Task.Policy.Current.Form.Form = nil
-							} else {
-								r.TaskView.Task.Policy.Current.Form.Form = &tfTypes.RequestSchemaForm{}
-								r.TaskView.Task.Policy.Current.Form.Form.Description = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Form.Form.Description)
-								if resp.TaskView.Task.Policy.Current.Form.Form.FieldGroups != nil {
-									r.TaskView.Task.Policy.Current.Form.Form.FieldGroups = []tfTypes.FormFieldGroup{}
-
-									for _, fieldGroupsItem1 := range resp.TaskView.Task.Policy.Current.Form.Form.FieldGroups {
+									for _, fieldGroupsItem1 := range resp.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldGroups {
 										var fieldGroups1 tfTypes.FormFieldGroup
 
 										fieldGroups1.Default = types.BoolPointerValue(fieldGroupsItem1.Default)
@@ -1116,15 +1014,15 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 										fieldGroups1.HelpText = types.StringPointerValue(fieldGroupsItem1.HelpText)
 										fieldGroups1.Name = types.StringPointerValue(fieldGroupsItem1.Name)
 
-										r.TaskView.Task.Policy.Current.Form.Form.FieldGroups = append(r.TaskView.Task.Policy.Current.Form.Form.FieldGroups, fieldGroups1)
+										r.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldGroups = append(r.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldGroups, fieldGroups1)
 									}
 								} else {
-									r.TaskView.Task.Policy.Current.Form.Form.FieldGroups = nil
+									r.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldGroups = nil
 								}
-								if resp.TaskView.Task.Policy.Current.Form.Form.FieldRelationships != nil {
-									r.TaskView.Task.Policy.Current.Form.Form.FieldRelationships = []tfTypes.FieldRelationship{}
+								if resp.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldRelationships != nil {
+									r.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldRelationships = []tfTypes.FieldRelationship{}
 
-									for _, fieldRelationshipsItem1 := range resp.TaskView.Task.Policy.Current.Form.Form.FieldRelationships {
+									for _, fieldRelationshipsItem1 := range resp.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldRelationships {
 										var fieldRelationships1 tfTypes.FieldRelationship
 
 										if fieldRelationshipsItem1.AtLeastOne == nil {
@@ -1185,15 +1083,15 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 											fieldRelationships1.RequiredTogether = &tfTypes.RequiredTogether{}
 										}
 
-										r.TaskView.Task.Policy.Current.Form.Form.FieldRelationships = append(r.TaskView.Task.Policy.Current.Form.Form.FieldRelationships, fieldRelationships1)
+										r.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldRelationships = append(r.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldRelationships, fieldRelationships1)
 									}
 								} else {
-									r.TaskView.Task.Policy.Current.Form.Form.FieldRelationships = nil
+									r.TaskView.Task.Policy.Current.Approval.ApprovalForm.FieldRelationships = nil
 								}
-								if resp.TaskView.Task.Policy.Current.Form.Form.Fields != nil {
-									r.TaskView.Task.Policy.Current.Form.Form.Fields = []tfTypes.FormField{}
+								if resp.TaskView.Task.Policy.Current.Approval.ApprovalForm.Fields != nil {
+									r.TaskView.Task.Policy.Current.Approval.ApprovalForm.Fields = []tfTypes.FormField{}
 
-									for _, fieldsItem1 := range resp.TaskView.Task.Policy.Current.Form.Form.Fields {
+									for _, fieldsItem1 := range resp.TaskView.Task.Policy.Current.Approval.ApprovalForm.Fields {
 										var fields1 tfTypes.FormField
 
 										if fieldsItem1.AdminConfig == nil {
@@ -1453,6 +1351,26 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 												fields1.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem1.StringField.TextField.Multiline)
 												fields1.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem1.StringField.TextField.Suffix)
 											}
+											if fieldsItem1.StringField.TextFieldWithPresets == nil {
+												fields1.StringField.TextFieldWithPresets = nil
+											} else {
+												fields1.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+												fields1.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem1.StringField.TextFieldWithPresets.Multiline)
+												if fieldsItem1.StringField.TextFieldWithPresets.Presets != nil {
+													fields1.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+													for _, presetsItem1 := range fieldsItem1.StringField.TextFieldWithPresets.Presets {
+														var presets1 tfTypes.TextFieldPreset
+
+														presets1.DisplayName = types.StringPointerValue(presetsItem1.DisplayName)
+														presets1.Value = types.StringPointerValue(presetsItem1.Value)
+
+														fields1.StringField.TextFieldWithPresets.Presets = append(fields1.StringField.TextFieldWithPresets.Presets, presets1)
+													}
+												} else {
+													fields1.StringField.TextFieldWithPresets.Presets = nil
+												}
+											}
 										}
 										if fieldsItem1.StringMapField == nil {
 											fields1.StringMapField = nil
@@ -1480,7 +1398,983 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 											fields1.UserConfig.InputTransformationCel = types.StringPointerValue(fieldsItem1.UserConfig.InputTransformationCel)
 										}
 
-										r.TaskView.Task.Policy.Current.Form.Form.Fields = append(r.TaskView.Task.Policy.Current.Form.Form.Fields, fields1)
+										r.TaskView.Task.Policy.Current.Approval.ApprovalForm.Fields = append(r.TaskView.Task.Policy.Current.Approval.ApprovalForm.Fields, fields1)
+									}
+								} else {
+									r.TaskView.Task.Policy.Current.Approval.ApprovalForm.Fields = nil
+								}
+								r.TaskView.Task.Policy.Current.Approval.ApprovalForm.Name = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.ApprovalForm.Name)
+							}
+							if resp.TaskView.Task.Policy.Current.Approval.Approved == nil {
+								r.TaskView.Task.Policy.Current.Approval.Approved = nil
+							} else {
+								r.TaskView.Task.Policy.Current.Approval.Approved = &tfTypes.ApprovedAction{}
+								r.TaskView.Task.Policy.Current.Approval.Approved.ApprovedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.Approved.ApprovedAt))
+								if resp.TaskView.Task.Policy.Current.Approval.Approved.DecisionForm == nil {
+									r.TaskView.Task.Policy.Current.Approval.Approved.DecisionForm = nil
+								} else {
+									r.TaskView.Task.Policy.Current.Approval.Approved.DecisionForm = &tfTypes.DecisionFormSubmission{}
+									if resp.TaskView.Task.Policy.Current.Approval.Approved.DecisionForm.Data == nil {
+										r.TaskView.Task.Policy.Current.Approval.Approved.DecisionForm.Data = nil
+									} else {
+										r.TaskView.Task.Policy.Current.Approval.Approved.DecisionForm.Data = &tfTypes.DecisionFormSubmissionData{}
+									}
+									r.TaskView.Task.Policy.Current.Approval.Approved.DecisionForm.FormSchemaID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Approved.DecisionForm.FormSchemaID)
+								}
+								if resp.TaskView.Task.Policy.Current.Approval.Approved.Entitlements != nil {
+									r.TaskView.Task.Policy.Current.Approval.Approved.Entitlements = []tfTypes.AppEntitlementReference{}
+
+									for _, entitlementsItem := range resp.TaskView.Task.Policy.Current.Approval.Approved.Entitlements {
+										var entitlements tfTypes.AppEntitlementReference
+
+										entitlements.AppEntitlementID = types.StringPointerValue(entitlementsItem.AppEntitlementID)
+										entitlements.AppID = types.StringPointerValue(entitlementsItem.AppID)
+
+										r.TaskView.Task.Policy.Current.Approval.Approved.Entitlements = append(r.TaskView.Task.Policy.Current.Approval.Approved.Entitlements, entitlements)
+									}
+								} else {
+									r.TaskView.Task.Policy.Current.Approval.Approved.Entitlements = nil
+								}
+								r.TaskView.Task.Policy.Current.Approval.Approved.StepUpTransactionID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Approved.StepUpTransactionID)
+								r.TaskView.Task.Policy.Current.Approval.Approved.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Approved.UserID)
+							}
+							r.TaskView.Task.Policy.Current.Approval.AssignedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.AssignedAt))
+							if resp.TaskView.Task.Policy.Current.Approval.DenialForm == nil {
+								r.TaskView.Task.Policy.Current.Approval.DenialForm = nil
+							} else {
+								r.TaskView.Task.Policy.Current.Approval.DenialForm = &tfTypes.RequestSchemaForm{}
+								r.TaskView.Task.Policy.Current.Approval.DenialForm.Description = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.DenialForm.Description)
+								if resp.TaskView.Task.Policy.Current.Approval.DenialForm.FieldGroups != nil {
+									r.TaskView.Task.Policy.Current.Approval.DenialForm.FieldGroups = []tfTypes.FormFieldGroup{}
+
+									for _, fieldGroupsItem2 := range resp.TaskView.Task.Policy.Current.Approval.DenialForm.FieldGroups {
+										var fieldGroups2 tfTypes.FormFieldGroup
+
+										fieldGroups2.Default = types.BoolPointerValue(fieldGroupsItem2.Default)
+										fieldGroups2.DisplayName = types.StringPointerValue(fieldGroupsItem2.DisplayName)
+										if fieldGroupsItem2.Fields != nil {
+											fieldGroups2.Fields = make([]types.String, 0, len(fieldGroupsItem2.Fields))
+											for _, v := range fieldGroupsItem2.Fields {
+												fieldGroups2.Fields = append(fieldGroups2.Fields, types.StringValue(v))
+											}
+										} else {
+											fieldGroups2.Fields = nil
+										}
+										fieldGroups2.HelpText = types.StringPointerValue(fieldGroupsItem2.HelpText)
+										fieldGroups2.Name = types.StringPointerValue(fieldGroupsItem2.Name)
+
+										r.TaskView.Task.Policy.Current.Approval.DenialForm.FieldGroups = append(r.TaskView.Task.Policy.Current.Approval.DenialForm.FieldGroups, fieldGroups2)
+									}
+								} else {
+									r.TaskView.Task.Policy.Current.Approval.DenialForm.FieldGroups = nil
+								}
+								if resp.TaskView.Task.Policy.Current.Approval.DenialForm.FieldRelationships != nil {
+									r.TaskView.Task.Policy.Current.Approval.DenialForm.FieldRelationships = []tfTypes.FieldRelationship{}
+
+									for _, fieldRelationshipsItem2 := range resp.TaskView.Task.Policy.Current.Approval.DenialForm.FieldRelationships {
+										var fieldRelationships2 tfTypes.FieldRelationship
+
+										if fieldRelationshipsItem2.AtLeastOne == nil {
+											fieldRelationships2.AtLeastOne = nil
+										} else {
+											fieldRelationships2.AtLeastOne = &tfTypes.AtLeastOne{}
+										}
+										if fieldRelationshipsItem2.DependentOn == nil {
+											fieldRelationships2.DependentOn = nil
+										} else {
+											fieldRelationships2.DependentOn = &tfTypes.DependentOn{}
+											if fieldRelationshipsItem2.DependentOn.Dependencies != nil {
+												fieldRelationships2.DependentOn.Dependencies = []tfTypes.Dependency{}
+
+												for _, dependenciesItem2 := range fieldRelationshipsItem2.DependentOn.Dependencies {
+													var dependencies2 tfTypes.Dependency
+
+													dependencies2.FieldName = types.StringPointerValue(dependenciesItem2.FieldName)
+													if dependenciesItem2.Values != nil {
+														dependencies2.Values = make([]types.String, 0, len(dependenciesItem2.Values))
+														for _, v := range dependenciesItem2.Values {
+															dependencies2.Values = append(dependencies2.Values, types.StringValue(v))
+														}
+													} else {
+														dependencies2.Values = nil
+													}
+
+													fieldRelationships2.DependentOn.Dependencies = append(fieldRelationships2.DependentOn.Dependencies, dependencies2)
+												}
+											} else {
+												fieldRelationships2.DependentOn.Dependencies = nil
+											}
+											if fieldRelationshipsItem2.DependentOn.DependencyFieldNames != nil {
+												fieldRelationships2.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem2.DependentOn.DependencyFieldNames))
+												for _, v := range fieldRelationshipsItem2.DependentOn.DependencyFieldNames {
+													fieldRelationships2.DependentOn.DependencyFieldNames = append(fieldRelationships2.DependentOn.DependencyFieldNames, types.StringValue(v))
+												}
+											} else {
+												fieldRelationships2.DependentOn.DependencyFieldNames = nil
+											}
+										}
+										if fieldRelationshipsItem2.FieldNames != nil {
+											fieldRelationships2.FieldNames = make([]types.String, 0, len(fieldRelationshipsItem2.FieldNames))
+											for _, v := range fieldRelationshipsItem2.FieldNames {
+												fieldRelationships2.FieldNames = append(fieldRelationships2.FieldNames, types.StringValue(v))
+											}
+										} else {
+											fieldRelationships2.FieldNames = nil
+										}
+										if fieldRelationshipsItem2.MutuallyExclusive == nil {
+											fieldRelationships2.MutuallyExclusive = nil
+										} else {
+											fieldRelationships2.MutuallyExclusive = &tfTypes.MutuallyExclusive{}
+										}
+										if fieldRelationshipsItem2.RequiredTogether == nil {
+											fieldRelationships2.RequiredTogether = nil
+										} else {
+											fieldRelationships2.RequiredTogether = &tfTypes.RequiredTogether{}
+										}
+
+										r.TaskView.Task.Policy.Current.Approval.DenialForm.FieldRelationships = append(r.TaskView.Task.Policy.Current.Approval.DenialForm.FieldRelationships, fieldRelationships2)
+									}
+								} else {
+									r.TaskView.Task.Policy.Current.Approval.DenialForm.FieldRelationships = nil
+								}
+								if resp.TaskView.Task.Policy.Current.Approval.DenialForm.Fields != nil {
+									r.TaskView.Task.Policy.Current.Approval.DenialForm.Fields = []tfTypes.FormField{}
+
+									for _, fieldsItem2 := range resp.TaskView.Task.Policy.Current.Approval.DenialForm.Fields {
+										var fields2 tfTypes.FormField
+
+										if fieldsItem2.AdminConfig == nil {
+											fields2.AdminConfig = nil
+										} else {
+											fields2.AdminConfig = &tfTypes.AdminProviderConfig{}
+											fields2.AdminConfig.DefaultValueCel = types.StringPointerValue(fieldsItem2.AdminConfig.DefaultValueCel)
+											fields2.AdminConfig.ShowToUser = types.BoolPointerValue(fieldsItem2.AdminConfig.ShowToUser)
+										}
+										if fieldsItem2.BoolField == nil {
+											fields2.BoolField = nil
+										} else {
+											fields2.BoolField = &tfTypes.BoolField{}
+											if fieldsItem2.BoolField.CheckboxField == nil {
+												fields2.BoolField.CheckboxField = nil
+											} else {
+												fields2.BoolField.CheckboxField = &tfTypes.CheckboxField{}
+											}
+											fields2.BoolField.DefaultValue = types.BoolPointerValue(fieldsItem2.BoolField.DefaultValue)
+											if fieldsItem2.BoolField.Rules == nil {
+												fields2.BoolField.Rules = nil
+											} else {
+												fields2.BoolField.Rules = &tfTypes.BoolRules{}
+												fields2.BoolField.Rules.Const = types.BoolPointerValue(fieldsItem2.BoolField.Rules.Const)
+											}
+											if fieldsItem2.BoolField.ToggleField == nil {
+												fields2.BoolField.ToggleField = nil
+											} else {
+												fields2.BoolField.ToggleField = &tfTypes.ToggleField{}
+											}
+										}
+										fields2.Description = types.StringPointerValue(fieldsItem2.Description)
+										fields2.DisplayName = types.StringPointerValue(fieldsItem2.DisplayName)
+										if fieldsItem2.FileField == nil {
+											fields2.FileField = nil
+										} else {
+											fields2.FileField = &tfTypes.FileField{}
+											if fieldsItem2.FileField.AcceptedFileTypes != nil {
+												fields2.FileField.AcceptedFileTypes = make([]types.String, 0, len(fieldsItem2.FileField.AcceptedFileTypes))
+												for _, v := range fieldsItem2.FileField.AcceptedFileTypes {
+													fields2.FileField.AcceptedFileTypes = append(fields2.FileField.AcceptedFileTypes, types.StringValue(v))
+												}
+											} else {
+												fields2.FileField.AcceptedFileTypes = nil
+											}
+											if fieldsItem2.FileField.FileInputField == nil {
+												fields2.FileField.FileInputField = nil
+											} else {
+												fields2.FileField.FileInputField = &tfTypes.FileInputField{}
+											}
+											fields2.FileField.MaxFileSize = types.StringPointerValue(fieldsItem2.FileField.MaxFileSize)
+										}
+										if fieldsItem2.Int64Field == nil {
+											fields2.Int64Field = nil
+										} else {
+											fields2.Int64Field = &tfTypes.Int64Field{}
+											fields2.Int64Field.DefaultValue = types.StringPointerValue(fieldsItem2.Int64Field.DefaultValue)
+											if fieldsItem2.Int64Field.NumberField == nil {
+												fields2.Int64Field.NumberField = nil
+											} else {
+												fields2.Int64Field.NumberField = &tfTypes.NumberField{}
+												fields2.Int64Field.NumberField.MaxValue = types.StringPointerValue(fieldsItem2.Int64Field.NumberField.MaxValue)
+												fields2.Int64Field.NumberField.MinValue = types.StringPointerValue(fieldsItem2.Int64Field.NumberField.MinValue)
+												fields2.Int64Field.NumberField.Step = types.StringPointerValue(fieldsItem2.Int64Field.NumberField.Step)
+											}
+											fields2.Int64Field.Placeholder = types.StringPointerValue(fieldsItem2.Int64Field.Placeholder)
+											if fieldsItem2.Int64Field.Rules == nil {
+												fields2.Int64Field.Rules = nil
+											} else {
+												fields2.Int64Field.Rules = &tfTypes.Int64Rules{}
+												fields2.Int64Field.Rules.Const = types.StringPointerValue(fieldsItem2.Int64Field.Rules.Const)
+												fields2.Int64Field.Rules.Gt = types.StringPointerValue(fieldsItem2.Int64Field.Rules.Gt)
+												fields2.Int64Field.Rules.Gte = types.StringPointerValue(fieldsItem2.Int64Field.Rules.Gte)
+												fields2.Int64Field.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem2.Int64Field.Rules.IgnoreEmpty)
+												if fieldsItem2.Int64Field.Rules.In != nil {
+													fields2.Int64Field.Rules.In = make([]types.String, 0, len(fieldsItem2.Int64Field.Rules.In))
+													for _, v := range fieldsItem2.Int64Field.Rules.In {
+														fields2.Int64Field.Rules.In = append(fields2.Int64Field.Rules.In, types.StringValue(v))
+													}
+												} else {
+													fields2.Int64Field.Rules.In = nil
+												}
+												fields2.Int64Field.Rules.Lt = types.StringPointerValue(fieldsItem2.Int64Field.Rules.Lt)
+												fields2.Int64Field.Rules.Lte = types.StringPointerValue(fieldsItem2.Int64Field.Rules.Lte)
+												if fieldsItem2.Int64Field.Rules.NotIn != nil {
+													fields2.Int64Field.Rules.NotIn = make([]types.String, 0, len(fieldsItem2.Int64Field.Rules.NotIn))
+													for _, v := range fieldsItem2.Int64Field.Rules.NotIn {
+														fields2.Int64Field.Rules.NotIn = append(fields2.Int64Field.Rules.NotIn, types.StringValue(v))
+													}
+												} else {
+													fields2.Int64Field.Rules.NotIn = nil
+												}
+											}
+										}
+										fields2.Name = types.StringPointerValue(fieldsItem2.Name)
+										if fieldsItem2.Oauth2Field == nil {
+											fields2.Oauth2Field = nil
+										} else {
+											fields2.Oauth2Field = &tfTypes.Oauth2Field{}
+											if fieldsItem2.Oauth2Field.Oauth2FieldView == nil {
+												fields2.Oauth2Field.Oauth2FieldView = nil
+											} else {
+												fields2.Oauth2Field.Oauth2FieldView = &tfTypes.Oauth2FieldView{}
+											}
+										}
+										fields2.ReadOnly = types.BoolPointerValue(fieldsItem2.ReadOnly)
+										fields2.Required = types.BoolPointerValue(fieldsItem2.Required)
+										if fieldsItem2.SharedConfig == nil {
+											fields2.SharedConfig = nil
+										} else {
+											fields2.SharedConfig = &tfTypes.SharedProviderConfig{}
+											fields2.SharedConfig.DefaultValueCel = types.StringPointerValue(fieldsItem2.SharedConfig.DefaultValueCel)
+											fields2.SharedConfig.InputTransformationCel = types.StringPointerValue(fieldsItem2.SharedConfig.InputTransformationCel)
+											fields2.SharedConfig.LockDefaultValues = types.BoolPointerValue(fieldsItem2.SharedConfig.LockDefaultValues)
+										}
+										if fieldsItem2.StringField == nil {
+											fields2.StringField = nil
+										} else {
+											fields2.StringField = &tfTypes.FormStringField{}
+											if fieldsItem2.StringField.DateField == nil {
+												fields2.StringField.DateField = nil
+											} else {
+												fields2.StringField.DateField = &tfTypes.DateField{}
+												fields2.StringField.DateField.DefaultToToday = types.BoolPointerValue(fieldsItem2.StringField.DateField.DefaultToToday)
+												fields2.StringField.DateField.MaxDate = types.StringPointerValue(fieldsItem2.StringField.DateField.MaxDate)
+												fields2.StringField.DateField.MaxDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem2.StringField.DateField.MaxDaysFromToday))
+												fields2.StringField.DateField.MinDate = types.StringPointerValue(fieldsItem2.StringField.DateField.MinDate)
+												fields2.StringField.DateField.MinDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem2.StringField.DateField.MinDaysFromToday))
+											}
+											fields2.StringField.DefaultValue = types.StringPointerValue(fieldsItem2.StringField.DefaultValue)
+											if fieldsItem2.StringField.PasswordField == nil {
+												fields2.StringField.PasswordField = nil
+											} else {
+												fields2.StringField.PasswordField = &tfTypes.PasswordField{}
+												fields2.StringField.PasswordField.Multiline = types.BoolPointerValue(fieldsItem2.StringField.PasswordField.Multiline)
+											}
+											if fieldsItem2.StringField.PickerField == nil {
+												fields2.StringField.PickerField = nil
+											} else {
+												fields2.StringField.PickerField = &tfTypes.PickerField{}
+												if fieldsItem2.StringField.PickerField.AppUserPicker == nil {
+													fields2.StringField.PickerField.AppUserPicker = nil
+												} else {
+													fields2.StringField.PickerField.AppUserPicker = &tfTypes.AppUserFilter{}
+													fields2.StringField.PickerField.AppUserPicker.AppID = types.StringPointerValue(fieldsItem2.StringField.PickerField.AppUserPicker.AppID)
+												}
+												if fieldsItem2.StringField.PickerField.C1UserPicker == nil {
+													fields2.StringField.PickerField.C1UserPicker = nil
+												} else {
+													fields2.StringField.PickerField.C1UserPicker = &tfTypes.C1UserFilter{}
+													if fieldsItem2.StringField.PickerField.C1UserPicker.ExcludeUserIds != nil {
+														fields2.StringField.PickerField.C1UserPicker.ExcludeUserIds = make([]types.String, 0, len(fieldsItem2.StringField.PickerField.C1UserPicker.ExcludeUserIds))
+														for _, v := range fieldsItem2.StringField.PickerField.C1UserPicker.ExcludeUserIds {
+															fields2.StringField.PickerField.C1UserPicker.ExcludeUserIds = append(fields2.StringField.PickerField.C1UserPicker.ExcludeUserIds, types.StringValue(v))
+														}
+													} else {
+														fields2.StringField.PickerField.C1UserPicker.ExcludeUserIds = nil
+													}
+													fields2.StringField.PickerField.C1UserPicker.IncludeDeactivated = types.BoolPointerValue(fieldsItem2.StringField.PickerField.C1UserPicker.IncludeDeactivated)
+													if fieldsItem2.StringField.PickerField.C1UserPicker.UserIds != nil {
+														fields2.StringField.PickerField.C1UserPicker.UserIds = make([]types.String, 0, len(fieldsItem2.StringField.PickerField.C1UserPicker.UserIds))
+														for _, v := range fieldsItem2.StringField.PickerField.C1UserPicker.UserIds {
+															fields2.StringField.PickerField.C1UserPicker.UserIds = append(fields2.StringField.PickerField.C1UserPicker.UserIds, types.StringValue(v))
+														}
+													} else {
+														fields2.StringField.PickerField.C1UserPicker.UserIds = nil
+													}
+												}
+												if fieldsItem2.StringField.PickerField.ResourcePicker == nil {
+													fields2.StringField.PickerField.ResourcePicker = nil
+												} else {
+													fields2.StringField.PickerField.ResourcePicker = &tfTypes.AppResourceFilter{}
+													fields2.StringField.PickerField.ResourcePicker.AppID = types.StringPointerValue(fieldsItem2.StringField.PickerField.ResourcePicker.AppID)
+													fields2.StringField.PickerField.ResourcePicker.ResourceTypeID = types.StringPointerValue(fieldsItem2.StringField.PickerField.ResourcePicker.ResourceTypeID)
+												}
+											}
+											fields2.StringField.Placeholder = types.StringPointerValue(fieldsItem2.StringField.Placeholder)
+											fields2.StringField.RegexErrorMessage = types.StringPointerValue(fieldsItem2.StringField.RegexErrorMessage)
+											if fieldsItem2.StringField.Rules == nil {
+												fields2.StringField.Rules = nil
+											} else {
+												fields2.StringField.Rules = &tfTypes.StringRules{}
+												fields2.StringField.Rules.Address = types.BoolPointerValue(fieldsItem2.StringField.Rules.Address)
+												fields2.StringField.Rules.Const = types.StringPointerValue(fieldsItem2.StringField.Rules.Const)
+												fields2.StringField.Rules.Contains = types.StringPointerValue(fieldsItem2.StringField.Rules.Contains)
+												fields2.StringField.Rules.Email = types.BoolPointerValue(fieldsItem2.StringField.Rules.Email)
+												fields2.StringField.Rules.Hostname = types.BoolPointerValue(fieldsItem2.StringField.Rules.Hostname)
+												fields2.StringField.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem2.StringField.Rules.IgnoreEmpty)
+												if fieldsItem2.StringField.Rules.In != nil {
+													fields2.StringField.Rules.In = make([]types.String, 0, len(fieldsItem2.StringField.Rules.In))
+													for _, v := range fieldsItem2.StringField.Rules.In {
+														fields2.StringField.Rules.In = append(fields2.StringField.Rules.In, types.StringValue(v))
+													}
+												} else {
+													fields2.StringField.Rules.In = nil
+												}
+												fields2.StringField.Rules.IP = types.BoolPointerValue(fieldsItem2.StringField.Rules.IP)
+												fields2.StringField.Rules.Ipv4 = types.BoolPointerValue(fieldsItem2.StringField.Rules.Ipv4)
+												fields2.StringField.Rules.Ipv6 = types.BoolPointerValue(fieldsItem2.StringField.Rules.Ipv6)
+												fields2.StringField.Rules.LenBytes = types.StringPointerValue(fieldsItem2.StringField.Rules.LenBytes)
+												fields2.StringField.Rules.Length = types.StringPointerValue(fieldsItem2.StringField.Rules.Length)
+												fields2.StringField.Rules.MaxBytes = types.StringPointerValue(fieldsItem2.StringField.Rules.MaxBytes)
+												fields2.StringField.Rules.MaxLen = types.StringPointerValue(fieldsItem2.StringField.Rules.MaxLen)
+												fields2.StringField.Rules.MinBytes = types.StringPointerValue(fieldsItem2.StringField.Rules.MinBytes)
+												fields2.StringField.Rules.MinLen = types.StringPointerValue(fieldsItem2.StringField.Rules.MinLen)
+												fields2.StringField.Rules.NotContains = types.StringPointerValue(fieldsItem2.StringField.Rules.NotContains)
+												if fieldsItem2.StringField.Rules.NotIn != nil {
+													fields2.StringField.Rules.NotIn = make([]types.String, 0, len(fieldsItem2.StringField.Rules.NotIn))
+													for _, v := range fieldsItem2.StringField.Rules.NotIn {
+														fields2.StringField.Rules.NotIn = append(fields2.StringField.Rules.NotIn, types.StringValue(v))
+													}
+												} else {
+													fields2.StringField.Rules.NotIn = nil
+												}
+												fields2.StringField.Rules.Pattern = types.StringPointerValue(fieldsItem2.StringField.Rules.Pattern)
+												fields2.StringField.Rules.Prefix = types.StringPointerValue(fieldsItem2.StringField.Rules.Prefix)
+												fields2.StringField.Rules.Strict = types.BoolPointerValue(fieldsItem2.StringField.Rules.Strict)
+												fields2.StringField.Rules.Suffix = types.StringPointerValue(fieldsItem2.StringField.Rules.Suffix)
+												fields2.StringField.Rules.URI = types.BoolPointerValue(fieldsItem2.StringField.Rules.URI)
+												fields2.StringField.Rules.URIRef = types.BoolPointerValue(fieldsItem2.StringField.Rules.URIRef)
+												fields2.StringField.Rules.UUID = types.BoolPointerValue(fieldsItem2.StringField.Rules.UUID)
+												if fieldsItem2.StringField.Rules.WellKnownRegex != nil {
+													fields2.StringField.Rules.WellKnownRegex = types.StringValue(string(*fieldsItem2.StringField.Rules.WellKnownRegex))
+												} else {
+													fields2.StringField.Rules.WellKnownRegex = types.StringNull()
+												}
+											}
+											if fieldsItem2.StringField.SelectField == nil {
+												fields2.StringField.SelectField = nil
+											} else {
+												fields2.StringField.SelectField = &tfTypes.SelectField{}
+												if fieldsItem2.StringField.SelectField.Options != nil {
+													fields2.StringField.SelectField.Options = []tfTypes.SelectOption{}
+
+													for _, optionsVarItem2 := range fieldsItem2.StringField.SelectField.Options {
+														var optionsVar2 tfTypes.SelectOption
+
+														optionsVar2.Description = types.StringPointerValue(optionsVarItem2.Description)
+														optionsVar2.DisplayName = types.StringPointerValue(optionsVarItem2.DisplayName)
+														optionsVar2.Value = types.StringPointerValue(optionsVarItem2.Value)
+
+														fields2.StringField.SelectField.Options = append(fields2.StringField.SelectField.Options, optionsVar2)
+													}
+												} else {
+													fields2.StringField.SelectField.Options = nil
+												}
+												if fieldsItem2.StringField.SelectField.Type != nil {
+													fields2.StringField.SelectField.Type = types.StringValue(string(*fieldsItem2.StringField.SelectField.Type))
+												} else {
+													fields2.StringField.SelectField.Type = types.StringNull()
+												}
+											}
+											if fieldsItem2.StringField.TextField == nil {
+												fields2.StringField.TextField = nil
+											} else {
+												fields2.StringField.TextField = &tfTypes.TextField{}
+												fields2.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem2.StringField.TextField.Multiline)
+												fields2.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem2.StringField.TextField.Suffix)
+											}
+											if fieldsItem2.StringField.TextFieldWithPresets == nil {
+												fields2.StringField.TextFieldWithPresets = nil
+											} else {
+												fields2.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+												fields2.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem2.StringField.TextFieldWithPresets.Multiline)
+												if fieldsItem2.StringField.TextFieldWithPresets.Presets != nil {
+													fields2.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+													for _, presetsItem2 := range fieldsItem2.StringField.TextFieldWithPresets.Presets {
+														var presets2 tfTypes.TextFieldPreset
+
+														presets2.DisplayName = types.StringPointerValue(presetsItem2.DisplayName)
+														presets2.Value = types.StringPointerValue(presetsItem2.Value)
+
+														fields2.StringField.TextFieldWithPresets.Presets = append(fields2.StringField.TextFieldWithPresets.Presets, presets2)
+													}
+												} else {
+													fields2.StringField.TextFieldWithPresets.Presets = nil
+												}
+											}
+										}
+										if fieldsItem2.StringMapField == nil {
+											fields2.StringMapField = nil
+										} else {
+											fields2.StringMapField = &tfTypes.FormStringMapField{}
+											if len(fieldsItem2.StringMapField.DefaultValue) > 0 {
+												fields2.StringMapField.DefaultValue = make(map[string]types.String, len(fieldsItem2.StringMapField.DefaultValue))
+												for key3, value3 := range fieldsItem2.StringMapField.DefaultValue {
+													fields2.StringMapField.DefaultValue[key3] = types.StringValue(value3)
+												}
+											}
+											if fieldsItem2.StringMapField.Rules == nil {
+												fields2.StringMapField.Rules = nil
+											} else {
+												fields2.StringMapField.Rules = &tfTypes.StringMapRules{}
+												fields2.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem2.StringMapField.Rules.IsRequired)
+												fields2.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem2.StringMapField.Rules.ValidateEmpty)
+											}
+											fields2.StringMapField.Secret = types.BoolPointerValue(fieldsItem2.StringMapField.Secret)
+										}
+										if fieldsItem2.UserConfig == nil {
+											fields2.UserConfig = nil
+										} else {
+											fields2.UserConfig = &tfTypes.UserProviderConfig{}
+											fields2.UserConfig.InputTransformationCel = types.StringPointerValue(fieldsItem2.UserConfig.InputTransformationCel)
+										}
+
+										r.TaskView.Task.Policy.Current.Approval.DenialForm.Fields = append(r.TaskView.Task.Policy.Current.Approval.DenialForm.Fields, fields2)
+									}
+								} else {
+									r.TaskView.Task.Policy.Current.Approval.DenialForm.Fields = nil
+								}
+								r.TaskView.Task.Policy.Current.Approval.DenialForm.Name = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.DenialForm.Name)
+							}
+							if resp.TaskView.Task.Policy.Current.Approval.Denied == nil {
+								r.TaskView.Task.Policy.Current.Approval.Denied = nil
+							} else {
+								r.TaskView.Task.Policy.Current.Approval.Denied = &tfTypes.DeniedAction{}
+								if resp.TaskView.Task.Policy.Current.Approval.Denied.DecisionForm == nil {
+									r.TaskView.Task.Policy.Current.Approval.Denied.DecisionForm = nil
+								} else {
+									r.TaskView.Task.Policy.Current.Approval.Denied.DecisionForm = &tfTypes.DecisionFormSubmission{}
+									if resp.TaskView.Task.Policy.Current.Approval.Denied.DecisionForm.Data == nil {
+										r.TaskView.Task.Policy.Current.Approval.Denied.DecisionForm.Data = nil
+									} else {
+										r.TaskView.Task.Policy.Current.Approval.Denied.DecisionForm.Data = &tfTypes.DecisionFormSubmissionData{}
+									}
+									r.TaskView.Task.Policy.Current.Approval.Denied.DecisionForm.FormSchemaID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Denied.DecisionForm.FormSchemaID)
+								}
+								r.TaskView.Task.Policy.Current.Approval.Denied.DeniedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.Denied.DeniedAt))
+								r.TaskView.Task.Policy.Current.Approval.Denied.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Denied.UserID)
+							}
+							if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance == nil {
+								r.TaskView.Task.Policy.Current.Approval.EscalationInstance = nil
+							} else {
+								r.TaskView.Task.Policy.Current.Approval.EscalationInstance = &tfTypes.EscalationInstance{}
+								r.TaskView.Task.Policy.Current.Approval.EscalationInstance.AlreadyEscalated = types.BoolPointerValue(resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.AlreadyEscalated)
+								if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.CancelTicket == nil {
+									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.CancelTicket = nil
+								} else {
+									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.CancelTicket = &tfTypes.EscalationInstanceCancelTicket{}
+								}
+								r.TaskView.Task.Policy.Current.Approval.EscalationInstance.EscalationComment = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.EscalationComment)
+								r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ExpiresAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ExpiresAt))
+								if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers == nil {
+									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers = nil
+								} else {
+									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers = &tfTypes.EscalationInstanceReassignToApprovers{}
+									if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds != nil {
+										r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds = make([]types.String, 0, len(resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds))
+										for _, v := range resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds {
+											r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds = append(r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds, types.StringValue(v))
+										}
+									} else {
+										r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReassignToApprovers.ApproverIds = nil
+									}
+								}
+								if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReplacePolicy == nil {
+									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReplacePolicy = nil
+								} else {
+									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReplacePolicy = &tfTypes.EscalationInstanceReplacePolicy{}
+									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReplacePolicy.PolicyID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.ReplacePolicy.PolicyID)
+								}
+								if resp.TaskView.Task.Policy.Current.Approval.EscalationInstance.SkipStep == nil {
+									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.SkipStep = nil
+								} else {
+									r.TaskView.Task.Policy.Current.Approval.EscalationInstance.SkipStep = &tfTypes.EscalationInstanceSkipStep{}
+								}
+							}
+							if resp.TaskView.Task.Policy.Current.Approval.Reassigned == nil {
+								r.TaskView.Task.Policy.Current.Approval.Reassigned = nil
+							} else {
+								r.TaskView.Task.Policy.Current.Approval.Reassigned = &tfTypes.ReassignedAction{}
+								r.TaskView.Task.Policy.Current.Approval.Reassigned.NewPolicyStepID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Reassigned.NewPolicyStepID)
+								r.TaskView.Task.Policy.Current.Approval.Reassigned.ReassignedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.Reassigned.ReassignedAt))
+								r.TaskView.Task.Policy.Current.Approval.Reassigned.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Reassigned.UserID)
+							}
+							if resp.TaskView.Task.Policy.Current.Approval.ReassignedByError == nil {
+								r.TaskView.Task.Policy.Current.Approval.ReassignedByError = nil
+							} else {
+								r.TaskView.Task.Policy.Current.Approval.ReassignedByError = &tfTypes.ReassignedByErrorAction{}
+								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.Description = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.Description)
+								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErrorCode = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErrorCode)
+								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErroredAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErroredAt))
+								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErrorUserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.ErrorUserID)
+								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.NewPolicyStepID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.NewPolicyStepID)
+								r.TaskView.Task.Policy.Current.Approval.ReassignedByError.ReassignedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.ReassignedByError.ReassignedAt))
+							}
+							if resp.TaskView.Task.Policy.Current.Approval.Restarted == nil {
+								r.TaskView.Task.Policy.Current.Approval.Restarted = nil
+							} else {
+								r.TaskView.Task.Policy.Current.Approval.Restarted = &tfTypes.RestartAction{}
+								r.TaskView.Task.Policy.Current.Approval.Restarted.OldPolicyStepID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Restarted.OldPolicyStepID)
+								r.TaskView.Task.Policy.Current.Approval.Restarted.RestartedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.Restarted.RestartedAt))
+								r.TaskView.Task.Policy.Current.Approval.Restarted.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Restarted.UserID)
+							}
+							if resp.TaskView.Task.Policy.Current.Approval.Skipped == nil {
+								r.TaskView.Task.Policy.Current.Approval.Skipped = nil
+							} else {
+								r.TaskView.Task.Policy.Current.Approval.Skipped = &tfTypes.SkippedAction{}
+								r.TaskView.Task.Policy.Current.Approval.Skipped.NewPolicyStepID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Skipped.NewPolicyStepID)
+								r.TaskView.Task.Policy.Current.Approval.Skipped.SkippedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Approval.Skipped.SkippedAt))
+								r.TaskView.Task.Policy.Current.Approval.Skipped.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Approval.Skipped.UserID)
+							}
+							if resp.TaskView.Task.Policy.Current.Approval.State != nil {
+								r.TaskView.Task.Policy.Current.Approval.State = types.StringValue(string(*resp.TaskView.Task.Policy.Current.Approval.State))
+							} else {
+								r.TaskView.Task.Policy.Current.Approval.State = types.StringNull()
+							}
+						}
+						if resp.TaskView.Task.Policy.Current.Form == nil {
+							r.TaskView.Task.Policy.Current.Form = nil
+						} else {
+							r.TaskView.Task.Policy.Current.Form = &tfTypes.FormInstance{}
+							if resp.TaskView.Task.Policy.Current.Form.Completed == nil {
+								r.TaskView.Task.Policy.Current.Form.Completed = nil
+							} else {
+								r.TaskView.Task.Policy.Current.Form.Completed = &tfTypes.FormCompletedAction{}
+								r.TaskView.Task.Policy.Current.Form.Completed.CompletedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Policy.Current.Form.Completed.CompletedAt))
+								r.TaskView.Task.Policy.Current.Form.Completed.UserID = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Form.Completed.UserID)
+							}
+							if resp.TaskView.Task.Policy.Current.Form.Data == nil {
+								r.TaskView.Task.Policy.Current.Form.Data = nil
+							} else {
+								r.TaskView.Task.Policy.Current.Form.Data = &tfTypes.FormInstanceData{}
+							}
+							if resp.TaskView.Task.Policy.Current.Form.Form == nil {
+								r.TaskView.Task.Policy.Current.Form.Form = nil
+							} else {
+								r.TaskView.Task.Policy.Current.Form.Form = &tfTypes.RequestSchemaForm{}
+								r.TaskView.Task.Policy.Current.Form.Form.Description = types.StringPointerValue(resp.TaskView.Task.Policy.Current.Form.Form.Description)
+								if resp.TaskView.Task.Policy.Current.Form.Form.FieldGroups != nil {
+									r.TaskView.Task.Policy.Current.Form.Form.FieldGroups = []tfTypes.FormFieldGroup{}
+
+									for _, fieldGroupsItem3 := range resp.TaskView.Task.Policy.Current.Form.Form.FieldGroups {
+										var fieldGroups3 tfTypes.FormFieldGroup
+
+										fieldGroups3.Default = types.BoolPointerValue(fieldGroupsItem3.Default)
+										fieldGroups3.DisplayName = types.StringPointerValue(fieldGroupsItem3.DisplayName)
+										if fieldGroupsItem3.Fields != nil {
+											fieldGroups3.Fields = make([]types.String, 0, len(fieldGroupsItem3.Fields))
+											for _, v := range fieldGroupsItem3.Fields {
+												fieldGroups3.Fields = append(fieldGroups3.Fields, types.StringValue(v))
+											}
+										} else {
+											fieldGroups3.Fields = nil
+										}
+										fieldGroups3.HelpText = types.StringPointerValue(fieldGroupsItem3.HelpText)
+										fieldGroups3.Name = types.StringPointerValue(fieldGroupsItem3.Name)
+
+										r.TaskView.Task.Policy.Current.Form.Form.FieldGroups = append(r.TaskView.Task.Policy.Current.Form.Form.FieldGroups, fieldGroups3)
+									}
+								} else {
+									r.TaskView.Task.Policy.Current.Form.Form.FieldGroups = nil
+								}
+								if resp.TaskView.Task.Policy.Current.Form.Form.FieldRelationships != nil {
+									r.TaskView.Task.Policy.Current.Form.Form.FieldRelationships = []tfTypes.FieldRelationship{}
+
+									for _, fieldRelationshipsItem3 := range resp.TaskView.Task.Policy.Current.Form.Form.FieldRelationships {
+										var fieldRelationships3 tfTypes.FieldRelationship
+
+										if fieldRelationshipsItem3.AtLeastOne == nil {
+											fieldRelationships3.AtLeastOne = nil
+										} else {
+											fieldRelationships3.AtLeastOne = &tfTypes.AtLeastOne{}
+										}
+										if fieldRelationshipsItem3.DependentOn == nil {
+											fieldRelationships3.DependentOn = nil
+										} else {
+											fieldRelationships3.DependentOn = &tfTypes.DependentOn{}
+											if fieldRelationshipsItem3.DependentOn.Dependencies != nil {
+												fieldRelationships3.DependentOn.Dependencies = []tfTypes.Dependency{}
+
+												for _, dependenciesItem3 := range fieldRelationshipsItem3.DependentOn.Dependencies {
+													var dependencies3 tfTypes.Dependency
+
+													dependencies3.FieldName = types.StringPointerValue(dependenciesItem3.FieldName)
+													if dependenciesItem3.Values != nil {
+														dependencies3.Values = make([]types.String, 0, len(dependenciesItem3.Values))
+														for _, v := range dependenciesItem3.Values {
+															dependencies3.Values = append(dependencies3.Values, types.StringValue(v))
+														}
+													} else {
+														dependencies3.Values = nil
+													}
+
+													fieldRelationships3.DependentOn.Dependencies = append(fieldRelationships3.DependentOn.Dependencies, dependencies3)
+												}
+											} else {
+												fieldRelationships3.DependentOn.Dependencies = nil
+											}
+											if fieldRelationshipsItem3.DependentOn.DependencyFieldNames != nil {
+												fieldRelationships3.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem3.DependentOn.DependencyFieldNames))
+												for _, v := range fieldRelationshipsItem3.DependentOn.DependencyFieldNames {
+													fieldRelationships3.DependentOn.DependencyFieldNames = append(fieldRelationships3.DependentOn.DependencyFieldNames, types.StringValue(v))
+												}
+											} else {
+												fieldRelationships3.DependentOn.DependencyFieldNames = nil
+											}
+										}
+										if fieldRelationshipsItem3.FieldNames != nil {
+											fieldRelationships3.FieldNames = make([]types.String, 0, len(fieldRelationshipsItem3.FieldNames))
+											for _, v := range fieldRelationshipsItem3.FieldNames {
+												fieldRelationships3.FieldNames = append(fieldRelationships3.FieldNames, types.StringValue(v))
+											}
+										} else {
+											fieldRelationships3.FieldNames = nil
+										}
+										if fieldRelationshipsItem3.MutuallyExclusive == nil {
+											fieldRelationships3.MutuallyExclusive = nil
+										} else {
+											fieldRelationships3.MutuallyExclusive = &tfTypes.MutuallyExclusive{}
+										}
+										if fieldRelationshipsItem3.RequiredTogether == nil {
+											fieldRelationships3.RequiredTogether = nil
+										} else {
+											fieldRelationships3.RequiredTogether = &tfTypes.RequiredTogether{}
+										}
+
+										r.TaskView.Task.Policy.Current.Form.Form.FieldRelationships = append(r.TaskView.Task.Policy.Current.Form.Form.FieldRelationships, fieldRelationships3)
+									}
+								} else {
+									r.TaskView.Task.Policy.Current.Form.Form.FieldRelationships = nil
+								}
+								if resp.TaskView.Task.Policy.Current.Form.Form.Fields != nil {
+									r.TaskView.Task.Policy.Current.Form.Form.Fields = []tfTypes.FormField{}
+
+									for _, fieldsItem3 := range resp.TaskView.Task.Policy.Current.Form.Form.Fields {
+										var fields3 tfTypes.FormField
+
+										if fieldsItem3.AdminConfig == nil {
+											fields3.AdminConfig = nil
+										} else {
+											fields3.AdminConfig = &tfTypes.AdminProviderConfig{}
+											fields3.AdminConfig.DefaultValueCel = types.StringPointerValue(fieldsItem3.AdminConfig.DefaultValueCel)
+											fields3.AdminConfig.ShowToUser = types.BoolPointerValue(fieldsItem3.AdminConfig.ShowToUser)
+										}
+										if fieldsItem3.BoolField == nil {
+											fields3.BoolField = nil
+										} else {
+											fields3.BoolField = &tfTypes.BoolField{}
+											if fieldsItem3.BoolField.CheckboxField == nil {
+												fields3.BoolField.CheckboxField = nil
+											} else {
+												fields3.BoolField.CheckboxField = &tfTypes.CheckboxField{}
+											}
+											fields3.BoolField.DefaultValue = types.BoolPointerValue(fieldsItem3.BoolField.DefaultValue)
+											if fieldsItem3.BoolField.Rules == nil {
+												fields3.BoolField.Rules = nil
+											} else {
+												fields3.BoolField.Rules = &tfTypes.BoolRules{}
+												fields3.BoolField.Rules.Const = types.BoolPointerValue(fieldsItem3.BoolField.Rules.Const)
+											}
+											if fieldsItem3.BoolField.ToggleField == nil {
+												fields3.BoolField.ToggleField = nil
+											} else {
+												fields3.BoolField.ToggleField = &tfTypes.ToggleField{}
+											}
+										}
+										fields3.Description = types.StringPointerValue(fieldsItem3.Description)
+										fields3.DisplayName = types.StringPointerValue(fieldsItem3.DisplayName)
+										if fieldsItem3.FileField == nil {
+											fields3.FileField = nil
+										} else {
+											fields3.FileField = &tfTypes.FileField{}
+											if fieldsItem3.FileField.AcceptedFileTypes != nil {
+												fields3.FileField.AcceptedFileTypes = make([]types.String, 0, len(fieldsItem3.FileField.AcceptedFileTypes))
+												for _, v := range fieldsItem3.FileField.AcceptedFileTypes {
+													fields3.FileField.AcceptedFileTypes = append(fields3.FileField.AcceptedFileTypes, types.StringValue(v))
+												}
+											} else {
+												fields3.FileField.AcceptedFileTypes = nil
+											}
+											if fieldsItem3.FileField.FileInputField == nil {
+												fields3.FileField.FileInputField = nil
+											} else {
+												fields3.FileField.FileInputField = &tfTypes.FileInputField{}
+											}
+											fields3.FileField.MaxFileSize = types.StringPointerValue(fieldsItem3.FileField.MaxFileSize)
+										}
+										if fieldsItem3.Int64Field == nil {
+											fields3.Int64Field = nil
+										} else {
+											fields3.Int64Field = &tfTypes.Int64Field{}
+											fields3.Int64Field.DefaultValue = types.StringPointerValue(fieldsItem3.Int64Field.DefaultValue)
+											if fieldsItem3.Int64Field.NumberField == nil {
+												fields3.Int64Field.NumberField = nil
+											} else {
+												fields3.Int64Field.NumberField = &tfTypes.NumberField{}
+												fields3.Int64Field.NumberField.MaxValue = types.StringPointerValue(fieldsItem3.Int64Field.NumberField.MaxValue)
+												fields3.Int64Field.NumberField.MinValue = types.StringPointerValue(fieldsItem3.Int64Field.NumberField.MinValue)
+												fields3.Int64Field.NumberField.Step = types.StringPointerValue(fieldsItem3.Int64Field.NumberField.Step)
+											}
+											fields3.Int64Field.Placeholder = types.StringPointerValue(fieldsItem3.Int64Field.Placeholder)
+											if fieldsItem3.Int64Field.Rules == nil {
+												fields3.Int64Field.Rules = nil
+											} else {
+												fields3.Int64Field.Rules = &tfTypes.Int64Rules{}
+												fields3.Int64Field.Rules.Const = types.StringPointerValue(fieldsItem3.Int64Field.Rules.Const)
+												fields3.Int64Field.Rules.Gt = types.StringPointerValue(fieldsItem3.Int64Field.Rules.Gt)
+												fields3.Int64Field.Rules.Gte = types.StringPointerValue(fieldsItem3.Int64Field.Rules.Gte)
+												fields3.Int64Field.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem3.Int64Field.Rules.IgnoreEmpty)
+												if fieldsItem3.Int64Field.Rules.In != nil {
+													fields3.Int64Field.Rules.In = make([]types.String, 0, len(fieldsItem3.Int64Field.Rules.In))
+													for _, v := range fieldsItem3.Int64Field.Rules.In {
+														fields3.Int64Field.Rules.In = append(fields3.Int64Field.Rules.In, types.StringValue(v))
+													}
+												} else {
+													fields3.Int64Field.Rules.In = nil
+												}
+												fields3.Int64Field.Rules.Lt = types.StringPointerValue(fieldsItem3.Int64Field.Rules.Lt)
+												fields3.Int64Field.Rules.Lte = types.StringPointerValue(fieldsItem3.Int64Field.Rules.Lte)
+												if fieldsItem3.Int64Field.Rules.NotIn != nil {
+													fields3.Int64Field.Rules.NotIn = make([]types.String, 0, len(fieldsItem3.Int64Field.Rules.NotIn))
+													for _, v := range fieldsItem3.Int64Field.Rules.NotIn {
+														fields3.Int64Field.Rules.NotIn = append(fields3.Int64Field.Rules.NotIn, types.StringValue(v))
+													}
+												} else {
+													fields3.Int64Field.Rules.NotIn = nil
+												}
+											}
+										}
+										fields3.Name = types.StringPointerValue(fieldsItem3.Name)
+										if fieldsItem3.Oauth2Field == nil {
+											fields3.Oauth2Field = nil
+										} else {
+											fields3.Oauth2Field = &tfTypes.Oauth2Field{}
+											if fieldsItem3.Oauth2Field.Oauth2FieldView == nil {
+												fields3.Oauth2Field.Oauth2FieldView = nil
+											} else {
+												fields3.Oauth2Field.Oauth2FieldView = &tfTypes.Oauth2FieldView{}
+											}
+										}
+										fields3.ReadOnly = types.BoolPointerValue(fieldsItem3.ReadOnly)
+										fields3.Required = types.BoolPointerValue(fieldsItem3.Required)
+										if fieldsItem3.SharedConfig == nil {
+											fields3.SharedConfig = nil
+										} else {
+											fields3.SharedConfig = &tfTypes.SharedProviderConfig{}
+											fields3.SharedConfig.DefaultValueCel = types.StringPointerValue(fieldsItem3.SharedConfig.DefaultValueCel)
+											fields3.SharedConfig.InputTransformationCel = types.StringPointerValue(fieldsItem3.SharedConfig.InputTransformationCel)
+											fields3.SharedConfig.LockDefaultValues = types.BoolPointerValue(fieldsItem3.SharedConfig.LockDefaultValues)
+										}
+										if fieldsItem3.StringField == nil {
+											fields3.StringField = nil
+										} else {
+											fields3.StringField = &tfTypes.FormStringField{}
+											if fieldsItem3.StringField.DateField == nil {
+												fields3.StringField.DateField = nil
+											} else {
+												fields3.StringField.DateField = &tfTypes.DateField{}
+												fields3.StringField.DateField.DefaultToToday = types.BoolPointerValue(fieldsItem3.StringField.DateField.DefaultToToday)
+												fields3.StringField.DateField.MaxDate = types.StringPointerValue(fieldsItem3.StringField.DateField.MaxDate)
+												fields3.StringField.DateField.MaxDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem3.StringField.DateField.MaxDaysFromToday))
+												fields3.StringField.DateField.MinDate = types.StringPointerValue(fieldsItem3.StringField.DateField.MinDate)
+												fields3.StringField.DateField.MinDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem3.StringField.DateField.MinDaysFromToday))
+											}
+											fields3.StringField.DefaultValue = types.StringPointerValue(fieldsItem3.StringField.DefaultValue)
+											if fieldsItem3.StringField.PasswordField == nil {
+												fields3.StringField.PasswordField = nil
+											} else {
+												fields3.StringField.PasswordField = &tfTypes.PasswordField{}
+												fields3.StringField.PasswordField.Multiline = types.BoolPointerValue(fieldsItem3.StringField.PasswordField.Multiline)
+											}
+											if fieldsItem3.StringField.PickerField == nil {
+												fields3.StringField.PickerField = nil
+											} else {
+												fields3.StringField.PickerField = &tfTypes.PickerField{}
+												if fieldsItem3.StringField.PickerField.AppUserPicker == nil {
+													fields3.StringField.PickerField.AppUserPicker = nil
+												} else {
+													fields3.StringField.PickerField.AppUserPicker = &tfTypes.AppUserFilter{}
+													fields3.StringField.PickerField.AppUserPicker.AppID = types.StringPointerValue(fieldsItem3.StringField.PickerField.AppUserPicker.AppID)
+												}
+												if fieldsItem3.StringField.PickerField.C1UserPicker == nil {
+													fields3.StringField.PickerField.C1UserPicker = nil
+												} else {
+													fields3.StringField.PickerField.C1UserPicker = &tfTypes.C1UserFilter{}
+													if fieldsItem3.StringField.PickerField.C1UserPicker.ExcludeUserIds != nil {
+														fields3.StringField.PickerField.C1UserPicker.ExcludeUserIds = make([]types.String, 0, len(fieldsItem3.StringField.PickerField.C1UserPicker.ExcludeUserIds))
+														for _, v := range fieldsItem3.StringField.PickerField.C1UserPicker.ExcludeUserIds {
+															fields3.StringField.PickerField.C1UserPicker.ExcludeUserIds = append(fields3.StringField.PickerField.C1UserPicker.ExcludeUserIds, types.StringValue(v))
+														}
+													} else {
+														fields3.StringField.PickerField.C1UserPicker.ExcludeUserIds = nil
+													}
+													fields3.StringField.PickerField.C1UserPicker.IncludeDeactivated = types.BoolPointerValue(fieldsItem3.StringField.PickerField.C1UserPicker.IncludeDeactivated)
+													if fieldsItem3.StringField.PickerField.C1UserPicker.UserIds != nil {
+														fields3.StringField.PickerField.C1UserPicker.UserIds = make([]types.String, 0, len(fieldsItem3.StringField.PickerField.C1UserPicker.UserIds))
+														for _, v := range fieldsItem3.StringField.PickerField.C1UserPicker.UserIds {
+															fields3.StringField.PickerField.C1UserPicker.UserIds = append(fields3.StringField.PickerField.C1UserPicker.UserIds, types.StringValue(v))
+														}
+													} else {
+														fields3.StringField.PickerField.C1UserPicker.UserIds = nil
+													}
+												}
+												if fieldsItem3.StringField.PickerField.ResourcePicker == nil {
+													fields3.StringField.PickerField.ResourcePicker = nil
+												} else {
+													fields3.StringField.PickerField.ResourcePicker = &tfTypes.AppResourceFilter{}
+													fields3.StringField.PickerField.ResourcePicker.AppID = types.StringPointerValue(fieldsItem3.StringField.PickerField.ResourcePicker.AppID)
+													fields3.StringField.PickerField.ResourcePicker.ResourceTypeID = types.StringPointerValue(fieldsItem3.StringField.PickerField.ResourcePicker.ResourceTypeID)
+												}
+											}
+											fields3.StringField.Placeholder = types.StringPointerValue(fieldsItem3.StringField.Placeholder)
+											fields3.StringField.RegexErrorMessage = types.StringPointerValue(fieldsItem3.StringField.RegexErrorMessage)
+											if fieldsItem3.StringField.Rules == nil {
+												fields3.StringField.Rules = nil
+											} else {
+												fields3.StringField.Rules = &tfTypes.StringRules{}
+												fields3.StringField.Rules.Address = types.BoolPointerValue(fieldsItem3.StringField.Rules.Address)
+												fields3.StringField.Rules.Const = types.StringPointerValue(fieldsItem3.StringField.Rules.Const)
+												fields3.StringField.Rules.Contains = types.StringPointerValue(fieldsItem3.StringField.Rules.Contains)
+												fields3.StringField.Rules.Email = types.BoolPointerValue(fieldsItem3.StringField.Rules.Email)
+												fields3.StringField.Rules.Hostname = types.BoolPointerValue(fieldsItem3.StringField.Rules.Hostname)
+												fields3.StringField.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem3.StringField.Rules.IgnoreEmpty)
+												if fieldsItem3.StringField.Rules.In != nil {
+													fields3.StringField.Rules.In = make([]types.String, 0, len(fieldsItem3.StringField.Rules.In))
+													for _, v := range fieldsItem3.StringField.Rules.In {
+														fields3.StringField.Rules.In = append(fields3.StringField.Rules.In, types.StringValue(v))
+													}
+												} else {
+													fields3.StringField.Rules.In = nil
+												}
+												fields3.StringField.Rules.IP = types.BoolPointerValue(fieldsItem3.StringField.Rules.IP)
+												fields3.StringField.Rules.Ipv4 = types.BoolPointerValue(fieldsItem3.StringField.Rules.Ipv4)
+												fields3.StringField.Rules.Ipv6 = types.BoolPointerValue(fieldsItem3.StringField.Rules.Ipv6)
+												fields3.StringField.Rules.LenBytes = types.StringPointerValue(fieldsItem3.StringField.Rules.LenBytes)
+												fields3.StringField.Rules.Length = types.StringPointerValue(fieldsItem3.StringField.Rules.Length)
+												fields3.StringField.Rules.MaxBytes = types.StringPointerValue(fieldsItem3.StringField.Rules.MaxBytes)
+												fields3.StringField.Rules.MaxLen = types.StringPointerValue(fieldsItem3.StringField.Rules.MaxLen)
+												fields3.StringField.Rules.MinBytes = types.StringPointerValue(fieldsItem3.StringField.Rules.MinBytes)
+												fields3.StringField.Rules.MinLen = types.StringPointerValue(fieldsItem3.StringField.Rules.MinLen)
+												fields3.StringField.Rules.NotContains = types.StringPointerValue(fieldsItem3.StringField.Rules.NotContains)
+												if fieldsItem3.StringField.Rules.NotIn != nil {
+													fields3.StringField.Rules.NotIn = make([]types.String, 0, len(fieldsItem3.StringField.Rules.NotIn))
+													for _, v := range fieldsItem3.StringField.Rules.NotIn {
+														fields3.StringField.Rules.NotIn = append(fields3.StringField.Rules.NotIn, types.StringValue(v))
+													}
+												} else {
+													fields3.StringField.Rules.NotIn = nil
+												}
+												fields3.StringField.Rules.Pattern = types.StringPointerValue(fieldsItem3.StringField.Rules.Pattern)
+												fields3.StringField.Rules.Prefix = types.StringPointerValue(fieldsItem3.StringField.Rules.Prefix)
+												fields3.StringField.Rules.Strict = types.BoolPointerValue(fieldsItem3.StringField.Rules.Strict)
+												fields3.StringField.Rules.Suffix = types.StringPointerValue(fieldsItem3.StringField.Rules.Suffix)
+												fields3.StringField.Rules.URI = types.BoolPointerValue(fieldsItem3.StringField.Rules.URI)
+												fields3.StringField.Rules.URIRef = types.BoolPointerValue(fieldsItem3.StringField.Rules.URIRef)
+												fields3.StringField.Rules.UUID = types.BoolPointerValue(fieldsItem3.StringField.Rules.UUID)
+												if fieldsItem3.StringField.Rules.WellKnownRegex != nil {
+													fields3.StringField.Rules.WellKnownRegex = types.StringValue(string(*fieldsItem3.StringField.Rules.WellKnownRegex))
+												} else {
+													fields3.StringField.Rules.WellKnownRegex = types.StringNull()
+												}
+											}
+											if fieldsItem3.StringField.SelectField == nil {
+												fields3.StringField.SelectField = nil
+											} else {
+												fields3.StringField.SelectField = &tfTypes.SelectField{}
+												if fieldsItem3.StringField.SelectField.Options != nil {
+													fields3.StringField.SelectField.Options = []tfTypes.SelectOption{}
+
+													for _, optionsVarItem3 := range fieldsItem3.StringField.SelectField.Options {
+														var optionsVar3 tfTypes.SelectOption
+
+														optionsVar3.Description = types.StringPointerValue(optionsVarItem3.Description)
+														optionsVar3.DisplayName = types.StringPointerValue(optionsVarItem3.DisplayName)
+														optionsVar3.Value = types.StringPointerValue(optionsVarItem3.Value)
+
+														fields3.StringField.SelectField.Options = append(fields3.StringField.SelectField.Options, optionsVar3)
+													}
+												} else {
+													fields3.StringField.SelectField.Options = nil
+												}
+												if fieldsItem3.StringField.SelectField.Type != nil {
+													fields3.StringField.SelectField.Type = types.StringValue(string(*fieldsItem3.StringField.SelectField.Type))
+												} else {
+													fields3.StringField.SelectField.Type = types.StringNull()
+												}
+											}
+											if fieldsItem3.StringField.TextField == nil {
+												fields3.StringField.TextField = nil
+											} else {
+												fields3.StringField.TextField = &tfTypes.TextField{}
+												fields3.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem3.StringField.TextField.Multiline)
+												fields3.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem3.StringField.TextField.Suffix)
+											}
+											if fieldsItem3.StringField.TextFieldWithPresets == nil {
+												fields3.StringField.TextFieldWithPresets = nil
+											} else {
+												fields3.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+												fields3.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem3.StringField.TextFieldWithPresets.Multiline)
+												if fieldsItem3.StringField.TextFieldWithPresets.Presets != nil {
+													fields3.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+													for _, presetsItem3 := range fieldsItem3.StringField.TextFieldWithPresets.Presets {
+														var presets3 tfTypes.TextFieldPreset
+
+														presets3.DisplayName = types.StringPointerValue(presetsItem3.DisplayName)
+														presets3.Value = types.StringPointerValue(presetsItem3.Value)
+
+														fields3.StringField.TextFieldWithPresets.Presets = append(fields3.StringField.TextFieldWithPresets.Presets, presets3)
+													}
+												} else {
+													fields3.StringField.TextFieldWithPresets.Presets = nil
+												}
+											}
+										}
+										if fieldsItem3.StringMapField == nil {
+											fields3.StringMapField = nil
+										} else {
+											fields3.StringMapField = &tfTypes.FormStringMapField{}
+											if len(fieldsItem3.StringMapField.DefaultValue) > 0 {
+												fields3.StringMapField.DefaultValue = make(map[string]types.String, len(fieldsItem3.StringMapField.DefaultValue))
+												for key4, value4 := range fieldsItem3.StringMapField.DefaultValue {
+													fields3.StringMapField.DefaultValue[key4] = types.StringValue(value4)
+												}
+											}
+											if fieldsItem3.StringMapField.Rules == nil {
+												fields3.StringMapField.Rules = nil
+											} else {
+												fields3.StringMapField.Rules = &tfTypes.StringMapRules{}
+												fields3.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem3.StringMapField.Rules.IsRequired)
+												fields3.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem3.StringMapField.Rules.ValidateEmpty)
+											}
+											fields3.StringMapField.Secret = types.BoolPointerValue(fieldsItem3.StringMapField.Secret)
+										}
+										if fieldsItem3.UserConfig == nil {
+											fields3.UserConfig = nil
+										} else {
+											fields3.UserConfig = &tfTypes.UserProviderConfig{}
+											fields3.UserConfig.InputTransformationCel = types.StringPointerValue(fieldsItem3.UserConfig.InputTransformationCel)
+										}
+
+										r.TaskView.Task.Policy.Current.Form.Form.Fields = append(r.TaskView.Task.Policy.Current.Form.Form.Fields, fields3)
 									}
 								} else {
 									r.TaskView.Task.Policy.Current.Form.Form.Fields = nil
@@ -2054,7 +2948,9 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 										history.Approval.Approval.AppOwners.AllowSelfApproval = types.BoolPointerValue(historyItem.Approval.Approval.AppOwners.AllowSelfApproval)
 										history.Approval.Approval.AppOwners.RequireDistinctApprovers = types.BoolPointerValue(historyItem.Approval.Approval.AppOwners.RequireDistinctApprovers)
 									}
+									history.Approval.Approval.ApprovalFormSchemaID = types.StringPointerValue(historyItem.Approval.Approval.ApprovalFormSchemaID)
 									history.Approval.Approval.Assigned = types.BoolPointerValue(historyItem.Approval.Approval.Assigned)
+									history.Approval.Approval.DenialFormSchemaID = types.StringPointerValue(historyItem.Approval.Approval.DenialFormSchemaID)
 									if historyItem.Approval.Approval.EntitlementOwners == nil {
 										history.Approval.Approval.EntitlementOwners = nil
 									} else {
@@ -2336,11 +3232,437 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 										history.Approval.Approval.Webhook.WebhookID = types.StringPointerValue(historyItem.Approval.Approval.Webhook.WebhookID)
 									}
 								}
+								if historyItem.Approval.ApprovalForm == nil {
+									history.Approval.ApprovalForm = nil
+								} else {
+									history.Approval.ApprovalForm = &tfTypes.RequestSchemaForm{}
+									history.Approval.ApprovalForm.Description = types.StringPointerValue(historyItem.Approval.ApprovalForm.Description)
+									if historyItem.Approval.ApprovalForm.FieldGroups != nil {
+										history.Approval.ApprovalForm.FieldGroups = []tfTypes.FormFieldGroup{}
+
+										for _, fieldGroupsItem4 := range historyItem.Approval.ApprovalForm.FieldGroups {
+											var fieldGroups4 tfTypes.FormFieldGroup
+
+											fieldGroups4.Default = types.BoolPointerValue(fieldGroupsItem4.Default)
+											fieldGroups4.DisplayName = types.StringPointerValue(fieldGroupsItem4.DisplayName)
+											if fieldGroupsItem4.Fields != nil {
+												fieldGroups4.Fields = make([]types.String, 0, len(fieldGroupsItem4.Fields))
+												for _, v := range fieldGroupsItem4.Fields {
+													fieldGroups4.Fields = append(fieldGroups4.Fields, types.StringValue(v))
+												}
+											} else {
+												fieldGroups4.Fields = nil
+											}
+											fieldGroups4.HelpText = types.StringPointerValue(fieldGroupsItem4.HelpText)
+											fieldGroups4.Name = types.StringPointerValue(fieldGroupsItem4.Name)
+
+											history.Approval.ApprovalForm.FieldGroups = append(history.Approval.ApprovalForm.FieldGroups, fieldGroups4)
+										}
+									} else {
+										history.Approval.ApprovalForm.FieldGroups = nil
+									}
+									if historyItem.Approval.ApprovalForm.FieldRelationships != nil {
+										history.Approval.ApprovalForm.FieldRelationships = []tfTypes.FieldRelationship{}
+
+										for _, fieldRelationshipsItem4 := range historyItem.Approval.ApprovalForm.FieldRelationships {
+											var fieldRelationships4 tfTypes.FieldRelationship
+
+											if fieldRelationshipsItem4.AtLeastOne == nil {
+												fieldRelationships4.AtLeastOne = nil
+											} else {
+												fieldRelationships4.AtLeastOne = &tfTypes.AtLeastOne{}
+											}
+											if fieldRelationshipsItem4.DependentOn == nil {
+												fieldRelationships4.DependentOn = nil
+											} else {
+												fieldRelationships4.DependentOn = &tfTypes.DependentOn{}
+												if fieldRelationshipsItem4.DependentOn.Dependencies != nil {
+													fieldRelationships4.DependentOn.Dependencies = []tfTypes.Dependency{}
+
+													for _, dependenciesItem4 := range fieldRelationshipsItem4.DependentOn.Dependencies {
+														var dependencies4 tfTypes.Dependency
+
+														dependencies4.FieldName = types.StringPointerValue(dependenciesItem4.FieldName)
+														if dependenciesItem4.Values != nil {
+															dependencies4.Values = make([]types.String, 0, len(dependenciesItem4.Values))
+															for _, v := range dependenciesItem4.Values {
+																dependencies4.Values = append(dependencies4.Values, types.StringValue(v))
+															}
+														} else {
+															dependencies4.Values = nil
+														}
+
+														fieldRelationships4.DependentOn.Dependencies = append(fieldRelationships4.DependentOn.Dependencies, dependencies4)
+													}
+												} else {
+													fieldRelationships4.DependentOn.Dependencies = nil
+												}
+												if fieldRelationshipsItem4.DependentOn.DependencyFieldNames != nil {
+													fieldRelationships4.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem4.DependentOn.DependencyFieldNames))
+													for _, v := range fieldRelationshipsItem4.DependentOn.DependencyFieldNames {
+														fieldRelationships4.DependentOn.DependencyFieldNames = append(fieldRelationships4.DependentOn.DependencyFieldNames, types.StringValue(v))
+													}
+												} else {
+													fieldRelationships4.DependentOn.DependencyFieldNames = nil
+												}
+											}
+											if fieldRelationshipsItem4.FieldNames != nil {
+												fieldRelationships4.FieldNames = make([]types.String, 0, len(fieldRelationshipsItem4.FieldNames))
+												for _, v := range fieldRelationshipsItem4.FieldNames {
+													fieldRelationships4.FieldNames = append(fieldRelationships4.FieldNames, types.StringValue(v))
+												}
+											} else {
+												fieldRelationships4.FieldNames = nil
+											}
+											if fieldRelationshipsItem4.MutuallyExclusive == nil {
+												fieldRelationships4.MutuallyExclusive = nil
+											} else {
+												fieldRelationships4.MutuallyExclusive = &tfTypes.MutuallyExclusive{}
+											}
+											if fieldRelationshipsItem4.RequiredTogether == nil {
+												fieldRelationships4.RequiredTogether = nil
+											} else {
+												fieldRelationships4.RequiredTogether = &tfTypes.RequiredTogether{}
+											}
+
+											history.Approval.ApprovalForm.FieldRelationships = append(history.Approval.ApprovalForm.FieldRelationships, fieldRelationships4)
+										}
+									} else {
+										history.Approval.ApprovalForm.FieldRelationships = nil
+									}
+									if historyItem.Approval.ApprovalForm.Fields != nil {
+										history.Approval.ApprovalForm.Fields = []tfTypes.FormField{}
+
+										for _, fieldsItem4 := range historyItem.Approval.ApprovalForm.Fields {
+											var fields4 tfTypes.FormField
+
+											if fieldsItem4.AdminConfig == nil {
+												fields4.AdminConfig = nil
+											} else {
+												fields4.AdminConfig = &tfTypes.AdminProviderConfig{}
+												fields4.AdminConfig.DefaultValueCel = types.StringPointerValue(fieldsItem4.AdminConfig.DefaultValueCel)
+												fields4.AdminConfig.ShowToUser = types.BoolPointerValue(fieldsItem4.AdminConfig.ShowToUser)
+											}
+											if fieldsItem4.BoolField == nil {
+												fields4.BoolField = nil
+											} else {
+												fields4.BoolField = &tfTypes.BoolField{}
+												if fieldsItem4.BoolField.CheckboxField == nil {
+													fields4.BoolField.CheckboxField = nil
+												} else {
+													fields4.BoolField.CheckboxField = &tfTypes.CheckboxField{}
+												}
+												fields4.BoolField.DefaultValue = types.BoolPointerValue(fieldsItem4.BoolField.DefaultValue)
+												if fieldsItem4.BoolField.Rules == nil {
+													fields4.BoolField.Rules = nil
+												} else {
+													fields4.BoolField.Rules = &tfTypes.BoolRules{}
+													fields4.BoolField.Rules.Const = types.BoolPointerValue(fieldsItem4.BoolField.Rules.Const)
+												}
+												if fieldsItem4.BoolField.ToggleField == nil {
+													fields4.BoolField.ToggleField = nil
+												} else {
+													fields4.BoolField.ToggleField = &tfTypes.ToggleField{}
+												}
+											}
+											fields4.Description = types.StringPointerValue(fieldsItem4.Description)
+											fields4.DisplayName = types.StringPointerValue(fieldsItem4.DisplayName)
+											if fieldsItem4.FileField == nil {
+												fields4.FileField = nil
+											} else {
+												fields4.FileField = &tfTypes.FileField{}
+												if fieldsItem4.FileField.AcceptedFileTypes != nil {
+													fields4.FileField.AcceptedFileTypes = make([]types.String, 0, len(fieldsItem4.FileField.AcceptedFileTypes))
+													for _, v := range fieldsItem4.FileField.AcceptedFileTypes {
+														fields4.FileField.AcceptedFileTypes = append(fields4.FileField.AcceptedFileTypes, types.StringValue(v))
+													}
+												} else {
+													fields4.FileField.AcceptedFileTypes = nil
+												}
+												if fieldsItem4.FileField.FileInputField == nil {
+													fields4.FileField.FileInputField = nil
+												} else {
+													fields4.FileField.FileInputField = &tfTypes.FileInputField{}
+												}
+												fields4.FileField.MaxFileSize = types.StringPointerValue(fieldsItem4.FileField.MaxFileSize)
+											}
+											if fieldsItem4.Int64Field == nil {
+												fields4.Int64Field = nil
+											} else {
+												fields4.Int64Field = &tfTypes.Int64Field{}
+												fields4.Int64Field.DefaultValue = types.StringPointerValue(fieldsItem4.Int64Field.DefaultValue)
+												if fieldsItem4.Int64Field.NumberField == nil {
+													fields4.Int64Field.NumberField = nil
+												} else {
+													fields4.Int64Field.NumberField = &tfTypes.NumberField{}
+													fields4.Int64Field.NumberField.MaxValue = types.StringPointerValue(fieldsItem4.Int64Field.NumberField.MaxValue)
+													fields4.Int64Field.NumberField.MinValue = types.StringPointerValue(fieldsItem4.Int64Field.NumberField.MinValue)
+													fields4.Int64Field.NumberField.Step = types.StringPointerValue(fieldsItem4.Int64Field.NumberField.Step)
+												}
+												fields4.Int64Field.Placeholder = types.StringPointerValue(fieldsItem4.Int64Field.Placeholder)
+												if fieldsItem4.Int64Field.Rules == nil {
+													fields4.Int64Field.Rules = nil
+												} else {
+													fields4.Int64Field.Rules = &tfTypes.Int64Rules{}
+													fields4.Int64Field.Rules.Const = types.StringPointerValue(fieldsItem4.Int64Field.Rules.Const)
+													fields4.Int64Field.Rules.Gt = types.StringPointerValue(fieldsItem4.Int64Field.Rules.Gt)
+													fields4.Int64Field.Rules.Gte = types.StringPointerValue(fieldsItem4.Int64Field.Rules.Gte)
+													fields4.Int64Field.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem4.Int64Field.Rules.IgnoreEmpty)
+													if fieldsItem4.Int64Field.Rules.In != nil {
+														fields4.Int64Field.Rules.In = make([]types.String, 0, len(fieldsItem4.Int64Field.Rules.In))
+														for _, v := range fieldsItem4.Int64Field.Rules.In {
+															fields4.Int64Field.Rules.In = append(fields4.Int64Field.Rules.In, types.StringValue(v))
+														}
+													} else {
+														fields4.Int64Field.Rules.In = nil
+													}
+													fields4.Int64Field.Rules.Lt = types.StringPointerValue(fieldsItem4.Int64Field.Rules.Lt)
+													fields4.Int64Field.Rules.Lte = types.StringPointerValue(fieldsItem4.Int64Field.Rules.Lte)
+													if fieldsItem4.Int64Field.Rules.NotIn != nil {
+														fields4.Int64Field.Rules.NotIn = make([]types.String, 0, len(fieldsItem4.Int64Field.Rules.NotIn))
+														for _, v := range fieldsItem4.Int64Field.Rules.NotIn {
+															fields4.Int64Field.Rules.NotIn = append(fields4.Int64Field.Rules.NotIn, types.StringValue(v))
+														}
+													} else {
+														fields4.Int64Field.Rules.NotIn = nil
+													}
+												}
+											}
+											fields4.Name = types.StringPointerValue(fieldsItem4.Name)
+											if fieldsItem4.Oauth2Field == nil {
+												fields4.Oauth2Field = nil
+											} else {
+												fields4.Oauth2Field = &tfTypes.Oauth2Field{}
+												if fieldsItem4.Oauth2Field.Oauth2FieldView == nil {
+													fields4.Oauth2Field.Oauth2FieldView = nil
+												} else {
+													fields4.Oauth2Field.Oauth2FieldView = &tfTypes.Oauth2FieldView{}
+												}
+											}
+											fields4.ReadOnly = types.BoolPointerValue(fieldsItem4.ReadOnly)
+											fields4.Required = types.BoolPointerValue(fieldsItem4.Required)
+											if fieldsItem4.SharedConfig == nil {
+												fields4.SharedConfig = nil
+											} else {
+												fields4.SharedConfig = &tfTypes.SharedProviderConfig{}
+												fields4.SharedConfig.DefaultValueCel = types.StringPointerValue(fieldsItem4.SharedConfig.DefaultValueCel)
+												fields4.SharedConfig.InputTransformationCel = types.StringPointerValue(fieldsItem4.SharedConfig.InputTransformationCel)
+												fields4.SharedConfig.LockDefaultValues = types.BoolPointerValue(fieldsItem4.SharedConfig.LockDefaultValues)
+											}
+											if fieldsItem4.StringField == nil {
+												fields4.StringField = nil
+											} else {
+												fields4.StringField = &tfTypes.FormStringField{}
+												if fieldsItem4.StringField.DateField == nil {
+													fields4.StringField.DateField = nil
+												} else {
+													fields4.StringField.DateField = &tfTypes.DateField{}
+													fields4.StringField.DateField.DefaultToToday = types.BoolPointerValue(fieldsItem4.StringField.DateField.DefaultToToday)
+													fields4.StringField.DateField.MaxDate = types.StringPointerValue(fieldsItem4.StringField.DateField.MaxDate)
+													fields4.StringField.DateField.MaxDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem4.StringField.DateField.MaxDaysFromToday))
+													fields4.StringField.DateField.MinDate = types.StringPointerValue(fieldsItem4.StringField.DateField.MinDate)
+													fields4.StringField.DateField.MinDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem4.StringField.DateField.MinDaysFromToday))
+												}
+												fields4.StringField.DefaultValue = types.StringPointerValue(fieldsItem4.StringField.DefaultValue)
+												if fieldsItem4.StringField.PasswordField == nil {
+													fields4.StringField.PasswordField = nil
+												} else {
+													fields4.StringField.PasswordField = &tfTypes.PasswordField{}
+													fields4.StringField.PasswordField.Multiline = types.BoolPointerValue(fieldsItem4.StringField.PasswordField.Multiline)
+												}
+												if fieldsItem4.StringField.PickerField == nil {
+													fields4.StringField.PickerField = nil
+												} else {
+													fields4.StringField.PickerField = &tfTypes.PickerField{}
+													if fieldsItem4.StringField.PickerField.AppUserPicker == nil {
+														fields4.StringField.PickerField.AppUserPicker = nil
+													} else {
+														fields4.StringField.PickerField.AppUserPicker = &tfTypes.AppUserFilter{}
+														fields4.StringField.PickerField.AppUserPicker.AppID = types.StringPointerValue(fieldsItem4.StringField.PickerField.AppUserPicker.AppID)
+													}
+													if fieldsItem4.StringField.PickerField.C1UserPicker == nil {
+														fields4.StringField.PickerField.C1UserPicker = nil
+													} else {
+														fields4.StringField.PickerField.C1UserPicker = &tfTypes.C1UserFilter{}
+														if fieldsItem4.StringField.PickerField.C1UserPicker.ExcludeUserIds != nil {
+															fields4.StringField.PickerField.C1UserPicker.ExcludeUserIds = make([]types.String, 0, len(fieldsItem4.StringField.PickerField.C1UserPicker.ExcludeUserIds))
+															for _, v := range fieldsItem4.StringField.PickerField.C1UserPicker.ExcludeUserIds {
+																fields4.StringField.PickerField.C1UserPicker.ExcludeUserIds = append(fields4.StringField.PickerField.C1UserPicker.ExcludeUserIds, types.StringValue(v))
+															}
+														} else {
+															fields4.StringField.PickerField.C1UserPicker.ExcludeUserIds = nil
+														}
+														fields4.StringField.PickerField.C1UserPicker.IncludeDeactivated = types.BoolPointerValue(fieldsItem4.StringField.PickerField.C1UserPicker.IncludeDeactivated)
+														if fieldsItem4.StringField.PickerField.C1UserPicker.UserIds != nil {
+															fields4.StringField.PickerField.C1UserPicker.UserIds = make([]types.String, 0, len(fieldsItem4.StringField.PickerField.C1UserPicker.UserIds))
+															for _, v := range fieldsItem4.StringField.PickerField.C1UserPicker.UserIds {
+																fields4.StringField.PickerField.C1UserPicker.UserIds = append(fields4.StringField.PickerField.C1UserPicker.UserIds, types.StringValue(v))
+															}
+														} else {
+															fields4.StringField.PickerField.C1UserPicker.UserIds = nil
+														}
+													}
+													if fieldsItem4.StringField.PickerField.ResourcePicker == nil {
+														fields4.StringField.PickerField.ResourcePicker = nil
+													} else {
+														fields4.StringField.PickerField.ResourcePicker = &tfTypes.AppResourceFilter{}
+														fields4.StringField.PickerField.ResourcePicker.AppID = types.StringPointerValue(fieldsItem4.StringField.PickerField.ResourcePicker.AppID)
+														fields4.StringField.PickerField.ResourcePicker.ResourceTypeID = types.StringPointerValue(fieldsItem4.StringField.PickerField.ResourcePicker.ResourceTypeID)
+													}
+												}
+												fields4.StringField.Placeholder = types.StringPointerValue(fieldsItem4.StringField.Placeholder)
+												fields4.StringField.RegexErrorMessage = types.StringPointerValue(fieldsItem4.StringField.RegexErrorMessage)
+												if fieldsItem4.StringField.Rules == nil {
+													fields4.StringField.Rules = nil
+												} else {
+													fields4.StringField.Rules = &tfTypes.StringRules{}
+													fields4.StringField.Rules.Address = types.BoolPointerValue(fieldsItem4.StringField.Rules.Address)
+													fields4.StringField.Rules.Const = types.StringPointerValue(fieldsItem4.StringField.Rules.Const)
+													fields4.StringField.Rules.Contains = types.StringPointerValue(fieldsItem4.StringField.Rules.Contains)
+													fields4.StringField.Rules.Email = types.BoolPointerValue(fieldsItem4.StringField.Rules.Email)
+													fields4.StringField.Rules.Hostname = types.BoolPointerValue(fieldsItem4.StringField.Rules.Hostname)
+													fields4.StringField.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem4.StringField.Rules.IgnoreEmpty)
+													if fieldsItem4.StringField.Rules.In != nil {
+														fields4.StringField.Rules.In = make([]types.String, 0, len(fieldsItem4.StringField.Rules.In))
+														for _, v := range fieldsItem4.StringField.Rules.In {
+															fields4.StringField.Rules.In = append(fields4.StringField.Rules.In, types.StringValue(v))
+														}
+													} else {
+														fields4.StringField.Rules.In = nil
+													}
+													fields4.StringField.Rules.IP = types.BoolPointerValue(fieldsItem4.StringField.Rules.IP)
+													fields4.StringField.Rules.Ipv4 = types.BoolPointerValue(fieldsItem4.StringField.Rules.Ipv4)
+													fields4.StringField.Rules.Ipv6 = types.BoolPointerValue(fieldsItem4.StringField.Rules.Ipv6)
+													fields4.StringField.Rules.LenBytes = types.StringPointerValue(fieldsItem4.StringField.Rules.LenBytes)
+													fields4.StringField.Rules.Length = types.StringPointerValue(fieldsItem4.StringField.Rules.Length)
+													fields4.StringField.Rules.MaxBytes = types.StringPointerValue(fieldsItem4.StringField.Rules.MaxBytes)
+													fields4.StringField.Rules.MaxLen = types.StringPointerValue(fieldsItem4.StringField.Rules.MaxLen)
+													fields4.StringField.Rules.MinBytes = types.StringPointerValue(fieldsItem4.StringField.Rules.MinBytes)
+													fields4.StringField.Rules.MinLen = types.StringPointerValue(fieldsItem4.StringField.Rules.MinLen)
+													fields4.StringField.Rules.NotContains = types.StringPointerValue(fieldsItem4.StringField.Rules.NotContains)
+													if fieldsItem4.StringField.Rules.NotIn != nil {
+														fields4.StringField.Rules.NotIn = make([]types.String, 0, len(fieldsItem4.StringField.Rules.NotIn))
+														for _, v := range fieldsItem4.StringField.Rules.NotIn {
+															fields4.StringField.Rules.NotIn = append(fields4.StringField.Rules.NotIn, types.StringValue(v))
+														}
+													} else {
+														fields4.StringField.Rules.NotIn = nil
+													}
+													fields4.StringField.Rules.Pattern = types.StringPointerValue(fieldsItem4.StringField.Rules.Pattern)
+													fields4.StringField.Rules.Prefix = types.StringPointerValue(fieldsItem4.StringField.Rules.Prefix)
+													fields4.StringField.Rules.Strict = types.BoolPointerValue(fieldsItem4.StringField.Rules.Strict)
+													fields4.StringField.Rules.Suffix = types.StringPointerValue(fieldsItem4.StringField.Rules.Suffix)
+													fields4.StringField.Rules.URI = types.BoolPointerValue(fieldsItem4.StringField.Rules.URI)
+													fields4.StringField.Rules.URIRef = types.BoolPointerValue(fieldsItem4.StringField.Rules.URIRef)
+													fields4.StringField.Rules.UUID = types.BoolPointerValue(fieldsItem4.StringField.Rules.UUID)
+													if fieldsItem4.StringField.Rules.WellKnownRegex != nil {
+														fields4.StringField.Rules.WellKnownRegex = types.StringValue(string(*fieldsItem4.StringField.Rules.WellKnownRegex))
+													} else {
+														fields4.StringField.Rules.WellKnownRegex = types.StringNull()
+													}
+												}
+												if fieldsItem4.StringField.SelectField == nil {
+													fields4.StringField.SelectField = nil
+												} else {
+													fields4.StringField.SelectField = &tfTypes.SelectField{}
+													if fieldsItem4.StringField.SelectField.Options != nil {
+														fields4.StringField.SelectField.Options = []tfTypes.SelectOption{}
+
+														for _, optionsVarItem4 := range fieldsItem4.StringField.SelectField.Options {
+															var optionsVar4 tfTypes.SelectOption
+
+															optionsVar4.Description = types.StringPointerValue(optionsVarItem4.Description)
+															optionsVar4.DisplayName = types.StringPointerValue(optionsVarItem4.DisplayName)
+															optionsVar4.Value = types.StringPointerValue(optionsVarItem4.Value)
+
+															fields4.StringField.SelectField.Options = append(fields4.StringField.SelectField.Options, optionsVar4)
+														}
+													} else {
+														fields4.StringField.SelectField.Options = nil
+													}
+													if fieldsItem4.StringField.SelectField.Type != nil {
+														fields4.StringField.SelectField.Type = types.StringValue(string(*fieldsItem4.StringField.SelectField.Type))
+													} else {
+														fields4.StringField.SelectField.Type = types.StringNull()
+													}
+												}
+												if fieldsItem4.StringField.TextField == nil {
+													fields4.StringField.TextField = nil
+												} else {
+													fields4.StringField.TextField = &tfTypes.TextField{}
+													fields4.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem4.StringField.TextField.Multiline)
+													fields4.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem4.StringField.TextField.Suffix)
+												}
+												if fieldsItem4.StringField.TextFieldWithPresets == nil {
+													fields4.StringField.TextFieldWithPresets = nil
+												} else {
+													fields4.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+													fields4.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem4.StringField.TextFieldWithPresets.Multiline)
+													if fieldsItem4.StringField.TextFieldWithPresets.Presets != nil {
+														fields4.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+														for _, presetsItem4 := range fieldsItem4.StringField.TextFieldWithPresets.Presets {
+															var presets4 tfTypes.TextFieldPreset
+
+															presets4.DisplayName = types.StringPointerValue(presetsItem4.DisplayName)
+															presets4.Value = types.StringPointerValue(presetsItem4.Value)
+
+															fields4.StringField.TextFieldWithPresets.Presets = append(fields4.StringField.TextFieldWithPresets.Presets, presets4)
+														}
+													} else {
+														fields4.StringField.TextFieldWithPresets.Presets = nil
+													}
+												}
+											}
+											if fieldsItem4.StringMapField == nil {
+												fields4.StringMapField = nil
+											} else {
+												fields4.StringMapField = &tfTypes.FormStringMapField{}
+												if len(fieldsItem4.StringMapField.DefaultValue) > 0 {
+													fields4.StringMapField.DefaultValue = make(map[string]types.String, len(fieldsItem4.StringMapField.DefaultValue))
+													for key5, value5 := range fieldsItem4.StringMapField.DefaultValue {
+														fields4.StringMapField.DefaultValue[key5] = types.StringValue(value5)
+													}
+												}
+												if fieldsItem4.StringMapField.Rules == nil {
+													fields4.StringMapField.Rules = nil
+												} else {
+													fields4.StringMapField.Rules = &tfTypes.StringMapRules{}
+													fields4.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem4.StringMapField.Rules.IsRequired)
+													fields4.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem4.StringMapField.Rules.ValidateEmpty)
+												}
+												fields4.StringMapField.Secret = types.BoolPointerValue(fieldsItem4.StringMapField.Secret)
+											}
+											if fieldsItem4.UserConfig == nil {
+												fields4.UserConfig = nil
+											} else {
+												fields4.UserConfig = &tfTypes.UserProviderConfig{}
+												fields4.UserConfig.InputTransformationCel = types.StringPointerValue(fieldsItem4.UserConfig.InputTransformationCel)
+											}
+
+											history.Approval.ApprovalForm.Fields = append(history.Approval.ApprovalForm.Fields, fields4)
+										}
+									} else {
+										history.Approval.ApprovalForm.Fields = nil
+									}
+									history.Approval.ApprovalForm.Name = types.StringPointerValue(historyItem.Approval.ApprovalForm.Name)
+								}
 								if historyItem.Approval.Approved == nil {
 									history.Approval.Approved = nil
 								} else {
 									history.Approval.Approved = &tfTypes.ApprovedAction{}
 									history.Approval.Approved.ApprovedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(historyItem.Approval.Approved.ApprovedAt))
+									if historyItem.Approval.Approved.DecisionForm == nil {
+										history.Approval.Approved.DecisionForm = nil
+									} else {
+										history.Approval.Approved.DecisionForm = &tfTypes.DecisionFormSubmission{}
+										if historyItem.Approval.Approved.DecisionForm.Data == nil {
+											history.Approval.Approved.DecisionForm.Data = nil
+										} else {
+											history.Approval.Approved.DecisionForm.Data = &tfTypes.DecisionFormSubmissionData{}
+										}
+										history.Approval.Approved.DecisionForm.FormSchemaID = types.StringPointerValue(historyItem.Approval.Approved.DecisionForm.FormSchemaID)
+									}
 									if historyItem.Approval.Approved.Entitlements != nil {
 										history.Approval.Approved.Entitlements = []tfTypes.AppEntitlementReference{}
 
@@ -2359,10 +3681,436 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 									history.Approval.Approved.UserID = types.StringPointerValue(historyItem.Approval.Approved.UserID)
 								}
 								history.Approval.AssignedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(historyItem.Approval.AssignedAt))
+								if historyItem.Approval.DenialForm == nil {
+									history.Approval.DenialForm = nil
+								} else {
+									history.Approval.DenialForm = &tfTypes.RequestSchemaForm{}
+									history.Approval.DenialForm.Description = types.StringPointerValue(historyItem.Approval.DenialForm.Description)
+									if historyItem.Approval.DenialForm.FieldGroups != nil {
+										history.Approval.DenialForm.FieldGroups = []tfTypes.FormFieldGroup{}
+
+										for _, fieldGroupsItem5 := range historyItem.Approval.DenialForm.FieldGroups {
+											var fieldGroups5 tfTypes.FormFieldGroup
+
+											fieldGroups5.Default = types.BoolPointerValue(fieldGroupsItem5.Default)
+											fieldGroups5.DisplayName = types.StringPointerValue(fieldGroupsItem5.DisplayName)
+											if fieldGroupsItem5.Fields != nil {
+												fieldGroups5.Fields = make([]types.String, 0, len(fieldGroupsItem5.Fields))
+												for _, v := range fieldGroupsItem5.Fields {
+													fieldGroups5.Fields = append(fieldGroups5.Fields, types.StringValue(v))
+												}
+											} else {
+												fieldGroups5.Fields = nil
+											}
+											fieldGroups5.HelpText = types.StringPointerValue(fieldGroupsItem5.HelpText)
+											fieldGroups5.Name = types.StringPointerValue(fieldGroupsItem5.Name)
+
+											history.Approval.DenialForm.FieldGroups = append(history.Approval.DenialForm.FieldGroups, fieldGroups5)
+										}
+									} else {
+										history.Approval.DenialForm.FieldGroups = nil
+									}
+									if historyItem.Approval.DenialForm.FieldRelationships != nil {
+										history.Approval.DenialForm.FieldRelationships = []tfTypes.FieldRelationship{}
+
+										for _, fieldRelationshipsItem5 := range historyItem.Approval.DenialForm.FieldRelationships {
+											var fieldRelationships5 tfTypes.FieldRelationship
+
+											if fieldRelationshipsItem5.AtLeastOne == nil {
+												fieldRelationships5.AtLeastOne = nil
+											} else {
+												fieldRelationships5.AtLeastOne = &tfTypes.AtLeastOne{}
+											}
+											if fieldRelationshipsItem5.DependentOn == nil {
+												fieldRelationships5.DependentOn = nil
+											} else {
+												fieldRelationships5.DependentOn = &tfTypes.DependentOn{}
+												if fieldRelationshipsItem5.DependentOn.Dependencies != nil {
+													fieldRelationships5.DependentOn.Dependencies = []tfTypes.Dependency{}
+
+													for _, dependenciesItem5 := range fieldRelationshipsItem5.DependentOn.Dependencies {
+														var dependencies5 tfTypes.Dependency
+
+														dependencies5.FieldName = types.StringPointerValue(dependenciesItem5.FieldName)
+														if dependenciesItem5.Values != nil {
+															dependencies5.Values = make([]types.String, 0, len(dependenciesItem5.Values))
+															for _, v := range dependenciesItem5.Values {
+																dependencies5.Values = append(dependencies5.Values, types.StringValue(v))
+															}
+														} else {
+															dependencies5.Values = nil
+														}
+
+														fieldRelationships5.DependentOn.Dependencies = append(fieldRelationships5.DependentOn.Dependencies, dependencies5)
+													}
+												} else {
+													fieldRelationships5.DependentOn.Dependencies = nil
+												}
+												if fieldRelationshipsItem5.DependentOn.DependencyFieldNames != nil {
+													fieldRelationships5.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem5.DependentOn.DependencyFieldNames))
+													for _, v := range fieldRelationshipsItem5.DependentOn.DependencyFieldNames {
+														fieldRelationships5.DependentOn.DependencyFieldNames = append(fieldRelationships5.DependentOn.DependencyFieldNames, types.StringValue(v))
+													}
+												} else {
+													fieldRelationships5.DependentOn.DependencyFieldNames = nil
+												}
+											}
+											if fieldRelationshipsItem5.FieldNames != nil {
+												fieldRelationships5.FieldNames = make([]types.String, 0, len(fieldRelationshipsItem5.FieldNames))
+												for _, v := range fieldRelationshipsItem5.FieldNames {
+													fieldRelationships5.FieldNames = append(fieldRelationships5.FieldNames, types.StringValue(v))
+												}
+											} else {
+												fieldRelationships5.FieldNames = nil
+											}
+											if fieldRelationshipsItem5.MutuallyExclusive == nil {
+												fieldRelationships5.MutuallyExclusive = nil
+											} else {
+												fieldRelationships5.MutuallyExclusive = &tfTypes.MutuallyExclusive{}
+											}
+											if fieldRelationshipsItem5.RequiredTogether == nil {
+												fieldRelationships5.RequiredTogether = nil
+											} else {
+												fieldRelationships5.RequiredTogether = &tfTypes.RequiredTogether{}
+											}
+
+											history.Approval.DenialForm.FieldRelationships = append(history.Approval.DenialForm.FieldRelationships, fieldRelationships5)
+										}
+									} else {
+										history.Approval.DenialForm.FieldRelationships = nil
+									}
+									if historyItem.Approval.DenialForm.Fields != nil {
+										history.Approval.DenialForm.Fields = []tfTypes.FormField{}
+
+										for _, fieldsItem5 := range historyItem.Approval.DenialForm.Fields {
+											var fields5 tfTypes.FormField
+
+											if fieldsItem5.AdminConfig == nil {
+												fields5.AdminConfig = nil
+											} else {
+												fields5.AdminConfig = &tfTypes.AdminProviderConfig{}
+												fields5.AdminConfig.DefaultValueCel = types.StringPointerValue(fieldsItem5.AdminConfig.DefaultValueCel)
+												fields5.AdminConfig.ShowToUser = types.BoolPointerValue(fieldsItem5.AdminConfig.ShowToUser)
+											}
+											if fieldsItem5.BoolField == nil {
+												fields5.BoolField = nil
+											} else {
+												fields5.BoolField = &tfTypes.BoolField{}
+												if fieldsItem5.BoolField.CheckboxField == nil {
+													fields5.BoolField.CheckboxField = nil
+												} else {
+													fields5.BoolField.CheckboxField = &tfTypes.CheckboxField{}
+												}
+												fields5.BoolField.DefaultValue = types.BoolPointerValue(fieldsItem5.BoolField.DefaultValue)
+												if fieldsItem5.BoolField.Rules == nil {
+													fields5.BoolField.Rules = nil
+												} else {
+													fields5.BoolField.Rules = &tfTypes.BoolRules{}
+													fields5.BoolField.Rules.Const = types.BoolPointerValue(fieldsItem5.BoolField.Rules.Const)
+												}
+												if fieldsItem5.BoolField.ToggleField == nil {
+													fields5.BoolField.ToggleField = nil
+												} else {
+													fields5.BoolField.ToggleField = &tfTypes.ToggleField{}
+												}
+											}
+											fields5.Description = types.StringPointerValue(fieldsItem5.Description)
+											fields5.DisplayName = types.StringPointerValue(fieldsItem5.DisplayName)
+											if fieldsItem5.FileField == nil {
+												fields5.FileField = nil
+											} else {
+												fields5.FileField = &tfTypes.FileField{}
+												if fieldsItem5.FileField.AcceptedFileTypes != nil {
+													fields5.FileField.AcceptedFileTypes = make([]types.String, 0, len(fieldsItem5.FileField.AcceptedFileTypes))
+													for _, v := range fieldsItem5.FileField.AcceptedFileTypes {
+														fields5.FileField.AcceptedFileTypes = append(fields5.FileField.AcceptedFileTypes, types.StringValue(v))
+													}
+												} else {
+													fields5.FileField.AcceptedFileTypes = nil
+												}
+												if fieldsItem5.FileField.FileInputField == nil {
+													fields5.FileField.FileInputField = nil
+												} else {
+													fields5.FileField.FileInputField = &tfTypes.FileInputField{}
+												}
+												fields5.FileField.MaxFileSize = types.StringPointerValue(fieldsItem5.FileField.MaxFileSize)
+											}
+											if fieldsItem5.Int64Field == nil {
+												fields5.Int64Field = nil
+											} else {
+												fields5.Int64Field = &tfTypes.Int64Field{}
+												fields5.Int64Field.DefaultValue = types.StringPointerValue(fieldsItem5.Int64Field.DefaultValue)
+												if fieldsItem5.Int64Field.NumberField == nil {
+													fields5.Int64Field.NumberField = nil
+												} else {
+													fields5.Int64Field.NumberField = &tfTypes.NumberField{}
+													fields5.Int64Field.NumberField.MaxValue = types.StringPointerValue(fieldsItem5.Int64Field.NumberField.MaxValue)
+													fields5.Int64Field.NumberField.MinValue = types.StringPointerValue(fieldsItem5.Int64Field.NumberField.MinValue)
+													fields5.Int64Field.NumberField.Step = types.StringPointerValue(fieldsItem5.Int64Field.NumberField.Step)
+												}
+												fields5.Int64Field.Placeholder = types.StringPointerValue(fieldsItem5.Int64Field.Placeholder)
+												if fieldsItem5.Int64Field.Rules == nil {
+													fields5.Int64Field.Rules = nil
+												} else {
+													fields5.Int64Field.Rules = &tfTypes.Int64Rules{}
+													fields5.Int64Field.Rules.Const = types.StringPointerValue(fieldsItem5.Int64Field.Rules.Const)
+													fields5.Int64Field.Rules.Gt = types.StringPointerValue(fieldsItem5.Int64Field.Rules.Gt)
+													fields5.Int64Field.Rules.Gte = types.StringPointerValue(fieldsItem5.Int64Field.Rules.Gte)
+													fields5.Int64Field.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem5.Int64Field.Rules.IgnoreEmpty)
+													if fieldsItem5.Int64Field.Rules.In != nil {
+														fields5.Int64Field.Rules.In = make([]types.String, 0, len(fieldsItem5.Int64Field.Rules.In))
+														for _, v := range fieldsItem5.Int64Field.Rules.In {
+															fields5.Int64Field.Rules.In = append(fields5.Int64Field.Rules.In, types.StringValue(v))
+														}
+													} else {
+														fields5.Int64Field.Rules.In = nil
+													}
+													fields5.Int64Field.Rules.Lt = types.StringPointerValue(fieldsItem5.Int64Field.Rules.Lt)
+													fields5.Int64Field.Rules.Lte = types.StringPointerValue(fieldsItem5.Int64Field.Rules.Lte)
+													if fieldsItem5.Int64Field.Rules.NotIn != nil {
+														fields5.Int64Field.Rules.NotIn = make([]types.String, 0, len(fieldsItem5.Int64Field.Rules.NotIn))
+														for _, v := range fieldsItem5.Int64Field.Rules.NotIn {
+															fields5.Int64Field.Rules.NotIn = append(fields5.Int64Field.Rules.NotIn, types.StringValue(v))
+														}
+													} else {
+														fields5.Int64Field.Rules.NotIn = nil
+													}
+												}
+											}
+											fields5.Name = types.StringPointerValue(fieldsItem5.Name)
+											if fieldsItem5.Oauth2Field == nil {
+												fields5.Oauth2Field = nil
+											} else {
+												fields5.Oauth2Field = &tfTypes.Oauth2Field{}
+												if fieldsItem5.Oauth2Field.Oauth2FieldView == nil {
+													fields5.Oauth2Field.Oauth2FieldView = nil
+												} else {
+													fields5.Oauth2Field.Oauth2FieldView = &tfTypes.Oauth2FieldView{}
+												}
+											}
+											fields5.ReadOnly = types.BoolPointerValue(fieldsItem5.ReadOnly)
+											fields5.Required = types.BoolPointerValue(fieldsItem5.Required)
+											if fieldsItem5.SharedConfig == nil {
+												fields5.SharedConfig = nil
+											} else {
+												fields5.SharedConfig = &tfTypes.SharedProviderConfig{}
+												fields5.SharedConfig.DefaultValueCel = types.StringPointerValue(fieldsItem5.SharedConfig.DefaultValueCel)
+												fields5.SharedConfig.InputTransformationCel = types.StringPointerValue(fieldsItem5.SharedConfig.InputTransformationCel)
+												fields5.SharedConfig.LockDefaultValues = types.BoolPointerValue(fieldsItem5.SharedConfig.LockDefaultValues)
+											}
+											if fieldsItem5.StringField == nil {
+												fields5.StringField = nil
+											} else {
+												fields5.StringField = &tfTypes.FormStringField{}
+												if fieldsItem5.StringField.DateField == nil {
+													fields5.StringField.DateField = nil
+												} else {
+													fields5.StringField.DateField = &tfTypes.DateField{}
+													fields5.StringField.DateField.DefaultToToday = types.BoolPointerValue(fieldsItem5.StringField.DateField.DefaultToToday)
+													fields5.StringField.DateField.MaxDate = types.StringPointerValue(fieldsItem5.StringField.DateField.MaxDate)
+													fields5.StringField.DateField.MaxDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem5.StringField.DateField.MaxDaysFromToday))
+													fields5.StringField.DateField.MinDate = types.StringPointerValue(fieldsItem5.StringField.DateField.MinDate)
+													fields5.StringField.DateField.MinDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem5.StringField.DateField.MinDaysFromToday))
+												}
+												fields5.StringField.DefaultValue = types.StringPointerValue(fieldsItem5.StringField.DefaultValue)
+												if fieldsItem5.StringField.PasswordField == nil {
+													fields5.StringField.PasswordField = nil
+												} else {
+													fields5.StringField.PasswordField = &tfTypes.PasswordField{}
+													fields5.StringField.PasswordField.Multiline = types.BoolPointerValue(fieldsItem5.StringField.PasswordField.Multiline)
+												}
+												if fieldsItem5.StringField.PickerField == nil {
+													fields5.StringField.PickerField = nil
+												} else {
+													fields5.StringField.PickerField = &tfTypes.PickerField{}
+													if fieldsItem5.StringField.PickerField.AppUserPicker == nil {
+														fields5.StringField.PickerField.AppUserPicker = nil
+													} else {
+														fields5.StringField.PickerField.AppUserPicker = &tfTypes.AppUserFilter{}
+														fields5.StringField.PickerField.AppUserPicker.AppID = types.StringPointerValue(fieldsItem5.StringField.PickerField.AppUserPicker.AppID)
+													}
+													if fieldsItem5.StringField.PickerField.C1UserPicker == nil {
+														fields5.StringField.PickerField.C1UserPicker = nil
+													} else {
+														fields5.StringField.PickerField.C1UserPicker = &tfTypes.C1UserFilter{}
+														if fieldsItem5.StringField.PickerField.C1UserPicker.ExcludeUserIds != nil {
+															fields5.StringField.PickerField.C1UserPicker.ExcludeUserIds = make([]types.String, 0, len(fieldsItem5.StringField.PickerField.C1UserPicker.ExcludeUserIds))
+															for _, v := range fieldsItem5.StringField.PickerField.C1UserPicker.ExcludeUserIds {
+																fields5.StringField.PickerField.C1UserPicker.ExcludeUserIds = append(fields5.StringField.PickerField.C1UserPicker.ExcludeUserIds, types.StringValue(v))
+															}
+														} else {
+															fields5.StringField.PickerField.C1UserPicker.ExcludeUserIds = nil
+														}
+														fields5.StringField.PickerField.C1UserPicker.IncludeDeactivated = types.BoolPointerValue(fieldsItem5.StringField.PickerField.C1UserPicker.IncludeDeactivated)
+														if fieldsItem5.StringField.PickerField.C1UserPicker.UserIds != nil {
+															fields5.StringField.PickerField.C1UserPicker.UserIds = make([]types.String, 0, len(fieldsItem5.StringField.PickerField.C1UserPicker.UserIds))
+															for _, v := range fieldsItem5.StringField.PickerField.C1UserPicker.UserIds {
+																fields5.StringField.PickerField.C1UserPicker.UserIds = append(fields5.StringField.PickerField.C1UserPicker.UserIds, types.StringValue(v))
+															}
+														} else {
+															fields5.StringField.PickerField.C1UserPicker.UserIds = nil
+														}
+													}
+													if fieldsItem5.StringField.PickerField.ResourcePicker == nil {
+														fields5.StringField.PickerField.ResourcePicker = nil
+													} else {
+														fields5.StringField.PickerField.ResourcePicker = &tfTypes.AppResourceFilter{}
+														fields5.StringField.PickerField.ResourcePicker.AppID = types.StringPointerValue(fieldsItem5.StringField.PickerField.ResourcePicker.AppID)
+														fields5.StringField.PickerField.ResourcePicker.ResourceTypeID = types.StringPointerValue(fieldsItem5.StringField.PickerField.ResourcePicker.ResourceTypeID)
+													}
+												}
+												fields5.StringField.Placeholder = types.StringPointerValue(fieldsItem5.StringField.Placeholder)
+												fields5.StringField.RegexErrorMessage = types.StringPointerValue(fieldsItem5.StringField.RegexErrorMessage)
+												if fieldsItem5.StringField.Rules == nil {
+													fields5.StringField.Rules = nil
+												} else {
+													fields5.StringField.Rules = &tfTypes.StringRules{}
+													fields5.StringField.Rules.Address = types.BoolPointerValue(fieldsItem5.StringField.Rules.Address)
+													fields5.StringField.Rules.Const = types.StringPointerValue(fieldsItem5.StringField.Rules.Const)
+													fields5.StringField.Rules.Contains = types.StringPointerValue(fieldsItem5.StringField.Rules.Contains)
+													fields5.StringField.Rules.Email = types.BoolPointerValue(fieldsItem5.StringField.Rules.Email)
+													fields5.StringField.Rules.Hostname = types.BoolPointerValue(fieldsItem5.StringField.Rules.Hostname)
+													fields5.StringField.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem5.StringField.Rules.IgnoreEmpty)
+													if fieldsItem5.StringField.Rules.In != nil {
+														fields5.StringField.Rules.In = make([]types.String, 0, len(fieldsItem5.StringField.Rules.In))
+														for _, v := range fieldsItem5.StringField.Rules.In {
+															fields5.StringField.Rules.In = append(fields5.StringField.Rules.In, types.StringValue(v))
+														}
+													} else {
+														fields5.StringField.Rules.In = nil
+													}
+													fields5.StringField.Rules.IP = types.BoolPointerValue(fieldsItem5.StringField.Rules.IP)
+													fields5.StringField.Rules.Ipv4 = types.BoolPointerValue(fieldsItem5.StringField.Rules.Ipv4)
+													fields5.StringField.Rules.Ipv6 = types.BoolPointerValue(fieldsItem5.StringField.Rules.Ipv6)
+													fields5.StringField.Rules.LenBytes = types.StringPointerValue(fieldsItem5.StringField.Rules.LenBytes)
+													fields5.StringField.Rules.Length = types.StringPointerValue(fieldsItem5.StringField.Rules.Length)
+													fields5.StringField.Rules.MaxBytes = types.StringPointerValue(fieldsItem5.StringField.Rules.MaxBytes)
+													fields5.StringField.Rules.MaxLen = types.StringPointerValue(fieldsItem5.StringField.Rules.MaxLen)
+													fields5.StringField.Rules.MinBytes = types.StringPointerValue(fieldsItem5.StringField.Rules.MinBytes)
+													fields5.StringField.Rules.MinLen = types.StringPointerValue(fieldsItem5.StringField.Rules.MinLen)
+													fields5.StringField.Rules.NotContains = types.StringPointerValue(fieldsItem5.StringField.Rules.NotContains)
+													if fieldsItem5.StringField.Rules.NotIn != nil {
+														fields5.StringField.Rules.NotIn = make([]types.String, 0, len(fieldsItem5.StringField.Rules.NotIn))
+														for _, v := range fieldsItem5.StringField.Rules.NotIn {
+															fields5.StringField.Rules.NotIn = append(fields5.StringField.Rules.NotIn, types.StringValue(v))
+														}
+													} else {
+														fields5.StringField.Rules.NotIn = nil
+													}
+													fields5.StringField.Rules.Pattern = types.StringPointerValue(fieldsItem5.StringField.Rules.Pattern)
+													fields5.StringField.Rules.Prefix = types.StringPointerValue(fieldsItem5.StringField.Rules.Prefix)
+													fields5.StringField.Rules.Strict = types.BoolPointerValue(fieldsItem5.StringField.Rules.Strict)
+													fields5.StringField.Rules.Suffix = types.StringPointerValue(fieldsItem5.StringField.Rules.Suffix)
+													fields5.StringField.Rules.URI = types.BoolPointerValue(fieldsItem5.StringField.Rules.URI)
+													fields5.StringField.Rules.URIRef = types.BoolPointerValue(fieldsItem5.StringField.Rules.URIRef)
+													fields5.StringField.Rules.UUID = types.BoolPointerValue(fieldsItem5.StringField.Rules.UUID)
+													if fieldsItem5.StringField.Rules.WellKnownRegex != nil {
+														fields5.StringField.Rules.WellKnownRegex = types.StringValue(string(*fieldsItem5.StringField.Rules.WellKnownRegex))
+													} else {
+														fields5.StringField.Rules.WellKnownRegex = types.StringNull()
+													}
+												}
+												if fieldsItem5.StringField.SelectField == nil {
+													fields5.StringField.SelectField = nil
+												} else {
+													fields5.StringField.SelectField = &tfTypes.SelectField{}
+													if fieldsItem5.StringField.SelectField.Options != nil {
+														fields5.StringField.SelectField.Options = []tfTypes.SelectOption{}
+
+														for _, optionsVarItem5 := range fieldsItem5.StringField.SelectField.Options {
+															var optionsVar5 tfTypes.SelectOption
+
+															optionsVar5.Description = types.StringPointerValue(optionsVarItem5.Description)
+															optionsVar5.DisplayName = types.StringPointerValue(optionsVarItem5.DisplayName)
+															optionsVar5.Value = types.StringPointerValue(optionsVarItem5.Value)
+
+															fields5.StringField.SelectField.Options = append(fields5.StringField.SelectField.Options, optionsVar5)
+														}
+													} else {
+														fields5.StringField.SelectField.Options = nil
+													}
+													if fieldsItem5.StringField.SelectField.Type != nil {
+														fields5.StringField.SelectField.Type = types.StringValue(string(*fieldsItem5.StringField.SelectField.Type))
+													} else {
+														fields5.StringField.SelectField.Type = types.StringNull()
+													}
+												}
+												if fieldsItem5.StringField.TextField == nil {
+													fields5.StringField.TextField = nil
+												} else {
+													fields5.StringField.TextField = &tfTypes.TextField{}
+													fields5.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem5.StringField.TextField.Multiline)
+													fields5.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem5.StringField.TextField.Suffix)
+												}
+												if fieldsItem5.StringField.TextFieldWithPresets == nil {
+													fields5.StringField.TextFieldWithPresets = nil
+												} else {
+													fields5.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+													fields5.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem5.StringField.TextFieldWithPresets.Multiline)
+													if fieldsItem5.StringField.TextFieldWithPresets.Presets != nil {
+														fields5.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+														for _, presetsItem5 := range fieldsItem5.StringField.TextFieldWithPresets.Presets {
+															var presets5 tfTypes.TextFieldPreset
+
+															presets5.DisplayName = types.StringPointerValue(presetsItem5.DisplayName)
+															presets5.Value = types.StringPointerValue(presetsItem5.Value)
+
+															fields5.StringField.TextFieldWithPresets.Presets = append(fields5.StringField.TextFieldWithPresets.Presets, presets5)
+														}
+													} else {
+														fields5.StringField.TextFieldWithPresets.Presets = nil
+													}
+												}
+											}
+											if fieldsItem5.StringMapField == nil {
+												fields5.StringMapField = nil
+											} else {
+												fields5.StringMapField = &tfTypes.FormStringMapField{}
+												if len(fieldsItem5.StringMapField.DefaultValue) > 0 {
+													fields5.StringMapField.DefaultValue = make(map[string]types.String, len(fieldsItem5.StringMapField.DefaultValue))
+													for key6, value6 := range fieldsItem5.StringMapField.DefaultValue {
+														fields5.StringMapField.DefaultValue[key6] = types.StringValue(value6)
+													}
+												}
+												if fieldsItem5.StringMapField.Rules == nil {
+													fields5.StringMapField.Rules = nil
+												} else {
+													fields5.StringMapField.Rules = &tfTypes.StringMapRules{}
+													fields5.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem5.StringMapField.Rules.IsRequired)
+													fields5.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem5.StringMapField.Rules.ValidateEmpty)
+												}
+												fields5.StringMapField.Secret = types.BoolPointerValue(fieldsItem5.StringMapField.Secret)
+											}
+											if fieldsItem5.UserConfig == nil {
+												fields5.UserConfig = nil
+											} else {
+												fields5.UserConfig = &tfTypes.UserProviderConfig{}
+												fields5.UserConfig.InputTransformationCel = types.StringPointerValue(fieldsItem5.UserConfig.InputTransformationCel)
+											}
+
+											history.Approval.DenialForm.Fields = append(history.Approval.DenialForm.Fields, fields5)
+										}
+									} else {
+										history.Approval.DenialForm.Fields = nil
+									}
+									history.Approval.DenialForm.Name = types.StringPointerValue(historyItem.Approval.DenialForm.Name)
+								}
 								if historyItem.Approval.Denied == nil {
 									history.Approval.Denied = nil
 								} else {
 									history.Approval.Denied = &tfTypes.DeniedAction{}
+									if historyItem.Approval.Denied.DecisionForm == nil {
+										history.Approval.Denied.DecisionForm = nil
+									} else {
+										history.Approval.Denied.DecisionForm = &tfTypes.DecisionFormSubmission{}
+										if historyItem.Approval.Denied.DecisionForm.Data == nil {
+											history.Approval.Denied.DecisionForm.Data = nil
+										} else {
+											history.Approval.Denied.DecisionForm.Data = &tfTypes.DecisionFormSubmissionData{}
+										}
+										history.Approval.Denied.DecisionForm.FormSchemaID = types.StringPointerValue(historyItem.Approval.Denied.DecisionForm.FormSchemaID)
+									}
 									history.Approval.Denied.DeniedAt = types.StringPointerValue(typeconvert.TimePointerToStringPointer(historyItem.Approval.Denied.DeniedAt))
 									history.Approval.Denied.UserID = types.StringPointerValue(historyItem.Approval.Denied.UserID)
 								}
@@ -2468,23 +4216,23 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 									if historyItem.Form.Form.FieldGroups != nil {
 										history.Form.Form.FieldGroups = []tfTypes.FormFieldGroup{}
 
-										for _, fieldGroupsItem2 := range historyItem.Form.Form.FieldGroups {
-											var fieldGroups2 tfTypes.FormFieldGroup
+										for _, fieldGroupsItem6 := range historyItem.Form.Form.FieldGroups {
+											var fieldGroups6 tfTypes.FormFieldGroup
 
-											fieldGroups2.Default = types.BoolPointerValue(fieldGroupsItem2.Default)
-											fieldGroups2.DisplayName = types.StringPointerValue(fieldGroupsItem2.DisplayName)
-											if fieldGroupsItem2.Fields != nil {
-												fieldGroups2.Fields = make([]types.String, 0, len(fieldGroupsItem2.Fields))
-												for _, v := range fieldGroupsItem2.Fields {
-													fieldGroups2.Fields = append(fieldGroups2.Fields, types.StringValue(v))
+											fieldGroups6.Default = types.BoolPointerValue(fieldGroupsItem6.Default)
+											fieldGroups6.DisplayName = types.StringPointerValue(fieldGroupsItem6.DisplayName)
+											if fieldGroupsItem6.Fields != nil {
+												fieldGroups6.Fields = make([]types.String, 0, len(fieldGroupsItem6.Fields))
+												for _, v := range fieldGroupsItem6.Fields {
+													fieldGroups6.Fields = append(fieldGroups6.Fields, types.StringValue(v))
 												}
 											} else {
-												fieldGroups2.Fields = nil
+												fieldGroups6.Fields = nil
 											}
-											fieldGroups2.HelpText = types.StringPointerValue(fieldGroupsItem2.HelpText)
-											fieldGroups2.Name = types.StringPointerValue(fieldGroupsItem2.Name)
+											fieldGroups6.HelpText = types.StringPointerValue(fieldGroupsItem6.HelpText)
+											fieldGroups6.Name = types.StringPointerValue(fieldGroupsItem6.Name)
 
-											history.Form.Form.FieldGroups = append(history.Form.Form.FieldGroups, fieldGroups2)
+											history.Form.Form.FieldGroups = append(history.Form.Form.FieldGroups, fieldGroups6)
 										}
 									} else {
 										history.Form.Form.FieldGroups = nil
@@ -2492,68 +4240,68 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 									if historyItem.Form.Form.FieldRelationships != nil {
 										history.Form.Form.FieldRelationships = []tfTypes.FieldRelationship{}
 
-										for _, fieldRelationshipsItem2 := range historyItem.Form.Form.FieldRelationships {
-											var fieldRelationships2 tfTypes.FieldRelationship
+										for _, fieldRelationshipsItem6 := range historyItem.Form.Form.FieldRelationships {
+											var fieldRelationships6 tfTypes.FieldRelationship
 
-											if fieldRelationshipsItem2.AtLeastOne == nil {
-												fieldRelationships2.AtLeastOne = nil
+											if fieldRelationshipsItem6.AtLeastOne == nil {
+												fieldRelationships6.AtLeastOne = nil
 											} else {
-												fieldRelationships2.AtLeastOne = &tfTypes.AtLeastOne{}
+												fieldRelationships6.AtLeastOne = &tfTypes.AtLeastOne{}
 											}
-											if fieldRelationshipsItem2.DependentOn == nil {
-												fieldRelationships2.DependentOn = nil
+											if fieldRelationshipsItem6.DependentOn == nil {
+												fieldRelationships6.DependentOn = nil
 											} else {
-												fieldRelationships2.DependentOn = &tfTypes.DependentOn{}
-												if fieldRelationshipsItem2.DependentOn.Dependencies != nil {
-													fieldRelationships2.DependentOn.Dependencies = []tfTypes.Dependency{}
+												fieldRelationships6.DependentOn = &tfTypes.DependentOn{}
+												if fieldRelationshipsItem6.DependentOn.Dependencies != nil {
+													fieldRelationships6.DependentOn.Dependencies = []tfTypes.Dependency{}
 
-													for _, dependenciesItem2 := range fieldRelationshipsItem2.DependentOn.Dependencies {
-														var dependencies2 tfTypes.Dependency
+													for _, dependenciesItem6 := range fieldRelationshipsItem6.DependentOn.Dependencies {
+														var dependencies6 tfTypes.Dependency
 
-														dependencies2.FieldName = types.StringPointerValue(dependenciesItem2.FieldName)
-														if dependenciesItem2.Values != nil {
-															dependencies2.Values = make([]types.String, 0, len(dependenciesItem2.Values))
-															for _, v := range dependenciesItem2.Values {
-																dependencies2.Values = append(dependencies2.Values, types.StringValue(v))
+														dependencies6.FieldName = types.StringPointerValue(dependenciesItem6.FieldName)
+														if dependenciesItem6.Values != nil {
+															dependencies6.Values = make([]types.String, 0, len(dependenciesItem6.Values))
+															for _, v := range dependenciesItem6.Values {
+																dependencies6.Values = append(dependencies6.Values, types.StringValue(v))
 															}
 														} else {
-															dependencies2.Values = nil
+															dependencies6.Values = nil
 														}
 
-														fieldRelationships2.DependentOn.Dependencies = append(fieldRelationships2.DependentOn.Dependencies, dependencies2)
+														fieldRelationships6.DependentOn.Dependencies = append(fieldRelationships6.DependentOn.Dependencies, dependencies6)
 													}
 												} else {
-													fieldRelationships2.DependentOn.Dependencies = nil
+													fieldRelationships6.DependentOn.Dependencies = nil
 												}
-												if fieldRelationshipsItem2.DependentOn.DependencyFieldNames != nil {
-													fieldRelationships2.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem2.DependentOn.DependencyFieldNames))
-													for _, v := range fieldRelationshipsItem2.DependentOn.DependencyFieldNames {
-														fieldRelationships2.DependentOn.DependencyFieldNames = append(fieldRelationships2.DependentOn.DependencyFieldNames, types.StringValue(v))
+												if fieldRelationshipsItem6.DependentOn.DependencyFieldNames != nil {
+													fieldRelationships6.DependentOn.DependencyFieldNames = make([]types.String, 0, len(fieldRelationshipsItem6.DependentOn.DependencyFieldNames))
+													for _, v := range fieldRelationshipsItem6.DependentOn.DependencyFieldNames {
+														fieldRelationships6.DependentOn.DependencyFieldNames = append(fieldRelationships6.DependentOn.DependencyFieldNames, types.StringValue(v))
 													}
 												} else {
-													fieldRelationships2.DependentOn.DependencyFieldNames = nil
+													fieldRelationships6.DependentOn.DependencyFieldNames = nil
 												}
 											}
-											if fieldRelationshipsItem2.FieldNames != nil {
-												fieldRelationships2.FieldNames = make([]types.String, 0, len(fieldRelationshipsItem2.FieldNames))
-												for _, v := range fieldRelationshipsItem2.FieldNames {
-													fieldRelationships2.FieldNames = append(fieldRelationships2.FieldNames, types.StringValue(v))
+											if fieldRelationshipsItem6.FieldNames != nil {
+												fieldRelationships6.FieldNames = make([]types.String, 0, len(fieldRelationshipsItem6.FieldNames))
+												for _, v := range fieldRelationshipsItem6.FieldNames {
+													fieldRelationships6.FieldNames = append(fieldRelationships6.FieldNames, types.StringValue(v))
 												}
 											} else {
-												fieldRelationships2.FieldNames = nil
+												fieldRelationships6.FieldNames = nil
 											}
-											if fieldRelationshipsItem2.MutuallyExclusive == nil {
-												fieldRelationships2.MutuallyExclusive = nil
+											if fieldRelationshipsItem6.MutuallyExclusive == nil {
+												fieldRelationships6.MutuallyExclusive = nil
 											} else {
-												fieldRelationships2.MutuallyExclusive = &tfTypes.MutuallyExclusive{}
+												fieldRelationships6.MutuallyExclusive = &tfTypes.MutuallyExclusive{}
 											}
-											if fieldRelationshipsItem2.RequiredTogether == nil {
-												fieldRelationships2.RequiredTogether = nil
+											if fieldRelationshipsItem6.RequiredTogether == nil {
+												fieldRelationships6.RequiredTogether = nil
 											} else {
-												fieldRelationships2.RequiredTogether = &tfTypes.RequiredTogether{}
+												fieldRelationships6.RequiredTogether = &tfTypes.RequiredTogether{}
 											}
 
-											history.Form.Form.FieldRelationships = append(history.Form.Form.FieldRelationships, fieldRelationships2)
+											history.Form.Form.FieldRelationships = append(history.Form.Form.FieldRelationships, fieldRelationships6)
 										}
 									} else {
 										history.Form.Form.FieldRelationships = nil
@@ -2561,294 +4309,314 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 									if historyItem.Form.Form.Fields != nil {
 										history.Form.Form.Fields = []tfTypes.FormField{}
 
-										for _, fieldsItem2 := range historyItem.Form.Form.Fields {
-											var fields2 tfTypes.FormField
+										for _, fieldsItem6 := range historyItem.Form.Form.Fields {
+											var fields6 tfTypes.FormField
 
-											if fieldsItem2.AdminConfig == nil {
-												fields2.AdminConfig = nil
+											if fieldsItem6.AdminConfig == nil {
+												fields6.AdminConfig = nil
 											} else {
-												fields2.AdminConfig = &tfTypes.AdminProviderConfig{}
-												fields2.AdminConfig.DefaultValueCel = types.StringPointerValue(fieldsItem2.AdminConfig.DefaultValueCel)
-												fields2.AdminConfig.ShowToUser = types.BoolPointerValue(fieldsItem2.AdminConfig.ShowToUser)
+												fields6.AdminConfig = &tfTypes.AdminProviderConfig{}
+												fields6.AdminConfig.DefaultValueCel = types.StringPointerValue(fieldsItem6.AdminConfig.DefaultValueCel)
+												fields6.AdminConfig.ShowToUser = types.BoolPointerValue(fieldsItem6.AdminConfig.ShowToUser)
 											}
-											if fieldsItem2.BoolField == nil {
-												fields2.BoolField = nil
+											if fieldsItem6.BoolField == nil {
+												fields6.BoolField = nil
 											} else {
-												fields2.BoolField = &tfTypes.BoolField{}
-												if fieldsItem2.BoolField.CheckboxField == nil {
-													fields2.BoolField.CheckboxField = nil
+												fields6.BoolField = &tfTypes.BoolField{}
+												if fieldsItem6.BoolField.CheckboxField == nil {
+													fields6.BoolField.CheckboxField = nil
 												} else {
-													fields2.BoolField.CheckboxField = &tfTypes.CheckboxField{}
+													fields6.BoolField.CheckboxField = &tfTypes.CheckboxField{}
 												}
-												fields2.BoolField.DefaultValue = types.BoolPointerValue(fieldsItem2.BoolField.DefaultValue)
-												if fieldsItem2.BoolField.Rules == nil {
-													fields2.BoolField.Rules = nil
+												fields6.BoolField.DefaultValue = types.BoolPointerValue(fieldsItem6.BoolField.DefaultValue)
+												if fieldsItem6.BoolField.Rules == nil {
+													fields6.BoolField.Rules = nil
 												} else {
-													fields2.BoolField.Rules = &tfTypes.BoolRules{}
-													fields2.BoolField.Rules.Const = types.BoolPointerValue(fieldsItem2.BoolField.Rules.Const)
+													fields6.BoolField.Rules = &tfTypes.BoolRules{}
+													fields6.BoolField.Rules.Const = types.BoolPointerValue(fieldsItem6.BoolField.Rules.Const)
 												}
-												if fieldsItem2.BoolField.ToggleField == nil {
-													fields2.BoolField.ToggleField = nil
+												if fieldsItem6.BoolField.ToggleField == nil {
+													fields6.BoolField.ToggleField = nil
 												} else {
-													fields2.BoolField.ToggleField = &tfTypes.ToggleField{}
+													fields6.BoolField.ToggleField = &tfTypes.ToggleField{}
 												}
 											}
-											fields2.Description = types.StringPointerValue(fieldsItem2.Description)
-											fields2.DisplayName = types.StringPointerValue(fieldsItem2.DisplayName)
-											if fieldsItem2.FileField == nil {
-												fields2.FileField = nil
+											fields6.Description = types.StringPointerValue(fieldsItem6.Description)
+											fields6.DisplayName = types.StringPointerValue(fieldsItem6.DisplayName)
+											if fieldsItem6.FileField == nil {
+												fields6.FileField = nil
 											} else {
-												fields2.FileField = &tfTypes.FileField{}
-												if fieldsItem2.FileField.AcceptedFileTypes != nil {
-													fields2.FileField.AcceptedFileTypes = make([]types.String, 0, len(fieldsItem2.FileField.AcceptedFileTypes))
-													for _, v := range fieldsItem2.FileField.AcceptedFileTypes {
-														fields2.FileField.AcceptedFileTypes = append(fields2.FileField.AcceptedFileTypes, types.StringValue(v))
+												fields6.FileField = &tfTypes.FileField{}
+												if fieldsItem6.FileField.AcceptedFileTypes != nil {
+													fields6.FileField.AcceptedFileTypes = make([]types.String, 0, len(fieldsItem6.FileField.AcceptedFileTypes))
+													for _, v := range fieldsItem6.FileField.AcceptedFileTypes {
+														fields6.FileField.AcceptedFileTypes = append(fields6.FileField.AcceptedFileTypes, types.StringValue(v))
 													}
 												} else {
-													fields2.FileField.AcceptedFileTypes = nil
+													fields6.FileField.AcceptedFileTypes = nil
 												}
-												if fieldsItem2.FileField.FileInputField == nil {
-													fields2.FileField.FileInputField = nil
+												if fieldsItem6.FileField.FileInputField == nil {
+													fields6.FileField.FileInputField = nil
 												} else {
-													fields2.FileField.FileInputField = &tfTypes.FileInputField{}
+													fields6.FileField.FileInputField = &tfTypes.FileInputField{}
 												}
-												fields2.FileField.MaxFileSize = types.StringPointerValue(fieldsItem2.FileField.MaxFileSize)
+												fields6.FileField.MaxFileSize = types.StringPointerValue(fieldsItem6.FileField.MaxFileSize)
 											}
-											if fieldsItem2.Int64Field == nil {
-												fields2.Int64Field = nil
+											if fieldsItem6.Int64Field == nil {
+												fields6.Int64Field = nil
 											} else {
-												fields2.Int64Field = &tfTypes.Int64Field{}
-												fields2.Int64Field.DefaultValue = types.StringPointerValue(fieldsItem2.Int64Field.DefaultValue)
-												if fieldsItem2.Int64Field.NumberField == nil {
-													fields2.Int64Field.NumberField = nil
+												fields6.Int64Field = &tfTypes.Int64Field{}
+												fields6.Int64Field.DefaultValue = types.StringPointerValue(fieldsItem6.Int64Field.DefaultValue)
+												if fieldsItem6.Int64Field.NumberField == nil {
+													fields6.Int64Field.NumberField = nil
 												} else {
-													fields2.Int64Field.NumberField = &tfTypes.NumberField{}
-													fields2.Int64Field.NumberField.MaxValue = types.StringPointerValue(fieldsItem2.Int64Field.NumberField.MaxValue)
-													fields2.Int64Field.NumberField.MinValue = types.StringPointerValue(fieldsItem2.Int64Field.NumberField.MinValue)
-													fields2.Int64Field.NumberField.Step = types.StringPointerValue(fieldsItem2.Int64Field.NumberField.Step)
+													fields6.Int64Field.NumberField = &tfTypes.NumberField{}
+													fields6.Int64Field.NumberField.MaxValue = types.StringPointerValue(fieldsItem6.Int64Field.NumberField.MaxValue)
+													fields6.Int64Field.NumberField.MinValue = types.StringPointerValue(fieldsItem6.Int64Field.NumberField.MinValue)
+													fields6.Int64Field.NumberField.Step = types.StringPointerValue(fieldsItem6.Int64Field.NumberField.Step)
 												}
-												fields2.Int64Field.Placeholder = types.StringPointerValue(fieldsItem2.Int64Field.Placeholder)
-												if fieldsItem2.Int64Field.Rules == nil {
-													fields2.Int64Field.Rules = nil
+												fields6.Int64Field.Placeholder = types.StringPointerValue(fieldsItem6.Int64Field.Placeholder)
+												if fieldsItem6.Int64Field.Rules == nil {
+													fields6.Int64Field.Rules = nil
 												} else {
-													fields2.Int64Field.Rules = &tfTypes.Int64Rules{}
-													fields2.Int64Field.Rules.Const = types.StringPointerValue(fieldsItem2.Int64Field.Rules.Const)
-													fields2.Int64Field.Rules.Gt = types.StringPointerValue(fieldsItem2.Int64Field.Rules.Gt)
-													fields2.Int64Field.Rules.Gte = types.StringPointerValue(fieldsItem2.Int64Field.Rules.Gte)
-													fields2.Int64Field.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem2.Int64Field.Rules.IgnoreEmpty)
-													if fieldsItem2.Int64Field.Rules.In != nil {
-														fields2.Int64Field.Rules.In = make([]types.String, 0, len(fieldsItem2.Int64Field.Rules.In))
-														for _, v := range fieldsItem2.Int64Field.Rules.In {
-															fields2.Int64Field.Rules.In = append(fields2.Int64Field.Rules.In, types.StringValue(v))
+													fields6.Int64Field.Rules = &tfTypes.Int64Rules{}
+													fields6.Int64Field.Rules.Const = types.StringPointerValue(fieldsItem6.Int64Field.Rules.Const)
+													fields6.Int64Field.Rules.Gt = types.StringPointerValue(fieldsItem6.Int64Field.Rules.Gt)
+													fields6.Int64Field.Rules.Gte = types.StringPointerValue(fieldsItem6.Int64Field.Rules.Gte)
+													fields6.Int64Field.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem6.Int64Field.Rules.IgnoreEmpty)
+													if fieldsItem6.Int64Field.Rules.In != nil {
+														fields6.Int64Field.Rules.In = make([]types.String, 0, len(fieldsItem6.Int64Field.Rules.In))
+														for _, v := range fieldsItem6.Int64Field.Rules.In {
+															fields6.Int64Field.Rules.In = append(fields6.Int64Field.Rules.In, types.StringValue(v))
 														}
 													} else {
-														fields2.Int64Field.Rules.In = nil
+														fields6.Int64Field.Rules.In = nil
 													}
-													fields2.Int64Field.Rules.Lt = types.StringPointerValue(fieldsItem2.Int64Field.Rules.Lt)
-													fields2.Int64Field.Rules.Lte = types.StringPointerValue(fieldsItem2.Int64Field.Rules.Lte)
-													if fieldsItem2.Int64Field.Rules.NotIn != nil {
-														fields2.Int64Field.Rules.NotIn = make([]types.String, 0, len(fieldsItem2.Int64Field.Rules.NotIn))
-														for _, v := range fieldsItem2.Int64Field.Rules.NotIn {
-															fields2.Int64Field.Rules.NotIn = append(fields2.Int64Field.Rules.NotIn, types.StringValue(v))
+													fields6.Int64Field.Rules.Lt = types.StringPointerValue(fieldsItem6.Int64Field.Rules.Lt)
+													fields6.Int64Field.Rules.Lte = types.StringPointerValue(fieldsItem6.Int64Field.Rules.Lte)
+													if fieldsItem6.Int64Field.Rules.NotIn != nil {
+														fields6.Int64Field.Rules.NotIn = make([]types.String, 0, len(fieldsItem6.Int64Field.Rules.NotIn))
+														for _, v := range fieldsItem6.Int64Field.Rules.NotIn {
+															fields6.Int64Field.Rules.NotIn = append(fields6.Int64Field.Rules.NotIn, types.StringValue(v))
 														}
 													} else {
-														fields2.Int64Field.Rules.NotIn = nil
+														fields6.Int64Field.Rules.NotIn = nil
 													}
 												}
 											}
-											fields2.Name = types.StringPointerValue(fieldsItem2.Name)
-											if fieldsItem2.Oauth2Field == nil {
-												fields2.Oauth2Field = nil
+											fields6.Name = types.StringPointerValue(fieldsItem6.Name)
+											if fieldsItem6.Oauth2Field == nil {
+												fields6.Oauth2Field = nil
 											} else {
-												fields2.Oauth2Field = &tfTypes.Oauth2Field{}
-												if fieldsItem2.Oauth2Field.Oauth2FieldView == nil {
-													fields2.Oauth2Field.Oauth2FieldView = nil
+												fields6.Oauth2Field = &tfTypes.Oauth2Field{}
+												if fieldsItem6.Oauth2Field.Oauth2FieldView == nil {
+													fields6.Oauth2Field.Oauth2FieldView = nil
 												} else {
-													fields2.Oauth2Field.Oauth2FieldView = &tfTypes.Oauth2FieldView{}
+													fields6.Oauth2Field.Oauth2FieldView = &tfTypes.Oauth2FieldView{}
 												}
 											}
-											fields2.ReadOnly = types.BoolPointerValue(fieldsItem2.ReadOnly)
-											fields2.Required = types.BoolPointerValue(fieldsItem2.Required)
-											if fieldsItem2.SharedConfig == nil {
-												fields2.SharedConfig = nil
+											fields6.ReadOnly = types.BoolPointerValue(fieldsItem6.ReadOnly)
+											fields6.Required = types.BoolPointerValue(fieldsItem6.Required)
+											if fieldsItem6.SharedConfig == nil {
+												fields6.SharedConfig = nil
 											} else {
-												fields2.SharedConfig = &tfTypes.SharedProviderConfig{}
-												fields2.SharedConfig.DefaultValueCel = types.StringPointerValue(fieldsItem2.SharedConfig.DefaultValueCel)
-												fields2.SharedConfig.InputTransformationCel = types.StringPointerValue(fieldsItem2.SharedConfig.InputTransformationCel)
-												fields2.SharedConfig.LockDefaultValues = types.BoolPointerValue(fieldsItem2.SharedConfig.LockDefaultValues)
+												fields6.SharedConfig = &tfTypes.SharedProviderConfig{}
+												fields6.SharedConfig.DefaultValueCel = types.StringPointerValue(fieldsItem6.SharedConfig.DefaultValueCel)
+												fields6.SharedConfig.InputTransformationCel = types.StringPointerValue(fieldsItem6.SharedConfig.InputTransformationCel)
+												fields6.SharedConfig.LockDefaultValues = types.BoolPointerValue(fieldsItem6.SharedConfig.LockDefaultValues)
 											}
-											if fieldsItem2.StringField == nil {
-												fields2.StringField = nil
+											if fieldsItem6.StringField == nil {
+												fields6.StringField = nil
 											} else {
-												fields2.StringField = &tfTypes.FormStringField{}
-												if fieldsItem2.StringField.DateField == nil {
-													fields2.StringField.DateField = nil
+												fields6.StringField = &tfTypes.FormStringField{}
+												if fieldsItem6.StringField.DateField == nil {
+													fields6.StringField.DateField = nil
 												} else {
-													fields2.StringField.DateField = &tfTypes.DateField{}
-													fields2.StringField.DateField.DefaultToToday = types.BoolPointerValue(fieldsItem2.StringField.DateField.DefaultToToday)
-													fields2.StringField.DateField.MaxDate = types.StringPointerValue(fieldsItem2.StringField.DateField.MaxDate)
-													fields2.StringField.DateField.MaxDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem2.StringField.DateField.MaxDaysFromToday))
-													fields2.StringField.DateField.MinDate = types.StringPointerValue(fieldsItem2.StringField.DateField.MinDate)
-													fields2.StringField.DateField.MinDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem2.StringField.DateField.MinDaysFromToday))
+													fields6.StringField.DateField = &tfTypes.DateField{}
+													fields6.StringField.DateField.DefaultToToday = types.BoolPointerValue(fieldsItem6.StringField.DateField.DefaultToToday)
+													fields6.StringField.DateField.MaxDate = types.StringPointerValue(fieldsItem6.StringField.DateField.MaxDate)
+													fields6.StringField.DateField.MaxDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem6.StringField.DateField.MaxDaysFromToday))
+													fields6.StringField.DateField.MinDate = types.StringPointerValue(fieldsItem6.StringField.DateField.MinDate)
+													fields6.StringField.DateField.MinDaysFromToday = types.Int32PointerValue(typeconvert.IntPointerToInt32Pointer(fieldsItem6.StringField.DateField.MinDaysFromToday))
 												}
-												fields2.StringField.DefaultValue = types.StringPointerValue(fieldsItem2.StringField.DefaultValue)
-												if fieldsItem2.StringField.PasswordField == nil {
-													fields2.StringField.PasswordField = nil
+												fields6.StringField.DefaultValue = types.StringPointerValue(fieldsItem6.StringField.DefaultValue)
+												if fieldsItem6.StringField.PasswordField == nil {
+													fields6.StringField.PasswordField = nil
 												} else {
-													fields2.StringField.PasswordField = &tfTypes.PasswordField{}
-													fields2.StringField.PasswordField.Multiline = types.BoolPointerValue(fieldsItem2.StringField.PasswordField.Multiline)
+													fields6.StringField.PasswordField = &tfTypes.PasswordField{}
+													fields6.StringField.PasswordField.Multiline = types.BoolPointerValue(fieldsItem6.StringField.PasswordField.Multiline)
 												}
-												if fieldsItem2.StringField.PickerField == nil {
-													fields2.StringField.PickerField = nil
+												if fieldsItem6.StringField.PickerField == nil {
+													fields6.StringField.PickerField = nil
 												} else {
-													fields2.StringField.PickerField = &tfTypes.PickerField{}
-													if fieldsItem2.StringField.PickerField.AppUserPicker == nil {
-														fields2.StringField.PickerField.AppUserPicker = nil
+													fields6.StringField.PickerField = &tfTypes.PickerField{}
+													if fieldsItem6.StringField.PickerField.AppUserPicker == nil {
+														fields6.StringField.PickerField.AppUserPicker = nil
 													} else {
-														fields2.StringField.PickerField.AppUserPicker = &tfTypes.AppUserFilter{}
-														fields2.StringField.PickerField.AppUserPicker.AppID = types.StringPointerValue(fieldsItem2.StringField.PickerField.AppUserPicker.AppID)
+														fields6.StringField.PickerField.AppUserPicker = &tfTypes.AppUserFilter{}
+														fields6.StringField.PickerField.AppUserPicker.AppID = types.StringPointerValue(fieldsItem6.StringField.PickerField.AppUserPicker.AppID)
 													}
-													if fieldsItem2.StringField.PickerField.C1UserPicker == nil {
-														fields2.StringField.PickerField.C1UserPicker = nil
+													if fieldsItem6.StringField.PickerField.C1UserPicker == nil {
+														fields6.StringField.PickerField.C1UserPicker = nil
 													} else {
-														fields2.StringField.PickerField.C1UserPicker = &tfTypes.C1UserFilter{}
-														if fieldsItem2.StringField.PickerField.C1UserPicker.ExcludeUserIds != nil {
-															fields2.StringField.PickerField.C1UserPicker.ExcludeUserIds = make([]types.String, 0, len(fieldsItem2.StringField.PickerField.C1UserPicker.ExcludeUserIds))
-															for _, v := range fieldsItem2.StringField.PickerField.C1UserPicker.ExcludeUserIds {
-																fields2.StringField.PickerField.C1UserPicker.ExcludeUserIds = append(fields2.StringField.PickerField.C1UserPicker.ExcludeUserIds, types.StringValue(v))
+														fields6.StringField.PickerField.C1UserPicker = &tfTypes.C1UserFilter{}
+														if fieldsItem6.StringField.PickerField.C1UserPicker.ExcludeUserIds != nil {
+															fields6.StringField.PickerField.C1UserPicker.ExcludeUserIds = make([]types.String, 0, len(fieldsItem6.StringField.PickerField.C1UserPicker.ExcludeUserIds))
+															for _, v := range fieldsItem6.StringField.PickerField.C1UserPicker.ExcludeUserIds {
+																fields6.StringField.PickerField.C1UserPicker.ExcludeUserIds = append(fields6.StringField.PickerField.C1UserPicker.ExcludeUserIds, types.StringValue(v))
 															}
 														} else {
-															fields2.StringField.PickerField.C1UserPicker.ExcludeUserIds = nil
+															fields6.StringField.PickerField.C1UserPicker.ExcludeUserIds = nil
 														}
-														fields2.StringField.PickerField.C1UserPicker.IncludeDeactivated = types.BoolPointerValue(fieldsItem2.StringField.PickerField.C1UserPicker.IncludeDeactivated)
-														if fieldsItem2.StringField.PickerField.C1UserPicker.UserIds != nil {
-															fields2.StringField.PickerField.C1UserPicker.UserIds = make([]types.String, 0, len(fieldsItem2.StringField.PickerField.C1UserPicker.UserIds))
-															for _, v := range fieldsItem2.StringField.PickerField.C1UserPicker.UserIds {
-																fields2.StringField.PickerField.C1UserPicker.UserIds = append(fields2.StringField.PickerField.C1UserPicker.UserIds, types.StringValue(v))
+														fields6.StringField.PickerField.C1UserPicker.IncludeDeactivated = types.BoolPointerValue(fieldsItem6.StringField.PickerField.C1UserPicker.IncludeDeactivated)
+														if fieldsItem6.StringField.PickerField.C1UserPicker.UserIds != nil {
+															fields6.StringField.PickerField.C1UserPicker.UserIds = make([]types.String, 0, len(fieldsItem6.StringField.PickerField.C1UserPicker.UserIds))
+															for _, v := range fieldsItem6.StringField.PickerField.C1UserPicker.UserIds {
+																fields6.StringField.PickerField.C1UserPicker.UserIds = append(fields6.StringField.PickerField.C1UserPicker.UserIds, types.StringValue(v))
 															}
 														} else {
-															fields2.StringField.PickerField.C1UserPicker.UserIds = nil
+															fields6.StringField.PickerField.C1UserPicker.UserIds = nil
 														}
 													}
-													if fieldsItem2.StringField.PickerField.ResourcePicker == nil {
-														fields2.StringField.PickerField.ResourcePicker = nil
+													if fieldsItem6.StringField.PickerField.ResourcePicker == nil {
+														fields6.StringField.PickerField.ResourcePicker = nil
 													} else {
-														fields2.StringField.PickerField.ResourcePicker = &tfTypes.AppResourceFilter{}
-														fields2.StringField.PickerField.ResourcePicker.AppID = types.StringPointerValue(fieldsItem2.StringField.PickerField.ResourcePicker.AppID)
-														fields2.StringField.PickerField.ResourcePicker.ResourceTypeID = types.StringPointerValue(fieldsItem2.StringField.PickerField.ResourcePicker.ResourceTypeID)
+														fields6.StringField.PickerField.ResourcePicker = &tfTypes.AppResourceFilter{}
+														fields6.StringField.PickerField.ResourcePicker.AppID = types.StringPointerValue(fieldsItem6.StringField.PickerField.ResourcePicker.AppID)
+														fields6.StringField.PickerField.ResourcePicker.ResourceTypeID = types.StringPointerValue(fieldsItem6.StringField.PickerField.ResourcePicker.ResourceTypeID)
 													}
 												}
-												fields2.StringField.Placeholder = types.StringPointerValue(fieldsItem2.StringField.Placeholder)
-												fields2.StringField.RegexErrorMessage = types.StringPointerValue(fieldsItem2.StringField.RegexErrorMessage)
-												if fieldsItem2.StringField.Rules == nil {
-													fields2.StringField.Rules = nil
+												fields6.StringField.Placeholder = types.StringPointerValue(fieldsItem6.StringField.Placeholder)
+												fields6.StringField.RegexErrorMessage = types.StringPointerValue(fieldsItem6.StringField.RegexErrorMessage)
+												if fieldsItem6.StringField.Rules == nil {
+													fields6.StringField.Rules = nil
 												} else {
-													fields2.StringField.Rules = &tfTypes.StringRules{}
-													fields2.StringField.Rules.Address = types.BoolPointerValue(fieldsItem2.StringField.Rules.Address)
-													fields2.StringField.Rules.Const = types.StringPointerValue(fieldsItem2.StringField.Rules.Const)
-													fields2.StringField.Rules.Contains = types.StringPointerValue(fieldsItem2.StringField.Rules.Contains)
-													fields2.StringField.Rules.Email = types.BoolPointerValue(fieldsItem2.StringField.Rules.Email)
-													fields2.StringField.Rules.Hostname = types.BoolPointerValue(fieldsItem2.StringField.Rules.Hostname)
-													fields2.StringField.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem2.StringField.Rules.IgnoreEmpty)
-													if fieldsItem2.StringField.Rules.In != nil {
-														fields2.StringField.Rules.In = make([]types.String, 0, len(fieldsItem2.StringField.Rules.In))
-														for _, v := range fieldsItem2.StringField.Rules.In {
-															fields2.StringField.Rules.In = append(fields2.StringField.Rules.In, types.StringValue(v))
+													fields6.StringField.Rules = &tfTypes.StringRules{}
+													fields6.StringField.Rules.Address = types.BoolPointerValue(fieldsItem6.StringField.Rules.Address)
+													fields6.StringField.Rules.Const = types.StringPointerValue(fieldsItem6.StringField.Rules.Const)
+													fields6.StringField.Rules.Contains = types.StringPointerValue(fieldsItem6.StringField.Rules.Contains)
+													fields6.StringField.Rules.Email = types.BoolPointerValue(fieldsItem6.StringField.Rules.Email)
+													fields6.StringField.Rules.Hostname = types.BoolPointerValue(fieldsItem6.StringField.Rules.Hostname)
+													fields6.StringField.Rules.IgnoreEmpty = types.BoolPointerValue(fieldsItem6.StringField.Rules.IgnoreEmpty)
+													if fieldsItem6.StringField.Rules.In != nil {
+														fields6.StringField.Rules.In = make([]types.String, 0, len(fieldsItem6.StringField.Rules.In))
+														for _, v := range fieldsItem6.StringField.Rules.In {
+															fields6.StringField.Rules.In = append(fields6.StringField.Rules.In, types.StringValue(v))
 														}
 													} else {
-														fields2.StringField.Rules.In = nil
+														fields6.StringField.Rules.In = nil
 													}
-													fields2.StringField.Rules.IP = types.BoolPointerValue(fieldsItem2.StringField.Rules.IP)
-													fields2.StringField.Rules.Ipv4 = types.BoolPointerValue(fieldsItem2.StringField.Rules.Ipv4)
-													fields2.StringField.Rules.Ipv6 = types.BoolPointerValue(fieldsItem2.StringField.Rules.Ipv6)
-													fields2.StringField.Rules.LenBytes = types.StringPointerValue(fieldsItem2.StringField.Rules.LenBytes)
-													fields2.StringField.Rules.Length = types.StringPointerValue(fieldsItem2.StringField.Rules.Length)
-													fields2.StringField.Rules.MaxBytes = types.StringPointerValue(fieldsItem2.StringField.Rules.MaxBytes)
-													fields2.StringField.Rules.MaxLen = types.StringPointerValue(fieldsItem2.StringField.Rules.MaxLen)
-													fields2.StringField.Rules.MinBytes = types.StringPointerValue(fieldsItem2.StringField.Rules.MinBytes)
-													fields2.StringField.Rules.MinLen = types.StringPointerValue(fieldsItem2.StringField.Rules.MinLen)
-													fields2.StringField.Rules.NotContains = types.StringPointerValue(fieldsItem2.StringField.Rules.NotContains)
-													if fieldsItem2.StringField.Rules.NotIn != nil {
-														fields2.StringField.Rules.NotIn = make([]types.String, 0, len(fieldsItem2.StringField.Rules.NotIn))
-														for _, v := range fieldsItem2.StringField.Rules.NotIn {
-															fields2.StringField.Rules.NotIn = append(fields2.StringField.Rules.NotIn, types.StringValue(v))
+													fields6.StringField.Rules.IP = types.BoolPointerValue(fieldsItem6.StringField.Rules.IP)
+													fields6.StringField.Rules.Ipv4 = types.BoolPointerValue(fieldsItem6.StringField.Rules.Ipv4)
+													fields6.StringField.Rules.Ipv6 = types.BoolPointerValue(fieldsItem6.StringField.Rules.Ipv6)
+													fields6.StringField.Rules.LenBytes = types.StringPointerValue(fieldsItem6.StringField.Rules.LenBytes)
+													fields6.StringField.Rules.Length = types.StringPointerValue(fieldsItem6.StringField.Rules.Length)
+													fields6.StringField.Rules.MaxBytes = types.StringPointerValue(fieldsItem6.StringField.Rules.MaxBytes)
+													fields6.StringField.Rules.MaxLen = types.StringPointerValue(fieldsItem6.StringField.Rules.MaxLen)
+													fields6.StringField.Rules.MinBytes = types.StringPointerValue(fieldsItem6.StringField.Rules.MinBytes)
+													fields6.StringField.Rules.MinLen = types.StringPointerValue(fieldsItem6.StringField.Rules.MinLen)
+													fields6.StringField.Rules.NotContains = types.StringPointerValue(fieldsItem6.StringField.Rules.NotContains)
+													if fieldsItem6.StringField.Rules.NotIn != nil {
+														fields6.StringField.Rules.NotIn = make([]types.String, 0, len(fieldsItem6.StringField.Rules.NotIn))
+														for _, v := range fieldsItem6.StringField.Rules.NotIn {
+															fields6.StringField.Rules.NotIn = append(fields6.StringField.Rules.NotIn, types.StringValue(v))
 														}
 													} else {
-														fields2.StringField.Rules.NotIn = nil
+														fields6.StringField.Rules.NotIn = nil
 													}
-													fields2.StringField.Rules.Pattern = types.StringPointerValue(fieldsItem2.StringField.Rules.Pattern)
-													fields2.StringField.Rules.Prefix = types.StringPointerValue(fieldsItem2.StringField.Rules.Prefix)
-													fields2.StringField.Rules.Strict = types.BoolPointerValue(fieldsItem2.StringField.Rules.Strict)
-													fields2.StringField.Rules.Suffix = types.StringPointerValue(fieldsItem2.StringField.Rules.Suffix)
-													fields2.StringField.Rules.URI = types.BoolPointerValue(fieldsItem2.StringField.Rules.URI)
-													fields2.StringField.Rules.URIRef = types.BoolPointerValue(fieldsItem2.StringField.Rules.URIRef)
-													fields2.StringField.Rules.UUID = types.BoolPointerValue(fieldsItem2.StringField.Rules.UUID)
-													if fieldsItem2.StringField.Rules.WellKnownRegex != nil {
-														fields2.StringField.Rules.WellKnownRegex = types.StringValue(string(*fieldsItem2.StringField.Rules.WellKnownRegex))
+													fields6.StringField.Rules.Pattern = types.StringPointerValue(fieldsItem6.StringField.Rules.Pattern)
+													fields6.StringField.Rules.Prefix = types.StringPointerValue(fieldsItem6.StringField.Rules.Prefix)
+													fields6.StringField.Rules.Strict = types.BoolPointerValue(fieldsItem6.StringField.Rules.Strict)
+													fields6.StringField.Rules.Suffix = types.StringPointerValue(fieldsItem6.StringField.Rules.Suffix)
+													fields6.StringField.Rules.URI = types.BoolPointerValue(fieldsItem6.StringField.Rules.URI)
+													fields6.StringField.Rules.URIRef = types.BoolPointerValue(fieldsItem6.StringField.Rules.URIRef)
+													fields6.StringField.Rules.UUID = types.BoolPointerValue(fieldsItem6.StringField.Rules.UUID)
+													if fieldsItem6.StringField.Rules.WellKnownRegex != nil {
+														fields6.StringField.Rules.WellKnownRegex = types.StringValue(string(*fieldsItem6.StringField.Rules.WellKnownRegex))
 													} else {
-														fields2.StringField.Rules.WellKnownRegex = types.StringNull()
+														fields6.StringField.Rules.WellKnownRegex = types.StringNull()
 													}
 												}
-												if fieldsItem2.StringField.SelectField == nil {
-													fields2.StringField.SelectField = nil
+												if fieldsItem6.StringField.SelectField == nil {
+													fields6.StringField.SelectField = nil
 												} else {
-													fields2.StringField.SelectField = &tfTypes.SelectField{}
-													if fieldsItem2.StringField.SelectField.Options != nil {
-														fields2.StringField.SelectField.Options = []tfTypes.SelectOption{}
+													fields6.StringField.SelectField = &tfTypes.SelectField{}
+													if fieldsItem6.StringField.SelectField.Options != nil {
+														fields6.StringField.SelectField.Options = []tfTypes.SelectOption{}
 
-														for _, optionsVarItem2 := range fieldsItem2.StringField.SelectField.Options {
-															var optionsVar2 tfTypes.SelectOption
+														for _, optionsVarItem6 := range fieldsItem6.StringField.SelectField.Options {
+															var optionsVar6 tfTypes.SelectOption
 
-															optionsVar2.Description = types.StringPointerValue(optionsVarItem2.Description)
-															optionsVar2.DisplayName = types.StringPointerValue(optionsVarItem2.DisplayName)
-															optionsVar2.Value = types.StringPointerValue(optionsVarItem2.Value)
+															optionsVar6.Description = types.StringPointerValue(optionsVarItem6.Description)
+															optionsVar6.DisplayName = types.StringPointerValue(optionsVarItem6.DisplayName)
+															optionsVar6.Value = types.StringPointerValue(optionsVarItem6.Value)
 
-															fields2.StringField.SelectField.Options = append(fields2.StringField.SelectField.Options, optionsVar2)
+															fields6.StringField.SelectField.Options = append(fields6.StringField.SelectField.Options, optionsVar6)
 														}
 													} else {
-														fields2.StringField.SelectField.Options = nil
+														fields6.StringField.SelectField.Options = nil
 													}
-													if fieldsItem2.StringField.SelectField.Type != nil {
-														fields2.StringField.SelectField.Type = types.StringValue(string(*fieldsItem2.StringField.SelectField.Type))
+													if fieldsItem6.StringField.SelectField.Type != nil {
+														fields6.StringField.SelectField.Type = types.StringValue(string(*fieldsItem6.StringField.SelectField.Type))
 													} else {
-														fields2.StringField.SelectField.Type = types.StringNull()
+														fields6.StringField.SelectField.Type = types.StringNull()
 													}
 												}
-												if fieldsItem2.StringField.TextField == nil {
-													fields2.StringField.TextField = nil
+												if fieldsItem6.StringField.TextField == nil {
+													fields6.StringField.TextField = nil
 												} else {
-													fields2.StringField.TextField = &tfTypes.TextField{}
-													fields2.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem2.StringField.TextField.Multiline)
-													fields2.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem2.StringField.TextField.Suffix)
+													fields6.StringField.TextField = &tfTypes.TextField{}
+													fields6.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem6.StringField.TextField.Multiline)
+													fields6.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem6.StringField.TextField.Suffix)
+												}
+												if fieldsItem6.StringField.TextFieldWithPresets == nil {
+													fields6.StringField.TextFieldWithPresets = nil
+												} else {
+													fields6.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+													fields6.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem6.StringField.TextFieldWithPresets.Multiline)
+													if fieldsItem6.StringField.TextFieldWithPresets.Presets != nil {
+														fields6.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+														for _, presetsItem6 := range fieldsItem6.StringField.TextFieldWithPresets.Presets {
+															var presets6 tfTypes.TextFieldPreset
+
+															presets6.DisplayName = types.StringPointerValue(presetsItem6.DisplayName)
+															presets6.Value = types.StringPointerValue(presetsItem6.Value)
+
+															fields6.StringField.TextFieldWithPresets.Presets = append(fields6.StringField.TextFieldWithPresets.Presets, presets6)
+														}
+													} else {
+														fields6.StringField.TextFieldWithPresets.Presets = nil
+													}
 												}
 											}
-											if fieldsItem2.StringMapField == nil {
-												fields2.StringMapField = nil
+											if fieldsItem6.StringMapField == nil {
+												fields6.StringMapField = nil
 											} else {
-												fields2.StringMapField = &tfTypes.FormStringMapField{}
-												if len(fieldsItem2.StringMapField.DefaultValue) > 0 {
-													fields2.StringMapField.DefaultValue = make(map[string]types.String, len(fieldsItem2.StringMapField.DefaultValue))
-													for key3, value3 := range fieldsItem2.StringMapField.DefaultValue {
-														fields2.StringMapField.DefaultValue[key3] = types.StringValue(value3)
+												fields6.StringMapField = &tfTypes.FormStringMapField{}
+												if len(fieldsItem6.StringMapField.DefaultValue) > 0 {
+													fields6.StringMapField.DefaultValue = make(map[string]types.String, len(fieldsItem6.StringMapField.DefaultValue))
+													for key7, value7 := range fieldsItem6.StringMapField.DefaultValue {
+														fields6.StringMapField.DefaultValue[key7] = types.StringValue(value7)
 													}
 												}
-												if fieldsItem2.StringMapField.Rules == nil {
-													fields2.StringMapField.Rules = nil
+												if fieldsItem6.StringMapField.Rules == nil {
+													fields6.StringMapField.Rules = nil
 												} else {
-													fields2.StringMapField.Rules = &tfTypes.StringMapRules{}
-													fields2.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem2.StringMapField.Rules.IsRequired)
-													fields2.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem2.StringMapField.Rules.ValidateEmpty)
+													fields6.StringMapField.Rules = &tfTypes.StringMapRules{}
+													fields6.StringMapField.Rules.IsRequired = types.BoolPointerValue(fieldsItem6.StringMapField.Rules.IsRequired)
+													fields6.StringMapField.Rules.ValidateEmpty = types.BoolPointerValue(fieldsItem6.StringMapField.Rules.ValidateEmpty)
 												}
-												fields2.StringMapField.Secret = types.BoolPointerValue(fieldsItem2.StringMapField.Secret)
+												fields6.StringMapField.Secret = types.BoolPointerValue(fieldsItem6.StringMapField.Secret)
 											}
-											if fieldsItem2.UserConfig == nil {
-												fields2.UserConfig = nil
+											if fieldsItem6.UserConfig == nil {
+												fields6.UserConfig = nil
 											} else {
-												fields2.UserConfig = &tfTypes.UserProviderConfig{}
-												fields2.UserConfig.InputTransformationCel = types.StringPointerValue(fieldsItem2.UserConfig.InputTransformationCel)
+												fields6.UserConfig = &tfTypes.UserProviderConfig{}
+												fields6.UserConfig.InputTransformationCel = types.StringPointerValue(fieldsItem6.UserConfig.InputTransformationCel)
 											}
 
-											history.Form.Form.Fields = append(history.Form.Form.Fields, fields2)
+											history.Form.Form.Fields = append(history.Form.Form.Fields, fields6)
 										}
 									} else {
 										history.Form.Form.Fields = nil
@@ -3367,7 +5135,9 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 									next.Approval.AppOwners.AllowSelfApproval = types.BoolPointerValue(nextItem.Approval.AppOwners.AllowSelfApproval)
 									next.Approval.AppOwners.RequireDistinctApprovers = types.BoolPointerValue(nextItem.Approval.AppOwners.RequireDistinctApprovers)
 								}
+								next.Approval.ApprovalFormSchemaID = types.StringPointerValue(nextItem.Approval.ApprovalFormSchemaID)
 								next.Approval.Assigned = types.BoolPointerValue(nextItem.Approval.Assigned)
+								next.Approval.DenialFormSchemaID = types.StringPointerValue(nextItem.Approval.DenialFormSchemaID)
 								if nextItem.Approval.EntitlementOwners == nil {
 									next.Approval.EntitlementOwners = nil
 								} else {
@@ -3931,8 +5701,8 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 						r.TaskView.Task.Policy.Policy = &tfTypes.Policy{}
 						if len(resp.TaskView.Task.Policy.Policy.Annotations) > 0 {
 							r.TaskView.Task.Policy.Policy.Annotations = make(map[string]types.String, len(resp.TaskView.Task.Policy.Policy.Annotations))
-							for key4, value4 := range resp.TaskView.Task.Policy.Policy.Annotations {
-								r.TaskView.Task.Policy.Policy.Annotations[key4] = types.StringValue(value4)
+							for key8, value8 := range resp.TaskView.Task.Policy.Policy.Annotations {
+								r.TaskView.Task.Policy.Policy.Annotations[key8] = types.StringValue(value8)
 							}
 						}
 						r.TaskView.Task.Policy.Policy.BaselinePolicyID = types.StringPointerValue(resp.TaskView.Task.Policy.Policy.BaselinePolicyID)
@@ -4038,7 +5808,9 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 												steps.Approval.AppOwners.AllowSelfApproval = types.BoolPointerValue(stepsItem.Approval.AppOwners.AllowSelfApproval)
 												steps.Approval.AppOwners.RequireDistinctApprovers = types.BoolPointerValue(stepsItem.Approval.AppOwners.RequireDistinctApprovers)
 											}
+											steps.Approval.ApprovalFormSchemaID = types.StringPointerValue(stepsItem.Approval.ApprovalFormSchemaID)
 											steps.Approval.Assigned = types.BoolPointerValue(stepsItem.Approval.Assigned)
+											steps.Approval.DenialFormSchemaID = types.StringPointerValue(stepsItem.Approval.DenialFormSchemaID)
 											if stepsItem.Approval.EntitlementOwners == nil {
 												steps.Approval.EntitlementOwners = nil
 											} else {
@@ -4681,6 +6453,11 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 				} else {
 					r.TaskView.Task.RevocationTargets = nil
 				}
+				if resp.TaskView.Task.Source != nil {
+					r.TaskView.Task.Source = types.StringValue(string(*resp.TaskView.Task.Source))
+				} else {
+					r.TaskView.Task.Source = types.StringNull()
+				}
 				if resp.TaskView.Task.State != nil {
 					r.TaskView.Task.State = types.StringValue(string(*resp.TaskView.Task.State))
 				} else {
@@ -4810,6 +6587,7 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 						} else {
 							r.TaskView.Task.Type.Action.FormValues = &tfTypes.FormValues{}
 						}
+						r.TaskView.Task.Type.Action.MembershipsDeferredToSync = types.BoolPointerValue(resp.TaskView.Task.Type.Action.MembershipsDeferredToSync)
 						if resp.TaskView.Task.Type.Action.Outcome != nil {
 							r.TaskView.Task.Type.Action.Outcome = types.StringValue(string(*resp.TaskView.Task.Type.Action.Outcome))
 						} else {
@@ -4817,6 +6595,7 @@ func (r *TaskGrantResourceModel) RefreshFromSharedTaskServiceCreateGrantResponse
 						}
 						r.TaskView.Task.Type.Action.OutcomeTime = types.StringPointerValue(typeconvert.TimePointerToStringPointer(resp.TaskView.Task.Type.Action.OutcomeTime))
 						r.TaskView.Task.Type.Action.PartialResult = types.BoolPointerValue(resp.TaskView.Task.Type.Action.PartialResult)
+						r.TaskView.Task.Type.Action.ResourceMaterializationPending = types.BoolPointerValue(resp.TaskView.Task.Type.Action.ResourceMaterializationPending)
 						if resp.TaskView.Task.Type.Action.ScopeRole == nil {
 							r.TaskView.Task.Type.Action.ScopeRole = nil
 						} else {

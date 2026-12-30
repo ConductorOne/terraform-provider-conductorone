@@ -6653,6 +6653,15 @@ components:
             - MCP_SERVER_TYPE_EXTERNAL
           type: string
           x-speakeasy-unknown-values: allow
+        userHeaders:
+          description: |-
+            For custom-header servers, the headers the calling user supplies values
+             for when connecting. Empty for other auth methods.
+          items:
+            $ref: '#/components/schemas/c1.api.ai_governance.v1.MCPServerUserHeader'
+          type:
+            - array
+            - "null"
       title: Mcp Connection View
       type: object
       x-speakeasy-name-override: MCPConnectionView
@@ -7281,6 +7290,16 @@ components:
           description: HTTP header value.
           type: string
           x-speakeasy-param-sensitive: true
+        headers:
+          description: |-
+            Headers to send on every request, up to 5. When set, header_name and
+             header_value are ignored. On a catalog server, a header can't reuse the name
+             of a header the server already sends for one of its secret settings.
+          items:
+            $ref: '#/components/schemas/c1.api.ai_governance.v1.MCPServerCustomHeader'
+          type:
+            - array
+            - "null"
       title: Mcp Server Auth Custom Header
       type: object
       x-speakeasy-name-override: MCPServerAuthCustomHeader
@@ -7742,6 +7761,62 @@ components:
       title: Mcp Server Catalog Entry
       type: object
       x-speakeasy-name-override: MCPServerCatalogEntry
+    c1.api.ai_governance.v1.MCPServerCustomHeader:
+      description: MCPServerCustomHeader is one request header sent to a custom MCP server.
+      properties:
+        name:
+          description: HTTP header name.
+          type: string
+        secret:
+          description: |-
+            Whether the value is a secret. Secret values are encrypted at rest and
+             never returned.
+          type: boolean
+        setBy:
+          description: Who supplies the value. Defaults to the admin.
+          enum:
+            - MCP_SERVER_CUSTOM_HEADER_SET_BY_UNSPECIFIED
+            - MCP_SERVER_CUSTOM_HEADER_SET_BY_ADMIN
+            - MCP_SERVER_CUSTOM_HEADER_SET_BY_USER
+          type: string
+          x-speakeasy-unknown-values: allow
+        value:
+          description: |-
+            Header value entered by an admin. Ignored for headers each user sets.
+             For a secret header that already has a stored value, leave empty to keep
+             the stored value.
+          type: string
+      title: Mcp Server Custom Header
+      type: object
+      x-speakeasy-name-override: MCPServerCustomHeader
+    c1.api.ai_governance.v1.MCPServerCustomHeaderView:
+      description: |-
+        MCPServerCustomHeaderView describes a configured custom header. Secret
+         values are never returned.
+      properties:
+        name:
+          description: HTTP header name.
+          type: string
+        secret:
+          description: Whether the value is a secret.
+          type: boolean
+        setBy:
+          description: Who supplies the value.
+          enum:
+            - MCP_SERVER_CUSTOM_HEADER_SET_BY_UNSPECIFIED
+            - MCP_SERVER_CUSTOM_HEADER_SET_BY_ADMIN
+            - MCP_SERVER_CUSTOM_HEADER_SET_BY_USER
+          type: string
+          x-speakeasy-unknown-values: allow
+        value:
+          description: The value of an admin-set header that is not secret. Empty otherwise.
+          type: string
+        valueConfigured:
+          description: Whether an admin-set value is stored.
+          type: boolean
+      title: Mcp Server Custom Header View
+      type: object
+      x-speakeasy-name-override: MCPServerCustomHeaderView
     c1.api.ai_governance.v1.MCPServerExternalConfig:
       description: |
         MCPServerExternalConfig configures an external MCP server accessed via HTTP transport.
@@ -8374,6 +8449,18 @@ components:
       title: Mcp Server Service Update Response
       type: object
       x-speakeasy-name-override: MCPServerServiceUpdateResponse
+    c1.api.ai_governance.v1.MCPServerUserHeader:
+      description: MCPServerUserHeader is a header the connecting user supplies a value for.
+      properties:
+        name:
+          description: HTTP header name.
+          type: string
+        secret:
+          description: Whether the value is a secret, so the input should be masked.
+          type: boolean
+      title: Mcp Server User Header
+      type: object
+      x-speakeasy-name-override: MCPServerUserHeader
     c1.api.ai_governance.v1.MCPServerView:
       description: MCPServerView is the API representation of an MCP server (backed by a Connector).
       properties:
@@ -8475,6 +8562,16 @@ components:
              irrelevant for PER_USER). Read-only; derived from stored config.
           readOnly: true
           type: boolean
+        customHeaders:
+          description: |-
+            Custom headers configured for a custom-header server, in order. Secret
+             values are never returned. Read-only.
+          items:
+            $ref: '#/components/schemas/c1.api.ai_governance.v1.MCPServerCustomHeaderView'
+          readOnly: true
+          type:
+            - array
+            - "null"
         dataSensitivity:
           description: Data sensitivity classification.
           enum:
@@ -9767,6 +9864,9 @@ components:
           - mappedSource
           - assignedTools
       properties:
+        accessProfileId:
+          description: Access profile that grants use of this server.
+          type: string
         allowPersonalSources:
           description: Permit owner-scoped personal MCP sources on supported compositions.
           type: boolean
@@ -9801,12 +9901,6 @@ components:
         requireDpop:
           description: When true, require DPoP proof-of-possession for OAuth access tokens.
           type: boolean
-        skipAutomaticAccess:
-          description: |-
-            When true, ConductorOne does not automatically grant this server's `use`
-             entitlement to the members of the mapped source's birthright access profile.
-             Set at create time only.
-          type: boolean
         slug:
           description: |-
             Current canonical lowercase route segment, unique for the tenant. Renaming
@@ -9825,11 +9919,6 @@ components:
           type:
             - string
             - "null"
-        useEntitlementId:
-          description: |-
-            Identifier of the governed `use` entitlement for this server. This is the
-             same immutable identifier as id and is returned for access-profile setup.
-          type: string
       title: Virtual Mcp Server
       type: object
       x-speakeasy-name-override: VirtualMCPServer
@@ -9911,12 +10000,6 @@ components:
           type: boolean
         requireDpop:
           description: When true, require DPoP proof-of-possession for OAuth access tokens.
-          type: boolean
-        skipAutomaticAccess:
-          description: |-
-            When true, ConductorOne does not automatically grant the new server's `use`
-             entitlement to the members of the mapped source's birthright access profile.
-             Valid only with mapped_source. Defaults to false.
           type: boolean
         slug:
           description: Initial canonical lowercase route segment, unique for the tenant.
@@ -13354,6 +13437,47 @@ components:
       title: App User Merge Rule
       type: object
       x-speakeasy-name-override: AppUserMergeRule
+    c1.api.app.v1.AppUserMergeRuleMatch:
+      description: |
+        The merge rule that paired two accounts.
+
+        This message contains a oneof named rule. Only a single field of the following list may be set at a time:
+          - builtin
+          - cel
+      properties:
+        builtin:
+          description: |-
+            The built-in rule that matched.
+            This field is part of the `rule` oneof.
+            See the documentation for `c1.api.app.v1.AppUserMergeRuleMatch` for more details.
+          enum:
+            - APP_USER_MERGE_BUILTIN_RULE_UNSPECIFIED
+            - APP_USER_MERGE_BUILTIN_RULE_PRIMARY_EMAIL
+            - APP_USER_MERGE_BUILTIN_RULE_ANY_EMAIL
+            - APP_USER_MERGE_BUILTIN_RULE_USERNAME
+          type:
+            - string
+            - "null"
+          x-speakeasy-unknown-values: allow
+        cel:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.app.v1.AppUserMergeCelRule'
+            - type: "null"
+        matchedField:
+          description: The field that produced the value, when known.
+          type: string
+        matchedKey:
+          description: The value both accounts produced.
+          type: string
+        ruleDisplayName:
+          description: The rule's name when it ran. Empty for built-in rules and for rules without a name.
+          type: string
+        ruleId:
+          description: The ID of the rule.
+          type: string
+      title: App User Merge Rule Match
+      type: object
+      x-speakeasy-name-override: AppUserMergeRuleMatch
     c1.api.app.v1.AppUserMergeRuleSet:
       description: |-
         The ordered rules that decide which existing account an incoming account record
@@ -13386,6 +13510,32 @@ components:
       title: App User Merge Rule Set
       type: object
       x-speakeasy-name-override: AppUserMergeRuleSet
+    c1.api.app.v1.AppUserMergeRulesDecision:
+      description: Why a rules merge plan paired two accounts and which one it keeps.
+      properties:
+        ruleMatch:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.app.v1.AppUserMergeRuleMatch'
+            - type: "null"
+        ruleSetVersion:
+          description: The version of the application's merge rules the pair was found with.
+          format: int64
+          type: string
+        survivorChosenBy:
+          description: How the kept account was chosen.
+          enum:
+            - APP_USER_MERGE_SURVIVOR_CHOSEN_BY_UNSPECIFIED
+            - APP_USER_MERGE_SURVIVOR_CHOSEN_BY_PREFERENCE
+            - APP_USER_MERGE_SURVIVOR_CHOSEN_BY_DEFAULT_ORDER
+            - APP_USER_MERGE_SURVIVOR_CHOSEN_BY_REVIEWER
+          type: string
+          x-speakeasy-unknown-values: allow
+        survivorChosenByUserId:
+          description: The ID of the user who chose the kept account. Set only when survivor_chosen_by is REVIEWER.
+          type: string
+      title: App User Merge Rules Decision
+      type: object
+      x-speakeasy-name-override: AppUserMergeRulesDecision
     c1.api.app.v1.AppUserMergeRulesServiceGetResponse:
       description: The AppUserMergeRulesServiceGetResponse message contains the application's account merge rules.
       properties:
@@ -13514,6 +13664,71 @@ components:
       title: App User Service List Response
       type: object
       x-speakeasy-name-override: AppUserServiceListResponse
+    c1.api.app.v1.AppUserServiceLookupRequestInput:
+      description: The request to look up accounts in one application by a lookup key.
+      properties:
+        appUserStatuses:
+          description: A list of account statuses to restrict the results to. When empty, accounts with any status are returned.
+          items:
+            enum:
+              - STATUS_UNSPECIFIED
+              - STATUS_ENABLED
+              - STATUS_DISABLED
+              - STATUS_DELETED
+            type: string
+            x-speakeasy-unknown-values: allow
+          type:
+            - array
+            - "null"
+        expandMask:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.app.v1.AppUserExpandMask'
+            - type: "null"
+        key:
+          description: The name of a lookup key configured for the application.
+          type: string
+        pageSize:
+          description: The pageSize where 0 <= pageSize <= 100. Values < 10 will be set to 10. A value of 0 returns the default page size (currently 25)
+          format: int32
+          type: integer
+        pageToken:
+          description: The pageToken field.
+          type: string
+        value:
+          description: The value to match. Surrounding whitespace and case are ignored.
+          type: string
+      title: App User Service Lookup Request
+      type: object
+      x-speakeasy-name-override: AppUserServiceLookupRequest
+    c1.api.app.v1.AppUserServiceLookupResponse:
+      description: The accounts that matched a lookup, ordered by account ID.
+      properties:
+        expanded:
+          description: List of related objects.
+          items:
+            additionalProperties: false
+            description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+            properties: {}
+            type: object
+          type:
+            - array
+            - "null"
+        list:
+          description: The list of results containing up to X results, where X is the page size defined in the request.
+          items:
+            $ref: '#/components/schemas/c1.api.app.v1.AppUserView'
+          type:
+            - array
+            - "null"
+        nextPageToken:
+          description: |-
+            The nextPageToken is shown for the next page if the number of results is larger than the max page size.
+             The server returns one page of results and the nextPageToken until all results are retrieved.
+             To retrieve the next page, use the same request and append a pageToken field with the value of nextPageToken shown on the previous page.
+          type: string
+      title: App User Service Lookup Response
+      type: object
+      x-speakeasy-name-override: AppUserServiceLookupResponse
     c1.api.app.v1.AppUserServiceMergeRequestInput:
       description: The AppUserServiceMergeRequest names the app and the two app users to merge.
       properties:
@@ -13888,6 +14103,10 @@ components:
         previousAppUserId:
           description: The ID of the account the record was moved off.
           type: string
+        rules:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.app.v1.AppUserMergeRulesDecision'
+            - type: "null"
       title: App User Source Reason Merged
       type: object
       x-speakeasy-name-override: AppUserSourceReasonMerged
@@ -28437,8 +28656,8 @@ components:
           description: |-
             Provider connections saved with or without routes, at most one per catalog entry. update_mask
              "inference_connections" replaces the set. The Edge runtime uses them only to list a provider's
-             models; they never serve inference. The Edge runtime service principal must hold each Vault's
-             OpenSecret grant.
+             models; they never serve inference. For Vault credentials, the Edge runtime service principal
+             must hold the Vault's OpenSecret grant.
           items:
             $ref: '#/components/schemas/c1.api.edge.v1.EdgeInferenceConnection'
           type:
@@ -28515,6 +28734,10 @@ components:
           type:
             - string
             - "null"
+        workloadIdentity:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.edge.v1.EdgeWorkloadIdentityInfo'
+            - type: "null"
       title: Edge
       type: object
       x-speakeasy-name-override: Edge
@@ -29156,6 +29379,7 @@ components:
             - EDGE_INFERENCE_CREDENTIAL_SOURCE_UNSPECIFIED
             - EDGE_INFERENCE_CREDENTIAL_SOURCE_TENANT_VAULT
             - EDGE_INFERENCE_CREDENTIAL_SOURCE_AWS_WORKLOAD_IDENTITY
+            - EDGE_INFERENCE_CREDENTIAL_SOURCE_OIDC_WORKLOAD_IDENTITY
           type: string
           x-speakeasy-unknown-values: allow
         decisionOnly:
@@ -29199,6 +29423,9 @@ components:
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT
             - EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES
+            - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS
+            - EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE
+            - EDGE_INFERENCE_NATIVE_FORMAT_GEMINI_DECISIONS
           type: string
           x-speakeasy-unknown-values: allow
         providerProfile:
@@ -29241,7 +29468,7 @@ components:
       type: object
       x-speakeasy-name-override: EdgeInferenceCircuitBreaker
     c1.api.edge.v1.EdgeInferenceConnection:
-      description: EdgeInferenceConnection is a Vault-backed credential for one inference catalog provider.
+      description: EdgeInferenceConnection describes credentials for one inference provider.
       properties:
         catalogEntryId:
           description: Catalog entry, e.g. anthropic. Unique within the Edge.
@@ -29259,6 +29486,10 @@ components:
         displayName:
           description: Name to show for a custom connection.
           type: string
+        oidcWorkloadIdentity:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.edge.v1.EdgeInferenceOidcWorkloadIdentity'
+            - type: "null"
         region:
           description: The region field.
           type: string
@@ -29575,18 +29806,24 @@ components:
       type: object
       x-speakeasy-name-override: EdgeInferenceModelFamily
     c1.api.edge.v1.EdgeInferenceModelPricingHistory:
-      description: |-
-        EdgeInferenceModelPricingHistory holds the synced dated pricing windows for
-         one configured (provider_id, model_id) pair on an Edge.
+      description: EdgeInferenceModelPricingHistory holds dated pricing for one current or retired inference model on an Edge.
       properties:
         modelId:
-          description: Configured upstream model identifier.
+          description: Upstream model identifier.
           type: string
         providerId:
           description: Canonical provider identifier (e.g. "openai", "anthropic", "vertex", "bedrock").
           type: string
+        retired:
+          description: True when no current target uses the model and historical custom pricing is still available.
+          type: boolean
+        retiredAt:
+          format: date-time
+          type:
+            - string
+            - "null"
         windows:
-          description: Ordered, non-overlapping forward-only pricing windows.
+          description: Pricing windows in chronological order. Custom overrides from different targets can overlap.
           items:
             $ref: '#/components/schemas/c1.api.edge.v1.EdgeInferencePricingWindow'
           type:
@@ -29595,6 +29832,35 @@ components:
       title: Edge Inference Model Pricing History
       type: object
       x-speakeasy-name-override: EdgeInferenceModelPricingHistory
+    c1.api.edge.v1.EdgeInferenceOidcWorkloadIdentity:
+      description: EdgeInferenceOidcWorkloadIdentity configures an inference provider's OIDC federation.
+      properties:
+        audience:
+          description: OIDC audience expected by the provider. Defaults to https://api.anthropic.com for Anthropic or https://api.openai.com for OpenAI.
+          type: string
+        identityProviderId:
+          description: OpenAI workload identity provider ID (e.g. wip_...). Required for OpenAI workload identity.
+          type: string
+        organizationId:
+          description: Anthropic organization UUID. Required for Anthropic.
+          type: string
+        policyId:
+          description: Federation rule ID issued by the provider. Anthropic IDs start with fdrl_.
+          type: string
+        serviceAccountId:
+          description: Required OpenAI project service account ID (e.g. user-...), or optional Anthropic service account ID (svac_...).
+          type: string
+        workloadIdentityProvider:
+          description: |-
+            GCP Workload Identity Pool Provider resource name (required for Vertex AI WIF):
+             projects/<project_number>/locations/global/workloadIdentityPools/<pool_id>/providers/<provider_id>
+          type: string
+        workspaceId:
+          description: Anthropic workspace ID (wrkspc_...). Required if the federation rule applies to multiple or all workspaces.
+          type: string
+      title: Edge Inference Oidc Workload Identity
+      type: object
+      x-speakeasy-name-override: EdgeInferenceOidcWorkloadIdentity
     c1.api.edge.v1.EdgeInferencePricingWindow:
       description: EdgeInferencePricingWindow is one forward-only dated tariff window for a model.
       properties:
@@ -29631,6 +29897,7 @@ components:
             - EDGE_INFERENCE_PRICING_SOURCE_DISCOVERED
             - EDGE_INFERENCE_PRICING_SOURCE_MODELS_DEV
             - EDGE_INFERENCE_PRICING_SOURCE_AWS_BEDROCK
+            - EDGE_INFERENCE_PRICING_SOURCE_CUSTOM_OVERRIDE
           type: string
           x-speakeasy-unknown-values: allow
       title: Edge Inference Pricing Window
@@ -29742,6 +30009,9 @@ components:
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT
             - EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES
+            - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS
+            - EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE
+            - EDGE_INFERENCE_NATIVE_FORMAT_GEMINI_DECISIONS
           type: string
           x-speakeasy-unknown-values: allow
         publication:
@@ -29889,6 +30159,9 @@ components:
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT
             - EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES
+            - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS
+            - EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE
+            - EDGE_INFERENCE_NATIVE_FORMAT_GEMINI_DECISIONS
           type: string
           x-speakeasy-unknown-values: allow
         region:
@@ -29962,6 +30235,7 @@ components:
             - EDGE_INFERENCE_CREDENTIAL_SOURCE_UNSPECIFIED
             - EDGE_INFERENCE_CREDENTIAL_SOURCE_TENANT_VAULT
             - EDGE_INFERENCE_CREDENTIAL_SOURCE_AWS_WORKLOAD_IDENTITY
+            - EDGE_INFERENCE_CREDENTIAL_SOURCE_OIDC_WORKLOAD_IDENTITY
           type: string
           x-speakeasy-unknown-values: allow
         customConnectionId:
@@ -29982,6 +30256,10 @@ components:
         modelIdGrammar:
           description: The modelIdGrammar field.
           type: string
+        oidcWorkloadIdentity:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.edge.v1.EdgeInferenceOidcWorkloadIdentity'
+            - type: "null"
         providerProfile:
           description: Empty only when catalog_entry_id and catalog_variant_id expand it; the expanded target is validated in full.
           type: string
@@ -30090,10 +30368,27 @@ components:
     c1.api.edge.v1.EdgeInferenceTokenRates:
       description: Tenant-supplied rates in USD per million tokens.
       properties:
+        applyToAllTime:
+          description: |-
+            Apply the override to all historical usage, replacing previous override windows.
+             Cannot be combined with effective_from.
+          type:
+            - boolean
+            - "null"
+        cacheWriteUsd:
+          description: Rate for prompt-cache writes. Omit to use the input rate.
+          type:
+            - number
+            - "null"
         cachedInputUsd:
           description: Rate for cached input. Omit to use the input rate.
           type:
             - number
+            - "null"
+        effectiveFrom:
+          format: date-time
+          type:
+            - string
             - "null"
         inputUsd:
           description: Rate for uncached input.
@@ -30544,6 +30839,54 @@ components:
       title: Edge Service Delete Response
       type: object
       x-speakeasy-name-override: EdgeServiceDeleteResponse
+    c1.api.edge.v1.EdgeServiceExportInferenceUsageRollupRequest:
+      description: EdgeServiceExportInferenceUsageRollupRequest selects the time window and file format for an inference usage export.
+      properties:
+        bucket:
+          description: Bucket width for the usage-over-time table. Unspecified uses hourly buckets.
+          enum:
+            - TB_TIME_BUCKET_UNSPECIFIED
+            - TB_TIME_BUCKET_HOUR
+            - TB_TIME_BUCKET_DAY
+            - TB_TIME_BUCKET_FIVE_MINUTES
+            - TB_TIME_BUCKET_FIFTEEN_MINUTES
+          type: string
+          x-speakeasy-unknown-values: allow
+        format:
+          description: File format to produce.
+          enum:
+            - EDGE_INFERENCE_USAGE_EXPORT_FORMAT_UNSPECIFIED
+            - EDGE_INFERENCE_USAGE_EXPORT_FORMAT_XLSX
+            - EDGE_INFERENCE_USAGE_EXPORT_FORMAT_CSV_ZIP
+          type: string
+          x-speakeasy-unknown-values: allow
+        since:
+          description: Start of the requested window as Unix epoch seconds. Defaults to 24 hours before until.
+          format: int64
+          type: string
+        until:
+          description: End of the requested window as Unix epoch seconds. Defaults to now.
+          format: int64
+          type: string
+      title: Edge Service Export Inference Usage Rollup Request
+      type: object
+      x-speakeasy-name-override: EdgeServiceExportInferenceUsageRollupRequest
+    c1.api.edge.v1.EdgeServiceExportInferenceUsageRollupResponse:
+      description: EdgeServiceExportInferenceUsageRollupResponse carries the generated export file.
+      properties:
+        content:
+          description: The file bytes.
+          format: base64
+          type: string
+        contentType:
+          description: MIME type of content.
+          type: string
+        filename:
+          description: Suggested file name, including the extension.
+          type: string
+      title: Edge Service Export Inference Usage Rollup Response
+      type: object
+      x-speakeasy-name-override: EdgeServiceExportInferenceUsageRollupResponse
     c1.api.edge.v1.EdgeServiceGetAuditInclusionProofResponse:
       description: The EdgeServiceGetAuditInclusionProofResponse message.
       properties:
@@ -31130,6 +31473,30 @@ components:
       title: Edge Service List Egress Traffic Events Response
       type: object
       x-speakeasy-name-override: EdgeServiceListEgressTrafficEventsResponse
+    c1.api.edge.v1.EdgeServiceListInferenceBillingUsageResponse:
+      description: |-
+        EdgeServiceListInferenceBillingUsageResponse contains one page of daily UTC
+         inference billing reconciliation rows.
+      properties:
+        edgeCount:
+          description: |-
+            Number of authorized Edges included in the query scope. Zero means the
+             caller manages no Edges, as distinct from Edges with no traffic yet.
+          format: uint32
+          type: integer
+        nextPageToken:
+          description: The nextPageToken field.
+          type: string
+        rows:
+          description: The rows field.
+          items:
+            $ref: '#/components/schemas/c1.api.edge.v1.TBInferenceBillingUsageRow'
+          type:
+            - array
+            - "null"
+      title: Edge Service List Inference Billing Usage Response
+      type: object
+      x-speakeasy-name-override: EdgeServiceListInferenceBillingUsageResponse
     c1.api.edge.v1.EdgeServiceListInferenceCatalogResponse:
       description: EdgeServiceListInferenceCatalogResponse contains every catalog entry.
       properties:
@@ -31180,12 +31547,10 @@ components:
       type: object
       x-speakeasy-name-override: EdgeServiceListInferenceCatalogResponse
     c1.api.edge.v1.EdgeServiceListInferencePricingHistoryResponse:
-      description: |-
-        EdgeServiceListInferencePricingHistoryResponse returns the synced pricing
-         history for the Edge's configured inference models.
+      description: EdgeServiceListInferencePricingHistoryResponse returns pricing history for current and retired inference models.
       properties:
         models:
-          description: Pricing history entries for models configured on this Edge that have synced windows.
+          description: Inference models on this Edge with pricing history.
           items:
             $ref: '#/components/schemas/c1.api.edge.v1.EdgeInferenceModelPricingHistory'
           type:
@@ -31487,6 +31852,56 @@ components:
       title: Edge Service Refresh Inference Model Discovery Response
       type: object
       x-speakeasy-name-override: EdgeServiceRefreshInferenceModelDiscoveryResponse
+    c1.api.edge.v1.EdgeServiceRefreshInferencePricingRequestInput:
+      description: EdgeServiceRefreshInferencePricingRequest identifies the Edge from which to refresh tenant pricing.
+      title: Edge Service Refresh Inference Pricing Request
+      type: object
+      x-speakeasy-name-override: EdgeServiceRefreshInferencePricingRequest
+    c1.api.edge.v1.EdgeServiceRefreshInferencePricingResponse:
+      description: EdgeServiceRefreshInferencePricingResponse reports the sync outcome.
+      properties:
+        status:
+          description: Whether the pricing sync was requested.
+          enum:
+            - EDGE_INFERENCE_PRICING_SYNC_STATUS_UNSPECIFIED
+            - EDGE_INFERENCE_PRICING_SYNC_STATUS_STARTED
+            - EDGE_INFERENCE_PRICING_SYNC_STATUS_ALREADY_RUNNING
+            - EDGE_INFERENCE_PRICING_SYNC_STATUS_UNAVAILABLE
+          type: string
+          x-speakeasy-unknown-values: allow
+      title: Edge Service Refresh Inference Pricing Response
+      type: object
+      x-speakeasy-name-override: EdgeServiceRefreshInferencePricingResponse
+    c1.api.edge.v1.EdgeServiceResetInferenceModelPricingRequestInput:
+      description: EdgeServiceResetInferenceModelPricingRequest identifies an active model on an Edge.
+      properties:
+        modelId:
+          description: Upstream model identifier from Pricing History.
+          type: string
+        providerId:
+          description: Canonical provider identifier from Pricing History.
+          type: string
+      title: Edge Service Reset Inference Model Pricing Request
+      type: object
+      x-speakeasy-name-override: EdgeServiceResetInferenceModelPricingRequest
+    c1.api.edge.v1.EdgeServiceResetInferenceModelPricingResponse:
+      description: EdgeServiceResetInferenceModelPricingResponse reports the reset and sync outcomes.
+      properties:
+        baselineReset:
+          description: Whether the prior synced pricing was cleared, even if the sync could not be requested.
+          type: boolean
+        status:
+          description: Whether the pricing sync was requested.
+          enum:
+            - EDGE_INFERENCE_PRICING_SYNC_STATUS_UNSPECIFIED
+            - EDGE_INFERENCE_PRICING_SYNC_STATUS_STARTED
+            - EDGE_INFERENCE_PRICING_SYNC_STATUS_ALREADY_RUNNING
+            - EDGE_INFERENCE_PRICING_SYNC_STATUS_UNAVAILABLE
+          type: string
+          x-speakeasy-unknown-values: allow
+      title: Edge Service Reset Inference Model Pricing Response
+      type: object
+      x-speakeasy-name-override: EdgeServiceResetInferenceModelPricingResponse
     c1.api.edge.v1.EdgeServiceUpdateRequestInput:
       description: |-
         EdgeServiceUpdateRequest updates an existing Edge via update_mask. Editable
@@ -31572,6 +31987,21 @@ components:
       title: Edge Vault Secret Ref
       type: object
       x-speakeasy-name-override: EdgeVaultSecretRef
+    c1.api.edge.v1.EdgeWorkloadIdentityInfo:
+      description: The EdgeWorkloadIdentityInfo message.
+      properties:
+        issuerUrl:
+          description: OIDC issuer URL for this tenant.
+          type: string
+        jwksUrl:
+          description: URL of the issuer's JSON Web Key Set.
+          type: string
+        subject:
+          description: Stable OIDC subject for this Edge.
+          type: string
+      title: Edge Workload Identity Info
+      type: object
+      x-speakeasy-name-override: EdgeWorkloadIdentityInfo
     c1.api.edge.v1.TBAuditAttestationKey:
       description: TBAuditAttestationKey is a trusted manifest signing key.
       properties:
@@ -31784,6 +32214,117 @@ components:
       title: Tb Federated Session
       type: object
       x-speakeasy-name-override: TBFederatedSession
+    c1.api.edge.v1.TBInferenceBillingUsageRow:
+      description: |-
+        TBInferenceBillingUsageRow is one daily UTC billing reconciliation group,
+         keyed by (bucket_start, app_id, edge_id, model_route, provider_id,
+         upstream_model, pricing_tier, call_role).
+      properties:
+        appId:
+          description: The appId field.
+          type: string
+        billableInputTokens:
+          description: Billable input tokens after provider-specific cache-read overlap deductions.
+          format: uint64
+          type: string
+        billableOutputTokens:
+          description: The billableOutputTokens field.
+          format: uint64
+          type: string
+        bucketStart:
+          format: date-time
+          type:
+            - string
+            - "null"
+        cacheReadCostNanoUsd:
+          description: The cacheReadCostNanoUsd field.
+          format: int64
+          type: string
+        cacheReadRateNanoPerMillion:
+          description: The cacheReadRateNanoPerMillion field.
+          format: uint64
+          type: string
+        cacheReadTokens:
+          description: The cacheReadTokens field.
+          format: uint64
+          type: string
+        cacheWriteCostNanoUsd:
+          description: The cacheWriteCostNanoUsd field.
+          format: int64
+          type: string
+        cacheWriteRateNanoPerMillion:
+          description: The cacheWriteRateNanoPerMillion field.
+          format: uint64
+          type: string
+        cacheWriteTokens:
+          description: The cacheWriteTokens field.
+          format: uint64
+          type: string
+        callRole:
+          description: 'Call role for this group: "answer" or "auxiliary".'
+          type: string
+        edgeId:
+          description: The edgeId field.
+          type: string
+        estimatedCostNanoUsd:
+          description: Total estimated cost in nano-USD across all token types.
+          format: int64
+          type: string
+        inputCostNanoUsd:
+          description: Per-token-type estimated cost breakdown in nano-USD.
+          format: int64
+          type: string
+        inputRateNanoPerMillion:
+          description: Effective unit rates in nano-USD per 1,000,000 tokens (0 when unpriced).
+          format: uint64
+          type: string
+        inputTokens:
+          description: The inputTokens field.
+          format: uint64
+          type: string
+        modelRoute:
+          description: The modelRoute field.
+          type: string
+        outputCostNanoUsd:
+          description: The outputCostNanoUsd field.
+          format: int64
+          type: string
+        outputRateNanoPerMillion:
+          description: The outputRateNanoPerMillion field.
+          format: uint64
+          type: string
+        outputTokens:
+          description: The outputTokens field.
+          format: uint64
+          type: string
+        partialObservationCount:
+          description: Requests whose application_observation_status != "observed" (token counts are a floor).
+          format: uint64
+          type: string
+        pricingTier:
+          description: 'Pricing tier applied to this group: "standard" or "long_context".'
+          type: string
+        providerId:
+          description: The providerId field.
+          type: string
+        reasoningTokens:
+          description: The reasoningTokens field.
+          format: uint64
+          type: string
+        requestCount:
+          description: The requestCount field.
+          format: uint64
+          type: string
+        unpricedTokens:
+          description: Total tokens in this group that could not be priced (no matching tariff or unpriced model).
+          format: uint64
+          type: string
+        upstreamModel:
+          description: The upstreamModel field.
+          type: string
+      title: Tb Inference Billing Usage Row
+      type: object
+      x-speakeasy-name-override: TBInferenceBillingUsageRow
     c1.api.edge.v1.TBInferenceCallerHealth:
       description: TBInferenceCallerHealth is one caller's request and failure counts for a time window.
       properties:
@@ -32632,7 +33173,7 @@ components:
         judgeAttemptCount:
           description: |-
             Judge (call_role auxiliary) provider attempts that reached a provider on
-             behalf of this group's requests. Only set for the USER and ROUTE
+             behalf of this group's requests. Only set for the USER, ROUTE and EDGE
              dimensions. Judge usage is extra usage on top of the answer: it is never
              included in input_tokens, output_tokens or cost_nano_usd above.
           format: uint64
@@ -32972,6 +33513,9 @@ components:
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES
             - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT
             - EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES
+            - EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS
+            - EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE
+            - EDGE_INFERENCE_NATIVE_FORMAT_GEMINI_DECISIONS
           type: string
           x-speakeasy-unknown-values: allow
         pricing:
@@ -37302,6 +37846,7 @@ components:
           - selectField
           - pickerField
           - dateField
+          - textFieldWithPresets
       properties:
         dateField:
           oneOf:
@@ -37335,6 +37880,10 @@ components:
         textField:
           oneOf:
             - $ref: '#/components/schemas/c1.api.form.v1.TextField'
+            - type: "null"
+        textFieldWithPresets:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.form.v1.TextFieldWithPresets'
             - type: "null"
       title: String Field
       type: object
@@ -37423,6 +37972,37 @@ components:
       title: Text Field
       type: object
       x-speakeasy-name-override: TextField
+    c1.api.form.v1.TextFieldPreset:
+      description: TextFieldPreset is a single selectable preset for a TextFieldWithPresets field.
+      properties:
+        displayName:
+          description: Optional label for the preset. Clients that don't support labels show the value.
+          type: string
+        value:
+          description: Text written into the field when the preset is picked.
+          type: string
+      title: Text Field Preset
+      type: object
+      x-speakeasy-name-override: TextFieldPreset
+    c1.api.form.v1.TextFieldWithPresets:
+      description: |-
+        TextFieldWithPresets renders a free-text input alongside a list of presets
+         that you define. Picking a preset fills the input, and the user can still
+         edit the text before submitting.
+      properties:
+        multiline:
+          description: Render the input as a multiline textarea.
+          type: boolean
+        presets:
+          description: The presets offered to the user, in display order.
+          items:
+            $ref: '#/components/schemas/c1.api.form.v1.TextFieldPreset'
+          type:
+            - array
+            - "null"
+      title: Text Field With Presets
+      type: object
+      x-speakeasy-name-override: TextFieldWithPresets
     c1.api.form.v1.ToggleField:
       description: The ToggleField message.
       title: Toggle Field
@@ -42004,6 +42584,11 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a request using this credential is blocked by allow_source_cidr.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          type: string
         clientId:
           description: The clientID of the credential.
           readOnly: true
@@ -42114,6 +42699,11 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a request using this credential is blocked by allow_source_cidr.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          type: string
         displayName:
           description: The display name for the new personal client.
           type: string
@@ -44406,10 +44996,16 @@ components:
           oneOf:
             - $ref: '#/components/schemas/c1.api.policy.v1.AppOwnerApproval'
             - type: "null"
+        approvalFormSchemaId:
+          description: The ID of the form schema the approver fills in when approving. Used only when require_approval_reason is true.
+          type: string
         assigned:
           description: A field indicating whether this step is assigned.
           readOnly: true
           type: boolean
+        denialFormSchemaId:
+          description: The ID of the form schema the approver fills in when denying. Used only when require_denial_reason is true.
+          type: string
         entitlementOwners:
           oneOf:
             - $ref: '#/components/schemas/c1.api.policy.v1.EntitlementOwnerApproval'
@@ -44487,6 +45083,10 @@ components:
           oneOf:
             - $ref: '#/components/schemas/c1.api.policy.v1.Approval'
             - type: "null"
+        approvalForm:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.form.v1.Form'
+            - type: "null"
         approved:
           oneOf:
             - $ref: '#/components/schemas/c1.api.policy.v1.ApprovedAction'
@@ -44497,6 +45097,10 @@ components:
           type:
             - string
             - "null"
+        denialForm:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.form.v1.Form'
+            - type: "null"
         denied:
           oneOf:
             - $ref: '#/components/schemas/c1.api.policy.v1.DeniedAction'
@@ -44544,6 +45148,10 @@ components:
           type:
             - string
             - "null"
+        decisionForm:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.policy.v1.DecisionFormSubmission'
+            - type: "null"
         entitlements:
           description: The entitlements that were approved. This will only ever be a list of one entitlement.
           items:
@@ -44792,6 +45400,20 @@ components:
       title: Create Policy Response
       type: object
       x-speakeasy-name-override: CreatePolicyResponse
+    c1.api.policy.v1.DecisionFormSubmission:
+      description: The answers to a policy step's decision form.
+      properties:
+        data:
+          additionalProperties: false
+          type:
+            - object
+            - "null"
+        formSchemaId:
+          description: The ID of the form schema that was filled in.
+          type: string
+      title: Decision Form Submission
+      type: object
+      x-speakeasy-name-override: DecisionFormSubmission
     c1.api.policy.v1.DelegatedProvision:
       description: This provision step indicates that we should delegate provisioning to the configuration of another app entitlement. This app entitlement does not have to be one from the same app, but MUST be configured as a proxy binding leading into this entitlement.
       properties:
@@ -44830,6 +45452,10 @@ components:
     c1.api.policy.v1.DeniedAction:
       description: The denied action indicates that the c1.api.policy.v1.ApprovalInstance had an outcome of denied.
       properties:
+        decisionForm:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.policy.v1.DecisionFormSubmission'
+            - type: "null"
         deniedAt:
           format: date-time
           readOnly: true
@@ -51111,6 +51737,12 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrsErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a request using this credential is blocked by allow_source_cidrs.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          readOnly: true
+          type: string
         clientId:
           description: 'The full client ID in format: ${cutename}@${tenant}.${installation}/spc'
           readOnly: true
@@ -51189,6 +51821,11 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrsErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a request using this credential is blocked by allow_source_cidrs.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          type: string
         displayName:
           description: The display name for the new credential.
           type: string
@@ -51886,6 +52523,13 @@ components:
           oneOf:
             - $ref: '#/components/schemas/c1.api.servicenow.v1.InformationStepAction'
             - type: "null"
+        insights:
+          description: Insights about the access, ordered most severe first. Only insights the caller can see are returned.
+          items:
+            $ref: '#/components/schemas/c1.api.servicenow.v1.Insight'
+          type:
+            - array
+            - "null"
         justification:
           description: The requester's justification.
           type: string
@@ -51896,6 +52540,15 @@ components:
         reassignReasonRequired:
           description: True when a reason is required to reassign.
           type: boolean
+        recommendation:
+          description: The decision ConductorOne recommends. Set only for an approval step while it is current and assigned to the caller.
+          enum:
+            - RECOMMENDATION_UNSPECIFIED
+            - RECOMMENDATION_APPROVE
+            - RECOMMENDATION_DENY
+            - RECOMMENDATION_REVIEW
+          type: string
+          x-speakeasy-unknown-values: allow
         requestId:
           description: The request ID.
           type: string
@@ -53366,6 +54019,256 @@ components:
       title: Information Step Action
       type: object
       x-speakeasy-name-override: InformationStepAction
+    c1.api.servicenow.v1.Insight:
+      description: |
+        One insight about a request, ready to display. Insights are ordered by tone, most severe first.
+
+        This message contains a oneof named kind. Only a single field of the following list may be set at a time:
+          - cost
+          - accountStatus
+          - employmentStatus
+          - lastUsed
+          - risk
+          - compliance
+          - peerAccess
+          - accessConflict
+          - externalSecurity
+      properties:
+        accessConflict:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.InsightAccessConflict'
+            - type: "null"
+        accountStatus:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.InsightAccountStatus'
+            - type: "null"
+        compliance:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.InsightCompliance'
+            - type: "null"
+        cost:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.InsightCost'
+            - type: "null"
+        employmentStatus:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.InsightEmploymentStatus'
+            - type: "null"
+        externalSecurity:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.InsightExternalSecurity'
+            - type: "null"
+        id:
+          description: The insight ID.
+          type: string
+        lastUsed:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.InsightLastUsed'
+            - type: "null"
+        peerAccess:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.InsightPeerAccess'
+            - type: "null"
+        risk:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.InsightRisk'
+            - type: "null"
+        tone:
+          description: How the insight bears on the access decision.
+          enum:
+            - INSIGHT_TONE_UNSPECIFIED
+            - INSIGHT_TONE_NEUTRAL
+            - INSIGHT_TONE_POSITIVE
+            - INSIGHT_TONE_NEGATIVE
+            - INSIGHT_TONE_ALERT
+          type: string
+          x-speakeasy-unknown-values: allow
+      title: Insight
+      type: object
+      x-speakeasy-name-override: ServiceNowInsight
+    c1.api.servicenow.v1.InsightAccessConflict:
+      description: The access conflict monitors the access triggers.
+      properties:
+        monitors:
+          description: The monitors' display names.
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+      title: Insight Access Conflict
+      type: object
+      x-speakeasy-name-override: InsightAccessConflict
+    c1.api.servicenow.v1.InsightAccountStatus:
+      description: The status of the requested-for person's account.
+      properties:
+        status:
+          description: The account status.
+          enum:
+            - ACCOUNT_STATUS_UNSPECIFIED
+            - ACCOUNT_STATUS_ENABLED
+            - ACCOUNT_STATUS_DISABLED
+            - ACCOUNT_STATUS_DELETED
+          type: string
+          x-speakeasy-unknown-values: allow
+      title: Insight Account Status
+      type: object
+      x-speakeasy-name-override: InsightAccountStatus
+    c1.api.servicenow.v1.InsightCompliance:
+      description: The compliance frameworks that apply to the access.
+      properties:
+        frameworks:
+          description: The frameworks' display names.
+          items:
+            type: string
+          type:
+            - array
+            - "null"
+      title: Insight Compliance
+      type: object
+      x-speakeasy-name-override: InsightCompliance
+    c1.api.servicenow.v1.InsightCost:
+      description: The access's monthly cost.
+      properties:
+        monthlyCostUsd:
+          description: The monthly cost in US dollars.
+          format: int32
+          type: integer
+      title: Insight Cost
+      type: object
+      x-speakeasy-name-override: InsightCost
+    c1.api.servicenow.v1.InsightEmploymentStatus:
+      description: The requested-for person's employment status.
+      properties:
+        status:
+          description: The employment status, as reported by the person's directory.
+          type: string
+      title: Insight Employment Status
+      type: object
+      x-speakeasy-name-override: InsightEmploymentStatus
+    c1.api.servicenow.v1.InsightExternalSecurity:
+      description: |
+        A finding from an external security tool.
+
+        This message contains a oneof named finding. Only a single field of the following list may be set at a time:
+          - riskScore
+          - issue
+      properties:
+        issue:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.InsightSecurityIssue'
+            - type: "null"
+        riskScore:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.InsightRiskScore'
+            - type: "null"
+        source:
+          description: The display name of the app that reported the finding. Empty when the caller cannot see the app.
+          type: string
+      title: Insight External Security
+      type: object
+      x-speakeasy-name-override: InsightExternalSecurity
+    c1.api.servicenow.v1.InsightLastUsed:
+      description: When the access was last used.
+      properties:
+        lastUsedAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+      title: Insight Last Used
+      type: object
+      x-speakeasy-name-override: InsightLastUsed
+    c1.api.servicenow.v1.InsightPeerAccess:
+      description: |
+        How many people in a peer group have the access.
+
+        This message contains a oneof named scope. Only a single field of the following list may be set at a time:
+          - organization
+          - application
+          - attribute
+          - manager
+      properties:
+        application:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.PeerScopeApplication'
+            - type: "null"
+        attribute:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.PeerScopeAttribute'
+            - type: "null"
+        manager:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.PeerScopeManager'
+            - type: "null"
+        organization:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.PeerScopeOrganization'
+            - type: "null"
+        total:
+          description: The number of people in the group.
+          format: int64
+          type: string
+        withAccess:
+          description: The number of people in the group who have the access.
+          format: int64
+          type: string
+      title: Insight Peer Access
+      type: object
+      x-speakeasy-name-override: InsightPeerAccess
+    c1.api.servicenow.v1.InsightRisk:
+      description: The access's risk level.
+      properties:
+        level:
+          description: The risk level's display name, such as "High".
+          type: string
+      title: Insight Risk
+      type: object
+      x-speakeasy-name-override: InsightRisk
+    c1.api.servicenow.v1.InsightRiskFactor:
+      description: A factor that contributes to a risk score.
+      properties:
+        description:
+          description: What the factor is.
+          type: string
+        severity:
+          description: The factor's severity, as the tool reports it.
+          type: string
+      title: Insight Risk Factor
+      type: object
+      x-speakeasy-name-override: InsightRiskFactor
+    c1.api.servicenow.v1.InsightRiskScore:
+      description: A risk score from an external security tool.
+      properties:
+        factors:
+          description: The factors that contribute to the score.
+          items:
+            $ref: '#/components/schemas/c1.api.servicenow.v1.InsightRiskFactor'
+          type:
+            - array
+            - "null"
+        normalizedScore:
+          description: The score normalized to 0-100. 0 when not available.
+          format: uint32
+          type: integer
+        sourceScore:
+          description: The score as the tool reports it.
+          type: string
+      title: Insight Risk Score
+      type: object
+      x-speakeasy-name-override: InsightRiskScore
+    c1.api.servicenow.v1.InsightSecurityIssue:
+      description: A security issue from an external security tool.
+      properties:
+        severity:
+          description: The issue's severity, as the tool reports it.
+          type: string
+        value:
+          description: The issue.
+          type: string
+      title: Insight Security Issue
+      type: object
+      x-speakeasy-name-override: InsightSecurityIssue
     c1.api.servicenow.v1.ObjectImage:
       description: One permitted image and its owner reference. The reference and pixels are disclosed together, only when the caller may currently read the owner (the person or the application) in ConductorOne.
       properties:
@@ -53420,6 +54323,37 @@ components:
       title: Object Image Ref
       type: object
       x-speakeasy-name-override: ObjectImageRef
+    c1.api.servicenow.v1.PeerScopeApplication:
+      description: Accounts in the access's application.
+      title: Peer Scope Application
+      type: object
+      x-speakeasy-name-override: PeerScopeApplication
+    c1.api.servicenow.v1.PeerScopeAttribute:
+      description: Users who share a user attribute.
+      properties:
+        key:
+          description: The attribute name, such as "title".
+          type: string
+        value:
+          description: The attribute value.
+          type: string
+      title: Peer Scope Attribute
+      type: object
+      x-speakeasy-name-override: PeerScopeAttribute
+    c1.api.servicenow.v1.PeerScopeManager:
+      description: Users who report to the same manager.
+      properties:
+        displayName:
+          description: The manager's display name.
+          type: string
+      title: Peer Scope Manager
+      type: object
+      x-speakeasy-name-override: PeerScopeManager
+    c1.api.servicenow.v1.PeerScopeOrganization:
+      description: Users in the organization.
+      title: Peer Scope Organization
+      type: object
+      x-speakeasy-name-override: PeerScopeOrganization
     c1.api.servicenow.v1.Person:
       description: A person shown in the ServiceNow experience. Fields come from the ConductorOne user records the caller can see, filtered the same way as in the ConductorOne web app.
       properties:
@@ -53490,6 +54424,11 @@ components:
       title: Request Actions
       type: object
       x-speakeasy-name-override: RequestActions
+    c1.api.servicenow.v1.RequestAwaitingAssignee:
+      description: A request whose current form step has no assignee.
+      title: Request Awaiting Assignee
+      type: object
+      x-speakeasy-name-override: RequestAwaitingAssignee
     c1.api.servicenow.v1.RequestConfig:
       description: |-
         The configuration for requesting an item, read from the same settings the ConductorOne request form uses.
@@ -53559,6 +54498,7 @@ components:
           - failed
           - revokePending
           - revoked
+          - awaitingAssignee
       properties:
         accountName:
           description: The account's display name, when an account was chosen.
@@ -53566,6 +54506,10 @@ components:
         actions:
           oneOf:
             - $ref: '#/components/schemas/c1.api.servicenow.v1.RequestActions'
+            - type: "null"
+        awaitingAssignee:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.servicenow.v1.RequestAwaitingAssignee'
             - type: "null"
         denied:
           oneOf:
@@ -53587,6 +54531,13 @@ components:
           oneOf:
             - $ref: '#/components/schemas/c1.api.servicenow.v1.RequestGranted'
             - type: "null"
+        insights:
+          description: Insights about the access, ordered most severe first. Only insights the caller can see are returned.
+          items:
+            $ref: '#/components/schemas/c1.api.servicenow.v1.Insight'
+          type:
+            - array
+            - "null"
         justification:
           description: The justification given by the requester.
           type: string
@@ -53805,6 +54756,7 @@ components:
             - REQUEST_STATUS_FAILED
             - REQUEST_STATUS_REVOKE_PENDING
             - REQUEST_STATUS_REVOKED
+            - REQUEST_STATUS_AWAITING_ASSIGNEE
           type: string
           x-speakeasy-unknown-values: allow
       title: Request Summary
@@ -53917,6 +54869,14 @@ components:
           oneOf:
             - $ref: '#/components/schemas/c1.api.servicenow.v1.ReviewLastUsed'
             - type: "null"
+        revokeRemediation:
+          description: Whether a revoke decision on this item creates a revocation request, so the decision can be described accurately before and after it is submitted.
+          enum:
+            - REVOKE_REMEDIATION_UNSPECIFIED
+            - REVOKE_REMEDIATION_CREATES_REQUEST
+            - REVOKE_REMEDIATION_NONE
+          type: string
+          x-speakeasy-unknown-values: allow
         saved:
           oneOf:
             - $ref: '#/components/schemas/c1.api.servicenow.v1.SavedDecision'
@@ -55110,8 +56070,15 @@ components:
       type: object
       x-speakeasy-name-override: C1BuiltInProviderConfig
     c1.api.settings.v1.CIDRRestriction:
-      description: CIDRRestriction defines an IP-based access restriction with an enable toggle and a list of allowed CIDRs.
+      description: CIDRRestriction defines an IP-based access restriction with an enable toggle, allowed CIDRs, and an optional custom error message.
       properties:
+        customErrorMessage:
+          description: |-
+            Optional plain-text error message shown to authenticated principals blocked by this restriction.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+             Note: configuring distinct messages on admin vs. user allowlists surfaces the matched
+             bucket's message to the blocked authenticated principal.
+          type: string
         enabled:
           description: Whether this CIDR restriction is enforced.
           type: boolean
@@ -61665,6 +62632,18 @@ components:
           type:
             - array
             - "null"
+        source:
+          description: The channel through which this task was created.
+          enum:
+            - SOURCE_UNSPECIFIED
+            - SOURCE_C1
+            - SOURCE_JIRA
+            - SOURCE_SLACK
+            - SOURCE_COPILOT_AGENTS
+            - SOURCE_SERVICENOW
+          readOnly: true
+          type: string
+          x-speakeasy-unknown-values: allow
         state:
           description: The current state of the task as defined by the `state_enum`
           enum:
@@ -61803,6 +62782,11 @@ components:
         comment:
           description: The comment attached to the request.
           type: string
+        decisionFormData:
+          additionalProperties: false
+          type:
+            - object
+            - "null"
         expandMask:
           oneOf:
             - $ref: '#/components/schemas/c1.api.task.v1.TaskExpandMask'
@@ -61975,6 +62959,11 @@ components:
         comment:
           description: The comment attached to the request.
           type: string
+        decisionFormData:
+          additionalProperties: false
+          type:
+            - object
+            - "null"
         expandMask:
           oneOf:
             - $ref: '#/components/schemas/c1.api.task.v1.TaskExpandMask'
@@ -62296,6 +63285,26 @@ components:
       title: Task Audit Access Request Outcome
       type: object
       x-speakeasy-name-override: TaskAuditAccessRequestOutcome
+    c1.api.task.v1.TaskAuditAccountCreated:
+      description: |-
+        TaskAuditAccountCreated records an account that was created in the app to complete a
+         grant because the requester had no account there.
+      properties:
+        appId:
+          description: The ID of the app the account was created in.
+          type: string
+        appUserId:
+          description: The ID of the created account.
+          type: string
+        displayName:
+          description: The display name of the created account.
+          type: string
+        email:
+          description: The email address of the created account.
+          type: string
+      title: Task Audit Account Created
+      type: object
+      x-speakeasy-name-override: TaskAuditAccountCreated
     c1.api.task.v1.TaskAuditAccountDeleted:
       description: |-
         TaskAuditAccountDeleted records an account deletion reported by a connector
@@ -63220,10 +64229,15 @@ components:
           - accountDeleted
           - automationTriggered
           - actionOutcome
+          - accountCreated
       properties:
         accessRequestOutcome:
           oneOf:
             - $ref: '#/components/schemas/c1.api.task.v1.TaskAuditAccessRequestOutcome'
+            - type: "null"
+        accountCreated:
+          oneOf:
+            - $ref: '#/components/schemas/c1.api.task.v1.TaskAuditAccountCreated'
             - type: "null"
         accountDeleted:
           oneOf:
@@ -63441,6 +64455,7 @@ components:
             - SOURCE_JIRA
             - SOURCE_SLACK
             - SOURCE_COPILOT_AGENTS
+            - SOURCE_SERVICENOW
           type: string
           x-speakeasy-unknown-values: allow
         stateChange:
@@ -64810,6 +65825,12 @@ components:
           type:
             - object
             - "null"
+        membershipsDeferredToSync:
+          description: |-
+            Some memberships returned by the connected app were not added in ConductorOne when
+             the resource was set up. They appear after the next connector sync.
+          readOnly: true
+          type: boolean
         outcome:
           description: The outcome field.
           enum:
@@ -64829,6 +65850,13 @@ components:
             - "null"
         partialResult:
           description: The resource was created, but some requested effects remain unconfirmed.
+          readOnly: true
+          type: boolean
+        resourceMaterializationPending:
+          description: |-
+            The resource was created in the connected app, but ConductorOne has not finished
+             setting it up. While the task is running, setup is being retried. On a finished
+             task, the resource and its entitlements appear after the next connector sync.
           readOnly: true
           type: boolean
         scopeRole:
@@ -67285,7 +68313,7 @@ components:
           description: The pagination token from a previous search response to fetch the next page.
           type: string
         query:
-          description: A text query to match against webhook names and descriptions.
+          description: A text query to match against webhook names.
           type: string
         refs:
           description: Optional set of webhook references to restrict the search to specific webhooks.
@@ -67656,6 +68684,11 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrsErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a token exchange matching this trust is blocked by allow_source_cidrs.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          type: string
         conditionExpression:
           description: |-
             CEL expression evaluated against JWT claims. Must return bool.
@@ -67957,6 +68990,11 @@ components:
           type:
             - array
             - "null"
+        allowSourceCidrsErrorMessage:
+          description: |-
+            Optional plain-text error message shown when a token exchange matching this trust is blocked by allow_source_cidrs.
+             Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+          type: string
         c1EdgeService:
           oneOf:
             - $ref: '#/components/schemas/c1.api.workload_federation.v1.C1EdgeService'
@@ -74156,7 +75194,7 @@ paths:
       x-speakeasy-name-override: RefreshInferenceModelDiscovery
   /api/v1/apps/{app_id}/edges/{edge_id}/inference/pricing-history:
     get:
-      description: ListInferencePricingHistory returns synced dated pricing windows for the models configured on an Edge.
+      description: ListInferencePricingHistory returns dated pricing for current inference models and historical custom pricing for retired models.
       operationId: c1.api.edge.v1.EdgeService.ListInferencePricingHistory
       parameters:
         - in: path
@@ -74177,14 +75215,82 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/c1.api.edge.v1.EdgeServiceListInferencePricingHistoryResponse'
-          description: |-
-            EdgeServiceListInferencePricingHistoryResponse returns the synced pricing
-             history for the Edge's configured inference models.
+          description: EdgeServiceListInferencePricingHistoryResponse returns pricing history for current and retired inference models.
       summary: List Inference Pricing History
       tags:
         - Edge
       x-speakeasy-group: Edge
       x-speakeasy-name-override: ListInferencePricingHistory
+  /api/v1/apps/{app_id}/edges/{edge_id}/inference/pricing/refresh:
+    post:
+      description: RefreshInferencePricing requests a sync of the tenant's configured inference model pricing.
+      operationId: c1.api.edge.v1.EdgeService.RefreshInferencePricing
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema:
+            description: Application owning the Edge.
+            type: string
+        - in: path
+          name: edge_id
+          required: true
+          schema:
+            description: Edge from which to refresh pricing.
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/c1.api.edge.v1.EdgeServiceRefreshInferencePricingRequestInput'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/c1.api.edge.v1.EdgeServiceRefreshInferencePricingResponse'
+          description: EdgeServiceRefreshInferencePricingResponse reports the sync outcome.
+      summary: Refresh Inference Pricing
+      tags:
+        - Edge
+      x-speakeasy-group: Edge
+      x-speakeasy-name-override: RefreshInferencePricing
+  /api/v1/apps/{app_id}/edges/{edge_id}/inference/pricing/reset:
+    post:
+      description: |-
+        ResetInferenceModelPricing clears synced pricing for an active model across the tenant and requests a fresh all-time baseline.
+         Custom overrides are not changed.
+      operationId: c1.api.edge.v1.EdgeService.ResetInferenceModelPricing
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema:
+            description: Application owning the Edge.
+            type: string
+        - in: path
+          name: edge_id
+          required: true
+          schema:
+            description: Edge where the model is configured.
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/c1.api.edge.v1.EdgeServiceResetInferenceModelPricingRequestInput'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/c1.api.edge.v1.EdgeServiceResetInferenceModelPricingResponse'
+          description: EdgeServiceResetInferenceModelPricingResponse reports the reset and sync outcomes.
+      summary: Reset Inference Model Pricing
+      tags:
+        - Edge
+      x-speakeasy-group: Edge
+      x-speakeasy-name-override: ResetInferenceModelPricing
   /api/v1/apps/{app_id}/edges/{id}:
     delete:
       description: |-
@@ -74509,6 +75615,7 @@ paths:
               - TB_USAGE_ATTRIBUTION_DIMENSION_MODEL
               - TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE
               - TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE
+              - TB_USAGE_ATTRIBUTION_DIMENSION_EDGE
             type: string
             x-speakeasy-unknown-values: allow
         - in: query
@@ -74689,6 +75796,7 @@ paths:
               - TB_USAGE_ATTRIBUTION_DIMENSION_MODEL
               - TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE
               - TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE
+              - TB_USAGE_ATTRIBUTION_DIMENSION_EDGE
             type: string
             x-speakeasy-unknown-values: allow
         - in: query
@@ -74770,6 +75878,7 @@ paths:
               - TB_USAGE_ATTRIBUTION_DIMENSION_MODEL
               - TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE
               - TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE
+              - TB_USAGE_ATTRIBUTION_DIMENSION_EDGE
             type: string
             x-speakeasy-unknown-values: allow
         - in: query
@@ -74949,6 +76058,7 @@ paths:
               - TB_USAGE_ATTRIBUTION_DIMENSION_MODEL
               - TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE
               - TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE
+              - TB_USAGE_ATTRIBUTION_DIMENSION_EDGE
             type: string
             x-speakeasy-unknown-values: allow
         - in: query
@@ -75030,6 +76140,7 @@ paths:
               - TB_USAGE_ATTRIBUTION_DIMENSION_MODEL
               - TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE
               - TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE
+              - TB_USAGE_ATTRIBUTION_DIMENSION_EDGE
             type: string
             x-speakeasy-unknown-values: allow
         - in: query
@@ -75111,6 +76222,7 @@ paths:
               - TB_USAGE_ATTRIBUTION_DIMENSION_MODEL
               - TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE
               - TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE
+              - TB_USAGE_ATTRIBUTION_DIMENSION_EDGE
             type: string
             x-speakeasy-unknown-values: allow
         - in: query
@@ -75192,6 +76304,7 @@ paths:
               - TB_USAGE_ATTRIBUTION_DIMENSION_MODEL
               - TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE
               - TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE
+              - TB_USAGE_ATTRIBUTION_DIMENSION_EDGE
             type: string
             x-speakeasy-unknown-values: allow
         - in: query
@@ -75273,6 +76386,7 @@ paths:
               - TB_USAGE_ATTRIBUTION_DIMENSION_MODEL
               - TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE
               - TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE
+              - TB_USAGE_ATTRIBUTION_DIMENSION_EDGE
             type: string
             x-speakeasy-unknown-values: allow
         - in: query
@@ -82943,6 +84057,63 @@ paths:
         - Edge
       x-speakeasy-group: Edge
       x-speakeasy-name-override: GetEgressTrafficSummaryRollup
+  /api/v1/edges/inference/billing-usage:
+    get:
+      description: Returns daily UTC inference billing reconciliation rows across the Edges the caller manages, or one Edge when app_id and edge_id are supplied.
+      operationId: c1.api.edge.v1.EdgeService.ListInferenceBillingUsage
+      parameters:
+        - in: query
+          name: app_id
+          schema:
+            description: Optional application ID paired with edge_id to scope to a single Edge.
+            type: string
+        - in: query
+          name: edge_id
+          schema:
+            description: Optional Edge ID paired with app_id to scope to a single Edge.
+            type: string
+        - in: query
+          name: page_size
+          schema:
+            description: Maximum number of daily billing rows per page. Zero uses the default (500).
+            format: int32
+            type: integer
+        - in: query
+          name: page_token
+          schema:
+            description: Opaque pagination cursor from a previous ListInferenceBillingUsage response.
+            type: string
+        - in: query
+          name: provider_id
+          schema:
+            description: Optional provider ID filter (e.g. "vertex", "bedrock", "anthropic", "openai", "fireworks").
+            type: string
+        - in: query
+          name: since
+          schema:
+            description: Start of the requested window as Unix epoch seconds. Defaults to 24 hours before until.
+            format: int64
+            type: string
+        - in: query
+          name: until
+          schema:
+            description: End of the requested window as Unix epoch seconds. Defaults to now.
+            format: int64
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/c1.api.edge.v1.EdgeServiceListInferenceBillingUsageResponse'
+          description: |-
+            EdgeServiceListInferenceBillingUsageResponse contains one page of daily UTC
+             inference billing reconciliation rows.
+      summary: List Inference Billing Usage
+      tags:
+        - Edge
+      x-speakeasy-group: Edge
+      x-speakeasy-name-override: ListInferenceBillingUsage
   /api/v1/edges/inference/catalog:
     get:
       description: |-
@@ -83032,6 +84203,7 @@ paths:
               - TB_USAGE_ATTRIBUTION_DIMENSION_MODEL
               - TB_USAGE_ATTRIBUTION_DIMENSION_ROUTE
               - TB_USAGE_ATTRIBUTION_DIMENSION_CALL_ROLE
+              - TB_USAGE_ATTRIBUTION_DIMENSION_EDGE
             type: string
             x-speakeasy-unknown-values: allow
         - in: query
@@ -83064,6 +84236,27 @@ paths:
         - Edge
       x-speakeasy-group: Edge
       x-speakeasy-name-override: GetInferenceUsageAttributionRollup
+  /api/v1/edges/inference/usage-export:
+    post:
+      description: 'Exports inference usage and estimated spend across the Edges the caller manages as one file: an Excel workbook with charts, or a zip archive with one CSV file per table. Each table also includes the period of the same length just before the requested window, when that period is within the retention window.'
+      operationId: c1.api.edge.v1.EdgeService.ExportInferenceUsageRollup
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/c1.api.edge.v1.EdgeServiceExportInferenceUsageRollupRequest'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/c1.api.edge.v1.EdgeServiceExportInferenceUsageRollupResponse'
+          description: EdgeServiceExportInferenceUsageRollupResponse carries the generated export file.
+      summary: Export Inference Usage Rollup
+      tags:
+        - Edge
+      x-speakeasy-group: Edge
+      x-speakeasy-name-override: ExportInferenceUsageRollup
   /api/v1/edges/inventory:
     get:
       description: |-
@@ -88148,6 +89341,54 @@ paths:
         - Local Directory
       x-speakeasy-group: LocalDirectoryMember
       x-speakeasy-name-override: ResetSignIn
+  /api/v1/lookup/apps/{app_id}/app_users:
+    post:
+      description: |-
+        Look up accounts in one application by the exact value of a lookup key.
+         Lookup keys are configured for the application by ConductorOne support; the
+         value is compared after trimming surrounding whitespace and ignoring case.
+
+         Results are as current as Search: an account created or changed by a sync
+         can be found by its new value a short time after the sync updates it, and
+         an account changed outside a sync is updated at the next sync.
+
+         The request fails with FAILED_PRECONDITION, rather than returning a result
+         that could be wrong, when the lookup key is not enabled, not configured, not
+         yet ready, or matches more than 1,000 accounts for one value. When the key's
+         data cannot confirm that no account has the value, a lookup whose first page is
+         empty, including when app_user_statuses excludes every match, also fails with
+         FAILED_PRECONDITION instead of returning an empty list; matching accounts are
+         still returned. Fall back to Search in either case.
+
+         The request fails with PERMISSION_DENIED for a user who can only see some
+         of the tenant's accounts. Use Search instead, which returns the accounts
+         that user can see.
+      operationId: c1.api.app.v1.AppUserService.Lookup
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema:
+            description: The ID of the application to look up accounts in.
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/c1.api.app.v1.AppUserServiceLookupRequestInput'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/c1.api.app.v1.AppUserServiceLookupResponse'
+          description: The accounts that matched a lookup, ordered by account ID.
+      summary: Lookup
+      tags:
+        - AppUsers
+      x-speakeasy-group: AppUser
+      x-speakeasy-name-override: Lookup
+      x-stability-level: draft
   /api/v1/mcp_server_catalog:
     get:
       description: ListCatalog returns all available MCP server catalog entries.

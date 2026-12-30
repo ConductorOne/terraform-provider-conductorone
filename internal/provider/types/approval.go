@@ -13,7 +13,9 @@ type Approval struct {
 	AllowReassignment         types.Bool                  `tfsdk:"allow_reassignment"`
 	AllowedReassignees        []types.String              `tfsdk:"allowed_reassignees"`
 	AppOwners                 *AppOwnerApproval           `tfsdk:"app_owners"`
+	ApprovalFormSchemaID      types.String                `tfsdk:"approval_form_schema_id"`
 	Assigned                  types.Bool                  `tfsdk:"assigned"`
+	DenialFormSchemaID        types.String                `tfsdk:"denial_form_schema_id"`
 	EntitlementOwners         *EntitlementOwnerApproval   `tfsdk:"entitlement_owners"`
 	Escalation                *Escalation                 `tfsdk:"escalation"`
 	EscalationEnabled         types.Bool                  `tfsdk:"escalation_enabled"`
