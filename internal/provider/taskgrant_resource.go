@@ -1032,6 +1032,34 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 															},
 															Description: `The TextField message.`,
 														},
+														"text_field_with_presets": schema.SingleNestedAttribute{
+															Computed: true,
+															Attributes: map[string]schema.Attribute{
+																"multiline": schema.BoolAttribute{
+																	Computed:    true,
+																	Description: `Render the input as a multiline textarea.`,
+																},
+																"presets": schema.ListNestedAttribute{
+																	Computed: true,
+																	NestedObject: schema.NestedAttributeObject{
+																		Attributes: map[string]schema.Attribute{
+																			"display_name": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `Optional label for the preset. Clients that don't support labels show the value.`,
+																			},
+																			"value": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `Text written into the field when the preset is picked.`,
+																			},
+																		},
+																	},
+																	Description: `The presets offered to the user, in display order.`,
+																},
+															},
+															MarkdownDescription: `TextFieldWithPresets renders a free-text input alongside a list of presets` + "\n" +
+																` that you define. Picking a preset fills the input, and the user can still` + "\n" +
+																` edit the text before submitting.`,
+														},
 													},
 													MarkdownDescription: `The StringField message.` + "\n" +
 														`` + "\n" +
@@ -1040,7 +1068,8 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 														`  - passwordField` + "\n" +
 														`  - selectField` + "\n" +
 														`  - pickerField` + "\n" +
-														`  - dateField`,
+														`  - dateField` + "\n" +
+														`  - textFieldWithPresets`,
 												},
 												"string_map_field": schema.SingleNestedAttribute{
 													Computed: true,
@@ -1339,9 +1368,17 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 																},
 																Description: `App owner approval provides the configuration for an approval step when the app owner is the target.`,
 															},
+															"approval_form_schema_id": schema.StringAttribute{
+																Computed:    true,
+																Description: `The ID of the form schema the approver fills in when approving. Used only when require_approval_reason is true.`,
+															},
 															"assigned": schema.BoolAttribute{
 																Computed:    true,
 																Description: `A field indicating whether this step is assigned.`,
+															},
+															"denial_form_schema_id": schema.StringAttribute{
+																Computed:    true,
+																Description: `The ID of the form schema the approver fills in when denying. Used only when require_denial_reason is true.`,
 															},
 															"entitlement_owners": schema.SingleNestedAttribute{
 																Computed: true,
@@ -1736,11 +1773,810 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 															`  - agent` + "\n" +
 															`  - accessProfileOwners`,
 													},
+													"approval_form": schema.SingleNestedAttribute{
+														Computed: true,
+														Attributes: map[string]schema.Attribute{
+															"description": schema.StringAttribute{
+																Computed:    true,
+																Description: `The description field.`,
+															},
+															"field_groups": schema.ListNestedAttribute{
+																Computed: true,
+																PlanModifiers: []planmodifier.List{
+																	speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																},
+																NestedObject: schema.NestedAttributeObject{
+																	PlanModifiers: []planmodifier.Object{
+																		speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																	},
+																	Attributes: map[string]schema.Attribute{
+																		"default": schema.BoolAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.Bool{
+																				speakeasy_boolplanmodifier.SuppressDiff(speakeasy_boolplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The default field.`,
+																		},
+																		"display_name": schema.StringAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.String{
+																				speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The displayName field.`,
+																		},
+																		"fields": schema.ListAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.List{
+																				speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																			},
+																			ElementType: types.StringType,
+																			Description: `The fields field.`,
+																		},
+																		"help_text": schema.StringAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.String{
+																				speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The helpText field.`,
+																		},
+																		"name": schema.StringAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.String{
+																				speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The name field.`,
+																		},
+																	},
+																},
+																Description: `The fieldGroups field.`,
+															},
+															"field_relationships": schema.ListNestedAttribute{
+																Computed: true,
+																PlanModifiers: []planmodifier.List{
+																	speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																},
+																NestedObject: schema.NestedAttributeObject{
+																	PlanModifiers: []planmodifier.Object{
+																		speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																	},
+																	Attributes: map[string]schema.Attribute{
+																		"at_least_one": schema.SingleNestedAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.Object{
+																				speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The AtLeastOne message.`,
+																		},
+																		"dependent_on": schema.SingleNestedAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.Object{
+																				speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																			},
+																			Attributes: map[string]schema.Attribute{
+																				"dependencies": schema.ListNestedAttribute{
+																					Computed: true,
+																					PlanModifiers: []planmodifier.List{
+																						speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																					},
+																					NestedObject: schema.NestedAttributeObject{
+																						PlanModifiers: []planmodifier.Object{
+																							speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																						},
+																						Attributes: map[string]schema.Attribute{
+																							"field_name": schema.StringAttribute{
+																								Computed: true,
+																								PlanModifiers: []planmodifier.String{
+																									speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																								},
+																								Description: `The fieldName field.`,
+																							},
+																							"values": schema.ListAttribute{
+																								Computed: true,
+																								PlanModifiers: []planmodifier.List{
+																									speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																								},
+																								ElementType: types.StringType,
+																								Description: `Empty means the field only needs to be filled`,
+																							},
+																						},
+																					},
+																					Description: `The fields that must all be satisfied for the primary field_names to be valid`,
+																				},
+																				"dependency_field_names": schema.ListAttribute{
+																					Computed: true,
+																					PlanModifiers: []planmodifier.List{
+																						speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																					},
+																					ElementType:        types.StringType,
+																					DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+																					Description:        `Deprecated: use dependencies. Each name is read as a presence-only dependency.`,
+																				},
+																			},
+																			MarkdownDescription: `DependentOn means the fields in field_names are only valid if every` + "\n" +
+																				` dependency is satisfied`,
+																		},
+																		"field_names": schema.ListAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.List{
+																				speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																			},
+																			ElementType: types.StringType,
+																			Description: `The names of the fields that share this relationship`,
+																		},
+																		"mutually_exclusive": schema.SingleNestedAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.Object{
+																				speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The MutuallyExclusive message.`,
+																		},
+																		"required_together": schema.SingleNestedAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.Object{
+																				speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The RequiredTogether message.`,
+																		},
+																	},
+																},
+																Description: `The fieldRelationships field.`,
+															},
+															"fields": schema.ListNestedAttribute{
+																Computed: true,
+																NestedObject: schema.NestedAttributeObject{
+																	Attributes: map[string]schema.Attribute{
+																		"admin_config": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"default_value_cel": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The defaultValueCel field.`,
+																				},
+																				"show_to_user": schema.BoolAttribute{
+																					Computed:    true,
+																					Description: `The showToUser field.`,
+																				},
+																			},
+																			Description: `The AdminProviderConfig message.`,
+																		},
+																		"bool_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"checkbox_field": schema.SingleNestedAttribute{
+																					Computed:    true,
+																					Description: `The CheckboxField message.`,
+																				},
+																				"default_value": schema.BoolAttribute{
+																					Computed:    true,
+																					Description: `The defaultValue field.`,
+																				},
+																				"rules": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"const": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `Const specifies that this field must be exactly the specified value`,
+																						},
+																					},
+																					Description: `BoolRules describes the constraints applied to ` + "`" + `bool` + "`" + ` values`,
+																				},
+																				"toggle_field": schema.SingleNestedAttribute{
+																					Computed:    true,
+																					Description: `The ToggleField message.`,
+																				},
+																			},
+																			MarkdownDescription: `The BoolField message.` + "\n" +
+																				`` + "\n" +
+																				`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																				`  - checkboxField` + "\n" +
+																				`  - toggleField`,
+																		},
+																		"description": schema.StringAttribute{
+																			Computed:    true,
+																			Description: `The description field.`,
+																		},
+																		"display_name": schema.StringAttribute{
+																			Computed:    true,
+																			Description: `The displayName field.`,
+																		},
+																		"file_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"accepted_file_types": schema.ListAttribute{
+																					Computed:    true,
+																					ElementType: types.StringType,
+																					Description: `The acceptedFileTypes field.`,
+																				},
+																				"file_input_field": schema.SingleNestedAttribute{
+																					Computed:    true,
+																					Description: `The FileInputField message.`,
+																				},
+																				"max_file_size": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The maxFileSize field.`,
+																				},
+																			},
+																			MarkdownDescription: `The FileField message.` + "\n" +
+																				`` + "\n" +
+																				`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																				`  - fileInputField`,
+																		},
+																		"int64_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"default_value": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The defaultValue field.`,
+																				},
+																				"number_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"max_value": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `The maxValue field.`,
+																						},
+																						"min_value": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `The minValue field.`,
+																						},
+																						"step": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `The step field.`,
+																						},
+																					},
+																					Description: `The NumberField message.`,
+																				},
+																				"placeholder": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The placeholder field.`,
+																				},
+																				"rules": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"const": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `Const specifies that this field must be exactly the specified value`,
+																						},
+																						"gt": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Gt specifies that this field must be greater than the specified value,` + "\n" +
+																								` exclusive. If the value of Gt is larger than a specified Lt or Lte, the` + "\n" +
+																								` range is reversed.`,
+																						},
+																						"gte": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Gte specifies that this field must be greater than or equal to the` + "\n" +
+																								` specified value, inclusive. If the value of Gte is larger than a` + "\n" +
+																								` specified Lt or Lte, the range is reversed.`,
+																						},
+																						"ignore_empty": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `IgnoreEmpty specifies that the validation rules of this field should be` + "\n" +
+																								` evaluated only if the field is not empty`,
+																						},
+																						"in": schema.ListAttribute{
+																							Computed:    true,
+																							ElementType: types.StringType,
+																							MarkdownDescription: `In specifies that this field must be equal to one of the specified` + "\n" +
+																								` values`,
+																						},
+																						"lt": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Lt specifies that this field must be less than the specified value,` + "\n" +
+																								` exclusive`,
+																						},
+																						"lte": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Lte specifies that this field must be less than or equal to the` + "\n" +
+																								` specified value, inclusive`,
+																						},
+																						"not_in": schema.ListAttribute{
+																							Computed:    true,
+																							ElementType: types.StringType,
+																							MarkdownDescription: `NotIn specifies that this field cannot be equal to one of the specified` + "\n" +
+																								` values`,
+																						},
+																					},
+																					Description: `Int64Rules describes the constraints applied to ` + "`" + `int64` + "`" + ` values`,
+																				},
+																			},
+																			MarkdownDescription: `The Int64Field message.` + "\n" +
+																				`` + "\n" +
+																				`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																				`  - numberField`,
+																		},
+																		"name": schema.StringAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.String{
+																				speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The name field.`,
+																		},
+																		"oauth2_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"oauth2_field_view": schema.SingleNestedAttribute{
+																					Computed:    true,
+																					Description: `The Oauth2FieldView message.`,
+																				},
+																			},
+																			MarkdownDescription: `The Oauth2Field message.` + "\n" +
+																				`` + "\n" +
+																				`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																				`  - oauth2FieldView`,
+																		},
+																		"read_only": schema.BoolAttribute{
+																			Computed:    true,
+																			Description: `When true, this field is displayed to the user but cannot be edited.`,
+																		},
+																		"required": schema.BoolAttribute{
+																			Computed:    true,
+																			Description: `The required field.`,
+																		},
+																		"shared_config": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"default_value_cel": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The defaultValueCel field.`,
+																				},
+																				"input_transformation_cel": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The inputTransformationCel field.`,
+																				},
+																				"lock_default_values": schema.BoolAttribute{
+																					Computed:    true,
+																					Description: `The lockDefaultValues field.`,
+																				},
+																			},
+																			Description: `The SharedProviderConfig message.`,
+																		},
+																		"string_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"date_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"default_to_today": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `Default the field to the render date when the StringField has no default_value.`,
+																						},
+																						"max_date": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `Latest selectable date, inclusive, as "YYYY-MM-DD". Empty means unbounded.`,
+																						},
+																						"max_days_from_today": schema.Int32Attribute{
+																							Computed: true,
+																							MarkdownDescription: `Latest selectable date expressed as an offset in days from the date the` + "\n" +
+																								` form is rendered; negative is in the past. Set this to 365 to cap a date at` + "\n" +
+																								` one year out. When both are set, the earlier of this and max_date applies.` + "\n" +
+																								` Enforcement is one day slack in each direction: the picker anchors today at` + "\n" +
+																								` the submitter's local midnight and the server anchors in UTC, so 365 admits` + "\n" +
+																								` 366 days rather than reject a date the picker itself offered.`,
+																						},
+																						"min_date": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `Earliest selectable date, inclusive, as "YYYY-MM-DD". Empty means unbounded.`,
+																						},
+																						"min_days_from_today": schema.Int32Attribute{
+																							Computed: true,
+																							MarkdownDescription: `Earliest selectable date expressed as an offset in days from the date the` + "\n" +
+																								` form is rendered; negative is in the past. Prefer this over min_date for a` + "\n" +
+																								` rolling window, which would otherwise go stale. When both are set, the` + "\n" +
+																								` later of the two applies.`,
+																						},
+																					},
+																					MarkdownDescription: `DateField renders a date picker. The value is an ISO-8601 calendar date` + "\n" +
+																						` ("YYYY-MM-DD") stored in the enclosing StringField's string value.`,
+																				},
+																				"default_value": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The defaultValue field.`,
+																				},
+																				"password_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"multiline": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Render the masked input as a multiline textarea, for secrets that span` + "\n" +
+																								` lines such as a PEM-encoded key.`,
+																						},
+																					},
+																					Description: `The PasswordField message.`,
+																				},
+																				"picker_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"app_user_picker": schema.SingleNestedAttribute{
+																							Computed: true,
+																							Attributes: map[string]schema.Attribute{
+																								"app_id": schema.StringAttribute{
+																									Computed:    true,
+																									Description: `The appId field.`,
+																								},
+																							},
+																							Description: `The AppUserFilter message.`,
+																						},
+																						"c1_user_picker": schema.SingleNestedAttribute{
+																							Computed: true,
+																							Attributes: map[string]schema.Attribute{
+																								"exclude_user_ids": schema.ListAttribute{
+																									Computed:    true,
+																									ElementType: types.StringType,
+																									Description: `Remove these users from the selectable set, after user_ids is applied.`,
+																								},
+																								"include_deactivated": schema.BoolAttribute{
+																									Computed:    true,
+																									Description: `Make deactivated and deleted users selectable. Defaults to enabled-only.`,
+																								},
+																								"user_ids": schema.ListAttribute{
+																									Computed:    true,
+																									ElementType: types.StringType,
+																									MarkdownDescription: `Restrict the selectable set to these users. Empty means every user is selectable.` + "\n" +
+																										` Capped at the number of refs SearchUsers accepts in one request.`,
+																								},
+																							},
+																							MarkdownDescription: `C1UserFilter is used to configure a picker for selecting ConductorOne users.` + "\n" +
+																								` This is distinct from AppUserFilter which selects accounts within a connected app.`,
+																						},
+																						"resource_picker": schema.SingleNestedAttribute{
+																							Computed: true,
+																							Attributes: map[string]schema.Attribute{
+																								"app_id": schema.StringAttribute{
+																									Computed:    true,
+																									Description: `The appId field.`,
+																								},
+																								"resource_type_id": schema.StringAttribute{
+																									Computed:    true,
+																									Description: `The resourceTypeId field.`,
+																								},
+																							},
+																							Description: `The AppResourceFilter message.`,
+																						},
+																					},
+																					MarkdownDescription: `The PickerField message.` + "\n" +
+																						`` + "\n" +
+																						`This message contains a oneof named type. Only a single field of the following list may be set at a time:` + "\n" +
+																						`  - appUserPicker` + "\n" +
+																						`  - resourcePicker` + "\n" +
+																						`  - c1UserPicker`,
+																				},
+																				"placeholder": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The placeholder field.`,
+																				},
+																				"regex_error_message": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `Shown when the value does not match rules.pattern. Empty uses the default message.`,
+																				},
+																				"rules": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"address": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Address specifies that the field must be either a valid hostname as` + "\n" +
+																								` defined by RFC 1034 (which does not support internationalized domain` + "\n" +
+																								` names or IDNs), or it can be a valid IP (v4 or v6).` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"const": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `Const specifies that this field must be exactly the specified value`,
+																						},
+																						"contains": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Contains specifies that this field must have the specified substring` + "\n" +
+																								` anywhere in the string.`,
+																						},
+																						"email": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Email specifies that the field must be a valid email address as` + "\n" +
+																								` defined by RFC 5322` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"hostname": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Hostname specifies that the field must be a valid hostname as` + "\n" +
+																								` defined by RFC 1034. This constraint does not support` + "\n" +
+																								` internationalized domain names (IDNs).` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"ignore_empty": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `IgnoreEmpty specifies that the validation rules of this field should be` + "\n" +
+																								` evaluated only if the field is not empty`,
+																						},
+																						"in": schema.ListAttribute{
+																							Computed:    true,
+																							ElementType: types.StringType,
+																							MarkdownDescription: `In specifies that this field must be equal to one of the specified` + "\n" +
+																								` values`,
+																						},
+																						"ip": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Ip specifies that the field must be a valid IP (v4 or v6) address.` + "\n" +
+																								` Valid IPv6 addresses should not include surrounding square brackets.` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"ipv4": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Ipv4 specifies that the field must be a valid IPv4 address.` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"ipv6": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Ipv6 specifies that the field must be a valid IPv6 address. Valid` + "\n" +
+																								` IPv6 addresses should not include surrounding square brackets.` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"len_bytes": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `LenBytes specifies that this field must be the specified number of bytes` + "\n" +
+																								` at a minimum`,
+																						},
+																						"length": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Len specifies that this field must be the specified number of` + "\n" +
+																								` characters (Unicode code points). Note that the number of` + "\n" +
+																								` characters may differ from the number of bytes in the string.`,
+																						},
+																						"max_bytes": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `MaxBytes specifies that this field must be the specified number of bytes` + "\n" +
+																								` at a maximum`,
+																						},
+																						"max_len": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `MaxLen specifies that this field must be the specified number of` + "\n" +
+																								` characters (Unicode code points) at a maximum. Note that the number of` + "\n" +
+																								` characters may differ from the number of bytes in the string.`,
+																						},
+																						"min_bytes": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `MinBytes specifies that this field must be the specified number of bytes` + "\n" +
+																								` at a minimum`,
+																						},
+																						"min_len": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `MinLen specifies that this field must be the specified number of` + "\n" +
+																								` characters (Unicode code points) at a minimum. Note that the number of` + "\n" +
+																								` characters may differ from the number of bytes in the string.`,
+																						},
+																						"not_contains": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `NotContains specifies that this field cannot have the specified substring` + "\n" +
+																								` anywhere in the string.`,
+																						},
+																						"not_in": schema.ListAttribute{
+																							Computed:    true,
+																							ElementType: types.StringType,
+																							MarkdownDescription: `NotIn specifies that this field cannot be equal to one of the specified` + "\n" +
+																								` values`,
+																						},
+																						"pattern": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Pattern specifes that this field must match against the specified` + "\n" +
+																								` regular expression (RE2 syntax). The included expression should elide` + "\n" +
+																								` any delimiters.`,
+																						},
+																						"prefix": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Prefix specifies that this field must have the specified substring at` + "\n" +
+																								` the beginning of the string.`,
+																						},
+																						"strict": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `This applies to regexes HTTP_HEADER_NAME and HTTP_HEADER_VALUE to enable` + "\n" +
+																								` strict header validation.` + "\n" +
+																								` By default, this is true, and HTTP header validations are RFC-compliant.` + "\n" +
+																								` Setting to false will enable a looser validations that only disallows` + "\n" +
+																								` \r\n\0 characters, which can be used to bypass header matching rules.`,
+																						},
+																						"suffix": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Suffix specifies that this field must have the specified substring at` + "\n" +
+																								` the end of the string.`,
+																						},
+																						"uri": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Uri specifies that the field must be a valid, absolute URI as defined` + "\n" +
+																								` by RFC 3986` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"uri_ref": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `UriRef specifies that the field must be a valid URI as defined by RFC` + "\n" +
+																								` 3986 and may be relative or absolute.` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"uuid": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Uuid specifies that the field must be a valid UUID as defined by` + "\n" +
+																								` RFC 4122` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"well_known_regex": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `WellKnownRegex specifies a common well known pattern defined as a regex.` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																					},
+																					MarkdownDescription: `StringRules describe the constraints applied to ` + "`" + `string` + "`" + ` values` + "\n" +
+																						`` + "\n" +
+																						`This message contains a oneof named well_known. Only a single field of the following list may be set at a time:` + "\n" +
+																						`  - email` + "\n" +
+																						`  - hostname` + "\n" +
+																						`  - ip` + "\n" +
+																						`  - ipv4` + "\n" +
+																						`  - ipv6` + "\n" +
+																						`  - uri` + "\n" +
+																						`  - uriRef` + "\n" +
+																						`  - address` + "\n" +
+																						`  - uuid` + "\n" +
+																						`  - wellKnownRegex`,
+																				},
+																				"select_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"options": schema.ListNestedAttribute{
+																							Computed: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"description": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `Used for type BUTTONS`,
+																									},
+																									"display_name": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `The displayName field.`,
+																									},
+																									"value": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `The value field.`,
+																									},
+																								},
+																							},
+																							Description: `The options field.`,
+																						},
+																						"type": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `The type field.`,
+																						},
+																					},
+																					Description: `The SelectField message.`,
+																				},
+																				"text_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"multiline": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `The multiline field.`,
+																						},
+																						"suffix": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `Static text displayed as an end adornment (e.g. ".example.com" for domain fields).`,
+																						},
+																					},
+																					Description: `The TextField message.`,
+																				},
+																				"text_field_with_presets": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"multiline": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `Render the input as a multiline textarea.`,
+																						},
+																						"presets": schema.ListNestedAttribute{
+																							Computed: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"display_name": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `Optional label for the preset. Clients that don't support labels show the value.`,
+																									},
+																									"value": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `Text written into the field when the preset is picked.`,
+																									},
+																								},
+																							},
+																							Description: `The presets offered to the user, in display order.`,
+																						},
+																					},
+																					MarkdownDescription: `TextFieldWithPresets renders a free-text input alongside a list of presets` + "\n" +
+																						` that you define. Picking a preset fills the input, and the user can still` + "\n" +
+																						` edit the text before submitting.`,
+																				},
+																			},
+																			MarkdownDescription: `The StringField message.` + "\n" +
+																				`` + "\n" +
+																				`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																				`  - textField` + "\n" +
+																				`  - passwordField` + "\n" +
+																				`  - selectField` + "\n" +
+																				`  - pickerField` + "\n" +
+																				`  - dateField` + "\n" +
+																				`  - textFieldWithPresets`,
+																		},
+																		"string_map_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"default_value": schema.MapAttribute{
+																					Computed:    true,
+																					ElementType: types.StringType,
+																					Description: `The defaultValue field.`,
+																				},
+																				"rules": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"is_required": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `The isRequired field.`,
+																						},
+																						"validate_empty": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `The validateEmpty field.`,
+																						},
+																					},
+																					Description: `The StringMapRules message.`,
+																				},
+																				"secret": schema.BoolAttribute{
+																					Computed: true,
+																					MarkdownDescription: `If secret, the map's values are write-only and rendered masked. Keys stay` + "\n" +
+																						` readable.`,
+																				},
+																			},
+																			Description: `The StringMapField message.`,
+																		},
+																		"user_config": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"input_transformation_cel": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The inputTransformationCel field.`,
+																				},
+																			},
+																			Description: `The UserProviderConfig message.`,
+																		},
+																	},
+																},
+																Description: `The fields field.`,
+															},
+															"name": schema.StringAttribute{
+																Computed:    true,
+																Description: `The displayName field.`,
+															},
+														},
+														Description: `A form is a collection of fields to be filled out by a user`,
+													},
 													"approved": schema.SingleNestedAttribute{
 														Computed: true,
 														Attributes: map[string]schema.Attribute{
 															"approved_at": schema.StringAttribute{
 																Computed: true,
+															},
+															"decision_form": schema.SingleNestedAttribute{
+																Computed: true,
+																Attributes: map[string]schema.Attribute{
+																	"data": schema.SingleNestedAttribute{
+																		Computed: true,
+																	},
+																	"form_schema_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The ID of the form schema that was filled in.`,
+																	},
+																},
+																Description: `The answers to a policy step's decision form.`,
 															},
 															"entitlements": schema.ListNestedAttribute{
 																Computed: true,
@@ -1772,9 +2608,808 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 													"assigned_at": schema.StringAttribute{
 														Computed: true,
 													},
+													"denial_form": schema.SingleNestedAttribute{
+														Computed: true,
+														Attributes: map[string]schema.Attribute{
+															"description": schema.StringAttribute{
+																Computed:    true,
+																Description: `The description field.`,
+															},
+															"field_groups": schema.ListNestedAttribute{
+																Computed: true,
+																PlanModifiers: []planmodifier.List{
+																	speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																},
+																NestedObject: schema.NestedAttributeObject{
+																	PlanModifiers: []planmodifier.Object{
+																		speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																	},
+																	Attributes: map[string]schema.Attribute{
+																		"default": schema.BoolAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.Bool{
+																				speakeasy_boolplanmodifier.SuppressDiff(speakeasy_boolplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The default field.`,
+																		},
+																		"display_name": schema.StringAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.String{
+																				speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The displayName field.`,
+																		},
+																		"fields": schema.ListAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.List{
+																				speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																			},
+																			ElementType: types.StringType,
+																			Description: `The fields field.`,
+																		},
+																		"help_text": schema.StringAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.String{
+																				speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The helpText field.`,
+																		},
+																		"name": schema.StringAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.String{
+																				speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The name field.`,
+																		},
+																	},
+																},
+																Description: `The fieldGroups field.`,
+															},
+															"field_relationships": schema.ListNestedAttribute{
+																Computed: true,
+																PlanModifiers: []planmodifier.List{
+																	speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																},
+																NestedObject: schema.NestedAttributeObject{
+																	PlanModifiers: []planmodifier.Object{
+																		speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																	},
+																	Attributes: map[string]schema.Attribute{
+																		"at_least_one": schema.SingleNestedAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.Object{
+																				speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The AtLeastOne message.`,
+																		},
+																		"dependent_on": schema.SingleNestedAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.Object{
+																				speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																			},
+																			Attributes: map[string]schema.Attribute{
+																				"dependencies": schema.ListNestedAttribute{
+																					Computed: true,
+																					PlanModifiers: []planmodifier.List{
+																						speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																					},
+																					NestedObject: schema.NestedAttributeObject{
+																						PlanModifiers: []planmodifier.Object{
+																							speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																						},
+																						Attributes: map[string]schema.Attribute{
+																							"field_name": schema.StringAttribute{
+																								Computed: true,
+																								PlanModifiers: []planmodifier.String{
+																									speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																								},
+																								Description: `The fieldName field.`,
+																							},
+																							"values": schema.ListAttribute{
+																								Computed: true,
+																								PlanModifiers: []planmodifier.List{
+																									speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																								},
+																								ElementType: types.StringType,
+																								Description: `Empty means the field only needs to be filled`,
+																							},
+																						},
+																					},
+																					Description: `The fields that must all be satisfied for the primary field_names to be valid`,
+																				},
+																				"dependency_field_names": schema.ListAttribute{
+																					Computed: true,
+																					PlanModifiers: []planmodifier.List{
+																						speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																					},
+																					ElementType:        types.StringType,
+																					DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+																					Description:        `Deprecated: use dependencies. Each name is read as a presence-only dependency.`,
+																				},
+																			},
+																			MarkdownDescription: `DependentOn means the fields in field_names are only valid if every` + "\n" +
+																				` dependency is satisfied`,
+																		},
+																		"field_names": schema.ListAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.List{
+																				speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																			},
+																			ElementType: types.StringType,
+																			Description: `The names of the fields that share this relationship`,
+																		},
+																		"mutually_exclusive": schema.SingleNestedAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.Object{
+																				speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The MutuallyExclusive message.`,
+																		},
+																		"required_together": schema.SingleNestedAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.Object{
+																				speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The RequiredTogether message.`,
+																		},
+																	},
+																},
+																Description: `The fieldRelationships field.`,
+															},
+															"fields": schema.ListNestedAttribute{
+																Computed: true,
+																NestedObject: schema.NestedAttributeObject{
+																	Attributes: map[string]schema.Attribute{
+																		"admin_config": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"default_value_cel": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The defaultValueCel field.`,
+																				},
+																				"show_to_user": schema.BoolAttribute{
+																					Computed:    true,
+																					Description: `The showToUser field.`,
+																				},
+																			},
+																			Description: `The AdminProviderConfig message.`,
+																		},
+																		"bool_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"checkbox_field": schema.SingleNestedAttribute{
+																					Computed:    true,
+																					Description: `The CheckboxField message.`,
+																				},
+																				"default_value": schema.BoolAttribute{
+																					Computed:    true,
+																					Description: `The defaultValue field.`,
+																				},
+																				"rules": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"const": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `Const specifies that this field must be exactly the specified value`,
+																						},
+																					},
+																					Description: `BoolRules describes the constraints applied to ` + "`" + `bool` + "`" + ` values`,
+																				},
+																				"toggle_field": schema.SingleNestedAttribute{
+																					Computed:    true,
+																					Description: `The ToggleField message.`,
+																				},
+																			},
+																			MarkdownDescription: `The BoolField message.` + "\n" +
+																				`` + "\n" +
+																				`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																				`  - checkboxField` + "\n" +
+																				`  - toggleField`,
+																		},
+																		"description": schema.StringAttribute{
+																			Computed:    true,
+																			Description: `The description field.`,
+																		},
+																		"display_name": schema.StringAttribute{
+																			Computed:    true,
+																			Description: `The displayName field.`,
+																		},
+																		"file_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"accepted_file_types": schema.ListAttribute{
+																					Computed:    true,
+																					ElementType: types.StringType,
+																					Description: `The acceptedFileTypes field.`,
+																				},
+																				"file_input_field": schema.SingleNestedAttribute{
+																					Computed:    true,
+																					Description: `The FileInputField message.`,
+																				},
+																				"max_file_size": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The maxFileSize field.`,
+																				},
+																			},
+																			MarkdownDescription: `The FileField message.` + "\n" +
+																				`` + "\n" +
+																				`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																				`  - fileInputField`,
+																		},
+																		"int64_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"default_value": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The defaultValue field.`,
+																				},
+																				"number_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"max_value": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `The maxValue field.`,
+																						},
+																						"min_value": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `The minValue field.`,
+																						},
+																						"step": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `The step field.`,
+																						},
+																					},
+																					Description: `The NumberField message.`,
+																				},
+																				"placeholder": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The placeholder field.`,
+																				},
+																				"rules": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"const": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `Const specifies that this field must be exactly the specified value`,
+																						},
+																						"gt": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Gt specifies that this field must be greater than the specified value,` + "\n" +
+																								` exclusive. If the value of Gt is larger than a specified Lt or Lte, the` + "\n" +
+																								` range is reversed.`,
+																						},
+																						"gte": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Gte specifies that this field must be greater than or equal to the` + "\n" +
+																								` specified value, inclusive. If the value of Gte is larger than a` + "\n" +
+																								` specified Lt or Lte, the range is reversed.`,
+																						},
+																						"ignore_empty": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `IgnoreEmpty specifies that the validation rules of this field should be` + "\n" +
+																								` evaluated only if the field is not empty`,
+																						},
+																						"in": schema.ListAttribute{
+																							Computed:    true,
+																							ElementType: types.StringType,
+																							MarkdownDescription: `In specifies that this field must be equal to one of the specified` + "\n" +
+																								` values`,
+																						},
+																						"lt": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Lt specifies that this field must be less than the specified value,` + "\n" +
+																								` exclusive`,
+																						},
+																						"lte": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Lte specifies that this field must be less than or equal to the` + "\n" +
+																								` specified value, inclusive`,
+																						},
+																						"not_in": schema.ListAttribute{
+																							Computed:    true,
+																							ElementType: types.StringType,
+																							MarkdownDescription: `NotIn specifies that this field cannot be equal to one of the specified` + "\n" +
+																								` values`,
+																						},
+																					},
+																					Description: `Int64Rules describes the constraints applied to ` + "`" + `int64` + "`" + ` values`,
+																				},
+																			},
+																			MarkdownDescription: `The Int64Field message.` + "\n" +
+																				`` + "\n" +
+																				`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																				`  - numberField`,
+																		},
+																		"name": schema.StringAttribute{
+																			Computed: true,
+																			PlanModifiers: []planmodifier.String{
+																				speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																			},
+																			Description: `The name field.`,
+																		},
+																		"oauth2_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"oauth2_field_view": schema.SingleNestedAttribute{
+																					Computed:    true,
+																					Description: `The Oauth2FieldView message.`,
+																				},
+																			},
+																			MarkdownDescription: `The Oauth2Field message.` + "\n" +
+																				`` + "\n" +
+																				`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																				`  - oauth2FieldView`,
+																		},
+																		"read_only": schema.BoolAttribute{
+																			Computed:    true,
+																			Description: `When true, this field is displayed to the user but cannot be edited.`,
+																		},
+																		"required": schema.BoolAttribute{
+																			Computed:    true,
+																			Description: `The required field.`,
+																		},
+																		"shared_config": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"default_value_cel": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The defaultValueCel field.`,
+																				},
+																				"input_transformation_cel": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The inputTransformationCel field.`,
+																				},
+																				"lock_default_values": schema.BoolAttribute{
+																					Computed:    true,
+																					Description: `The lockDefaultValues field.`,
+																				},
+																			},
+																			Description: `The SharedProviderConfig message.`,
+																		},
+																		"string_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"date_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"default_to_today": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `Default the field to the render date when the StringField has no default_value.`,
+																						},
+																						"max_date": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `Latest selectable date, inclusive, as "YYYY-MM-DD". Empty means unbounded.`,
+																						},
+																						"max_days_from_today": schema.Int32Attribute{
+																							Computed: true,
+																							MarkdownDescription: `Latest selectable date expressed as an offset in days from the date the` + "\n" +
+																								` form is rendered; negative is in the past. Set this to 365 to cap a date at` + "\n" +
+																								` one year out. When both are set, the earlier of this and max_date applies.` + "\n" +
+																								` Enforcement is one day slack in each direction: the picker anchors today at` + "\n" +
+																								` the submitter's local midnight and the server anchors in UTC, so 365 admits` + "\n" +
+																								` 366 days rather than reject a date the picker itself offered.`,
+																						},
+																						"min_date": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `Earliest selectable date, inclusive, as "YYYY-MM-DD". Empty means unbounded.`,
+																						},
+																						"min_days_from_today": schema.Int32Attribute{
+																							Computed: true,
+																							MarkdownDescription: `Earliest selectable date expressed as an offset in days from the date the` + "\n" +
+																								` form is rendered; negative is in the past. Prefer this over min_date for a` + "\n" +
+																								` rolling window, which would otherwise go stale. When both are set, the` + "\n" +
+																								` later of the two applies.`,
+																						},
+																					},
+																					MarkdownDescription: `DateField renders a date picker. The value is an ISO-8601 calendar date` + "\n" +
+																						` ("YYYY-MM-DD") stored in the enclosing StringField's string value.`,
+																				},
+																				"default_value": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The defaultValue field.`,
+																				},
+																				"password_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"multiline": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Render the masked input as a multiline textarea, for secrets that span` + "\n" +
+																								` lines such as a PEM-encoded key.`,
+																						},
+																					},
+																					Description: `The PasswordField message.`,
+																				},
+																				"picker_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"app_user_picker": schema.SingleNestedAttribute{
+																							Computed: true,
+																							Attributes: map[string]schema.Attribute{
+																								"app_id": schema.StringAttribute{
+																									Computed:    true,
+																									Description: `The appId field.`,
+																								},
+																							},
+																							Description: `The AppUserFilter message.`,
+																						},
+																						"c1_user_picker": schema.SingleNestedAttribute{
+																							Computed: true,
+																							Attributes: map[string]schema.Attribute{
+																								"exclude_user_ids": schema.ListAttribute{
+																									Computed:    true,
+																									ElementType: types.StringType,
+																									Description: `Remove these users from the selectable set, after user_ids is applied.`,
+																								},
+																								"include_deactivated": schema.BoolAttribute{
+																									Computed:    true,
+																									Description: `Make deactivated and deleted users selectable. Defaults to enabled-only.`,
+																								},
+																								"user_ids": schema.ListAttribute{
+																									Computed:    true,
+																									ElementType: types.StringType,
+																									MarkdownDescription: `Restrict the selectable set to these users. Empty means every user is selectable.` + "\n" +
+																										` Capped at the number of refs SearchUsers accepts in one request.`,
+																								},
+																							},
+																							MarkdownDescription: `C1UserFilter is used to configure a picker for selecting ConductorOne users.` + "\n" +
+																								` This is distinct from AppUserFilter which selects accounts within a connected app.`,
+																						},
+																						"resource_picker": schema.SingleNestedAttribute{
+																							Computed: true,
+																							Attributes: map[string]schema.Attribute{
+																								"app_id": schema.StringAttribute{
+																									Computed:    true,
+																									Description: `The appId field.`,
+																								},
+																								"resource_type_id": schema.StringAttribute{
+																									Computed:    true,
+																									Description: `The resourceTypeId field.`,
+																								},
+																							},
+																							Description: `The AppResourceFilter message.`,
+																						},
+																					},
+																					MarkdownDescription: `The PickerField message.` + "\n" +
+																						`` + "\n" +
+																						`This message contains a oneof named type. Only a single field of the following list may be set at a time:` + "\n" +
+																						`  - appUserPicker` + "\n" +
+																						`  - resourcePicker` + "\n" +
+																						`  - c1UserPicker`,
+																				},
+																				"placeholder": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The placeholder field.`,
+																				},
+																				"regex_error_message": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `Shown when the value does not match rules.pattern. Empty uses the default message.`,
+																				},
+																				"rules": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"address": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Address specifies that the field must be either a valid hostname as` + "\n" +
+																								` defined by RFC 1034 (which does not support internationalized domain` + "\n" +
+																								` names or IDNs), or it can be a valid IP (v4 or v6).` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"const": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `Const specifies that this field must be exactly the specified value`,
+																						},
+																						"contains": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Contains specifies that this field must have the specified substring` + "\n" +
+																								` anywhere in the string.`,
+																						},
+																						"email": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Email specifies that the field must be a valid email address as` + "\n" +
+																								` defined by RFC 5322` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"hostname": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Hostname specifies that the field must be a valid hostname as` + "\n" +
+																								` defined by RFC 1034. This constraint does not support` + "\n" +
+																								` internationalized domain names (IDNs).` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"ignore_empty": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `IgnoreEmpty specifies that the validation rules of this field should be` + "\n" +
+																								` evaluated only if the field is not empty`,
+																						},
+																						"in": schema.ListAttribute{
+																							Computed:    true,
+																							ElementType: types.StringType,
+																							MarkdownDescription: `In specifies that this field must be equal to one of the specified` + "\n" +
+																								` values`,
+																						},
+																						"ip": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Ip specifies that the field must be a valid IP (v4 or v6) address.` + "\n" +
+																								` Valid IPv6 addresses should not include surrounding square brackets.` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"ipv4": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Ipv4 specifies that the field must be a valid IPv4 address.` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"ipv6": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Ipv6 specifies that the field must be a valid IPv6 address. Valid` + "\n" +
+																								` IPv6 addresses should not include surrounding square brackets.` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"len_bytes": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `LenBytes specifies that this field must be the specified number of bytes` + "\n" +
+																								` at a minimum`,
+																						},
+																						"length": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Len specifies that this field must be the specified number of` + "\n" +
+																								` characters (Unicode code points). Note that the number of` + "\n" +
+																								` characters may differ from the number of bytes in the string.`,
+																						},
+																						"max_bytes": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `MaxBytes specifies that this field must be the specified number of bytes` + "\n" +
+																								` at a maximum`,
+																						},
+																						"max_len": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `MaxLen specifies that this field must be the specified number of` + "\n" +
+																								` characters (Unicode code points) at a maximum. Note that the number of` + "\n" +
+																								` characters may differ from the number of bytes in the string.`,
+																						},
+																						"min_bytes": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `MinBytes specifies that this field must be the specified number of bytes` + "\n" +
+																								` at a minimum`,
+																						},
+																						"min_len": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `MinLen specifies that this field must be the specified number of` + "\n" +
+																								` characters (Unicode code points) at a minimum. Note that the number of` + "\n" +
+																								` characters may differ from the number of bytes in the string.`,
+																						},
+																						"not_contains": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `NotContains specifies that this field cannot have the specified substring` + "\n" +
+																								` anywhere in the string.`,
+																						},
+																						"not_in": schema.ListAttribute{
+																							Computed:    true,
+																							ElementType: types.StringType,
+																							MarkdownDescription: `NotIn specifies that this field cannot be equal to one of the specified` + "\n" +
+																								` values`,
+																						},
+																						"pattern": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Pattern specifes that this field must match against the specified` + "\n" +
+																								` regular expression (RE2 syntax). The included expression should elide` + "\n" +
+																								` any delimiters.`,
+																						},
+																						"prefix": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Prefix specifies that this field must have the specified substring at` + "\n" +
+																								` the beginning of the string.`,
+																						},
+																						"strict": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `This applies to regexes HTTP_HEADER_NAME and HTTP_HEADER_VALUE to enable` + "\n" +
+																								` strict header validation.` + "\n" +
+																								` By default, this is true, and HTTP header validations are RFC-compliant.` + "\n" +
+																								` Setting to false will enable a looser validations that only disallows` + "\n" +
+																								` \r\n\0 characters, which can be used to bypass header matching rules.`,
+																						},
+																						"suffix": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Suffix specifies that this field must have the specified substring at` + "\n" +
+																								` the end of the string.`,
+																						},
+																						"uri": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Uri specifies that the field must be a valid, absolute URI as defined` + "\n" +
+																								` by RFC 3986` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"uri_ref": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `UriRef specifies that the field must be a valid URI as defined by RFC` + "\n" +
+																								` 3986 and may be relative or absolute.` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"uuid": schema.BoolAttribute{
+																							Computed: true,
+																							MarkdownDescription: `Uuid specifies that the field must be a valid UUID as defined by` + "\n" +
+																								` RFC 4122` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																						"well_known_regex": schema.StringAttribute{
+																							Computed: true,
+																							MarkdownDescription: `WellKnownRegex specifies a common well known pattern defined as a regex.` + "\n" +
+																								`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																								`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																						},
+																					},
+																					MarkdownDescription: `StringRules describe the constraints applied to ` + "`" + `string` + "`" + ` values` + "\n" +
+																						`` + "\n" +
+																						`This message contains a oneof named well_known. Only a single field of the following list may be set at a time:` + "\n" +
+																						`  - email` + "\n" +
+																						`  - hostname` + "\n" +
+																						`  - ip` + "\n" +
+																						`  - ipv4` + "\n" +
+																						`  - ipv6` + "\n" +
+																						`  - uri` + "\n" +
+																						`  - uriRef` + "\n" +
+																						`  - address` + "\n" +
+																						`  - uuid` + "\n" +
+																						`  - wellKnownRegex`,
+																				},
+																				"select_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"options": schema.ListNestedAttribute{
+																							Computed: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"description": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `Used for type BUTTONS`,
+																									},
+																									"display_name": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `The displayName field.`,
+																									},
+																									"value": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `The value field.`,
+																									},
+																								},
+																							},
+																							Description: `The options field.`,
+																						},
+																						"type": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `The type field.`,
+																						},
+																					},
+																					Description: `The SelectField message.`,
+																				},
+																				"text_field": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"multiline": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `The multiline field.`,
+																						},
+																						"suffix": schema.StringAttribute{
+																							Computed:    true,
+																							Description: `Static text displayed as an end adornment (e.g. ".example.com" for domain fields).`,
+																						},
+																					},
+																					Description: `The TextField message.`,
+																				},
+																				"text_field_with_presets": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"multiline": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `Render the input as a multiline textarea.`,
+																						},
+																						"presets": schema.ListNestedAttribute{
+																							Computed: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"display_name": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `Optional label for the preset. Clients that don't support labels show the value.`,
+																									},
+																									"value": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `Text written into the field when the preset is picked.`,
+																									},
+																								},
+																							},
+																							Description: `The presets offered to the user, in display order.`,
+																						},
+																					},
+																					MarkdownDescription: `TextFieldWithPresets renders a free-text input alongside a list of presets` + "\n" +
+																						` that you define. Picking a preset fills the input, and the user can still` + "\n" +
+																						` edit the text before submitting.`,
+																				},
+																			},
+																			MarkdownDescription: `The StringField message.` + "\n" +
+																				`` + "\n" +
+																				`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																				`  - textField` + "\n" +
+																				`  - passwordField` + "\n" +
+																				`  - selectField` + "\n" +
+																				`  - pickerField` + "\n" +
+																				`  - dateField` + "\n" +
+																				`  - textFieldWithPresets`,
+																		},
+																		"string_map_field": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"default_value": schema.MapAttribute{
+																					Computed:    true,
+																					ElementType: types.StringType,
+																					Description: `The defaultValue field.`,
+																				},
+																				"rules": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"is_required": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `The isRequired field.`,
+																						},
+																						"validate_empty": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `The validateEmpty field.`,
+																						},
+																					},
+																					Description: `The StringMapRules message.`,
+																				},
+																				"secret": schema.BoolAttribute{
+																					Computed: true,
+																					MarkdownDescription: `If secret, the map's values are write-only and rendered masked. Keys stay` + "\n" +
+																						` readable.`,
+																				},
+																			},
+																			Description: `The StringMapField message.`,
+																		},
+																		"user_config": schema.SingleNestedAttribute{
+																			Computed: true,
+																			Attributes: map[string]schema.Attribute{
+																				"input_transformation_cel": schema.StringAttribute{
+																					Computed:    true,
+																					Description: `The inputTransformationCel field.`,
+																				},
+																			},
+																			Description: `The UserProviderConfig message.`,
+																		},
+																	},
+																},
+																Description: `The fields field.`,
+															},
+															"name": schema.StringAttribute{
+																Computed:    true,
+																Description: `The displayName field.`,
+															},
+														},
+														Description: `A form is a collection of fields to be filled out by a user`,
+													},
 													"denied": schema.SingleNestedAttribute{
 														Computed: true,
 														Attributes: map[string]schema.Attribute{
+															"decision_form": schema.SingleNestedAttribute{
+																Computed: true,
+																Attributes: map[string]schema.Attribute{
+																	"data": schema.SingleNestedAttribute{
+																		Computed: true,
+																	},
+																	"form_schema_id": schema.StringAttribute{
+																		Computed:    true,
+																		Description: `The ID of the form schema that was filled in.`,
+																	},
+																},
+																Description: `The answers to a policy step's decision form.`,
+															},
 															"denied_at": schema.StringAttribute{
 																Computed: true,
 															},
@@ -2646,6 +4281,34 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 																					},
 																					Description: `The TextField message.`,
 																				},
+																				"text_field_with_presets": schema.SingleNestedAttribute{
+																					Computed: true,
+																					Attributes: map[string]schema.Attribute{
+																						"multiline": schema.BoolAttribute{
+																							Computed:    true,
+																							Description: `Render the input as a multiline textarea.`,
+																						},
+																						"presets": schema.ListNestedAttribute{
+																							Computed: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"display_name": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `Optional label for the preset. Clients that don't support labels show the value.`,
+																									},
+																									"value": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `Text written into the field when the preset is picked.`,
+																									},
+																								},
+																							},
+																							Description: `The presets offered to the user, in display order.`,
+																						},
+																					},
+																					MarkdownDescription: `TextFieldWithPresets renders a free-text input alongside a list of presets` + "\n" +
+																						` that you define. Picking a preset fills the input, and the user can still` + "\n" +
+																						` edit the text before submitting.`,
+																				},
 																			},
 																			MarkdownDescription: `The StringField message.` + "\n" +
 																				`` + "\n" +
@@ -2654,7 +4317,8 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 																				`  - passwordField` + "\n" +
 																				`  - selectField` + "\n" +
 																				`  - pickerField` + "\n" +
-																				`  - dateField`,
+																				`  - dateField` + "\n" +
+																				`  - textFieldWithPresets`,
 																		},
 																		"string_map_field": schema.SingleNestedAttribute{
 																			Computed: true,
@@ -3658,9 +5322,17 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 																	},
 																	Description: `App owner approval provides the configuration for an approval step when the app owner is the target.`,
 																},
+																"approval_form_schema_id": schema.StringAttribute{
+																	Computed:    true,
+																	Description: `The ID of the form schema the approver fills in when approving. Used only when require_approval_reason is true.`,
+																},
 																"assigned": schema.BoolAttribute{
 																	Computed:    true,
 																	Description: `A field indicating whether this step is assigned.`,
+																},
+																"denial_form_schema_id": schema.StringAttribute{
+																	Computed:    true,
+																	Description: `The ID of the form schema the approver fills in when denying. Used only when require_denial_reason is true.`,
 																},
 																"entitlement_owners": schema.SingleNestedAttribute{
 																	Computed: true,
@@ -4055,11 +5727,810 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 																`  - agent` + "\n" +
 																`  - accessProfileOwners`,
 														},
+														"approval_form": schema.SingleNestedAttribute{
+															Computed: true,
+															Attributes: map[string]schema.Attribute{
+																"description": schema.StringAttribute{
+																	Computed:    true,
+																	Description: `The description field.`,
+																},
+																"field_groups": schema.ListNestedAttribute{
+																	Computed: true,
+																	PlanModifiers: []planmodifier.List{
+																		speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																	},
+																	NestedObject: schema.NestedAttributeObject{
+																		PlanModifiers: []planmodifier.Object{
+																			speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																		},
+																		Attributes: map[string]schema.Attribute{
+																			"default": schema.BoolAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.Bool{
+																					speakeasy_boolplanmodifier.SuppressDiff(speakeasy_boolplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The default field.`,
+																			},
+																			"display_name": schema.StringAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.String{
+																					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The displayName field.`,
+																			},
+																			"fields": schema.ListAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.List{
+																					speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																				},
+																				ElementType: types.StringType,
+																				Description: `The fields field.`,
+																			},
+																			"help_text": schema.StringAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.String{
+																					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The helpText field.`,
+																			},
+																			"name": schema.StringAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.String{
+																					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The name field.`,
+																			},
+																		},
+																	},
+																	Description: `The fieldGroups field.`,
+																},
+																"field_relationships": schema.ListNestedAttribute{
+																	Computed: true,
+																	PlanModifiers: []planmodifier.List{
+																		speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																	},
+																	NestedObject: schema.NestedAttributeObject{
+																		PlanModifiers: []planmodifier.Object{
+																			speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																		},
+																		Attributes: map[string]schema.Attribute{
+																			"at_least_one": schema.SingleNestedAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.Object{
+																					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The AtLeastOne message.`,
+																			},
+																			"dependent_on": schema.SingleNestedAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.Object{
+																					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																				},
+																				Attributes: map[string]schema.Attribute{
+																					"dependencies": schema.ListNestedAttribute{
+																						Computed: true,
+																						PlanModifiers: []planmodifier.List{
+																							speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																						},
+																						NestedObject: schema.NestedAttributeObject{
+																							PlanModifiers: []planmodifier.Object{
+																								speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																							},
+																							Attributes: map[string]schema.Attribute{
+																								"field_name": schema.StringAttribute{
+																									Computed: true,
+																									PlanModifiers: []planmodifier.String{
+																										speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																									},
+																									Description: `The fieldName field.`,
+																								},
+																								"values": schema.ListAttribute{
+																									Computed: true,
+																									PlanModifiers: []planmodifier.List{
+																										speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																									},
+																									ElementType: types.StringType,
+																									Description: `Empty means the field only needs to be filled`,
+																								},
+																							},
+																						},
+																						Description: `The fields that must all be satisfied for the primary field_names to be valid`,
+																					},
+																					"dependency_field_names": schema.ListAttribute{
+																						Computed: true,
+																						PlanModifiers: []planmodifier.List{
+																							speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																						},
+																						ElementType:        types.StringType,
+																						DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+																						Description:        `Deprecated: use dependencies. Each name is read as a presence-only dependency.`,
+																					},
+																				},
+																				MarkdownDescription: `DependentOn means the fields in field_names are only valid if every` + "\n" +
+																					` dependency is satisfied`,
+																			},
+																			"field_names": schema.ListAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.List{
+																					speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																				},
+																				ElementType: types.StringType,
+																				Description: `The names of the fields that share this relationship`,
+																			},
+																			"mutually_exclusive": schema.SingleNestedAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.Object{
+																					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The MutuallyExclusive message.`,
+																			},
+																			"required_together": schema.SingleNestedAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.Object{
+																					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The RequiredTogether message.`,
+																			},
+																		},
+																	},
+																	Description: `The fieldRelationships field.`,
+																},
+																"fields": schema.ListNestedAttribute{
+																	Computed: true,
+																	NestedObject: schema.NestedAttributeObject{
+																		Attributes: map[string]schema.Attribute{
+																			"admin_config": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"default_value_cel": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The defaultValueCel field.`,
+																					},
+																					"show_to_user": schema.BoolAttribute{
+																						Computed:    true,
+																						Description: `The showToUser field.`,
+																					},
+																				},
+																				Description: `The AdminProviderConfig message.`,
+																			},
+																			"bool_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"checkbox_field": schema.SingleNestedAttribute{
+																						Computed:    true,
+																						Description: `The CheckboxField message.`,
+																					},
+																					"default_value": schema.BoolAttribute{
+																						Computed:    true,
+																						Description: `The defaultValue field.`,
+																					},
+																					"rules": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"const": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `Const specifies that this field must be exactly the specified value`,
+																							},
+																						},
+																						Description: `BoolRules describes the constraints applied to ` + "`" + `bool` + "`" + ` values`,
+																					},
+																					"toggle_field": schema.SingleNestedAttribute{
+																						Computed:    true,
+																						Description: `The ToggleField message.`,
+																					},
+																				},
+																				MarkdownDescription: `The BoolField message.` + "\n" +
+																					`` + "\n" +
+																					`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																					`  - checkboxField` + "\n" +
+																					`  - toggleField`,
+																			},
+																			"description": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The description field.`,
+																			},
+																			"display_name": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The displayName field.`,
+																			},
+																			"file_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"accepted_file_types": schema.ListAttribute{
+																						Computed:    true,
+																						ElementType: types.StringType,
+																						Description: `The acceptedFileTypes field.`,
+																					},
+																					"file_input_field": schema.SingleNestedAttribute{
+																						Computed:    true,
+																						Description: `The FileInputField message.`,
+																					},
+																					"max_file_size": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The maxFileSize field.`,
+																					},
+																				},
+																				MarkdownDescription: `The FileField message.` + "\n" +
+																					`` + "\n" +
+																					`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																					`  - fileInputField`,
+																			},
+																			"int64_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"default_value": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The defaultValue field.`,
+																					},
+																					"number_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"max_value": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `The maxValue field.`,
+																							},
+																							"min_value": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `The minValue field.`,
+																							},
+																							"step": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `The step field.`,
+																							},
+																						},
+																						Description: `The NumberField message.`,
+																					},
+																					"placeholder": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The placeholder field.`,
+																					},
+																					"rules": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"const": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `Const specifies that this field must be exactly the specified value`,
+																							},
+																							"gt": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Gt specifies that this field must be greater than the specified value,` + "\n" +
+																									` exclusive. If the value of Gt is larger than a specified Lt or Lte, the` + "\n" +
+																									` range is reversed.`,
+																							},
+																							"gte": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Gte specifies that this field must be greater than or equal to the` + "\n" +
+																									` specified value, inclusive. If the value of Gte is larger than a` + "\n" +
+																									` specified Lt or Lte, the range is reversed.`,
+																							},
+																							"ignore_empty": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `IgnoreEmpty specifies that the validation rules of this field should be` + "\n" +
+																									` evaluated only if the field is not empty`,
+																							},
+																							"in": schema.ListAttribute{
+																								Computed:    true,
+																								ElementType: types.StringType,
+																								MarkdownDescription: `In specifies that this field must be equal to one of the specified` + "\n" +
+																									` values`,
+																							},
+																							"lt": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Lt specifies that this field must be less than the specified value,` + "\n" +
+																									` exclusive`,
+																							},
+																							"lte": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Lte specifies that this field must be less than or equal to the` + "\n" +
+																									` specified value, inclusive`,
+																							},
+																							"not_in": schema.ListAttribute{
+																								Computed:    true,
+																								ElementType: types.StringType,
+																								MarkdownDescription: `NotIn specifies that this field cannot be equal to one of the specified` + "\n" +
+																									` values`,
+																							},
+																						},
+																						Description: `Int64Rules describes the constraints applied to ` + "`" + `int64` + "`" + ` values`,
+																					},
+																				},
+																				MarkdownDescription: `The Int64Field message.` + "\n" +
+																					`` + "\n" +
+																					`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																					`  - numberField`,
+																			},
+																			"name": schema.StringAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.String{
+																					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The name field.`,
+																			},
+																			"oauth2_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"oauth2_field_view": schema.SingleNestedAttribute{
+																						Computed:    true,
+																						Description: `The Oauth2FieldView message.`,
+																					},
+																				},
+																				MarkdownDescription: `The Oauth2Field message.` + "\n" +
+																					`` + "\n" +
+																					`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																					`  - oauth2FieldView`,
+																			},
+																			"read_only": schema.BoolAttribute{
+																				Computed:    true,
+																				Description: `When true, this field is displayed to the user but cannot be edited.`,
+																			},
+																			"required": schema.BoolAttribute{
+																				Computed:    true,
+																				Description: `The required field.`,
+																			},
+																			"shared_config": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"default_value_cel": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The defaultValueCel field.`,
+																					},
+																					"input_transformation_cel": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The inputTransformationCel field.`,
+																					},
+																					"lock_default_values": schema.BoolAttribute{
+																						Computed:    true,
+																						Description: `The lockDefaultValues field.`,
+																					},
+																				},
+																				Description: `The SharedProviderConfig message.`,
+																			},
+																			"string_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"date_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"default_to_today": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `Default the field to the render date when the StringField has no default_value.`,
+																							},
+																							"max_date": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `Latest selectable date, inclusive, as "YYYY-MM-DD". Empty means unbounded.`,
+																							},
+																							"max_days_from_today": schema.Int32Attribute{
+																								Computed: true,
+																								MarkdownDescription: `Latest selectable date expressed as an offset in days from the date the` + "\n" +
+																									` form is rendered; negative is in the past. Set this to 365 to cap a date at` + "\n" +
+																									` one year out. When both are set, the earlier of this and max_date applies.` + "\n" +
+																									` Enforcement is one day slack in each direction: the picker anchors today at` + "\n" +
+																									` the submitter's local midnight and the server anchors in UTC, so 365 admits` + "\n" +
+																									` 366 days rather than reject a date the picker itself offered.`,
+																							},
+																							"min_date": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `Earliest selectable date, inclusive, as "YYYY-MM-DD". Empty means unbounded.`,
+																							},
+																							"min_days_from_today": schema.Int32Attribute{
+																								Computed: true,
+																								MarkdownDescription: `Earliest selectable date expressed as an offset in days from the date the` + "\n" +
+																									` form is rendered; negative is in the past. Prefer this over min_date for a` + "\n" +
+																									` rolling window, which would otherwise go stale. When both are set, the` + "\n" +
+																									` later of the two applies.`,
+																							},
+																						},
+																						MarkdownDescription: `DateField renders a date picker. The value is an ISO-8601 calendar date` + "\n" +
+																							` ("YYYY-MM-DD") stored in the enclosing StringField's string value.`,
+																					},
+																					"default_value": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The defaultValue field.`,
+																					},
+																					"password_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"multiline": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Render the masked input as a multiline textarea, for secrets that span` + "\n" +
+																									` lines such as a PEM-encoded key.`,
+																							},
+																						},
+																						Description: `The PasswordField message.`,
+																					},
+																					"picker_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"app_user_picker": schema.SingleNestedAttribute{
+																								Computed: true,
+																								Attributes: map[string]schema.Attribute{
+																									"app_id": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `The appId field.`,
+																									},
+																								},
+																								Description: `The AppUserFilter message.`,
+																							},
+																							"c1_user_picker": schema.SingleNestedAttribute{
+																								Computed: true,
+																								Attributes: map[string]schema.Attribute{
+																									"exclude_user_ids": schema.ListAttribute{
+																										Computed:    true,
+																										ElementType: types.StringType,
+																										Description: `Remove these users from the selectable set, after user_ids is applied.`,
+																									},
+																									"include_deactivated": schema.BoolAttribute{
+																										Computed:    true,
+																										Description: `Make deactivated and deleted users selectable. Defaults to enabled-only.`,
+																									},
+																									"user_ids": schema.ListAttribute{
+																										Computed:    true,
+																										ElementType: types.StringType,
+																										MarkdownDescription: `Restrict the selectable set to these users. Empty means every user is selectable.` + "\n" +
+																											` Capped at the number of refs SearchUsers accepts in one request.`,
+																									},
+																								},
+																								MarkdownDescription: `C1UserFilter is used to configure a picker for selecting ConductorOne users.` + "\n" +
+																									` This is distinct from AppUserFilter which selects accounts within a connected app.`,
+																							},
+																							"resource_picker": schema.SingleNestedAttribute{
+																								Computed: true,
+																								Attributes: map[string]schema.Attribute{
+																									"app_id": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `The appId field.`,
+																									},
+																									"resource_type_id": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `The resourceTypeId field.`,
+																									},
+																								},
+																								Description: `The AppResourceFilter message.`,
+																							},
+																						},
+																						MarkdownDescription: `The PickerField message.` + "\n" +
+																							`` + "\n" +
+																							`This message contains a oneof named type. Only a single field of the following list may be set at a time:` + "\n" +
+																							`  - appUserPicker` + "\n" +
+																							`  - resourcePicker` + "\n" +
+																							`  - c1UserPicker`,
+																					},
+																					"placeholder": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The placeholder field.`,
+																					},
+																					"regex_error_message": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `Shown when the value does not match rules.pattern. Empty uses the default message.`,
+																					},
+																					"rules": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"address": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Address specifies that the field must be either a valid hostname as` + "\n" +
+																									` defined by RFC 1034 (which does not support internationalized domain` + "\n" +
+																									` names or IDNs), or it can be a valid IP (v4 or v6).` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"const": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `Const specifies that this field must be exactly the specified value`,
+																							},
+																							"contains": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Contains specifies that this field must have the specified substring` + "\n" +
+																									` anywhere in the string.`,
+																							},
+																							"email": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Email specifies that the field must be a valid email address as` + "\n" +
+																									` defined by RFC 5322` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"hostname": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Hostname specifies that the field must be a valid hostname as` + "\n" +
+																									` defined by RFC 1034. This constraint does not support` + "\n" +
+																									` internationalized domain names (IDNs).` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"ignore_empty": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `IgnoreEmpty specifies that the validation rules of this field should be` + "\n" +
+																									` evaluated only if the field is not empty`,
+																							},
+																							"in": schema.ListAttribute{
+																								Computed:    true,
+																								ElementType: types.StringType,
+																								MarkdownDescription: `In specifies that this field must be equal to one of the specified` + "\n" +
+																									` values`,
+																							},
+																							"ip": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Ip specifies that the field must be a valid IP (v4 or v6) address.` + "\n" +
+																									` Valid IPv6 addresses should not include surrounding square brackets.` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"ipv4": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Ipv4 specifies that the field must be a valid IPv4 address.` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"ipv6": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Ipv6 specifies that the field must be a valid IPv6 address. Valid` + "\n" +
+																									` IPv6 addresses should not include surrounding square brackets.` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"len_bytes": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `LenBytes specifies that this field must be the specified number of bytes` + "\n" +
+																									` at a minimum`,
+																							},
+																							"length": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Len specifies that this field must be the specified number of` + "\n" +
+																									` characters (Unicode code points). Note that the number of` + "\n" +
+																									` characters may differ from the number of bytes in the string.`,
+																							},
+																							"max_bytes": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `MaxBytes specifies that this field must be the specified number of bytes` + "\n" +
+																									` at a maximum`,
+																							},
+																							"max_len": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `MaxLen specifies that this field must be the specified number of` + "\n" +
+																									` characters (Unicode code points) at a maximum. Note that the number of` + "\n" +
+																									` characters may differ from the number of bytes in the string.`,
+																							},
+																							"min_bytes": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `MinBytes specifies that this field must be the specified number of bytes` + "\n" +
+																									` at a minimum`,
+																							},
+																							"min_len": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `MinLen specifies that this field must be the specified number of` + "\n" +
+																									` characters (Unicode code points) at a minimum. Note that the number of` + "\n" +
+																									` characters may differ from the number of bytes in the string.`,
+																							},
+																							"not_contains": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `NotContains specifies that this field cannot have the specified substring` + "\n" +
+																									` anywhere in the string.`,
+																							},
+																							"not_in": schema.ListAttribute{
+																								Computed:    true,
+																								ElementType: types.StringType,
+																								MarkdownDescription: `NotIn specifies that this field cannot be equal to one of the specified` + "\n" +
+																									` values`,
+																							},
+																							"pattern": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Pattern specifes that this field must match against the specified` + "\n" +
+																									` regular expression (RE2 syntax). The included expression should elide` + "\n" +
+																									` any delimiters.`,
+																							},
+																							"prefix": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Prefix specifies that this field must have the specified substring at` + "\n" +
+																									` the beginning of the string.`,
+																							},
+																							"strict": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `This applies to regexes HTTP_HEADER_NAME and HTTP_HEADER_VALUE to enable` + "\n" +
+																									` strict header validation.` + "\n" +
+																									` By default, this is true, and HTTP header validations are RFC-compliant.` + "\n" +
+																									` Setting to false will enable a looser validations that only disallows` + "\n" +
+																									` \r\n\0 characters, which can be used to bypass header matching rules.`,
+																							},
+																							"suffix": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Suffix specifies that this field must have the specified substring at` + "\n" +
+																									` the end of the string.`,
+																							},
+																							"uri": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Uri specifies that the field must be a valid, absolute URI as defined` + "\n" +
+																									` by RFC 3986` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"uri_ref": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `UriRef specifies that the field must be a valid URI as defined by RFC` + "\n" +
+																									` 3986 and may be relative or absolute.` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"uuid": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Uuid specifies that the field must be a valid UUID as defined by` + "\n" +
+																									` RFC 4122` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"well_known_regex": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `WellKnownRegex specifies a common well known pattern defined as a regex.` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																						},
+																						MarkdownDescription: `StringRules describe the constraints applied to ` + "`" + `string` + "`" + ` values` + "\n" +
+																							`` + "\n" +
+																							`This message contains a oneof named well_known. Only a single field of the following list may be set at a time:` + "\n" +
+																							`  - email` + "\n" +
+																							`  - hostname` + "\n" +
+																							`  - ip` + "\n" +
+																							`  - ipv4` + "\n" +
+																							`  - ipv6` + "\n" +
+																							`  - uri` + "\n" +
+																							`  - uriRef` + "\n" +
+																							`  - address` + "\n" +
+																							`  - uuid` + "\n" +
+																							`  - wellKnownRegex`,
+																					},
+																					"select_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"options": schema.ListNestedAttribute{
+																								Computed: true,
+																								NestedObject: schema.NestedAttributeObject{
+																									Attributes: map[string]schema.Attribute{
+																										"description": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `Used for type BUTTONS`,
+																										},
+																										"display_name": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `The displayName field.`,
+																										},
+																										"value": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `The value field.`,
+																										},
+																									},
+																								},
+																								Description: `The options field.`,
+																							},
+																							"type": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `The type field.`,
+																							},
+																						},
+																						Description: `The SelectField message.`,
+																					},
+																					"text_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"multiline": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `The multiline field.`,
+																							},
+																							"suffix": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `Static text displayed as an end adornment (e.g. ".example.com" for domain fields).`,
+																							},
+																						},
+																						Description: `The TextField message.`,
+																					},
+																					"text_field_with_presets": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"multiline": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `Render the input as a multiline textarea.`,
+																							},
+																							"presets": schema.ListNestedAttribute{
+																								Computed: true,
+																								NestedObject: schema.NestedAttributeObject{
+																									Attributes: map[string]schema.Attribute{
+																										"display_name": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `Optional label for the preset. Clients that don't support labels show the value.`,
+																										},
+																										"value": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `Text written into the field when the preset is picked.`,
+																										},
+																									},
+																								},
+																								Description: `The presets offered to the user, in display order.`,
+																							},
+																						},
+																						MarkdownDescription: `TextFieldWithPresets renders a free-text input alongside a list of presets` + "\n" +
+																							` that you define. Picking a preset fills the input, and the user can still` + "\n" +
+																							` edit the text before submitting.`,
+																					},
+																				},
+																				MarkdownDescription: `The StringField message.` + "\n" +
+																					`` + "\n" +
+																					`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																					`  - textField` + "\n" +
+																					`  - passwordField` + "\n" +
+																					`  - selectField` + "\n" +
+																					`  - pickerField` + "\n" +
+																					`  - dateField` + "\n" +
+																					`  - textFieldWithPresets`,
+																			},
+																			"string_map_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"default_value": schema.MapAttribute{
+																						Computed:    true,
+																						ElementType: types.StringType,
+																						Description: `The defaultValue field.`,
+																					},
+																					"rules": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"is_required": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `The isRequired field.`,
+																							},
+																							"validate_empty": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `The validateEmpty field.`,
+																							},
+																						},
+																						Description: `The StringMapRules message.`,
+																					},
+																					"secret": schema.BoolAttribute{
+																						Computed: true,
+																						MarkdownDescription: `If secret, the map's values are write-only and rendered masked. Keys stay` + "\n" +
+																							` readable.`,
+																					},
+																				},
+																				Description: `The StringMapField message.`,
+																			},
+																			"user_config": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"input_transformation_cel": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The inputTransformationCel field.`,
+																					},
+																				},
+																				Description: `The UserProviderConfig message.`,
+																			},
+																		},
+																	},
+																	Description: `The fields field.`,
+																},
+																"name": schema.StringAttribute{
+																	Computed:    true,
+																	Description: `The displayName field.`,
+																},
+															},
+															Description: `A form is a collection of fields to be filled out by a user`,
+														},
 														"approved": schema.SingleNestedAttribute{
 															Computed: true,
 															Attributes: map[string]schema.Attribute{
 																"approved_at": schema.StringAttribute{
 																	Computed: true,
+																},
+																"decision_form": schema.SingleNestedAttribute{
+																	Computed: true,
+																	Attributes: map[string]schema.Attribute{
+																		"data": schema.SingleNestedAttribute{
+																			Computed: true,
+																		},
+																		"form_schema_id": schema.StringAttribute{
+																			Computed:    true,
+																			Description: `The ID of the form schema that was filled in.`,
+																		},
+																	},
+																	Description: `The answers to a policy step's decision form.`,
 																},
 																"entitlements": schema.ListNestedAttribute{
 																	Computed: true,
@@ -4091,9 +6562,808 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 														"assigned_at": schema.StringAttribute{
 															Computed: true,
 														},
+														"denial_form": schema.SingleNestedAttribute{
+															Computed: true,
+															Attributes: map[string]schema.Attribute{
+																"description": schema.StringAttribute{
+																	Computed:    true,
+																	Description: `The description field.`,
+																},
+																"field_groups": schema.ListNestedAttribute{
+																	Computed: true,
+																	PlanModifiers: []planmodifier.List{
+																		speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																	},
+																	NestedObject: schema.NestedAttributeObject{
+																		PlanModifiers: []planmodifier.Object{
+																			speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																		},
+																		Attributes: map[string]schema.Attribute{
+																			"default": schema.BoolAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.Bool{
+																					speakeasy_boolplanmodifier.SuppressDiff(speakeasy_boolplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The default field.`,
+																			},
+																			"display_name": schema.StringAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.String{
+																					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The displayName field.`,
+																			},
+																			"fields": schema.ListAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.List{
+																					speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																				},
+																				ElementType: types.StringType,
+																				Description: `The fields field.`,
+																			},
+																			"help_text": schema.StringAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.String{
+																					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The helpText field.`,
+																			},
+																			"name": schema.StringAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.String{
+																					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The name field.`,
+																			},
+																		},
+																	},
+																	Description: `The fieldGroups field.`,
+																},
+																"field_relationships": schema.ListNestedAttribute{
+																	Computed: true,
+																	PlanModifiers: []planmodifier.List{
+																		speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																	},
+																	NestedObject: schema.NestedAttributeObject{
+																		PlanModifiers: []planmodifier.Object{
+																			speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																		},
+																		Attributes: map[string]schema.Attribute{
+																			"at_least_one": schema.SingleNestedAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.Object{
+																					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The AtLeastOne message.`,
+																			},
+																			"dependent_on": schema.SingleNestedAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.Object{
+																					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																				},
+																				Attributes: map[string]schema.Attribute{
+																					"dependencies": schema.ListNestedAttribute{
+																						Computed: true,
+																						PlanModifiers: []planmodifier.List{
+																							speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																						},
+																						NestedObject: schema.NestedAttributeObject{
+																							PlanModifiers: []planmodifier.Object{
+																								speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																							},
+																							Attributes: map[string]schema.Attribute{
+																								"field_name": schema.StringAttribute{
+																									Computed: true,
+																									PlanModifiers: []planmodifier.String{
+																										speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																									},
+																									Description: `The fieldName field.`,
+																								},
+																								"values": schema.ListAttribute{
+																									Computed: true,
+																									PlanModifiers: []planmodifier.List{
+																										speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																									},
+																									ElementType: types.StringType,
+																									Description: `Empty means the field only needs to be filled`,
+																								},
+																							},
+																						},
+																						Description: `The fields that must all be satisfied for the primary field_names to be valid`,
+																					},
+																					"dependency_field_names": schema.ListAttribute{
+																						Computed: true,
+																						PlanModifiers: []planmodifier.List{
+																							speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																						},
+																						ElementType:        types.StringType,
+																						DeprecationMessage: `This will be removed in a future release, please migrate away from it as soon as possible`,
+																						Description:        `Deprecated: use dependencies. Each name is read as a presence-only dependency.`,
+																					},
+																				},
+																				MarkdownDescription: `DependentOn means the fields in field_names are only valid if every` + "\n" +
+																					` dependency is satisfied`,
+																			},
+																			"field_names": schema.ListAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.List{
+																					speakeasy_listplanmodifier.SuppressDiff(speakeasy_listplanmodifier.ExplicitSuppress),
+																				},
+																				ElementType: types.StringType,
+																				Description: `The names of the fields that share this relationship`,
+																			},
+																			"mutually_exclusive": schema.SingleNestedAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.Object{
+																					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The MutuallyExclusive message.`,
+																			},
+																			"required_together": schema.SingleNestedAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.Object{
+																					speakeasy_objectplanmodifier.SuppressDiff(speakeasy_objectplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The RequiredTogether message.`,
+																			},
+																		},
+																	},
+																	Description: `The fieldRelationships field.`,
+																},
+																"fields": schema.ListNestedAttribute{
+																	Computed: true,
+																	NestedObject: schema.NestedAttributeObject{
+																		Attributes: map[string]schema.Attribute{
+																			"admin_config": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"default_value_cel": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The defaultValueCel field.`,
+																					},
+																					"show_to_user": schema.BoolAttribute{
+																						Computed:    true,
+																						Description: `The showToUser field.`,
+																					},
+																				},
+																				Description: `The AdminProviderConfig message.`,
+																			},
+																			"bool_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"checkbox_field": schema.SingleNestedAttribute{
+																						Computed:    true,
+																						Description: `The CheckboxField message.`,
+																					},
+																					"default_value": schema.BoolAttribute{
+																						Computed:    true,
+																						Description: `The defaultValue field.`,
+																					},
+																					"rules": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"const": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `Const specifies that this field must be exactly the specified value`,
+																							},
+																						},
+																						Description: `BoolRules describes the constraints applied to ` + "`" + `bool` + "`" + ` values`,
+																					},
+																					"toggle_field": schema.SingleNestedAttribute{
+																						Computed:    true,
+																						Description: `The ToggleField message.`,
+																					},
+																				},
+																				MarkdownDescription: `The BoolField message.` + "\n" +
+																					`` + "\n" +
+																					`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																					`  - checkboxField` + "\n" +
+																					`  - toggleField`,
+																			},
+																			"description": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The description field.`,
+																			},
+																			"display_name": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The displayName field.`,
+																			},
+																			"file_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"accepted_file_types": schema.ListAttribute{
+																						Computed:    true,
+																						ElementType: types.StringType,
+																						Description: `The acceptedFileTypes field.`,
+																					},
+																					"file_input_field": schema.SingleNestedAttribute{
+																						Computed:    true,
+																						Description: `The FileInputField message.`,
+																					},
+																					"max_file_size": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The maxFileSize field.`,
+																					},
+																				},
+																				MarkdownDescription: `The FileField message.` + "\n" +
+																					`` + "\n" +
+																					`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																					`  - fileInputField`,
+																			},
+																			"int64_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"default_value": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The defaultValue field.`,
+																					},
+																					"number_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"max_value": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `The maxValue field.`,
+																							},
+																							"min_value": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `The minValue field.`,
+																							},
+																							"step": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `The step field.`,
+																							},
+																						},
+																						Description: `The NumberField message.`,
+																					},
+																					"placeholder": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The placeholder field.`,
+																					},
+																					"rules": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"const": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `Const specifies that this field must be exactly the specified value`,
+																							},
+																							"gt": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Gt specifies that this field must be greater than the specified value,` + "\n" +
+																									` exclusive. If the value of Gt is larger than a specified Lt or Lte, the` + "\n" +
+																									` range is reversed.`,
+																							},
+																							"gte": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Gte specifies that this field must be greater than or equal to the` + "\n" +
+																									` specified value, inclusive. If the value of Gte is larger than a` + "\n" +
+																									` specified Lt or Lte, the range is reversed.`,
+																							},
+																							"ignore_empty": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `IgnoreEmpty specifies that the validation rules of this field should be` + "\n" +
+																									` evaluated only if the field is not empty`,
+																							},
+																							"in": schema.ListAttribute{
+																								Computed:    true,
+																								ElementType: types.StringType,
+																								MarkdownDescription: `In specifies that this field must be equal to one of the specified` + "\n" +
+																									` values`,
+																							},
+																							"lt": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Lt specifies that this field must be less than the specified value,` + "\n" +
+																									` exclusive`,
+																							},
+																							"lte": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Lte specifies that this field must be less than or equal to the` + "\n" +
+																									` specified value, inclusive`,
+																							},
+																							"not_in": schema.ListAttribute{
+																								Computed:    true,
+																								ElementType: types.StringType,
+																								MarkdownDescription: `NotIn specifies that this field cannot be equal to one of the specified` + "\n" +
+																									` values`,
+																							},
+																						},
+																						Description: `Int64Rules describes the constraints applied to ` + "`" + `int64` + "`" + ` values`,
+																					},
+																				},
+																				MarkdownDescription: `The Int64Field message.` + "\n" +
+																					`` + "\n" +
+																					`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																					`  - numberField`,
+																			},
+																			"name": schema.StringAttribute{
+																				Computed: true,
+																				PlanModifiers: []planmodifier.String{
+																					speakeasy_stringplanmodifier.SuppressDiff(speakeasy_stringplanmodifier.ExplicitSuppress),
+																				},
+																				Description: `The name field.`,
+																			},
+																			"oauth2_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"oauth2_field_view": schema.SingleNestedAttribute{
+																						Computed:    true,
+																						Description: `The Oauth2FieldView message.`,
+																					},
+																				},
+																				MarkdownDescription: `The Oauth2Field message.` + "\n" +
+																					`` + "\n" +
+																					`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																					`  - oauth2FieldView`,
+																			},
+																			"read_only": schema.BoolAttribute{
+																				Computed:    true,
+																				Description: `When true, this field is displayed to the user but cannot be edited.`,
+																			},
+																			"required": schema.BoolAttribute{
+																				Computed:    true,
+																				Description: `The required field.`,
+																			},
+																			"shared_config": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"default_value_cel": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The defaultValueCel field.`,
+																					},
+																					"input_transformation_cel": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The inputTransformationCel field.`,
+																					},
+																					"lock_default_values": schema.BoolAttribute{
+																						Computed:    true,
+																						Description: `The lockDefaultValues field.`,
+																					},
+																				},
+																				Description: `The SharedProviderConfig message.`,
+																			},
+																			"string_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"date_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"default_to_today": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `Default the field to the render date when the StringField has no default_value.`,
+																							},
+																							"max_date": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `Latest selectable date, inclusive, as "YYYY-MM-DD". Empty means unbounded.`,
+																							},
+																							"max_days_from_today": schema.Int32Attribute{
+																								Computed: true,
+																								MarkdownDescription: `Latest selectable date expressed as an offset in days from the date the` + "\n" +
+																									` form is rendered; negative is in the past. Set this to 365 to cap a date at` + "\n" +
+																									` one year out. When both are set, the earlier of this and max_date applies.` + "\n" +
+																									` Enforcement is one day slack in each direction: the picker anchors today at` + "\n" +
+																									` the submitter's local midnight and the server anchors in UTC, so 365 admits` + "\n" +
+																									` 366 days rather than reject a date the picker itself offered.`,
+																							},
+																							"min_date": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `Earliest selectable date, inclusive, as "YYYY-MM-DD". Empty means unbounded.`,
+																							},
+																							"min_days_from_today": schema.Int32Attribute{
+																								Computed: true,
+																								MarkdownDescription: `Earliest selectable date expressed as an offset in days from the date the` + "\n" +
+																									` form is rendered; negative is in the past. Prefer this over min_date for a` + "\n" +
+																									` rolling window, which would otherwise go stale. When both are set, the` + "\n" +
+																									` later of the two applies.`,
+																							},
+																						},
+																						MarkdownDescription: `DateField renders a date picker. The value is an ISO-8601 calendar date` + "\n" +
+																							` ("YYYY-MM-DD") stored in the enclosing StringField's string value.`,
+																					},
+																					"default_value": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The defaultValue field.`,
+																					},
+																					"password_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"multiline": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Render the masked input as a multiline textarea, for secrets that span` + "\n" +
+																									` lines such as a PEM-encoded key.`,
+																							},
+																						},
+																						Description: `The PasswordField message.`,
+																					},
+																					"picker_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"app_user_picker": schema.SingleNestedAttribute{
+																								Computed: true,
+																								Attributes: map[string]schema.Attribute{
+																									"app_id": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `The appId field.`,
+																									},
+																								},
+																								Description: `The AppUserFilter message.`,
+																							},
+																							"c1_user_picker": schema.SingleNestedAttribute{
+																								Computed: true,
+																								Attributes: map[string]schema.Attribute{
+																									"exclude_user_ids": schema.ListAttribute{
+																										Computed:    true,
+																										ElementType: types.StringType,
+																										Description: `Remove these users from the selectable set, after user_ids is applied.`,
+																									},
+																									"include_deactivated": schema.BoolAttribute{
+																										Computed:    true,
+																										Description: `Make deactivated and deleted users selectable. Defaults to enabled-only.`,
+																									},
+																									"user_ids": schema.ListAttribute{
+																										Computed:    true,
+																										ElementType: types.StringType,
+																										MarkdownDescription: `Restrict the selectable set to these users. Empty means every user is selectable.` + "\n" +
+																											` Capped at the number of refs SearchUsers accepts in one request.`,
+																									},
+																								},
+																								MarkdownDescription: `C1UserFilter is used to configure a picker for selecting ConductorOne users.` + "\n" +
+																									` This is distinct from AppUserFilter which selects accounts within a connected app.`,
+																							},
+																							"resource_picker": schema.SingleNestedAttribute{
+																								Computed: true,
+																								Attributes: map[string]schema.Attribute{
+																									"app_id": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `The appId field.`,
+																									},
+																									"resource_type_id": schema.StringAttribute{
+																										Computed:    true,
+																										Description: `The resourceTypeId field.`,
+																									},
+																								},
+																								Description: `The AppResourceFilter message.`,
+																							},
+																						},
+																						MarkdownDescription: `The PickerField message.` + "\n" +
+																							`` + "\n" +
+																							`This message contains a oneof named type. Only a single field of the following list may be set at a time:` + "\n" +
+																							`  - appUserPicker` + "\n" +
+																							`  - resourcePicker` + "\n" +
+																							`  - c1UserPicker`,
+																					},
+																					"placeholder": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The placeholder field.`,
+																					},
+																					"regex_error_message": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `Shown when the value does not match rules.pattern. Empty uses the default message.`,
+																					},
+																					"rules": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"address": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Address specifies that the field must be either a valid hostname as` + "\n" +
+																									` defined by RFC 1034 (which does not support internationalized domain` + "\n" +
+																									` names or IDNs), or it can be a valid IP (v4 or v6).` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"const": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `Const specifies that this field must be exactly the specified value`,
+																							},
+																							"contains": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Contains specifies that this field must have the specified substring` + "\n" +
+																									` anywhere in the string.`,
+																							},
+																							"email": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Email specifies that the field must be a valid email address as` + "\n" +
+																									` defined by RFC 5322` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"hostname": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Hostname specifies that the field must be a valid hostname as` + "\n" +
+																									` defined by RFC 1034. This constraint does not support` + "\n" +
+																									` internationalized domain names (IDNs).` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"ignore_empty": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `IgnoreEmpty specifies that the validation rules of this field should be` + "\n" +
+																									` evaluated only if the field is not empty`,
+																							},
+																							"in": schema.ListAttribute{
+																								Computed:    true,
+																								ElementType: types.StringType,
+																								MarkdownDescription: `In specifies that this field must be equal to one of the specified` + "\n" +
+																									` values`,
+																							},
+																							"ip": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Ip specifies that the field must be a valid IP (v4 or v6) address.` + "\n" +
+																									` Valid IPv6 addresses should not include surrounding square brackets.` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"ipv4": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Ipv4 specifies that the field must be a valid IPv4 address.` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"ipv6": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Ipv6 specifies that the field must be a valid IPv6 address. Valid` + "\n" +
+																									` IPv6 addresses should not include surrounding square brackets.` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"len_bytes": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `LenBytes specifies that this field must be the specified number of bytes` + "\n" +
+																									` at a minimum`,
+																							},
+																							"length": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Len specifies that this field must be the specified number of` + "\n" +
+																									` characters (Unicode code points). Note that the number of` + "\n" +
+																									` characters may differ from the number of bytes in the string.`,
+																							},
+																							"max_bytes": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `MaxBytes specifies that this field must be the specified number of bytes` + "\n" +
+																									` at a maximum`,
+																							},
+																							"max_len": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `MaxLen specifies that this field must be the specified number of` + "\n" +
+																									` characters (Unicode code points) at a maximum. Note that the number of` + "\n" +
+																									` characters may differ from the number of bytes in the string.`,
+																							},
+																							"min_bytes": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `MinBytes specifies that this field must be the specified number of bytes` + "\n" +
+																									` at a minimum`,
+																							},
+																							"min_len": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `MinLen specifies that this field must be the specified number of` + "\n" +
+																									` characters (Unicode code points) at a minimum. Note that the number of` + "\n" +
+																									` characters may differ from the number of bytes in the string.`,
+																							},
+																							"not_contains": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `NotContains specifies that this field cannot have the specified substring` + "\n" +
+																									` anywhere in the string.`,
+																							},
+																							"not_in": schema.ListAttribute{
+																								Computed:    true,
+																								ElementType: types.StringType,
+																								MarkdownDescription: `NotIn specifies that this field cannot be equal to one of the specified` + "\n" +
+																									` values`,
+																							},
+																							"pattern": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Pattern specifes that this field must match against the specified` + "\n" +
+																									` regular expression (RE2 syntax). The included expression should elide` + "\n" +
+																									` any delimiters.`,
+																							},
+																							"prefix": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Prefix specifies that this field must have the specified substring at` + "\n" +
+																									` the beginning of the string.`,
+																							},
+																							"strict": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `This applies to regexes HTTP_HEADER_NAME and HTTP_HEADER_VALUE to enable` + "\n" +
+																									` strict header validation.` + "\n" +
+																									` By default, this is true, and HTTP header validations are RFC-compliant.` + "\n" +
+																									` Setting to false will enable a looser validations that only disallows` + "\n" +
+																									` \r\n\0 characters, which can be used to bypass header matching rules.`,
+																							},
+																							"suffix": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Suffix specifies that this field must have the specified substring at` + "\n" +
+																									` the end of the string.`,
+																							},
+																							"uri": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Uri specifies that the field must be a valid, absolute URI as defined` + "\n" +
+																									` by RFC 3986` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"uri_ref": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `UriRef specifies that the field must be a valid URI as defined by RFC` + "\n" +
+																									` 3986 and may be relative or absolute.` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"uuid": schema.BoolAttribute{
+																								Computed: true,
+																								MarkdownDescription: `Uuid specifies that the field must be a valid UUID as defined by` + "\n" +
+																									` RFC 4122` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																							"well_known_regex": schema.StringAttribute{
+																								Computed: true,
+																								MarkdownDescription: `WellKnownRegex specifies a common well known pattern defined as a regex.` + "\n" +
+																									`This field is part of the ` + "`" + `well_known` + "`" + ` oneof.` + "\n" +
+																									`See the documentation for ` + "`" + `validate.StringRules` + "`" + ` for more details.`,
+																							},
+																						},
+																						MarkdownDescription: `StringRules describe the constraints applied to ` + "`" + `string` + "`" + ` values` + "\n" +
+																							`` + "\n" +
+																							`This message contains a oneof named well_known. Only a single field of the following list may be set at a time:` + "\n" +
+																							`  - email` + "\n" +
+																							`  - hostname` + "\n" +
+																							`  - ip` + "\n" +
+																							`  - ipv4` + "\n" +
+																							`  - ipv6` + "\n" +
+																							`  - uri` + "\n" +
+																							`  - uriRef` + "\n" +
+																							`  - address` + "\n" +
+																							`  - uuid` + "\n" +
+																							`  - wellKnownRegex`,
+																					},
+																					"select_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"options": schema.ListNestedAttribute{
+																								Computed: true,
+																								NestedObject: schema.NestedAttributeObject{
+																									Attributes: map[string]schema.Attribute{
+																										"description": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `Used for type BUTTONS`,
+																										},
+																										"display_name": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `The displayName field.`,
+																										},
+																										"value": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `The value field.`,
+																										},
+																									},
+																								},
+																								Description: `The options field.`,
+																							},
+																							"type": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `The type field.`,
+																							},
+																						},
+																						Description: `The SelectField message.`,
+																					},
+																					"text_field": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"multiline": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `The multiline field.`,
+																							},
+																							"suffix": schema.StringAttribute{
+																								Computed:    true,
+																								Description: `Static text displayed as an end adornment (e.g. ".example.com" for domain fields).`,
+																							},
+																						},
+																						Description: `The TextField message.`,
+																					},
+																					"text_field_with_presets": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"multiline": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `Render the input as a multiline textarea.`,
+																							},
+																							"presets": schema.ListNestedAttribute{
+																								Computed: true,
+																								NestedObject: schema.NestedAttributeObject{
+																									Attributes: map[string]schema.Attribute{
+																										"display_name": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `Optional label for the preset. Clients that don't support labels show the value.`,
+																										},
+																										"value": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `Text written into the field when the preset is picked.`,
+																										},
+																									},
+																								},
+																								Description: `The presets offered to the user, in display order.`,
+																							},
+																						},
+																						MarkdownDescription: `TextFieldWithPresets renders a free-text input alongside a list of presets` + "\n" +
+																							` that you define. Picking a preset fills the input, and the user can still` + "\n" +
+																							` edit the text before submitting.`,
+																					},
+																				},
+																				MarkdownDescription: `The StringField message.` + "\n" +
+																					`` + "\n" +
+																					`This message contains a oneof named view. Only a single field of the following list may be set at a time:` + "\n" +
+																					`  - textField` + "\n" +
+																					`  - passwordField` + "\n" +
+																					`  - selectField` + "\n" +
+																					`  - pickerField` + "\n" +
+																					`  - dateField` + "\n" +
+																					`  - textFieldWithPresets`,
+																			},
+																			"string_map_field": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"default_value": schema.MapAttribute{
+																						Computed:    true,
+																						ElementType: types.StringType,
+																						Description: `The defaultValue field.`,
+																					},
+																					"rules": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"is_required": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `The isRequired field.`,
+																							},
+																							"validate_empty": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `The validateEmpty field.`,
+																							},
+																						},
+																						Description: `The StringMapRules message.`,
+																					},
+																					"secret": schema.BoolAttribute{
+																						Computed: true,
+																						MarkdownDescription: `If secret, the map's values are write-only and rendered masked. Keys stay` + "\n" +
+																							` readable.`,
+																					},
+																				},
+																				Description: `The StringMapField message.`,
+																			},
+																			"user_config": schema.SingleNestedAttribute{
+																				Computed: true,
+																				Attributes: map[string]schema.Attribute{
+																					"input_transformation_cel": schema.StringAttribute{
+																						Computed:    true,
+																						Description: `The inputTransformationCel field.`,
+																					},
+																				},
+																				Description: `The UserProviderConfig message.`,
+																			},
+																		},
+																	},
+																	Description: `The fields field.`,
+																},
+																"name": schema.StringAttribute{
+																	Computed:    true,
+																	Description: `The displayName field.`,
+																},
+															},
+															Description: `A form is a collection of fields to be filled out by a user`,
+														},
 														"denied": schema.SingleNestedAttribute{
 															Computed: true,
 															Attributes: map[string]schema.Attribute{
+																"decision_form": schema.SingleNestedAttribute{
+																	Computed: true,
+																	Attributes: map[string]schema.Attribute{
+																		"data": schema.SingleNestedAttribute{
+																			Computed: true,
+																		},
+																		"form_schema_id": schema.StringAttribute{
+																			Computed:    true,
+																			Description: `The ID of the form schema that was filled in.`,
+																		},
+																	},
+																	Description: `The answers to a policy step's decision form.`,
+																},
 																"denied_at": schema.StringAttribute{
 																	Computed: true,
 																},
@@ -4965,6 +8235,34 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 																						},
 																						Description: `The TextField message.`,
 																					},
+																					"text_field_with_presets": schema.SingleNestedAttribute{
+																						Computed: true,
+																						Attributes: map[string]schema.Attribute{
+																							"multiline": schema.BoolAttribute{
+																								Computed:    true,
+																								Description: `Render the input as a multiline textarea.`,
+																							},
+																							"presets": schema.ListNestedAttribute{
+																								Computed: true,
+																								NestedObject: schema.NestedAttributeObject{
+																									Attributes: map[string]schema.Attribute{
+																										"display_name": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `Optional label for the preset. Clients that don't support labels show the value.`,
+																										},
+																										"value": schema.StringAttribute{
+																											Computed:    true,
+																											Description: `Text written into the field when the preset is picked.`,
+																										},
+																									},
+																								},
+																								Description: `The presets offered to the user, in display order.`,
+																							},
+																						},
+																						MarkdownDescription: `TextFieldWithPresets renders a free-text input alongside a list of presets` + "\n" +
+																							` that you define. Picking a preset fills the input, and the user can still` + "\n" +
+																							` edit the text before submitting.`,
+																					},
 																				},
 																				MarkdownDescription: `The StringField message.` + "\n" +
 																					`` + "\n" +
@@ -4973,7 +8271,8 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 																					`  - passwordField` + "\n" +
 																					`  - selectField` + "\n" +
 																					`  - pickerField` + "\n" +
-																					`  - dateField`,
+																					`  - dateField` + "\n" +
+																					`  - textFieldWithPresets`,
 																			},
 																			"string_map_field": schema.SingleNestedAttribute{
 																				Computed: true,
@@ -5860,9 +9159,17 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 															},
 															Description: `App owner approval provides the configuration for an approval step when the app owner is the target.`,
 														},
+														"approval_form_schema_id": schema.StringAttribute{
+															Computed:    true,
+															Description: `The ID of the form schema the approver fills in when approving. Used only when require_approval_reason is true.`,
+														},
 														"assigned": schema.BoolAttribute{
 															Computed:    true,
 															Description: `A field indicating whether this step is assigned.`,
+														},
+														"denial_form_schema_id": schema.StringAttribute{
+															Computed:    true,
+															Description: `The ID of the form schema the approver fills in when denying. Used only when require_denial_reason is true.`,
 														},
 														"entitlement_owners": schema.SingleNestedAttribute{
 															Computed: true,
@@ -6839,9 +10146,17 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 																				},
 																				Description: `App owner approval provides the configuration for an approval step when the app owner is the target.`,
 																			},
+																			"approval_form_schema_id": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The ID of the form schema the approver fills in when approving. Used only when require_approval_reason is true.`,
+																			},
 																			"assigned": schema.BoolAttribute{
 																				Computed:    true,
 																				Description: `A field indicating whether this step is assigned.`,
+																			},
+																			"denial_form_schema_id": schema.StringAttribute{
+																				Computed:    true,
+																				Description: `The ID of the form schema the approver fills in when denying. Used only when require_denial_reason is true.`,
 																			},
 																			"entitlement_owners": schema.SingleNestedAttribute{
 																				Computed: true,
@@ -7804,6 +11119,10 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 								MarkdownDescription: `Ancestor entitlements that will also be revoked when this revoke task is approved.` + "\n" +
 									` Populated at ticket creation time for inherited grant revocations.`,
 							},
+							"source": schema.StringAttribute{
+								Computed:    true,
+								Description: `The channel through which this task was created.`,
+							},
 							"state": schema.StringAttribute{
 								Computed:    true,
 								Description: `The current state of the task as defined by the ` + "`" + `state_enum` + "`" + ``,
@@ -8035,6 +11354,11 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 											"form_values": schema.SingleNestedAttribute{
 												Computed: true,
 											},
+											"memberships_deferred_to_sync": schema.BoolAttribute{
+												Computed: true,
+												MarkdownDescription: `Some memberships returned by the connected app were not added in ConductorOne when` + "\n" +
+													` the resource was set up. They appear after the next connector sync.`,
+											},
 											"outcome": schema.StringAttribute{
 												Computed:    true,
 												Description: `The outcome field.`,
@@ -8045,6 +11369,12 @@ func (r *TaskGrantResource) Schema(ctx context.Context, req resource.SchemaReque
 											"partial_result": schema.BoolAttribute{
 												Computed:    true,
 												Description: `The resource was created, but some requested effects remain unconfirmed.`,
+											},
+											"resource_materialization_pending": schema.BoolAttribute{
+												Computed: true,
+												MarkdownDescription: `The resource was created in the connected app, but ConductorOne has not finished` + "\n" +
+													` setting it up. While the task is running, setup is being retried. On a finished` + "\n" +
+													` task, the resource and its entitlements appear after the next connector sync.`,
 											},
 											"scope_role": schema.SingleNestedAttribute{
 												Computed: true,

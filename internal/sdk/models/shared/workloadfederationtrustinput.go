@@ -7,8 +7,11 @@ package shared
 //	a tenant-level provider and defines a CEL condition for claim matching.
 type WorkloadFederationTrustInput struct {
 	// IP allowlist for token exchange requests matching this trust.
-	AllowSourceCidrs []string            `json:"allowSourceCidrs,omitempty"`
-	C1EdgeService    *C1EdgeServiceInput `json:"c1EdgeService,omitempty"`
+	AllowSourceCidrs []string `json:"allowSourceCidrs,omitempty"`
+	// Optional plain-text error message shown when a token exchange matching this trust is blocked by allow_source_cidrs.
+	//  Maximum 255 characters; plain UTF-8 text only with no URLs, links, or HTML.
+	AllowSourceCidrsErrorMessage *string             `json:"allowSourceCidrsErrorMessage,omitempty"`
+	C1EdgeService                *C1EdgeServiceInput `json:"c1EdgeService,omitempty"`
 	// CEL expression evaluated against JWT claims. Must return bool.
 	//  Example: claims.sub.startsWith("repo:acme/infra:") && claims.environment == "production"
 	ConditionExpression *string `json:"conditionExpression,omitempty"`
@@ -32,6 +35,13 @@ func (w *WorkloadFederationTrustInput) GetAllowSourceCidrs() []string {
 		return nil
 	}
 	return w.AllowSourceCidrs
+}
+
+func (w *WorkloadFederationTrustInput) GetAllowSourceCidrsErrorMessage() *string {
+	if w == nil {
+		return nil
+	}
+	return w.AllowSourceCidrsErrorMessage
 }
 
 func (w *WorkloadFederationTrustInput) GetC1EdgeService() *C1EdgeServiceInput {

@@ -397,6 +397,26 @@ func (r *RequestSchemaResourceModel) RefreshFromSharedRequestSchemaForm(ctx cont
 						fields.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem.StringField.TextField.Multiline)
 						fields.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem.StringField.TextField.Suffix)
 					}
+					if fieldsItem.StringField.TextFieldWithPresets == nil {
+						fields.StringField.TextFieldWithPresets = nil
+					} else {
+						fields.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+						fields.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem.StringField.TextFieldWithPresets.Multiline)
+						if fieldsItem.StringField.TextFieldWithPresets.Presets != nil {
+							fields.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+							for _, presetsItem := range fieldsItem.StringField.TextFieldWithPresets.Presets {
+								var presets tfTypes.TextFieldPreset
+
+								presets.DisplayName = types.StringPointerValue(presetsItem.DisplayName)
+								presets.Value = types.StringPointerValue(presetsItem.Value)
+
+								fields.StringField.TextFieldWithPresets.Presets = append(fields.StringField.TextFieldWithPresets.Presets, presets)
+							}
+						} else {
+							fields.StringField.TextFieldWithPresets.Presets = nil
+						}
+					}
 				}
 				if fieldsItem.StringMapField == nil {
 					fields.StringMapField = nil
@@ -1348,16 +1368,52 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaForm(ctx context.Conte
 						Suffix:    suffix1,
 					}
 				}
+				var textFieldWithPresets *shared.TextFieldWithPresets
+				if r.Fields[fieldsIndex1].StringField.TextFieldWithPresets != nil {
+					multiline2 := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Multiline.IsUnknown() && !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Multiline.IsNull() {
+						*multiline2 = r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Multiline.ValueBool()
+					} else {
+						multiline2 = nil
+					}
+					var presets []shared.TextFieldPreset
+					if r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets != nil {
+						presets = make([]shared.TextFieldPreset, 0, len(r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets))
+						for presetsIndex := range r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets {
+							displayName3 := new(string)
+							if !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].DisplayName.IsUnknown() && !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].DisplayName.IsNull() {
+								*displayName3 = r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].DisplayName.ValueString()
+							} else {
+								displayName3 = nil
+							}
+							value1 := new(string)
+							if !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].Value.IsUnknown() && !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].Value.IsNull() {
+								*value1 = r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].Value.ValueString()
+							} else {
+								value1 = nil
+							}
+							presets = append(presets, shared.TextFieldPreset{
+								DisplayName: displayName3,
+								Value:       value1,
+							})
+						}
+					}
+					textFieldWithPresets = &shared.TextFieldWithPresets{
+						Multiline: multiline2,
+						Presets:   presets,
+					}
+				}
 				stringField = &shared.FormStringField{
-					DateField:         dateField,
-					DefaultValue:      defaultValue2,
-					PasswordField:     passwordField,
-					PickerField:       pickerField,
-					Placeholder:       placeholder1,
-					RegexErrorMessage: regexErrorMessage,
-					Rules:             rules2,
-					SelectField:       selectField,
-					TextField:         textField,
+					DateField:            dateField,
+					DefaultValue:         defaultValue2,
+					PasswordField:        passwordField,
+					PickerField:          pickerField,
+					Placeholder:          placeholder1,
+					RegexErrorMessage:    regexErrorMessage,
+					Rules:                rules2,
+					SelectField:          selectField,
+					TextField:            textField,
+					TextFieldWithPresets: textFieldWithPresets,
 				}
 			}
 			var stringMapField *shared.FormStringMapField
@@ -2211,16 +2267,52 @@ func (r *RequestSchemaResourceModel) ToSharedRequestSchemaServiceCreateRequest(c
 						Suffix:    suffix1,
 					}
 				}
+				var textFieldWithPresets *shared.TextFieldWithPresets
+				if r.Fields[fieldsIndex1].StringField.TextFieldWithPresets != nil {
+					multiline2 := new(bool)
+					if !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Multiline.IsUnknown() && !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Multiline.IsNull() {
+						*multiline2 = r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Multiline.ValueBool()
+					} else {
+						multiline2 = nil
+					}
+					var presets []shared.TextFieldPreset
+					if r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets != nil {
+						presets = make([]shared.TextFieldPreset, 0, len(r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets))
+						for presetsIndex := range r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets {
+							displayName3 := new(string)
+							if !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].DisplayName.IsUnknown() && !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].DisplayName.IsNull() {
+								*displayName3 = r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].DisplayName.ValueString()
+							} else {
+								displayName3 = nil
+							}
+							value1 := new(string)
+							if !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].Value.IsUnknown() && !r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].Value.IsNull() {
+								*value1 = r.Fields[fieldsIndex1].StringField.TextFieldWithPresets.Presets[presetsIndex].Value.ValueString()
+							} else {
+								value1 = nil
+							}
+							presets = append(presets, shared.TextFieldPreset{
+								DisplayName: displayName3,
+								Value:       value1,
+							})
+						}
+					}
+					textFieldWithPresets = &shared.TextFieldWithPresets{
+						Multiline: multiline2,
+						Presets:   presets,
+					}
+				}
 				stringField = &shared.FormStringField{
-					DateField:         dateField,
-					DefaultValue:      defaultValue2,
-					PasswordField:     passwordField,
-					PickerField:       pickerField,
-					Placeholder:       placeholder1,
-					RegexErrorMessage: regexErrorMessage,
-					Rules:             rules2,
-					SelectField:       selectField,
-					TextField:         textField,
+					DateField:            dateField,
+					DefaultValue:         defaultValue2,
+					PasswordField:        passwordField,
+					PickerField:          pickerField,
+					Placeholder:          placeholder1,
+					RegexErrorMessage:    regexErrorMessage,
+					Rules:                rules2,
+					SelectField:          selectField,
+					TextField:            textField,
+					TextFieldWithPresets: textFieldWithPresets,
 				}
 			}
 			var stringMapField *shared.FormStringMapField

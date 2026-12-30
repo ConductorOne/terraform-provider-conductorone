@@ -36,8 +36,7 @@ type C1APIEdgeV1EdgeServiceListInferencePricingHistoryResponse struct {
 	StatusCode int
 	// Raw HTTP response; suitable for custom response parsing
 	RawResponse *http.Response
-	// EdgeServiceListInferencePricingHistoryResponse returns the synced pricing
-	//  history for the Edge's configured inference models.
+	// EdgeServiceListInferencePricingHistoryResponse returns pricing history for current and retired inference models.
 	EdgeServiceListInferencePricingHistoryResponse *shared.EdgeServiceListInferencePricingHistoryResponse
 }
 
