@@ -6,9 +6,10 @@ package shared
 type EdgeInferenceCatalogVariantCredentialSource string
 
 const (
-	EdgeInferenceCatalogVariantCredentialSourceEdgeInferenceCredentialSourceUnspecified         EdgeInferenceCatalogVariantCredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_UNSPECIFIED"
-	EdgeInferenceCatalogVariantCredentialSourceEdgeInferenceCredentialSourceTenantVault         EdgeInferenceCatalogVariantCredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_TENANT_VAULT"
-	EdgeInferenceCatalogVariantCredentialSourceEdgeInferenceCredentialSourceAwsWorkloadIdentity EdgeInferenceCatalogVariantCredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_AWS_WORKLOAD_IDENTITY"
+	EdgeInferenceCatalogVariantCredentialSourceEdgeInferenceCredentialSourceUnspecified          EdgeInferenceCatalogVariantCredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_UNSPECIFIED"
+	EdgeInferenceCatalogVariantCredentialSourceEdgeInferenceCredentialSourceTenantVault          EdgeInferenceCatalogVariantCredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_TENANT_VAULT"
+	EdgeInferenceCatalogVariantCredentialSourceEdgeInferenceCredentialSourceAwsWorkloadIdentity  EdgeInferenceCatalogVariantCredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_AWS_WORKLOAD_IDENTITY"
+	EdgeInferenceCatalogVariantCredentialSourceEdgeInferenceCredentialSourceOidcWorkloadIdentity EdgeInferenceCatalogVariantCredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_OIDC_WORKLOAD_IDENTITY"
 )
 
 func (e EdgeInferenceCatalogVariantCredentialSource) ToPointer() *EdgeInferenceCatalogVariantCredentialSource {
@@ -19,7 +20,7 @@ func (e EdgeInferenceCatalogVariantCredentialSource) ToPointer() *EdgeInferenceC
 func (e *EdgeInferenceCatalogVariantCredentialSource) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "EDGE_INFERENCE_CREDENTIAL_SOURCE_UNSPECIFIED", "EDGE_INFERENCE_CREDENTIAL_SOURCE_TENANT_VAULT", "EDGE_INFERENCE_CREDENTIAL_SOURCE_AWS_WORKLOAD_IDENTITY":
+		case "EDGE_INFERENCE_CREDENTIAL_SOURCE_UNSPECIFIED", "EDGE_INFERENCE_CREDENTIAL_SOURCE_TENANT_VAULT", "EDGE_INFERENCE_CREDENTIAL_SOURCE_AWS_WORKLOAD_IDENTITY", "EDGE_INFERENCE_CREDENTIAL_SOURCE_OIDC_WORKLOAD_IDENTITY":
 			return true
 		}
 	}
@@ -34,6 +35,9 @@ const (
 	EdgeInferenceCatalogVariantNativeFormatEdgeInferenceNativeFormatOpenaiResponses   EdgeInferenceCatalogVariantNativeFormat = "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES"
 	EdgeInferenceCatalogVariantNativeFormatEdgeInferenceNativeFormatOpenaiChat        EdgeInferenceCatalogVariantNativeFormat = "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT"
 	EdgeInferenceCatalogVariantNativeFormatEdgeInferenceNativeFormatAnthropicMessages EdgeInferenceCatalogVariantNativeFormat = "EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES"
+	EdgeInferenceCatalogVariantNativeFormatEdgeInferenceNativeFormatOpenaiDecisions   EdgeInferenceCatalogVariantNativeFormat = "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS"
+	EdgeInferenceCatalogVariantNativeFormatEdgeInferenceNativeFormatTypesafeSystemone EdgeInferenceCatalogVariantNativeFormat = "EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE"
+	EdgeInferenceCatalogVariantNativeFormatEdgeInferenceNativeFormatGeminiDecisions   EdgeInferenceCatalogVariantNativeFormat = "EDGE_INFERENCE_NATIVE_FORMAT_GEMINI_DECISIONS"
 )
 
 func (e EdgeInferenceCatalogVariantNativeFormat) ToPointer() *EdgeInferenceCatalogVariantNativeFormat {
@@ -44,7 +48,7 @@ func (e EdgeInferenceCatalogVariantNativeFormat) ToPointer() *EdgeInferenceCatal
 func (e *EdgeInferenceCatalogVariantNativeFormat) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "EDGE_INFERENCE_NATIVE_FORMAT_UNSPECIFIED", "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES", "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT", "EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES":
+		case "EDGE_INFERENCE_NATIVE_FORMAT_UNSPECIFIED", "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_RESPONSES", "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_CHAT", "EDGE_INFERENCE_NATIVE_FORMAT_ANTHROPIC_MESSAGES", "EDGE_INFERENCE_NATIVE_FORMAT_OPENAI_DECISIONS", "EDGE_INFERENCE_NATIVE_FORMAT_TYPESAFE_SYSTEMONE", "EDGE_INFERENCE_NATIVE_FORMAT_GEMINI_DECISIONS":
 			return true
 		}
 	}

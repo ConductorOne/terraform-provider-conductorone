@@ -50,6 +50,7 @@ const (
 	TaskTypeActionTypeTypeManual          TaskTypeActionType = "TYPE_MANUAL"
 	TaskTypeActionTypeTypeCredentialIssue TaskTypeActionType = "TYPE_CREDENTIAL_ISSUE"
 	TaskTypeActionTypeTypeSpendRemedy     TaskTypeActionType = "TYPE_SPEND_REMEDY"
+	TaskTypeActionTypeTypeGroupUpdate     TaskTypeActionType = "TYPE_GROUP_UPDATE"
 )
 
 func (e TaskTypeActionType) ToPointer() *TaskTypeActionType {
@@ -60,7 +61,7 @@ func (e TaskTypeActionType) ToPointer() *TaskTypeActionType {
 func (e *TaskTypeActionType) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "TYPE_UNSPECIFIED", "TYPE_GRANT", "TYPE_WORKFLOW", "TYPE_RESOURCE_ACTION", "TYPE_TOOL_CALL", "TYPE_MANUAL", "TYPE_CREDENTIAL_ISSUE", "TYPE_SPEND_REMEDY":
+		case "TYPE_UNSPECIFIED", "TYPE_GRANT", "TYPE_WORKFLOW", "TYPE_RESOURCE_ACTION", "TYPE_TOOL_CALL", "TYPE_MANUAL", "TYPE_CREDENTIAL_ISSUE", "TYPE_SPEND_REMEDY", "TYPE_GROUP_UPDATE":
 			return true
 		}
 	}
@@ -75,6 +76,7 @@ func (e *TaskTypeActionType) IsExact() bool {
 //   - finding
 //   - credentialIssue
 //   - accessProfileComponent
+//   - groupUpdate
 type TaskTypeAction struct {
 	AccessProfileComponent *AccessProfileComponentTarget `json:"accessProfileComponent,omitempty"`
 	// The ID of the admin-authored action to execute. Empty for synthesized
@@ -99,17 +101,25 @@ type TaskTypeAction struct {
 	//  Stable under admin renames to a referenced Action row and populated for
 	//  synthesized tickets that have no Action row at all. UI reads this to
 	//  render the task title without an Action fetch.
-	DisplayName *string        `json:"displayName,omitempty"`
-	Finding     *FindingTarget `json:"finding,omitempty"`
-	FormValues  *FormValues    `json:"formValues,omitempty"`
+	DisplayName *string            `json:"displayName,omitempty"`
+	Finding     *FindingTarget     `json:"finding,omitempty"`
+	FormValues  *FormValues        `json:"formValues,omitempty"`
+	GroupUpdate *GroupUpdateTarget `json:"groupUpdate,omitempty"`
+	// Some memberships returned by the connected app were not added in ConductorOne when
+	//  the resource was set up. They appear after the next connector sync.
+	MembershipsDeferredToSync *bool `json:"membershipsDeferredToSync,omitempty"`
 	// The outcome field.
 	Outcome     *TaskTypeActionOutcome `json:"outcome,omitempty"`
 	OutcomeTime *time.Time             `json:"outcomeTime,omitempty"`
 	// The resource was created, but some requested effects remain unconfirmed.
-	PartialResult *bool                `json:"partialResult,omitempty"`
-	ScopeRole     *ScopeRole           `json:"scopeRole,omitempty"`
-	Source        *TaskActionSource    `json:"source,omitempty"`
-	ToolCall      *GatedToolCallTarget `json:"toolCall,omitempty"`
+	PartialResult *bool `json:"partialResult,omitempty"`
+	// The resource was created in the connected app, but ConductorOne has not finished
+	//  setting it up. While the task is running, setup is being retried. On a finished
+	//  task, the resource and its entitlements appear after the next connector sync.
+	ResourceMaterializationPending *bool                `json:"resourceMaterializationPending,omitempty"`
+	ScopeRole                      *ScopeRole           `json:"scopeRole,omitempty"`
+	Source                         *TaskActionSource    `json:"source,omitempty"`
+	ToolCall                       *GatedToolCallTarget `json:"toolCall,omitempty"`
 	// Flavor of action the ticket represents — mirrors the snapshot's
 	//  target_ref variant.
 	Type *TaskTypeActionType `json:"type,omitempty"`
@@ -198,6 +208,20 @@ func (t *TaskTypeAction) GetFormValues() *FormValues {
 	return t.FormValues
 }
 
+func (t *TaskTypeAction) GetGroupUpdate() *GroupUpdateTarget {
+	if t == nil {
+		return nil
+	}
+	return t.GroupUpdate
+}
+
+func (t *TaskTypeAction) GetMembershipsDeferredToSync() *bool {
+	if t == nil {
+		return nil
+	}
+	return t.MembershipsDeferredToSync
+}
+
 func (t *TaskTypeAction) GetOutcome() *TaskTypeActionOutcome {
 	if t == nil {
 		return nil
@@ -217,6 +241,13 @@ func (t *TaskTypeAction) GetPartialResult() *bool {
 		return nil
 	}
 	return t.PartialResult
+}
+
+func (t *TaskTypeAction) GetResourceMaterializationPending() *bool {
+	if t == nil {
+		return nil
+	}
+	return t.ResourceMaterializationPending
 }
 
 func (t *TaskTypeAction) GetScopeRole() *ScopeRole {

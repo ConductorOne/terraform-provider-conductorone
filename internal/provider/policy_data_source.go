@@ -261,9 +261,17 @@ func (r *PolicyDataSource) Schema(ctx context.Context, req datasource.SchemaRequ
 												},
 												Description: `App owner approval provides the configuration for an approval step when the app owner is the target.`,
 											},
+											"approval_form_schema_id": schema.StringAttribute{
+												Computed:    true,
+												Description: `The ID of the form schema the approver fills in when approving. Used only when require_approval_reason is true.`,
+											},
 											"assigned": schema.BoolAttribute{
 												Computed:    true,
 												Description: `A field indicating whether this step is assigned.`,
+											},
+											"denial_form_schema_id": schema.StringAttribute{
+												Computed:    true,
+												Description: `The ID of the form schema the approver fills in when denying. Used only when require_denial_reason is true.`,
 											},
 											"entitlement_owners": schema.SingleNestedAttribute{
 												Computed: true,

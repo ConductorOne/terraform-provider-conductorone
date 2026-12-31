@@ -93,6 +93,9 @@ type MCPConnectionView struct {
 	DisplayName *string `json:"displayName,omitempty"`
 	// Server type (hosted or external).
 	ServerType *MCPConnectionViewServerType `json:"serverType,omitempty"`
+	// For custom-header servers, the headers the calling user supplies values
+	//  for when connecting. Empty for other auth methods.
+	UserHeaders []MCPServerUserHeader `json:"userHeaders,omitempty"`
 }
 
 func (m MCPConnectionView) MarshalJSON() ([]byte, error) {
@@ -174,4 +177,11 @@ func (m *MCPConnectionView) GetServerType() *MCPConnectionViewServerType {
 		return nil
 	}
 	return m.ServerType
+}
+
+func (m *MCPConnectionView) GetUserHeaders() []MCPServerUserHeader {
+	if m == nil {
+		return nil
+	}
+	return m.UserHeaders
 }

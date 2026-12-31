@@ -200,6 +200,15 @@ resource "conductorone_request_schema" "my_request_schema" {
           multiline = false
           suffix    = "...my_suffix..."
         }
+        text_field_with_presets = {
+          multiline = true
+          presets = [
+            {
+              display_name = "...my_display_name..."
+              value        = "...my_value..."
+            }
+          ]
+        }
       }
       string_map_field = {
         default_value = {
@@ -329,7 +338,8 @@ This message contains a oneof named view. Only a single field of the following l
   - passwordField
   - selectField
   - pickerField
-  - dateField (see [below for nested schema](#nestedatt--fields--string_field))
+  - dateField
+  - textFieldWithPresets (see [below for nested schema](#nestedatt--fields--string_field))
 - `string_map_field` (Attributes) The StringMapField message. (see [below for nested schema](#nestedatt--fields--string_map_field))
 - `user_config` (Attributes) The UserProviderConfig message. (see [below for nested schema](#nestedatt--fields--user_config))
 
@@ -482,6 +492,9 @@ This message contains a oneof named well_known. Only a single field of the follo
   - wellKnownRegex (see [below for nested schema](#nestedatt--fields--string_field--rules))
 - `select_field` (Attributes) The SelectField message. (see [below for nested schema](#nestedatt--fields--string_field--select_field))
 - `text_field` (Attributes) The TextField message. (see [below for nested schema](#nestedatt--fields--string_field--text_field))
+- `text_field_with_presets` (Attributes) TextFieldWithPresets renders a free-text input alongside a list of presets
+ that you define. Picking a preset fills the input, and the user can still
+ edit the text before submitting. (see [below for nested schema](#nestedatt--fields--string_field--text_field_with_presets))
 
 <a id="nestedatt--fields--string_field--date_field"></a>
 ### Nested Schema for `fields.string_field.date_field`
@@ -663,6 +676,24 @@ Optional:
 
 - `multiline` (Boolean) The multiline field.
 - `suffix` (String) Static text displayed as an end adornment (e.g. ".example.com" for domain fields).
+
+
+<a id="nestedatt--fields--string_field--text_field_with_presets"></a>
+### Nested Schema for `fields.string_field.text_field_with_presets`
+
+Optional:
+
+- `multiline` (Boolean) Render the input as a multiline textarea.
+- `presets` (Attributes List) The presets offered to the user, in display order. (see [below for nested schema](#nestedatt--fields--string_field--text_field_with_presets--presets))
+
+<a id="nestedatt--fields--string_field--text_field_with_presets--presets"></a>
+### Nested Schema for `fields.string_field.text_field_with_presets.presets`
+
+Optional:
+
+- `display_name` (String) Optional label for the preset. Clients that don't support labels show the value.
+- `value` (String) Text written into the field when the preset is picked.
+
 
 
 

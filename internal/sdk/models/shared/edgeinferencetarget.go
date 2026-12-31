@@ -6,9 +6,10 @@ package shared
 type CredentialSource string
 
 const (
-	CredentialSourceEdgeInferenceCredentialSourceUnspecified         CredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_UNSPECIFIED"
-	CredentialSourceEdgeInferenceCredentialSourceTenantVault         CredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_TENANT_VAULT"
-	CredentialSourceEdgeInferenceCredentialSourceAwsWorkloadIdentity CredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_AWS_WORKLOAD_IDENTITY"
+	CredentialSourceEdgeInferenceCredentialSourceUnspecified          CredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_UNSPECIFIED"
+	CredentialSourceEdgeInferenceCredentialSourceTenantVault          CredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_TENANT_VAULT"
+	CredentialSourceEdgeInferenceCredentialSourceAwsWorkloadIdentity  CredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_AWS_WORKLOAD_IDENTITY"
+	CredentialSourceEdgeInferenceCredentialSourceOidcWorkloadIdentity CredentialSource = "EDGE_INFERENCE_CREDENTIAL_SOURCE_OIDC_WORKLOAD_IDENTITY"
 )
 
 func (e CredentialSource) ToPointer() *CredentialSource {
@@ -19,7 +20,7 @@ func (e CredentialSource) ToPointer() *CredentialSource {
 func (e *CredentialSource) IsExact() bool {
 	if e != nil {
 		switch *e {
-		case "EDGE_INFERENCE_CREDENTIAL_SOURCE_UNSPECIFIED", "EDGE_INFERENCE_CREDENTIAL_SOURCE_TENANT_VAULT", "EDGE_INFERENCE_CREDENTIAL_SOURCE_AWS_WORKLOAD_IDENTITY":
+		case "EDGE_INFERENCE_CREDENTIAL_SOURCE_UNSPECIFIED", "EDGE_INFERENCE_CREDENTIAL_SOURCE_TENANT_VAULT", "EDGE_INFERENCE_CREDENTIAL_SOURCE_AWS_WORKLOAD_IDENTITY", "EDGE_INFERENCE_CREDENTIAL_SOURCE_OIDC_WORKLOAD_IDENTITY":
 			return true
 		}
 	}
@@ -54,7 +55,8 @@ type EdgeInferenceTarget struct {
 	//  A nonzero value must not exceed a known provider limit.
 	MaxOutputTokens *int64 `json:"maxOutputTokens,omitempty"`
 	// The modelIdGrammar field.
-	ModelIDGrammar *string `json:"modelIdGrammar,omitempty"`
+	ModelIDGrammar       *string                            `json:"modelIdGrammar,omitempty"`
+	OidcWorkloadIdentity *EdgeInferenceOidcWorkloadIdentity `json:"oidcWorkloadIdentity,omitempty"`
 	// Empty only when catalog_entry_id and catalog_variant_id expand it; the expanded target is validated in full.
 	ProviderProfile *string `json:"providerProfile,omitempty"`
 	// The reasoningEffort field.
@@ -168,6 +170,13 @@ func (e *EdgeInferenceTarget) GetModelIDGrammar() *string {
 		return nil
 	}
 	return e.ModelIDGrammar
+}
+
+func (e *EdgeInferenceTarget) GetOidcWorkloadIdentity() *EdgeInferenceOidcWorkloadIdentity {
+	if e == nil {
+		return nil
+	}
+	return e.OidcWorkloadIdentity
 }
 
 func (e *EdgeInferenceTarget) GetProviderProfile() *string {
