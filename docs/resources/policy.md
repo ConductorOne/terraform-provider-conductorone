@@ -65,6 +65,8 @@ resource "conductorone_policy" "my_policy" {
               allow_self_approval        = false
               require_distinct_approvers = false
             }
+            approval_form_schema_id = "...my_approval_form_schema_id..."
+            denial_form_schema_id   = "...my_denial_form_schema_id..."
             entitlement_owners = {
               allow_self_approval = true
               fallback            = false
@@ -482,6 +484,8 @@ Optional:
 - `allow_reassignment` (Boolean) Configuration to allow reassignment by reviewers during this step.
 - `allowed_reassignees` (List of String) List of users for whom this step can be reassigned.
 - `app_owners` (Attributes) App owner approval provides the configuration for an approval step when the app owner is the target. (see [below for nested schema](#nestedatt--policy_steps--steps--approval--app_owners))
+- `approval_form_schema_id` (String) The ID of the form schema the approver fills in when approving. Used only when require_approval_reason is true.
+- `denial_form_schema_id` (String) The ID of the form schema the approver fills in when denying. Used only when require_denial_reason is true.
 - `entitlement_owners` (Attributes) The entitlement owner approval allows configuration of the approval step when the target approvers are the entitlement owners. (see [below for nested schema](#nestedatt--policy_steps--steps--approval--entitlement_owners))
 - `escalation` (Attributes) The Escalation message.
 

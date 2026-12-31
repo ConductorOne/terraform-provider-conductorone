@@ -396,6 +396,26 @@ func (r *RequestSchemaDataSourceModel) RefreshFromSharedRequestSchemaForm(ctx co
 						fields.StringField.TextField.Multiline = types.BoolPointerValue(fieldsItem.StringField.TextField.Multiline)
 						fields.StringField.TextField.Suffix = types.StringPointerValue(fieldsItem.StringField.TextField.Suffix)
 					}
+					if fieldsItem.StringField.TextFieldWithPresets == nil {
+						fields.StringField.TextFieldWithPresets = nil
+					} else {
+						fields.StringField.TextFieldWithPresets = &tfTypes.TextFieldWithPresets{}
+						fields.StringField.TextFieldWithPresets.Multiline = types.BoolPointerValue(fieldsItem.StringField.TextFieldWithPresets.Multiline)
+						if fieldsItem.StringField.TextFieldWithPresets.Presets != nil {
+							fields.StringField.TextFieldWithPresets.Presets = []tfTypes.TextFieldPreset{}
+
+							for _, presetsItem := range fieldsItem.StringField.TextFieldWithPresets.Presets {
+								var presets tfTypes.TextFieldPreset
+
+								presets.DisplayName = types.StringPointerValue(presetsItem.DisplayName)
+								presets.Value = types.StringPointerValue(presetsItem.Value)
+
+								fields.StringField.TextFieldWithPresets.Presets = append(fields.StringField.TextFieldWithPresets.Presets, presets)
+							}
+						} else {
+							fields.StringField.TextFieldWithPresets.Presets = nil
+						}
+					}
 				}
 				if fieldsItem.StringMapField == nil {
 					fields.StringMapField = nil

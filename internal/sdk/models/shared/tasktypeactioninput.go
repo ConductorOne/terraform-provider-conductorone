@@ -10,11 +10,13 @@ package shared
 //   - finding
 //   - credentialIssue
 //   - accessProfileComponent
+//   - groupUpdate
 type TaskTypeActionInput struct {
 	AccessProfileComponent *AccessProfileComponentTargetInput `json:"accessProfileComponent,omitempty"`
 	ActionInstance         *TaskActionInstanceInput           `json:"actionInstance,omitempty"`
 	CredentialIssue        *CredentialIssueTargetInput        `json:"credentialIssue,omitempty"`
 	Finding                *FindingTargetInput                `json:"finding,omitempty"`
+	GroupUpdate            *GroupUpdateTargetInput            `json:"groupUpdate,omitempty"`
 	ScopeRole              *ScopeRoleInput                    `json:"scopeRole,omitempty"`
 	Source                 *TaskActionSourceInput             `json:"source,omitempty"`
 	ToolCall               *GatedToolCallTargetInput          `json:"toolCall,omitempty"`
@@ -46,6 +48,13 @@ func (t *TaskTypeActionInput) GetFinding() *FindingTargetInput {
 		return nil
 	}
 	return t.Finding
+}
+
+func (t *TaskTypeActionInput) GetGroupUpdate() *GroupUpdateTargetInput {
+	if t == nil {
+		return nil
+	}
+	return t.GroupUpdate
 }
 
 func (t *TaskTypeActionInput) GetScopeRole() *ScopeRoleInput {

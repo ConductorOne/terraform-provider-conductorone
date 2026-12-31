@@ -2,14 +2,50 @@
 
 package shared
 
+import (
+	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/internal/utils"
+	"time"
+)
+
 // EdgeInferenceTokenRates - Tenant-supplied rates in USD per million tokens.
 type EdgeInferenceTokenRates struct {
+	// Apply the override to all historical usage, replacing previous override windows.
+	//  Cannot be combined with effective_from.
+	ApplyToAllTime *bool `json:"applyToAllTime,omitempty"`
+	// Rate for prompt-cache writes. Omit to use the input rate.
+	CacheWriteUsd *float64 `json:"cacheWriteUsd,omitempty"`
 	// Rate for cached input. Omit to use the input rate.
-	CachedInputUsd *float64 `json:"cachedInputUsd,omitempty"`
+	CachedInputUsd *float64   `json:"cachedInputUsd,omitempty"`
+	EffectiveFrom  *time.Time `json:"effectiveFrom,omitempty"`
 	// Rate for uncached input.
 	InputUsd *float64 `json:"inputUsd,omitempty"`
 	// Rate for output.
 	OutputUsd *float64 `json:"outputUsd,omitempty"`
+}
+
+func (e EdgeInferenceTokenRates) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(e, "", false)
+}
+
+func (e *EdgeInferenceTokenRates) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &e, "", false, nil); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (e *EdgeInferenceTokenRates) GetApplyToAllTime() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.ApplyToAllTime
+}
+
+func (e *EdgeInferenceTokenRates) GetCacheWriteUsd() *float64 {
+	if e == nil {
+		return nil
+	}
+	return e.CacheWriteUsd
 }
 
 func (e *EdgeInferenceTokenRates) GetCachedInputUsd() *float64 {
@@ -17,6 +53,13 @@ func (e *EdgeInferenceTokenRates) GetCachedInputUsd() *float64 {
 		return nil
 	}
 	return e.CachedInputUsd
+}
+
+func (e *EdgeInferenceTokenRates) GetEffectiveFrom() *time.Time {
+	if e == nil {
+		return nil
+	}
+	return e.EffectiveFrom
 }
 
 func (e *EdgeInferenceTokenRates) GetInputUsd() *float64 {

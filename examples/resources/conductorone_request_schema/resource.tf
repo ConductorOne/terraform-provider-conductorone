@@ -183,6 +183,15 @@ resource "conductorone_request_schema" "my_request_schema" {
           multiline = false
           suffix    = "...my_suffix..."
         }
+        text_field_with_presets = {
+          multiline = true
+          presets = [
+            {
+              display_name = "...my_display_name..."
+              value        = "...my_value..."
+            }
+          ]
+        }
       }
       string_map_field = {
         default_value = {
