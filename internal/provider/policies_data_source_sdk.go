@@ -142,7 +142,9 @@ func (r *PoliciesDataSourceModel) RefreshFromSharedSearchPoliciesResponse(ctx co
 										steps.Approval.AppOwners.AllowSelfApproval = types.BoolPointerValue(stepsItem.Approval.AppOwners.AllowSelfApproval)
 										steps.Approval.AppOwners.RequireDistinctApprovers = types.BoolPointerValue(stepsItem.Approval.AppOwners.RequireDistinctApprovers)
 									}
+									steps.Approval.ApprovalFormSchemaID = types.StringPointerValue(stepsItem.Approval.ApprovalFormSchemaID)
 									steps.Approval.Assigned = types.BoolPointerValue(stepsItem.Approval.Assigned)
+									steps.Approval.DenialFormSchemaID = types.StringPointerValue(stepsItem.Approval.DenialFormSchemaID)
 									if stepsItem.Approval.EntitlementOwners == nil {
 										steps.Approval.EntitlementOwners = nil
 									} else {

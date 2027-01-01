@@ -8,6 +8,10 @@ type MCPServerAuthCustomHeader struct {
 	HeaderName *string `json:"headerName,omitempty"`
 	// HTTP header value.
 	HeaderValue *string `json:"headerValue,omitempty"`
+	// Headers to send on every request, up to 5. When set, header_name and
+	//  header_value are ignored. On a catalog server, a header can't reuse the name
+	//  of a header the server already sends for one of its secret settings.
+	Headers []MCPServerCustomHeader `json:"headers,omitempty"`
 }
 
 func (m *MCPServerAuthCustomHeader) GetHeaderName() *string {
@@ -22,4 +26,11 @@ func (m *MCPServerAuthCustomHeader) GetHeaderValue() *string {
 		return nil
 	}
 	return m.HeaderValue
+}
+
+func (m *MCPServerAuthCustomHeader) GetHeaders() []MCPServerCustomHeader {
+	if m == nil {
+		return nil
+	}
+	return m.Headers
 }
