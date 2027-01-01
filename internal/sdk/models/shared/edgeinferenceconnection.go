@@ -2,7 +2,7 @@
 
 package shared
 
-// EdgeInferenceConnection is a Vault-backed credential for one inference catalog provider.
+// EdgeInferenceConnection describes credentials for one inference provider.
 type EdgeInferenceConnection struct {
 	// Catalog entry, e.g. anthropic. Unique within the Edge.
 	CatalogEntryID *string `json:"catalogEntryId,omitempty"`
@@ -12,7 +12,8 @@ type EdgeInferenceConnection struct {
 	CustomConnectionID *string                      `json:"customConnectionId,omitempty"`
 	CustomEndpoint     *EdgeInferenceCustomEndpoint `json:"customEndpoint,omitempty"`
 	// Name to show for a custom connection.
-	DisplayName *string `json:"displayName,omitempty"`
+	DisplayName          *string                            `json:"displayName,omitempty"`
+	OidcWorkloadIdentity *EdgeInferenceOidcWorkloadIdentity `json:"oidcWorkloadIdentity,omitempty"`
 	// The region field.
 	Region *string `json:"region,omitempty"`
 	// The secretId field.
@@ -57,6 +58,13 @@ func (e *EdgeInferenceConnection) GetDisplayName() *string {
 		return nil
 	}
 	return e.DisplayName
+}
+
+func (e *EdgeInferenceConnection) GetOidcWorkloadIdentity() *EdgeInferenceOidcWorkloadIdentity {
+	if e == nil {
+		return nil
+	}
+	return e.OidcWorkloadIdentity
 }
 
 func (e *EdgeInferenceConnection) GetRegion() *string {

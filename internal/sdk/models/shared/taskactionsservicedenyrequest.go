@@ -2,10 +2,14 @@
 
 package shared
 
+type TaskActionsServiceDenyRequestDecisionFormData struct {
+}
+
 // The TaskActionsServiceDenyRequest object lets you deny a task.
 type TaskActionsServiceDenyRequest struct {
 	// The comment attached to the request.
-	Comment *string `json:"comment,omitempty"`
+	Comment          *string                                        `json:"comment,omitempty"`
+	DecisionFormData *TaskActionsServiceDenyRequestDecisionFormData `json:"decisionFormData,omitempty"`
 	// The ID of the current policy step. This is the step you want to deny.
 	PolicyStepID *string `json:"policyStepId,omitempty"`
 }
@@ -15,6 +19,13 @@ func (t *TaskActionsServiceDenyRequest) GetComment() *string {
 		return nil
 	}
 	return t.Comment
+}
+
+func (t *TaskActionsServiceDenyRequest) GetDecisionFormData() *TaskActionsServiceDenyRequestDecisionFormData {
+	if t == nil {
+		return nil
+	}
+	return t.DecisionFormData
 }
 
 func (t *TaskActionsServiceDenyRequest) GetPolicyStepID() *string {

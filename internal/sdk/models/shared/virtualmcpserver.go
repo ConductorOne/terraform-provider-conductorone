@@ -37,6 +37,8 @@ func (e *VirtualMCPServerState) IsExact() bool {
 //   - mappedSource
 //   - assignedTools
 type VirtualMCPServer struct {
+	// Access profile that grants use of this server.
+	AccessProfileID *string `json:"accessProfileId,omitempty"`
 	// Permit owner-scoped personal MCP sources on supported compositions.
 	AllowPersonalSources *bool                    `json:"allowPersonalSources,omitempty"`
 	AssignedTools        *VirtualMCPAssignedTools `json:"assignedTools,omitempty"`
@@ -52,19 +54,12 @@ type VirtualMCPServer struct {
 	RequireDeviceTrust *bool `json:"requireDeviceTrust,omitempty"`
 	// When true, require DPoP proof-of-possession for OAuth access tokens.
 	RequireDpop *bool `json:"requireDpop,omitempty"`
-	// When true, ConductorOne does not automatically grant this server's `use`
-	//  entitlement to the members of the mapped source's birthright access profile.
-	//  Set at create time only.
-	SkipAutomaticAccess *bool `json:"skipAutomaticAccess,omitempty"`
 	// Current canonical lowercase route segment, unique for the tenant. Renaming
 	//  preserves the previous slug as a deprecated alias until it is reused.
 	Slug *string `json:"slug,omitempty"`
 	// Current lifecycle state.
 	State     *VirtualMCPServerState `json:"state,omitempty"`
 	UpdatedAt *time.Time             `json:"updatedAt,omitempty"`
-	// Identifier of the governed `use` entitlement for this server. This is the
-	//  same immutable identifier as id and is returned for access-profile setup.
-	UseEntitlementID *string `json:"useEntitlementId,omitempty"`
 }
 
 func (v VirtualMCPServer) MarshalJSON() ([]byte, error) {
@@ -76,6 +71,13 @@ func (v *VirtualMCPServer) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	return nil
+}
+
+func (v *VirtualMCPServer) GetAccessProfileID() *string {
+	if v == nil {
+		return nil
+	}
+	return v.AccessProfileID
 }
 
 func (v *VirtualMCPServer) GetAllowPersonalSources() *bool {
@@ -141,13 +143,6 @@ func (v *VirtualMCPServer) GetRequireDpop() *bool {
 	return v.RequireDpop
 }
 
-func (v *VirtualMCPServer) GetSkipAutomaticAccess() *bool {
-	if v == nil {
-		return nil
-	}
-	return v.SkipAutomaticAccess
-}
-
 func (v *VirtualMCPServer) GetSlug() *string {
 	if v == nil {
 		return nil
@@ -167,11 +162,4 @@ func (v *VirtualMCPServer) GetUpdatedAt() *time.Time {
 		return nil
 	}
 	return v.UpdatedAt
-}
-
-func (v *VirtualMCPServer) GetUseEntitlementID() *string {
-	if v == nil {
-		return nil
-	}
-	return v.UseEntitlementID
 }

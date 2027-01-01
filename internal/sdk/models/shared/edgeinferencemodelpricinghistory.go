@@ -2,16 +2,33 @@
 
 package shared
 
-// EdgeInferenceModelPricingHistory holds the synced dated pricing windows for
-//
-//	one configured (provider_id, model_id) pair on an Edge.
+import (
+	"github.com/conductorone/terraform-provider-conductorone/internal/sdk/internal/utils"
+	"time"
+)
+
+// EdgeInferenceModelPricingHistory holds dated pricing for one current or retired inference model on an Edge.
 type EdgeInferenceModelPricingHistory struct {
-	// Configured upstream model identifier.
+	// Upstream model identifier.
 	ModelID *string `json:"modelId,omitempty"`
 	// Canonical provider identifier (e.g. "openai", "anthropic", "vertex", "bedrock").
 	ProviderID *string `json:"providerId,omitempty"`
-	// Ordered, non-overlapping forward-only pricing windows.
+	// True when no current target uses the model and historical custom pricing is still available.
+	Retired   *bool      `json:"retired,omitempty"`
+	RetiredAt *time.Time `json:"retiredAt,omitempty"`
+	// Pricing windows in chronological order. Custom overrides from different targets can overlap.
 	Windows []EdgeInferencePricingWindow `json:"windows,omitempty"`
+}
+
+func (e EdgeInferenceModelPricingHistory) MarshalJSON() ([]byte, error) {
+	return utils.MarshalJSON(e, "", false)
+}
+
+func (e *EdgeInferenceModelPricingHistory) UnmarshalJSON(data []byte) error {
+	if err := utils.UnmarshalJSON(data, &e, "", false, nil); err != nil {
+		return err
+	}
+	return nil
 }
 
 func (e *EdgeInferenceModelPricingHistory) GetModelID() *string {
@@ -26,6 +43,20 @@ func (e *EdgeInferenceModelPricingHistory) GetProviderID() *string {
 		return nil
 	}
 	return e.ProviderID
+}
+
+func (e *EdgeInferenceModelPricingHistory) GetRetired() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.Retired
+}
+
+func (e *EdgeInferenceModelPricingHistory) GetRetiredAt() *time.Time {
+	if e == nil {
+		return nil
+	}
+	return e.RetiredAt
 }
 
 func (e *EdgeInferenceModelPricingHistory) GetWindows() []EdgeInferencePricingWindow {

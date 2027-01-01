@@ -126,8 +126,8 @@ type Edge struct {
 	Inference *EdgeInferenceRoute `json:"inference,omitempty"`
 	// Provider connections saved with or without routes, at most one per catalog entry. update_mask
 	//  "inference_connections" replaces the set. The Edge runtime uses them only to list a provider's
-	//  models; they never serve inference. The Edge runtime service principal must hold each Vault's
-	//  OpenSecret grant.
+	//  models; they never serve inference. For Vault credentials, the Edge runtime service principal
+	//  must hold the Vault's OpenSecret grant.
 	InferenceConnections []EdgeInferenceConnection `json:"inferenceConnections,omitempty"`
 	// The minted inference.invoke entitlement (derived from the Edge id). Empty
 	//  when inference is not in enabled_kinds.
@@ -158,8 +158,9 @@ type Edge struct {
 	TokenResources *EdgeTokenResources `json:"tokenResources,omitempty"`
 	// The scopes this Edge can issue. Explicit requests fail if any scope is
 	//  ungranted; an omitted scope requests the granted capabilities of each resource.
-	TokenScopes []string   `json:"tokenScopes,omitempty"`
-	UpdatedAt   *time.Time `json:"updatedAt,omitempty"`
+	TokenScopes      []string                  `json:"tokenScopes,omitempty"`
+	UpdatedAt        *time.Time                `json:"updatedAt,omitempty"`
+	WorkloadIdentity *EdgeWorkloadIdentityInfo `json:"workloadIdentity,omitempty"`
 }
 
 func (e Edge) MarshalJSON() ([]byte, error) {
@@ -339,4 +340,11 @@ func (e *Edge) GetUpdatedAt() *time.Time {
 		return nil
 	}
 	return e.UpdatedAt
+}
+
+func (e *Edge) GetWorkloadIdentity() *EdgeWorkloadIdentityInfo {
+	if e == nil {
+		return nil
+	}
+	return e.WorkloadIdentity
 }

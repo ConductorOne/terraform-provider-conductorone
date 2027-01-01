@@ -293,6 +293,9 @@ type MCPServerView struct {
 	// Whether a custom-header value is configured (admin-supplied for SHARED,
 	//  irrelevant for PER_USER). Read-only; derived from stored config.
 	CustomHeaderValueConfigured *bool `json:"customHeaderValueConfigured,omitempty"`
+	// Custom headers configured for a custom-header server, in order. Secret
+	//  values are never returned. Read-only.
+	CustomHeaders []MCPServerCustomHeaderView `json:"customHeaders,omitempty"`
 	// Data sensitivity classification.
 	DataSensitivity *DataSensitivity `json:"dataSensitivity,omitempty"`
 	// Default tool-name prefix used when tool_prefix is unset (the hosted impl's
@@ -528,6 +531,13 @@ func (m *MCPServerView) GetCustomHeaderValueConfigured() *bool {
 		return nil
 	}
 	return m.CustomHeaderValueConfigured
+}
+
+func (m *MCPServerView) GetCustomHeaders() []MCPServerCustomHeaderView {
+	if m == nil {
+		return nil
+	}
+	return m.CustomHeaders
 }
 
 func (m *MCPServerView) GetDataSensitivity() *DataSensitivity {

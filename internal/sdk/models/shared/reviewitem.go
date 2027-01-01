@@ -7,6 +7,30 @@ import (
 	"time"
 )
 
+// RevokeRemediation - Whether a revoke decision on this item creates a revocation request, so the decision can be described accurately before and after it is submitted.
+type RevokeRemediation string
+
+const (
+	RevokeRemediationRevokeRemediationUnspecified    RevokeRemediation = "REVOKE_REMEDIATION_UNSPECIFIED"
+	RevokeRemediationRevokeRemediationCreatesRequest RevokeRemediation = "REVOKE_REMEDIATION_CREATES_REQUEST"
+	RevokeRemediationRevokeRemediationNone           RevokeRemediation = "REVOKE_REMEDIATION_NONE"
+)
+
+func (e RevokeRemediation) ToPointer() *RevokeRemediation {
+	return &e
+}
+
+// IsExact returns true if the value matches a known enum value, false otherwise.
+func (e *RevokeRemediation) IsExact() bool {
+	if e != nil {
+		switch *e {
+		case "REVOKE_REMEDIATION_UNSPECIFIED", "REVOKE_REMEDIATION_CREATES_REQUEST", "REVOKE_REMEDIATION_NONE":
+			return true
+		}
+	}
+	return false
+}
+
 // ReviewItem - An access grant under review.
 type ReviewItem struct {
 	Access *Access `json:"access,omitempty"`
@@ -14,11 +38,15 @@ type ReviewItem struct {
 	AccountName *string    `json:"accountName,omitempty"`
 	GrantedAt   *time.Time `json:"grantedAt,omitempty"`
 	// The review item ID.
-	ID        *string                  `json:"id,omitempty"`
-	LastUsed  *ReviewLastUsed          `json:"lastUsed,omitempty"`
-	Saved     *SavedDecision           `json:"saved,omitempty"`
-	Subject   *ServiceNowReviewSubject `json:"subject,omitempty"`
-	Submitted *SubmittedDecision       `json:"submitted,omitempty"`
+	ID       *string         `json:"id,omitempty"`
+	LastUsed *ReviewLastUsed `json:"lastUsed,omitempty"`
+	// The task number shown in C1, such as the number in the task's page. Use it to match the review item to its counterpart in C1.
+	NumericID *string `json:"numericId,omitempty"`
+	// Whether a revoke decision on this item creates a revocation request, so the decision can be described accurately before and after it is submitted.
+	RevokeRemediation *RevokeRemediation       `json:"revokeRemediation,omitempty"`
+	Saved             *SavedDecision           `json:"saved,omitempty"`
+	Subject           *ServiceNowReviewSubject `json:"subject,omitempty"`
+	Submitted         *SubmittedDecision       `json:"submitted,omitempty"`
 }
 
 func (r ReviewItem) MarshalJSON() ([]byte, error) {
@@ -65,6 +93,20 @@ func (r *ReviewItem) GetLastUsed() *ReviewLastUsed {
 		return nil
 	}
 	return r.LastUsed
+}
+
+func (r *ReviewItem) GetNumericID() *string {
+	if r == nil {
+		return nil
+	}
+	return r.NumericID
+}
+
+func (r *ReviewItem) GetRevokeRemediation() *RevokeRemediation {
+	if r == nil {
+		return nil
+	}
+	return r.RevokeRemediation
 }
 
 func (r *ReviewItem) GetSaved() *SavedDecision {
